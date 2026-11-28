@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.ligtas.safetyfirst.auth">
+    <application>
+        <activity android:name="dev.ligtas.safetyfirst.auth.CallbackActivity" android:exported="true" android:noHistory="true" android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="safety-first.michaelconstantino.dev" android:path="/mobile/callback"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
