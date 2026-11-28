@@ -18,9 +18,15 @@ var next_check := 0
 func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	add_child(scroll)
-	scroll.add_child(panel)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
+	center.add_child(panel)
+	scroll.resized.connect(func(): panel.custom_minimum_size.x = minf(scroll.size.x - 20.0, 480.0))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_constant_override("separation", 16)
+	RenderingServer.set_default_clear_color(Color("#171d27"))
 	if Engine.has_singleton("AndroidRuntime"):
 		activity = Engine.get_singleton("AndroidRuntime").getActivity()
 		var java = Engine.get_singleton("JavaClassWrapper")
@@ -39,24 +45,44 @@ func page(title: String, message: String) -> void:
 	for child in panel.get_children():
 		panel.remove_child(child)
 		child.queue_free()
+	var brand := TextureRect.new()
+	brand.texture = preload("res://assets/branding/safety-first-logo.png")
+	brand.custom_minimum_size.y = 112
+	brand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	panel.add_child(brand)
 	var heading := Label.new()
 	heading.text = title
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.add_theme_font_size_override("font_size", 34)
 	panel.add_child(heading)
 	info = Label.new()
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.text = message
+	info.add_theme_color_override("font_color", Color("#d9e0ec"))
 	panel.add_child(info)
 
 func button(title: String, action: Callable) -> void:
 	var item := Button.new()
 	item.text = title
 	item.custom_minimum_size.y = 56
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color("#f6c43d") if panel.get_child_count() == 3 else Color("#2a3444")
+	normal.set_corner_radius_all(8)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = normal.bg_color.darkened(0.16)
+	var foreground := Color("#171d27") if panel.get_child_count() == 3 else Color.WHITE
+	item.add_theme_stylebox_override("normal", normal)
+	item.add_theme_stylebox_override("hover", normal)
+	item.add_theme_stylebox_override("pressed", pressed)
+	item.add_theme_color_override("font_color", foreground)
+	item.add_theme_color_override("font_hover_color", foreground)
+	item.add_theme_color_override("font_pressed_color", foreground)
 	item.pressed.connect(action)
 	panel.add_child(item)
 
 func show_login(message := "Create an account or sign in to continue.") -> void:
-	page("Safety First", message)
+	page("Your account", message)
 	button("Create account or sign in", launch_browser)
 	button("Recover account", func(): OS.shell_open("https://safety-first.michaelconstantino.dev/recover"))
 
