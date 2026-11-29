@@ -37,7 +37,7 @@ var next_check := 0
 
 func _ready() -> void:
 	if OS.has_feature("android"):
-		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 	configure_scale()
 	get_window().size_changed.connect(configure_scale)
 	theme = AccountTheme.make()

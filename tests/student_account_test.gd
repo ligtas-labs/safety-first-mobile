@@ -26,7 +26,7 @@ func verify_account_gate() -> void:
 	var screen = load("res://scenes/student_account.tscn").instantiate()
 	screen.set_script(AccountFixture)
 	root.add_child(screen)
-	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_PORTRAIT
+	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR
 	success = success and shows(screen.panel, "Connect to the internet and sign in to join your classes.")
 	success = success and not shows(screen.panel, "Class code")
 	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
