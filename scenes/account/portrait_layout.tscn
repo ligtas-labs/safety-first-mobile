@@ -1,9 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/branding/safety-first-logo.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/branding/auth-construction.webp" id="2"]
 
+[ext_resource type="Theme" path="res://scenes/account/account_theme.tres" id="account_theme"]
+
 [node name="PortraitLayout" type="VBoxContainer"]
+offset_bottom = 640.0
+offset_right = 360.0
+theme = ExtResource("account_theme")
 theme_override_constants/separation = 12
 
 [node name="CompactBrand" type="PanelContainer" parent="."]

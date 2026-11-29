@@ -17,6 +17,8 @@
 [sub_resource type="ButtonGroup" id="ButtonGroup_student_nav"]
 
 [node name="Workspace" type="PanelContainer"]
+offset_right = 360.0
+offset_bottom = 640.0
 theme = ExtResource("6")
 size_flags_horizontal = 3
 theme_type_variation = &"AccountWorkspace"
@@ -78,57 +80,59 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Column" type="VBoxContainer" parent="WorkspaceLayout/Scroll/Center"]
+[node name="BodyPadding" type="MarginContainer" parent="WorkspaceLayout/Scroll/Center"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
 
-[node name="Form" type="VBoxContainer" parent="WorkspaceLayout/Scroll/Center/Column"]
+[node name="Form" type="VBoxContainer" parent="WorkspaceLayout/Scroll/Center/BodyPadding"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="Login" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("7")]
+[node name="Login" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("7")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BrowserHandoff" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("8")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="SessionCheck" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("9")]
+[node name="BrowserHandoff" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("8")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="AccountRetry" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("10")]
+[node name="SessionCheck" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("9")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Classes" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("11")]
+[node name="AccountRetry" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("10")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="AccountSettings" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("12")]
+[node name="Classes" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("11")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Organization" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("13")]
+[node name="AccountSettings" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("12")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Offline" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("14")]
+[node name="Organization" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("13")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="SignOutRetry" parent="WorkspaceLayout/Scroll/Center/Column/Form" instance=ExtResource("15")]
+[node name="Offline" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("14")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SignOutRetry" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("15")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

@@ -69,6 +69,8 @@ func verify_account_gate() -> void:
 	screen.use_landscape_layout(false)
 	success = success and screen.workspace.get_parent() == screen.portrait_layout.get_node("Mount")
 	success = success and screen.class_code.text == "TEST-CODE"
+	success = success and screen.body_padding.get_theme_constant("margin_left") == 16
+	success = success and screen.body_padding.get_theme_constant("margin_right") == 16
 	screen.account_tab.pressed.emit()
 	success = success and shows(screen.panel, "Account settings") and not shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "Display name")

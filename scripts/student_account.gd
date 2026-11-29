@@ -24,6 +24,7 @@ var activity
 var busy := false
 var next_check := 0
 @onready var workspace: PanelContainer = %Workspace
+@onready var body_padding: MarginContainer = workspace.get_node("%BodyPadding")
 @onready var panel: VBoxContainer = workspace.get_node("%Form")
 @onready var scroll: ScrollContainer = workspace.get_node("%Scroll")
 @onready var center: CenterContainer = workspace.get_node("%Center")
@@ -182,7 +183,8 @@ func resize_column() -> void:
 	var scrollbar := scroll.get_v_scroll_bar()
 	var scrollbar_width := scrollbar.get_combined_minimum_size().x if scrollbar.visible else 0.0
 	var viewport_width := get_viewport_rect().size.x - get_theme_constant("margin_left") - get_theme_constant("margin_right")
-	var available_width := minf(scroll.size.x, viewport_width) - scrollbar_width
+	var padding := body_padding.get_theme_constant("margin_left") + body_padding.get_theme_constant("margin_right")
+	var available_width := minf(scroll.size.x, viewport_width) - scrollbar_width - padding
 	panel.custom_minimum_size.x = clampf(available_width, 0.0, column_limit)
 
 func page(screen: Control, with_art := false, signed_in := false) -> void:
