@@ -7,6 +7,7 @@ const REDIRECT = "https://safety-first.michaelconstantino.dev/mobile/callback"
 const AccountTheme = preload("res://scripts/student_account_theme.gd")
 const Handoff = preload("res://scripts/browser_handoff.gd")
 const SPLIT_WIDTH := 680.0
+const TRANSIENT_ACCOUNT_STATUSES := [0, 502, 503, 504]
 var flow := Handoff.new()
 var feedback: PanelContainer
 var feedback_text: Label
@@ -281,13 +282,25 @@ func api(path: String, method := HTTPClient.METHOD_GET, data := {}) -> Dictionar
 
 func profile() -> void:
 	var result := await api("account")
-	if result.status in [0, 502, 503, 504]:
+	if result.status in TRANSIENT_ACCOUNT_STATUSES:
 		await get_tree().create_timer(0.6).timeout
 		result = await api("account")
 	if result.status == 0 and session.has("student_id"):
 		offline()
 		return
+	if result.status in TRANSIENT_ACCOUNT_STATUSES:
+		page("Could not reach Safety First", "Your sign-in is saved. Check your connection and retry to load your account.")
+		button("Retry account check", func():
+			if busy: return
+			busy = true
+			show_session_check("Connecting your account", "Loading your student profile.")
+			await profile()
+			busy = false)
+		button("Sign out", sign_out, "AccountLink")
+		return
 	if result.status != 200 or not result.data is Dictionary:
+		if OS.is_debug_build():
+			print("Safety First account check failed. HTTP status: ", result.status)
 		show_login("Could not confirm your account. Reconnect and sign in again.")
 		return
 	var user: Dictionary = result.data
