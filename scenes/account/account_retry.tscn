@@ -10,12 +10,14 @@ theme = ExtResource("account_theme")
 theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 text = "Could not reach Safety First"
 autowrap_mode = 3
 
 [node name="Description" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = "Your sign-in is saved. Check your connection and retry to load your account."

@@ -41,12 +41,14 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Heading" type="Label" parent="BrandPane/Content"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountBrandHeading"
 text = "Practice construction safety."
 autowrap_mode = 3
 
 [node name="Description" type="Label" parent="BrandPane/Content"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountBrandDescription"
 text = "Identify hazards and make safety decisions in construction-site scenarios."

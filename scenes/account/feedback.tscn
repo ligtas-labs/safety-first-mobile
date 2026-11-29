@@ -9,5 +9,6 @@ visible = false
 theme_type_variation = &"AccountNotice"
 
 [node name="Message" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3

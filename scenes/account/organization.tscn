@@ -10,12 +10,14 @@ theme = ExtResource("account_theme")
 theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 text = "Choose your organization"
 autowrap_mode = 3
 
 [node name="Description" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = "Select your school or training organization."
@@ -26,6 +28,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Label" type="Label" parent="DisplayName"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Display name"
@@ -39,6 +42,7 @@ max_length = 120
 accessibility_name = "Display name"
 
 [node name="FieldError" type="Label" parent="DisplayName"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountErrorText"
 text = ""
@@ -50,6 +54,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Label" type="Label" parent="Picker"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Organization"
@@ -63,6 +68,7 @@ fit_to_longest_item = false
 text_overrun_behavior = 3
 
 [node name="FieldError" type="Label" parent="Picker"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountErrorText"
 text = ""
@@ -70,6 +76,7 @@ autowrap_mode = 3
 visible = false
 
 [node name="SelectedOrganization" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = ""

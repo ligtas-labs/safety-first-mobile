@@ -10,12 +10,14 @@ theme = ExtResource("account_theme")
 theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 text = "Account settings"
 autowrap_mode = 3
 
 [node name="Description" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 visible = false
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
@@ -23,6 +25,7 @@ text = ""
 autowrap_mode = 3
 
 [node name="Organization" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = ""
@@ -33,6 +36,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Label" type="Label" parent="DisplayName"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Display name"
@@ -46,6 +50,7 @@ max_length = 120
 accessibility_name = "Display name"
 
 [node name="FieldError" type="Label" parent="DisplayName"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountErrorText"
 text = ""

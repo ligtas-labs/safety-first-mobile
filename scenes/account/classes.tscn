@@ -10,12 +10,14 @@ theme = ExtResource("account_theme")
 theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 text = "My classes"
 autowrap_mode = 3
 
 [node name="EnrollmentStatus" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = "Loading your classes…"
@@ -41,6 +43,7 @@ accessibility_name = "Refresh classes"
 layout_mode = 2
 
 [node name="JoinHeading" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountSectionHeading"
 text = "Join a class"
@@ -51,6 +54,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Label" type="Label" parent="Code"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Class code"
@@ -64,6 +68,7 @@ max_length = 64
 accessibility_name = "Class code"
 
 [node name="FieldError" type="Label" parent="Code"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountErrorText"
 text = ""
