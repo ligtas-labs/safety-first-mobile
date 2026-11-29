@@ -1,0 +1,90 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/account/feedback.tscn" id="1"]
+
+[node name="Organization" type="VBoxContainer"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Choose your organization"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Select your school or training organization."
+autowrap_mode = 3
+
+
+[node name="DisplayName" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="DisplayName"]
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Display name"
+autowrap_mode = 3
+
+[node name="Input" type="LineEdit" parent="DisplayName"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+placeholder_text = "Enter your display name"
+max_length = 120
+accessibility_name = "Display name"
+
+[node name="FieldError" type="Label" parent="DisplayName"]
+layout_mode = 2
+theme_type_variation = &"AccountErrorText"
+text = ""
+autowrap_mode = 3
+visible = false
+
+[node name="Picker" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Picker"]
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Organization"
+autowrap_mode = 3
+
+[node name="Input" type="OptionButton" parent="Picker"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+accessibility_name = "Organization"
+fit_to_longest_item = false
+text_overrun_behavior = 3
+
+[node name="FieldError" type="Label" parent="Picker"]
+layout_mode = 2
+theme_type_variation = &"AccountErrorText"
+text = ""
+autowrap_mode = 3
+visible = false
+
+[node name="SelectedOrganization" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = ""
+autowrap_mode = 3
+visible = false
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Join" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "Join organization"
+text_overrun_behavior = 3
+
+[node name="SignOut" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"AccountLink"
+text = "Sign out"
+text_overrun_behavior = 3

@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/account/feedback.tscn" id="1"]
+
+[node name="Offline" type="VBoxContainer"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "You’re offline"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Your account is available on this device. Uploads are paused until you reconnect."
+autowrap_mode = 3
+
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Reconnect" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "Reconnect"
+text_overrun_behavior = 3

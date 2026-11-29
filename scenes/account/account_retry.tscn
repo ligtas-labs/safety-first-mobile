@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/account/feedback.tscn" id="1"]
+
+[node name="AccountRetry" type="VBoxContainer"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Could not reach Safety First"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Your sign-in is saved. Check your connection and retry to load your account."
+autowrap_mode = 3
+
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Retry" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "Retry account check"
+text_overrun_behavior = 3
+
+[node name="SignOut" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"AccountLink"
+text = "Sign out"
+text_overrun_behavior = 3

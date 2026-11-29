@@ -62,6 +62,13 @@ func verify_account_gate() -> void:
 	success = success and screen.student_app_bar.visible
 	success = success and screen.student_nav.visible and screen.classes_tab.button_pressed
 	success = success and not screen.brand_pane.visible and not screen.compact_brand.visible
+	screen.class_code.text = "TEST-CODE"
+	screen.use_landscape_layout(true)
+	success = success and screen.workspace.get_parent() == screen.landscape_layout.get_node("Mount")
+	success = success and screen.class_code.text == "TEST-CODE"
+	screen.use_landscape_layout(false)
+	success = success and screen.workspace.get_parent() == screen.portrait_layout.get_node("Mount")
+	success = success and screen.class_code.text == "TEST-CODE"
 	screen.account_tab.pressed.emit()
 	success = success and shows(screen.panel, "Account settings") and not shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "Display name")
@@ -75,6 +82,6 @@ func verify_account_gate() -> void:
 
 func shows(panel: Control, text: String) -> bool:
 	for child in panel.find_children("*", "Label", true, false):
-		if child.visible and child.text == text:
+		if child.is_visible_in_tree() and child.text == text:
 			return true
 	return false

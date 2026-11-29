@@ -4,13 +4,14 @@ const AUTH = "https://ep-small-glitter-aznvrcpt.neonauth.c-3.ap-southeast-1.aws.
 const CLIENT = "nWGkoMAYBcsoeQeZXrJhpJjfggxyErrl"
 const API = "https://safety-first-api.michaelconstantino.dev"
 const REDIRECT = "https://safety-first.michaelconstantino.dev/mobile/callback"
-const AccountTheme = preload("res://scripts/student_account_theme.gd")
 const Handoff = preload("res://scripts/browser_handoff.gd")
 const SPLIT_WIDTH := 680.0
 const TRANSIENT_ACCOUNT_STATUSES := [0, 502, 503, 504]
 var flow := Handoff.new()
+var current_screen: Control
 var feedback: PanelContainer
 var feedback_text: Label
+var organizations: Array = []
 var keyboard_height := -1
 var show_launch_art := false
 var student_view := false
@@ -22,28 +23,34 @@ var callback_class
 var activity
 var busy := false
 var next_check := 0
-@onready var panel: VBoxContainer = %Form
-@onready var scroll: ScrollContainer = %Scroll
 @onready var workspace: PanelContainer = %Workspace
-@onready var center: CenterContainer = %Center
-@onready var brand_pane: PanelContainer = %BrandPane
-@onready var compact_brand: PanelContainer = %CompactBrand
-@onready var compact_artwork: TextureRect = %CompactArtwork
-@onready var student_app_bar: PanelContainer = %StudentAppBar
-@onready var student_avatar: MenuButton = %StudentAvatar
-@onready var student_nav: PanelContainer = %StudentNav
-@onready var classes_tab: Button = %ClassesTab
-@onready var account_tab: Button = %AccountTab
+@onready var panel: VBoxContainer = workspace.get_node("%Form")
+@onready var scroll: ScrollContainer = workspace.get_node("%Scroll")
+@onready var center: CenterContainer = workspace.get_node("%Center")
+@onready var portrait_layout: VBoxContainer = %PortraitLayout
+@onready var landscape_layout: HBoxContainer = %LandscapeLayout
+@onready var brand_pane: PanelContainer = %LandscapeLayout/BrandPane
+@onready var compact_brand: PanelContainer = %PortraitLayout/CompactBrand
+@onready var compact_artwork: TextureRect = %PortraitLayout/CompactBrand/Content/CompactArtwork
+@onready var student_app_bar: PanelContainer = workspace.get_node("%StudentAppBar")
+@onready var student_avatar: MenuButton = workspace.get_node("%StudentAvatar")
+@onready var student_nav: PanelContainer = workspace.get_node("%StudentNav")
+@onready var classes_tab: Button = workspace.get_node("%ClassesTab")
+@onready var account_tab: Button = workspace.get_node("%AccountTab")
+
+@onready var class_code: LineEdit = workspace.get_node("%Classes/Code/Input")
+@onready var enrollment_status: Label = workspace.get_node("%Classes/EnrollmentStatus")
+@onready var enrollments: RichTextLabel = workspace.get_node("%Classes/Enrollments")
+@onready var profile_name: LineEdit = workspace.get_node("%AccountSettings/DisplayName/Input")
+@onready var onboarding_name: LineEdit = workspace.get_node("%Organization/DisplayName/Input")
+@onready var org_picker: OptionButton = workspace.get_node("%Organization/Picker/Input")
 
 func _ready() -> void:
 	if OS.has_feature("android"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 	configure_scale()
 	get_window().size_changed.connect(configure_scale)
-	theme = AccountTheme.make()
 	var account_menu := student_avatar.get_popup()
-	account_menu.add_item("Account settings", 0)
-	account_menu.add_item("Sign out", 1)
 	account_menu.id_pressed.connect(func(id: int):
 		if id == 0 and not student_profile.is_empty() and not busy:
 			show_account_settings()
@@ -55,8 +62,10 @@ func _ready() -> void:
 	account_tab.pressed.connect(func():
 		if not busy: show_account_settings()
 		else: update_student_tabs())
-	RenderingServer.set_default_clear_color(AccountTheme.PAPER)
+	connect_screen_actions()
+	RenderingServer.set_default_clear_color(Color("#F9FAFC"))
 	scroll.resized.connect(resize_column, Object.CONNECT_DEFERRED)
+	scroll.get_v_scroll_bar().visibility_changed.connect(resize_column, Object.CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(resize_account, Object.CONNECT_DEFERRED)
 	resize_account.call_deferred()
 	if Engine.has_singleton("AndroidRuntime"):
@@ -73,6 +82,28 @@ func _ready() -> void:
 	if not session.get("refresh_token", "").is_empty():
 		await resume_session()
 
+func connect_screen_actions() -> void:
+	workspace.get_node("%Login/Authenticate").pressed.connect(launch_browser)
+	workspace.get_node("%Login/Recover").pressed.connect(func():
+		OS.shell_open("https://safety-first.michaelconstantino.dev/recover"))
+	workspace.get_node("%BrowserHandoff/Authenticate").pressed.connect(launch_browser)
+	workspace.get_node("%BrowserHandoff/Back").pressed.connect(func():
+		flow.cancel()
+		show_login())
+	workspace.get_node("%AccountRetry/Retry").pressed.connect(retry_account_check)
+	workspace.get_node("%AccountRetry/SignOut").pressed.connect(sign_out)
+	workspace.get_node("%Classes/Refresh").pressed.connect(refresh_classes)
+	workspace.get_node("%Classes/Join").pressed.connect(request_enrollment)
+	class_code.text_submitted.connect(func(_text): request_enrollment())
+	workspace.get_node("%AccountSettings/Save").pressed.connect(save_profile)
+	workspace.get_node("%Organization/Join").pressed.connect(join_organization)
+	workspace.get_node("%Organization/SignOut").pressed.connect(sign_out)
+	workspace.get_node("%Offline/Reconnect").pressed.connect(resume_session)
+	workspace.get_node("%SignOutRetry/Retry").pressed.connect(sign_out)
+	org_picker.item_selected.connect(select_organization)
+	for field in [class_code, profile_name, onboarding_name]:
+		field.text_changed.connect(func(_text): set_field_error(field, ""))
+
 func configure_scale() -> void:
 	var window := get_window()
 	var display := DisplayServer.screen_get_size() if OS.has_feature("android") else window.size
@@ -81,7 +112,8 @@ func configure_scale() -> void:
 		window.content_scale_size = base
 
 func resize_account() -> void:
-	var side := 0
+	var left := 0
+	var right := 0
 	var top := 0
 	var bottom := 0
 	if OS.has_feature("android"):
@@ -89,27 +121,42 @@ func resize_account() -> void:
 		var safe := DisplayServer.get_display_safe_area()
 		var window_size := get_window().size
 		var ratio := size.y / float(maxi(window_size.y, 1))
-		side += roundi(maxi(safe.position.x, display_size.x - safe.end.x) * ratio)
+		left = roundi(maxi(safe.position.x, 0) * ratio)
+		right = roundi(maxi(display_size.x - safe.end.x, 0) * ratio)
 		top += roundi(maxi(safe.position.y, 0) * ratio)
 		var covered := maxi(keyboard_height - maxi(display_size.y - window_size.y, 0), 0)
 		bottom += roundi(maxi(covered, display_size.y - safe.end.y) * ratio)
-	set_inset("margin_left", side)
-	set_inset("margin_right", side)
+	set_inset("margin_left", left)
+	set_inset("margin_right", right)
 	set_inset("margin_bottom", bottom)
 	var editing := keyboard_height > 0
-	var split := not student_view and size.x - side * 2 >= SPLIT_WIDTH and not editing
+	var landscape := size.x > size.y
+	use_landscape_layout(landscape)
+	var split := landscape and not student_view and size.x - left - right >= SPLIT_WIDTH and not editing
 	var header_inset := OS.has_feature("android") and size.y >= size.x and not split and not editing
 	set_inset("margin_top", 0 if header_inset else top)
 	set_header_inset(compact_brand, "AccountMasthead", top if header_inset else 0)
 	set_header_inset(student_app_bar, "StudentAppBar", top if header_inset else 0)
 	brand_pane.visible = split
-	compact_brand.visible = not student_view and not split and not editing
+	compact_brand.visible = not landscape and not student_view and not editing
 	compact_artwork.visible = show_launch_art
 	student_app_bar.visible = student_view and not editing
-	student_nav.visible = student_view and not editing
+	student_nav.visible = student_view and current_screen != workspace.get_node("%Offline") and not editing
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if split else Control.SIZE_FILL
 	workspace.theme_type_variation = "AccountWorkspaceCompact" if header_inset else "AccountWorkspace"
 	resize_column()
+
+func use_landscape_layout(landscape: bool) -> void:
+	var layout: Container = landscape_layout if landscape else portrait_layout
+	var mount := layout.get_node("Mount")
+	if workspace.get_parent() == mount:
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	portrait_layout.visible = not landscape
+	landscape_layout.visible = landscape
+	workspace.reparent(mount, false)
+	if is_instance_valid(focused) and workspace.is_ancestor_of(focused):
+		focused.grab_focus.call_deferred()
 
 func set_header_inset(header: PanelContainer, variation: StringName, pixels: int) -> void:
 	var base := theme.get_stylebox("panel", variation)
@@ -130,33 +177,22 @@ func set_inset(margin: StringName, pixels: int) -> void:
 func resize_column() -> void:
 	# Leave room for the scrollbar when a focused field or long page needs it.
 	var column_limit := 760.0 if student_view else 420.0
-	panel.custom_minimum_size.x = clampf(scroll.size.x - 12.0, 0.0, column_limit)
+	var scrollbar := scroll.get_v_scroll_bar()
+	var scrollbar_width := scrollbar.get_combined_minimum_size().x if scrollbar.visible else 0.0
+	panel.custom_minimum_size.x = clampf(scroll.size.x - scrollbar_width, 0.0, column_limit)
 
-func label(text: String, variation := "", parent: Control = null) -> Label:
-	var result := Label.new()
-	result.text = text
-	result.theme_type_variation = variation
-	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	(parent if parent else panel).add_child(result)
-	return result
-
-func page(title: String, message: String, with_art := false, signed_in := false) -> void:
-	for child in panel.get_children():
-		panel.remove_child(child)
-		child.queue_free()
+func page(screen: Control, with_art := false, signed_in := false) -> void:
+	if current_screen:
+		current_screen.hide()
+	current_screen = screen
+	screen.show()
 	scroll.scroll_vertical = 0
 	student_view = signed_in
 	show_launch_art = with_art
-	resize_account()
-	label(title, "AccountHeading")
-	if not message.is_empty():
-		label(message, "AccountDescription")
-	feedback = PanelContainer.new()
+	feedback = screen.get_node("Feedback")
+	feedback_text = feedback.get_node("Message")
 	feedback.hide()
-	feedback_text = Label.new()
-	feedback_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	feedback.add_child(feedback_text)
-	panel.add_child(feedback)
+	resize_account()
 
 func notice(message: String, error := false) -> void:
 	feedback.theme_type_variation = "AccountError" if error else "AccountNotice"
@@ -164,73 +200,31 @@ func notice(message: String, error := false) -> void:
 	feedback_text.text = message
 	feedback.show()
 
-func button(title: String, action: Callable, variant := "") -> Button:
-	var item := Button.new()
-	item.text = title
-	item.custom_minimum_size.y = 48 if variant == "AccountLink" else 54
-	item.theme_type_variation = variant
-	item.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	item.pressed.connect(action)
-	panel.add_child(item)
-	return item
-
-func field_group(title: String) -> VBoxContainer:
-	var group := VBoxContainer.new()
-	group.add_theme_constant_override("separation", 6)
-	panel.add_child(group)
-	label(title, "AccountFieldLabel", group)
-	return group
-
-func input_field(title: String, placeholder: String, limit: int) -> LineEdit:
-	var field := LineEdit.new()
-	field.placeholder_text = placeholder
-	field.accessibility_name = title
-	field.max_length = limit
-	field.custom_minimum_size.y = 52
-	var group := field_group(title)
-	group.add_child(field)
-	add_field_error(field)
-	field.text_changed.connect(func(_value): set_field_error(field, ""))
-	return field
-
-func add_field_error(field: Control) -> void:
-	var error := label("", "AccountErrorText", field.get_parent())
-	error.name = "FieldError"
-	error.hide()
-
 func set_field_error(field: Control, message: String) -> void:
 	var error := field.get_parent().get_node("FieldError") as Label
 	error.text = message
 	error.visible = not message.is_empty()
-	if message.is_empty():
-		field.remove_theme_stylebox_override("normal")
-		field.remove_theme_stylebox_override("focus")
-	else:
-		var border := Color("#BC3434")
-		field.add_theme_stylebox_override("normal", AccountTheme.surface(AccountTheme.WHITE, border, 2))
-		field.add_theme_stylebox_override("focus", AccountTheme.surface(Color.TRANSPARENT, border, 2))
+	field.theme_type_variation = "" if message.is_empty() else "AccountInvalid" + field.get_class()
 
 func show_login(message := "") -> void:
-	page("Sign in to Safety First", "Connect to the internet and sign in to join your classes.", message.is_empty())
+	page(workspace.get_node("%Login"), message.is_empty())
 	if not message.is_empty():
 		notice(message, true)
-	button("Create account or sign in", launch_browser)
-	button("Forgot password?", func(): OS.shell_open("https://safety-first.michaelconstantino.dev/recover"), "AccountLink")
 
 func show_browser_handoff() -> void:
-	page("Finish in your browser", "Complete sign-in in your browser. Safety First will open again when you allow it to return.")
-	button("Open sign-in again", launch_browser)
-	button("Back", func():
-		flow.cancel()
-		show_login(), "AccountLink")
+	page(workspace.get_node("%BrowserHandoff"))
 
 func show_session_check(title: String, message: String) -> void:
-	page(title, message)
-	var progress := ProgressBar.new()
-	progress.indeterminate = true
-	progress.show_percentage = false
-	progress.custom_minimum_size.y = 4
-	panel.add_child(progress)
+	workspace.get_node("%SessionCheck/Title").text = title
+	workspace.get_node("%SessionCheck/Description").text = message
+	page(workspace.get_node("%SessionCheck"))
+
+func retry_account_check() -> void:
+	if busy: return
+	busy = true
+	show_session_check("Connecting your account", "Loading your student profile.")
+	await profile()
+	busy = false
 
 func launch_browser() -> void:
 	if busy: return
@@ -333,14 +327,7 @@ func profile() -> void:
 		offline()
 		return
 	if result.status in TRANSIENT_ACCOUNT_STATUSES:
-		page("Could not reach Safety First", "Your sign-in is saved. Check your connection and retry to load your account.")
-		button("Retry account check", func():
-			if busy: return
-			busy = true
-			show_session_check("Connecting your account", "Loading your student profile.")
-			await profile()
-			busy = false)
-		button("Sign out", sign_out, "AccountLink")
+		page(workspace.get_node("%AccountRetry"))
 		return
 	if result.status != 200 or not result.data is Dictionary:
 		if OS.is_debug_build():
@@ -377,87 +364,87 @@ func update_student_tabs() -> void:
 func show_classes() -> void:
 	account_tab_active = false
 	update_student_tabs()
-	page("My classes", "", false, true)
-	var enrollments := VBoxContainer.new()
-	panel.add_child(enrollments)
-	var refresh := button("Refresh", func():
-		if busy: return
-		busy = true
-		await load_enrollments(enrollments)
-		busy = false, "AccountLink")
-	refresh.size_flags_horizontal = Control.SIZE_SHRINK_END
-	refresh.custom_minimum_size.x = 104
-	refresh.accessibility_name = "Refresh classes"
-	panel.add_child(HSeparator.new())
-	label("Join a class", "AccountSectionHeading")
-	var code := input_field("Class code", "Enter your class code", 64)
-	panel.move_child(feedback, -1)
-	var request_button := button("Request class access", func(): request_enrollment(code, enrollments))
-	code.text_submitted.connect(func(_text): request_button.pressed.emit())
-	await load_enrollments(enrollments)
+	class_code.clear()
+	set_field_error(class_code, "")
+	enrollments.clear()
+	enrollments.hide()
+	enrollment_status.text = "Loading your classes…"
+	enrollment_status.show()
+	page(workspace.get_node("%Classes"), false, true)
+	await load_enrollments()
+
+func refresh_classes() -> void:
+	if busy: return
+	busy = true
+	await load_enrollments()
+	busy = false
 
 func show_account_settings() -> void:
 	account_tab_active = true
 	update_student_tabs()
-	page("Account settings", str(student_profile.get("email", "")), false, true)
-	label(str(student_profile.organization.name), "AccountDescription")
-	var name_input := input_field("Display name", "Enter your display name", 120)
-	name_input.text = str(student_profile.displayName)
-	panel.move_child(feedback, -1)
-	button("Save profile", func():
-		if busy: return
-		var display_name := name_input.text.strip_edges()
-		if display_name.is_empty():
-			set_field_error(name_input, "Enter your display name.")
-			name_input.grab_focus()
-			return
-		busy = true
-		var result := await api("account", HTTPClient.METHOD_PATCH, {"displayName": display_name})
-		busy = false
-		if not is_instance_valid(name_input) or not name_input.is_inside_tree(): return
-		if result.status == 200 and result.data is Dictionary:
-			set_student_profile(result.data)
-			notice("Profile saved.")
-		else:
-			notice("Could not save your profile. Try again.", true))
+	var email := str(student_profile.get("email", ""))
+	workspace.get_node("%AccountSettings/Description").text = email
+	workspace.get_node("%AccountSettings/Description").visible = not email.is_empty()
+	page(workspace.get_node("%AccountSettings"), false, true)
+	workspace.get_node("%AccountSettings/Organization").text = str(student_profile.organization.name)
+	profile_name.text = str(student_profile.displayName)
+	set_field_error(profile_name, "")
 
-func load_enrollments(list: VBoxContainer) -> void:
-	if list.get_child_count() == 0:
-		label("Loading your classes…", "AccountDescription", list)
-	var result := await api("classes")
-	if not is_instance_valid(list) or not list.is_inside_tree():
+func save_profile() -> void:
+	if busy: return
+	var display_name := profile_name.text.strip_edges()
+	if display_name.is_empty():
+		set_field_error(profile_name, "Enter your display name.")
+		profile_name.grab_focus()
 		return
-	for child in list.get_children():
-		list.remove_child(child)
-		child.queue_free()
+	busy = true
+	var result := await api("account", HTTPClient.METHOD_PATCH, {"displayName": display_name})
+	busy = false
+	if current_screen != workspace.get_node("%AccountSettings"): return
+	if result.status == 200 and result.data is Dictionary:
+		set_student_profile(result.data)
+		notice("Profile saved.")
+	else:
+		notice("Could not save your profile. Try again.", true)
+
+func load_enrollments() -> void:
+	var result := await api("classes")
+	if current_screen != workspace.get_node("%Classes"): return
+	enrollments.clear()
+	enrollments.hide()
+	enrollment_status.show()
+	enrollment_status.theme_type_variation = "AccountDescription"
 	if result.status != 200 or not result.data is Array:
-		label("Could not load classes. Try refreshing.", "AccountErrorText", list)
+		enrollment_status.text = "Could not load classes. Try refreshing."
+		enrollment_status.theme_type_variation = "AccountErrorText"
 		return
 	if result.data.is_empty():
-		label("Your enrollment requests will appear here.", "AccountDescription", list)
+		enrollment_status.text = "Your enrollment requests will appear here."
 		return
-	for classroom in result.data:
-		var card := PanelContainer.new()
-		card.theme_type_variation = "StudentClassCard"
-		list.add_child(card)
-		var details := VBoxContainer.new()
-		card.add_child(details)
-		label(str(classroom.name), "AccountFieldLabel", details)
-		label(str(classroom.term) + " · " + str(classroom.status).capitalize(), "AccountDescription", details)
+	enrollment_status.hide()
+	enrollments.show()
+	for index in range(result.data.size()):
+		var classroom: Dictionary = result.data[index]
+		if index > 0:
+			enrollments.add_text("\n\n")
+		enrollments.push_bold()
+		enrollments.add_text(str(classroom.name))
+		enrollments.pop()
+		enrollments.add_text("\n" + str(classroom.term) + " · " + str(classroom.status).capitalize())
 
-func request_enrollment(code: LineEdit, list: VBoxContainer) -> void:
+func request_enrollment() -> void:
 	if busy: return
-	var value := code.text.strip_edges()
+	var value := class_code.text.strip_edges()
 	if value.is_empty():
-		set_field_error(code, "Enter the class code from your teacher.")
-		code.grab_focus()
+		set_field_error(class_code, "Enter the class code from your teacher.")
+		class_code.grab_focus()
 		return
 	busy = true
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
 	notice("Sending your request…")
 	var reply := await api("classes/join", HTTPClient.METHOD_POST, {"code": value})
-	if not is_instance_valid(code) or not code.is_inside_tree():
+	if current_screen != workspace.get_node("%Classes"):
 		busy = false
 		return
 	if reply.status == 200 and reply.data is Dictionary:
@@ -466,11 +453,11 @@ func request_enrollment(code: LineEdit, list: VBoxContainer) -> void:
 			"pending": notice("Request sent. Your teacher will review it.")
 			"approved": notice("Approved. You have access to this class.")
 			_: notice("Enrollment status: " + status.capitalize())
-		code.clear()
-		await load_enrollments(list)
+		class_code.clear()
+		await load_enrollments()
 	elif reply.status == 400:
 		feedback.hide()
-		set_field_error(code, "This class code is invalid or expired.")
+		set_field_error(class_code, "This class code is invalid or expired.")
 	else:
 		notice("Could not join. Check your connection and try again.", true)
 	busy = false
@@ -481,66 +468,62 @@ func choose_org() -> void:
 	if result.status != 200 or not result.data is Array:
 		show_login("Unable to load organizations. Reconnect and sign in again.")
 		return
-	page("Choose your organization", "Select your school or training organization.")
-	var name_input := input_field("Display name", "Enter your display name", 120)
-	var picker := OptionButton.new()
-	picker.accessibility_name = "Organization"
-	picker.fit_to_longest_item = false
-	picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	picker.custom_minimum_size.y = 52
-	field_group("Organization").add_child(picker)
-	add_field_error(picker)
-	picker.add_item("Select organization")
-	picker.set_item_disabled(0, true)
-	var organizations: Array = result.data
+	organizations = result.data
+	onboarding_name.clear()
+	set_field_error(onboarding_name, "")
+	set_field_error(org_picker, "")
+	org_picker.clear()
+	org_picker.add_item("Select organization")
+	org_picker.set_item_disabled(0, true)
+	org_picker.select(0)
 	for org in organizations:
 		var org_name := str(org.name)
-		picker.add_item(org_name if org_name.length() <= 36 else org_name.left(35) + "…")
-	var selected_org := label("", "AccountDescription")
-	selected_org.hide()
-	picker.item_selected.connect(func(index: int):
-		set_field_error(picker, "")
-		var selected: Dictionary = organizations[index - 1]
-		selected_org.text = str(selected.name) + "\n" + str(selected.description)
-		selected_org.show())
-	panel.move_child(feedback, -1)
+		org_picker.add_item(org_name if org_name.length() <= 36 else org_name.left(35) + "…")
+	workspace.get_node("%Organization/SelectedOrganization").hide()
+	workspace.get_node("%Organization/Join").disabled = organizations.is_empty()
+	page(workspace.get_node("%Organization"))
 	if organizations.is_empty():
 		notice("No organizations are available. Ask your teacher for help.")
-	var join := button("Join organization", func():
-		if busy: return
-		var display_name := name_input.text.strip_edges()
-		var name_missing := display_name.is_empty()
-		var organization_missing := picker.selected < 1
-		if name_missing or organization_missing:
-			set_field_error(name_input, "Enter your display name." if name_missing else "")
-			set_field_error(picker, "Select your organization." if organization_missing else "")
-			if name_missing:
-				name_input.grab_focus()
-			else:
-				picker.grab_focus()
-			return
-		busy = true
-		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-			DisplayServer.virtual_keyboard_hide()
-		notice("Joining your organization…")
-		var org: Dictionary = organizations[picker.selected - 1]
-		var reply := await api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
-		if reply.status == 200: await profile()
-		else: notice("Unable to complete onboarding. Check your connection and retry.", true)
-		busy = false)
-	join.disabled = organizations.is_empty()
-	button("Sign out", sign_out, "AccountLink")
+
+func select_organization(index: int) -> void:
+	set_field_error(org_picker, "")
+	var selected: Dictionary = organizations[index - 1]
+	workspace.get_node("%Organization/SelectedOrganization").text = str(selected.name) + "\n" + str(selected.description)
+	workspace.get_node("%Organization/SelectedOrganization").show()
+
+func join_organization() -> void:
+	if busy: return
+	var display_name := onboarding_name.text.strip_edges()
+	var name_missing := display_name.is_empty()
+	var organization_missing := org_picker.selected < 1
+	if name_missing or organization_missing:
+		set_field_error(onboarding_name, "Enter your display name." if name_missing else "")
+		set_field_error(org_picker, "Select your organization." if organization_missing else "")
+		if name_missing:
+			onboarding_name.grab_focus()
+		else:
+			org_picker.grab_focus()
+		return
+	busy = true
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
+	notice("Joining your organization…")
+	var org: Dictionary = organizations[org_picker.selected - 1]
+	var reply := await api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
+	if reply.status == 200:
+		await profile()
+	elif current_screen == workspace.get_node("%Organization"):
+		notice("Unable to complete onboarding. Check your connection and retry.", true)
+	busy = false
 
 func offline() -> void:
 	student_avatar.get_popup().set_item_disabled(0, true)
-	page("You’re offline", "Your account is available on this device. Uploads are paused until you reconnect.", false, true)
+	page(workspace.get_node("%Offline"), false, true)
 	notice("No downloaded cases are available.")
-	button("Reconnect", resume_session)
 
 func show_sign_out_retry() -> void:
-	page("Sign-out incomplete", "Your session is still on this device.")
+	page(workspace.get_node("%SignOutRetry"))
 	notice("Secure storage could not be cleared. Try signing out again.", true)
-	button("Retry sign-out", sign_out)
 
 func sign_out() -> void:
 	flow.cancel()

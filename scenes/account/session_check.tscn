@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/account/feedback.tscn" id="1"]
+
+[node name="SessionCheck" type="VBoxContainer"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Connecting your account"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Checking your saved sign-in."
+autowrap_mode = 3
+
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Progress" type="ProgressBar" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 4)
+show_percentage = false
+indeterminate = true

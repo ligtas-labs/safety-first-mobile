@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="Feedback" type="PanelContainer"]
+visible = false
+theme_type_variation = &"AccountNotice"
+
+[node name="Message" type="Label" parent="."]
+layout_mode = 2
+autowrap_mode = 3
