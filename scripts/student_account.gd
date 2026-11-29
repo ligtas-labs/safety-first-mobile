@@ -130,10 +130,11 @@ func resize_account() -> void:
 	set_inset("margin_right", right)
 	set_inset("margin_bottom", bottom)
 	var editing := keyboard_height > 0
-	var landscape := size.x > size.y
+	var viewport_size := get_viewport_rect().size
+	var landscape := viewport_size.x > viewport_size.y
 	use_landscape_layout(landscape)
-	var split := landscape and not student_view and size.x - left - right >= SPLIT_WIDTH and not editing
-	var header_inset := OS.has_feature("android") and size.y >= size.x and not split and not editing
+	var split := landscape and not student_view and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
+	var header_inset := OS.has_feature("android") and not landscape and not split and not editing
 	set_inset("margin_top", 0 if header_inset else top)
 	set_header_inset(compact_brand, "AccountMasthead", top if header_inset else 0)
 	set_header_inset(student_app_bar, "StudentAppBar", top if header_inset else 0)
@@ -152,6 +153,7 @@ func use_landscape_layout(landscape: bool) -> void:
 	if workspace.get_parent() == mount:
 		return
 	var focused := get_viewport().gui_get_focus_owner()
+	panel.custom_minimum_size.x = 0
 	portrait_layout.visible = not landscape
 	landscape_layout.visible = landscape
 	workspace.reparent(mount, false)
@@ -179,7 +181,9 @@ func resize_column() -> void:
 	var column_limit := 760.0 if student_view else 420.0
 	var scrollbar := scroll.get_v_scroll_bar()
 	var scrollbar_width := scrollbar.get_combined_minimum_size().x if scrollbar.visible else 0.0
-	panel.custom_minimum_size.x = clampf(scroll.size.x - scrollbar_width, 0.0, column_limit)
+	var viewport_width := get_viewport_rect().size.x - get_theme_constant("margin_left") - get_theme_constant("margin_right")
+	var available_width := minf(scroll.size.x, viewport_width) - scrollbar_width
+	panel.custom_minimum_size.x = clampf(available_width, 0.0, column_limit)
 
 func page(screen: Control, with_art := false, signed_in := false) -> void:
 	if current_screen:
