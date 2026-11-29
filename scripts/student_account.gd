@@ -166,7 +166,7 @@ func set_field_error(field: Control, message: String) -> void:
 		field.add_theme_stylebox_override("focus", AccountTheme.surface(Color.TRANSPARENT, border, 2))
 
 func show_login(message := "") -> void:
-	page("Sign in to Safety First", "Connect your student account to join classes and practice construction safety.", message.is_empty())
+	page("Sign in to Safety First", "Connect to the internet and sign in to join your classes.", message.is_empty())
 	if not message.is_empty():
 		notice(message, true)
 	button("Create account or sign in", launch_browser)

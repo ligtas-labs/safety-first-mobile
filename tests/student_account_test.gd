@@ -1,0 +1,63 @@
+extends SceneTree
+
+class AccountFixture extends "res://scripts/student_account.gd":
+	var profile_status := 200
+	var account := {"status": "needsOnboarding"}
+	var token_status := 0
+
+	func api(path: String, _method := HTTPClient.METHOD_GET, _data := {}) -> Dictionary:
+		match path:
+			"account":
+				return {"status": profile_status, "data": account}
+			"account/organizations":
+				return {"status": 200, "data": []}
+		return {"status": 200, "data": []}
+
+	func send(_url: String, _headers: PackedStringArray, _method: HTTPClient.Method, _body := "") -> Dictionary:
+		return {"status": token_status, "data": null}
+
+	func persist() -> bool:
+		return true
+
+func _initialize() -> void:
+	call_deferred("verify_account_gate")
+
+func verify_account_gate() -> void:
+	var screen = load("res://scenes/student_account.tscn").instantiate()
+	screen.set_script(AccountFixture)
+	root.add_child(screen)
+	var success := shows(screen.panel, "Connect to the internet and sign in to join your classes.")
+	success = success and not shows(screen.panel, "Class code")
+
+	await screen.profile()
+	success = success and shows(screen.panel, "Choose your organization") and not shows(screen.panel, "Class code")
+	screen.profile_status = 403
+	await screen.profile()
+	success = success and shows(screen.panel, "Sign in to Safety First") and not shows(screen.panel, "Class code")
+	screen.profile_status = 200
+
+	screen.session = {"student_id": "fixture-student", "refresh_token": "fixture"}
+	await screen.resume_session()
+	success = success and shows(screen.panel, "You’re offline") and not shows(screen.panel, "Class code")
+	success = success and screen.session.get("student_id") == "fixture-student"
+
+	screen.token_status = 401
+	await screen.resume_session()
+	success = success and shows(screen.panel, "Reconnect and sign in again. Saved attempts stay on this device.")
+	success = success and not shows(screen.panel, "Class code")
+
+	screen.account = {"status": "active", "role": "student", "id": "fixture-student",
+		"displayName": "Synthetic Student", "organization": {"name": "Synthetic School"}}
+	await screen.profile()
+	success = success and shows(screen.panel, "Class code")
+	await screen.sign_out()
+	success = success and screen.session.is_empty() and not shows(screen.panel, "Class code")
+	if not success:
+		push_error("Student account gate regression")
+	quit(0 if success else 1)
+
+func shows(panel: Control, text: String) -> bool:
+	for child in panel.find_children("*", "Label", true, false):
+		if child.visible and child.text == text:
+			return true
+	return false
