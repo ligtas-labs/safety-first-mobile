@@ -6,7 +6,7 @@ const API = "https://safety-first-api.michaelconstantino.dev"
 const REDIRECT = "https://safety-first.michaelconstantino.dev/mobile/callback"
 const Handoff = preload("res://scripts/browser_handoff.gd")
 const SPLIT_WIDTH := 680.0
-const TRANSIENT_ACCOUNT_STATUSES := [0, 502, 503, 504]
+const TRANSIENT_ACCOUNT_STATUSES := [0, 500, 502, 503, 504]
 var flow := Handoff.new()
 var current_screen: Control
 var feedback: PanelContainer
@@ -285,7 +285,10 @@ func send(url: String, headers: PackedStringArray, method: HTTPClient.Method, bo
 	var reply: Array = await http.request_completed
 	http.queue_free()
 	if reply[0] != HTTPRequest.RESULT_SUCCESS: return {"status":0,"data":null}
-	return {"status":reply[1], "data":JSON.parse_string(reply[3].get_string_from_utf8())}
+	var json := JSON.new()
+	var response_body: String = reply[3].get_string_from_utf8()
+	var data: Variant = json.data if json.parse(response_body) == OK else null
+	return {"status": reply[1], "data": data}
 
 func persist() -> bool:
 	var saved := session.duplicate()

@@ -33,7 +33,7 @@ func verify_account_gate() -> void:
 
 	await screen.profile()
 	success = success and shows(screen.panel, "Choose your organization") and not shows(screen.panel, "Class code")
-	screen.profile_status = 503
+	screen.profile_status = 500
 	screen.session = {"access_token": "fixture", "refresh_token": "fixture"}
 	await screen.profile()
 	success = success and shows(screen.panel, "Could not reach Safety First")
