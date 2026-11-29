@@ -1,8 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/student_account.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/branding/safety-first-logo.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/branding/auth-construction.webp" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/branding/nav-classes.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/branding/nav-account.svg" id="5"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_student_nav"]
 
@@ -176,7 +179,10 @@ size_flags_horizontal = 3
 theme_type_variation = &"StudentNavTab"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_student_nav")
-text = "Classes"
+icon = ExtResource("4")
+icon_alignment = 1
+accessibility_name = "Classes"
+tooltip_text = "Classes"
 
 [node name="AccountTab" type="Button" parent="Layout/Workspace/WorkspaceLayout/StudentNav/Tabs"]
 unique_name_in_owner = true
@@ -186,4 +192,7 @@ size_flags_horizontal = 3
 theme_type_variation = &"StudentNavTab"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_student_nav")
-text = "Account"
+icon = ExtResource("5")
+icon_alignment = 1
+accessibility_name = "Account"
+tooltip_text = "Account"

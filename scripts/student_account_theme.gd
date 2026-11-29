@@ -34,7 +34,7 @@ static func make() -> Theme:
 	var workspace := surface(PAPER, Color.TRANSPARENT, 0, 0)
 	workspace.set_content_margin_all(18)
 	var compact_workspace := workspace.duplicate() as StyleBoxFlat
-	compact_workspace.content_margin_top = 36
+	compact_workspace.content_margin_top = 0
 	var masthead := surface(NAVY, Color.TRANSPARENT, 0, 10)
 	masthead.set_content_margin_all(10)
 	theme.set_type_variation("AccountBrand", "PanelContainer")

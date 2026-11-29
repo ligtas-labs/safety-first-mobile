@@ -95,18 +95,33 @@ func resize_account() -> void:
 		bottom += roundi(maxi(covered, display_size.y - safe.end.y) * ratio)
 	set_inset("margin_left", side)
 	set_inset("margin_right", side)
-	set_inset("margin_top", top)
 	set_inset("margin_bottom", bottom)
 	var editing := keyboard_height > 0
 	var split := not student_view and size.x - side * 2 >= SPLIT_WIDTH and not editing
+	var header_inset := OS.has_feature("android") and size.y >= size.x and not split and not editing
+	set_inset("margin_top", 0 if header_inset else top)
+	set_header_inset(compact_brand, "AccountMasthead", top if header_inset else 0)
+	set_header_inset(student_app_bar, "StudentAppBar", top if header_inset else 0)
 	brand_pane.visible = split
 	compact_brand.visible = not student_view and not split and not editing
 	compact_artwork.visible = show_launch_art
 	student_app_bar.visible = student_view and not editing
 	student_nav.visible = student_view and not editing
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if split else Control.SIZE_FILL
-	workspace.theme_type_variation = "AccountWorkspace" if student_view or split or editing else "AccountWorkspaceCompact"
+	workspace.theme_type_variation = "AccountWorkspaceCompact" if header_inset else "AccountWorkspace"
 	resize_column()
+
+func set_header_inset(header: PanelContainer, variation: StringName, pixels: int) -> void:
+	var base := theme.get_stylebox("panel", variation)
+	var top := base.content_margin_top + pixels
+	if header.get_theme_stylebox("panel").content_margin_top == top:
+		return
+	if pixels == 0:
+		header.remove_theme_stylebox_override("panel")
+		return
+	var surface := base.duplicate() as StyleBox
+	surface.content_margin_top = top
+	header.add_theme_stylebox_override("panel", surface)
 
 func set_inset(margin: StringName, pixels: int) -> void:
 	if not has_theme_constant_override(margin) or get_theme_constant(margin) != pixels:
