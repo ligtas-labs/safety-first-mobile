@@ -346,13 +346,14 @@ func show_classes() -> void:
 	page("My classes", "", false, true)
 	var enrollments := VBoxContainer.new()
 	panel.add_child(enrollments)
-	var refresh := button("Refresh classes", func():
+	var refresh := button("Refresh", func():
 		if busy: return
 		busy = true
 		await load_enrollments(enrollments)
 		busy = false, "AccountLink")
 	refresh.size_flags_horizontal = Control.SIZE_SHRINK_END
-	refresh.custom_minimum_size.x = 148
+	refresh.custom_minimum_size.x = 104
+	refresh.accessibility_name = "Refresh classes"
 	panel.add_child(HSeparator.new())
 	label("Join a class", "AccountSectionHeading")
 	var code := input_field("Class code", "Enter your class code", 64)
