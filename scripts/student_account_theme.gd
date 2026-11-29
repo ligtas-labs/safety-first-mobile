@@ -92,7 +92,7 @@ static func make() -> Theme:
 	theme.set_stylebox("hover", "StudentAppBarAction", surface(Color("#D4E2F8"), Color.TRANSPARENT, 0, 24))
 	theme.set_stylebox("pressed", "StudentAppBarAction", surface(Color("#C0D3EF"), Color.TRANSPARENT, 0, 24))
 	theme.set_stylebox("focus", "StudentAppBarAction", surface(Color.TRANSPARENT, AMBER, 2, 24))
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		theme.set_color(state, "StudentAppBarAction", NAVY)
 
 	theme.set_type_variation("AccountFieldLabel", "Label")
