@@ -1,4 +1,4 @@
-﻿extends RefCounted
+extends RefCounted
 
 const NAVY := Color("#0B2545")
 const AMBER := Color("#FFB400")
@@ -129,4 +129,12 @@ static func make() -> Theme:
 	theme.set_stylebox("scroll", "VScrollBar", scrollbar)
 	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		theme.set_stylebox(state, "VScrollBar", grabber)
+	var nav := surface(WHITE, Color("#D5DEE9"), 1, 12)
+	nav.set_content_margin_all(5)
+	theme.set_type_variation("StudentNav", "PanelContainer")
+	theme.set_stylebox("panel", "StudentNav", nav)
+	theme.set_type_variation("StudentNavTab", "Button")
+	theme.set_stylebox("normal", "StudentNavTab", surface(Color.TRANSPARENT))
+	theme.set_stylebox("hover", "StudentNavTab", surface(Color("#EAF2FC")))
+	theme.set_stylebox("pressed", "StudentNavTab", surface(AMBER))
 	return theme

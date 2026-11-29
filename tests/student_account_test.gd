@@ -26,9 +26,10 @@ func verify_account_gate() -> void:
 	var screen = load("res://scenes/student_account.tscn").instantiate()
 	screen.set_script(AccountFixture)
 	root.add_child(screen)
-	var success := shows(screen.panel, "Connect to the internet and sign in to join your classes.")
+	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_PORTRAIT
+	success = success and shows(screen.panel, "Connect to the internet and sign in to join your classes.")
 	success = success and not shows(screen.panel, "Class code")
-	success = success and not screen.student_app_bar.visible
+	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
 
 	await screen.profile()
 	success = success and shows(screen.panel, "Choose your organization") and not shows(screen.panel, "Class code")
@@ -59,13 +60,15 @@ func verify_account_gate() -> void:
 	success = success and shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "My classes")
 	success = success and screen.student_app_bar.visible
+	success = success and screen.student_nav.visible and screen.classes_tab.button_pressed
 	success = success and not screen.brand_pane.visible and not screen.compact_brand.visible
-	screen.student_avatar.get_popup().id_pressed.emit(0)
+	screen.account_tab.pressed.emit()
 	success = success and shows(screen.panel, "Account settings") and not shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "Display name")
+	success = success and screen.account_tab.button_pressed
 	await screen.sign_out()
 	success = success and screen.session.is_empty() and not shows(screen.panel, "Class code")
-	success = success and not screen.student_app_bar.visible
+	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
 	if not success:
 		push_error("Student account gate regression")
 	quit(0 if success else 1)

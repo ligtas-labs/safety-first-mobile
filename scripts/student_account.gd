@@ -14,6 +14,7 @@ var feedback_text: Label
 var keyboard_height := -1
 var show_launch_art := false
 var student_view := false
+var account_tab_active := false
 var student_profile: Dictionary = {}
 var session: Dictionary = {}
 var native_store
@@ -30,8 +31,13 @@ var next_check := 0
 @onready var compact_artwork: TextureRect = %CompactArtwork
 @onready var student_app_bar: PanelContainer = %StudentAppBar
 @onready var student_avatar: MenuButton = %StudentAvatar
+@onready var student_nav: PanelContainer = %StudentNav
+@onready var classes_tab: Button = %ClassesTab
+@onready var account_tab: Button = %AccountTab
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	configure_scale()
 	get_window().size_changed.connect(configure_scale)
 	theme = AccountTheme.make()
@@ -43,6 +49,12 @@ func _ready() -> void:
 			show_account_settings()
 		elif id == 1:
 			sign_out())
+	classes_tab.pressed.connect(func():
+		if not busy: await show_classes()
+		else: update_student_tabs())
+	account_tab.pressed.connect(func():
+		if not busy: show_account_settings()
+		else: update_student_tabs())
 	RenderingServer.set_default_clear_color(AccountTheme.PAPER)
 	scroll.resized.connect(resize_column, Object.CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(resize_account, Object.CONNECT_DEFERRED)
@@ -91,6 +103,7 @@ func resize_account() -> void:
 	compact_brand.visible = not student_view and not split and not editing
 	compact_artwork.visible = show_launch_art
 	student_app_bar.visible = student_view and not editing
+	student_nav.visible = student_view and not editing
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if split else Control.SIZE_FILL
 	workspace.theme_type_variation = "AccountWorkspace" if student_view or split or editing else "AccountWorkspaceCompact"
 	resize_column()
@@ -342,7 +355,13 @@ func set_student_profile(user: Dictionary) -> void:
 	student_avatar.text = initials.to_upper() if not initials.is_empty() else "SF"
 	student_avatar.get_popup().set_item_disabled(0, false)
 
+func update_student_tabs() -> void:
+	classes_tab.set_pressed_no_signal(not account_tab_active)
+	account_tab.set_pressed_no_signal(account_tab_active)
+
 func show_classes() -> void:
+	account_tab_active = false
+	update_student_tabs()
 	page("My classes", "", false, true)
 	var enrollments := VBoxContainer.new()
 	panel.add_child(enrollments)
@@ -363,6 +382,8 @@ func show_classes() -> void:
 	await load_enrollments(enrollments)
 
 func show_account_settings() -> void:
+	account_tab_active = true
+	update_student_tabs()
 	page("Account settings", str(student_profile.get("email", "")), false, true)
 	label(str(student_profile.organization.name), "AccountDescription")
 	var name_input := input_field("Display name", "Enter your display name", 120)
@@ -384,8 +405,6 @@ func show_account_settings() -> void:
 			notice("Profile saved.")
 		else:
 			notice("Could not save your profile. Try again.", true))
-	button("Back to classes", func():
-		if not busy: await show_classes(), "AccountLink")
 
 func load_enrollments(list: VBoxContainer) -> void:
 	if list.get_child_count() == 0:

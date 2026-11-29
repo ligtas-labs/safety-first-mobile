@@ -88,3 +88,7 @@ The Android package is dev.ligtas.safetyfirst.authdebug. Serve the corresponding
 Run the handoff state test with godot --headless --path . --script tests/browser_handoff_test.gd. On device, test browser cancellation, sign-in, return to the app, restart, and sign-out. A fresh offline install stays at sign-in. Previously verified students see their offline account state when the network is unavailable. Playable downloaded cases and attempt sync require the gameplay and sync features.
 
 Run `godot --headless --path . --script tests/student_account_test.gd` for the fresh launch, onboarding, rejected profile, offline and expired session, eligible student, and sign-out gates. It uses synthetic API responses. Verify the browser handoff and provider email separately with an exported build and a synthetic mailbox.
+
+## Android orientation
+
+Auth, onboarding, Classes, and Account use portrait on Android. When an assessment scene is added, call `DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)` on Android when entering that scene. Restore `DisplayServer.SCREEN_PORTRAIT` when returning to navigation, including cancellation and error exits. Re-entering the student account scene also restores portrait.
