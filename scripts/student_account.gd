@@ -4,29 +4,36 @@ const AUTH = "https://ep-small-glitter-aznvrcpt.neonauth.c-3.ap-southeast-1.aws.
 const CLIENT = "nWGkoMAYBcsoeQeZXrJhpJjfggxyErrl"
 const API = "https://safety-first-api.michaelconstantino.dev"
 const REDIRECT = "https://safety-first.michaelconstantino.dev/mobile/callback"
+const AccountTheme = preload("res://scripts/student_account_theme.gd")
 const Handoff = preload("res://scripts/browser_handoff.gd")
+const SPLIT_WIDTH := 680.0
 var flow := Handoff.new()
-var panel := VBoxContainer.new()
-var info: Label
+var feedback: PanelContainer
+var feedback_text: Label
+var keyboard_height := -1
+var show_launch_art := false
 var session: Dictionary = {}
 var native_store
 var callback_class
 var activity
 var busy := false
 var next_check := 0
+@onready var panel: VBoxContainer = %Form
+@onready var scroll: ScrollContainer = %Scroll
+@onready var workspace: PanelContainer = %Workspace
+@onready var center: CenterContainer = %Center
+@onready var brand_pane: PanelContainer = %BrandPane
+@onready var compact_brand: PanelContainer = %CompactBrand
+@onready var compact_artwork: TextureRect = %CompactArtwork
 
 func _ready() -> void:
-	var scroll := ScrollContainer.new()
-	add_child(scroll)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
-	center.add_child(panel)
-	scroll.resized.connect(func(): panel.custom_minimum_size.x = minf(scroll.size.x - 20.0, 480.0))
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_constant_override("separation", 16)
-	RenderingServer.set_default_clear_color(Color("#171d27"))
+	configure_scale()
+	get_window().size_changed.connect(configure_scale)
+	theme = AccountTheme.make()
+	RenderingServer.set_default_clear_color(AccountTheme.PAPER)
+	scroll.resized.connect(resize_column, Object.CONNECT_DEFERRED)
+	get_viewport().size_changed.connect(resize_account, Object.CONNECT_DEFERRED)
+	resize_account.call_deferred()
 	if Engine.has_singleton("AndroidRuntime"):
 		activity = Engine.get_singleton("AndroidRuntime").getActivity()
 		var java = Engine.get_singleton("JavaClassWrapper")
@@ -41,66 +48,168 @@ func _ready() -> void:
 	if not session.get("refresh_token", "").is_empty():
 		await resume_session()
 
-func page(title: String, message: String) -> void:
+func configure_scale() -> void:
+	var window := get_window()
+	var display := DisplayServer.screen_get_size() if OS.has_feature("android") else window.size
+	var base := Vector2i(640, 360) if display.x > display.y else Vector2i(360, 640)
+	if window.content_scale_size != base:
+		window.content_scale_size = base
+
+func resize_account() -> void:
+	var side := 0
+	var top := 0
+	var bottom := 0
+	if OS.has_feature("android"):
+		var display_size := DisplayServer.screen_get_size()
+		var safe := DisplayServer.get_display_safe_area()
+		var window_size := get_window().size
+		var ratio := size.y / float(maxi(window_size.y, 1))
+		side += roundi(maxi(safe.position.x, display_size.x - safe.end.x) * ratio)
+		top += roundi(maxi(safe.position.y, 0) * ratio)
+		var covered := maxi(keyboard_height - maxi(display_size.y - window_size.y, 0), 0)
+		bottom += roundi(maxi(covered, display_size.y - safe.end.y) * ratio)
+	set_inset("margin_left", side)
+	set_inset("margin_right", side)
+	set_inset("margin_top", top)
+	set_inset("margin_bottom", bottom)
+	var editing := keyboard_height > 0
+	var split := size.x - side * 2 >= SPLIT_WIDTH and not editing
+	brand_pane.visible = split
+	compact_brand.visible = not split and not editing
+	compact_artwork.visible = show_launch_art
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if split else Control.SIZE_FILL
+	workspace.theme_type_variation = "AccountWorkspace" if split or editing else "AccountWorkspaceCompact"
+	resize_column()
+
+func set_inset(margin: StringName, pixels: int) -> void:
+	if not has_theme_constant_override(margin) or get_theme_constant(margin) != pixels:
+		add_theme_constant_override(margin, pixels)
+
+func resize_column() -> void:
+	# Leave room for the scrollbar when a focused field or long page needs it.
+	panel.custom_minimum_size.x = clampf(scroll.size.x - 12.0, 0.0, 420.0)
+
+func label(text: String, variation := "", parent: Control = null) -> Label:
+	var result := Label.new()
+	result.text = text
+	result.theme_type_variation = variation
+	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	(parent if parent else panel).add_child(result)
+	return result
+
+func page(title: String, message: String, with_art := false) -> void:
 	for child in panel.get_children():
 		panel.remove_child(child)
 		child.queue_free()
-	var brand := TextureRect.new()
-	brand.texture = preload("res://assets/branding/safety-first-logo.png")
-	brand.custom_minimum_size.y = 112
-	brand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	panel.add_child(brand)
-	var heading := Label.new()
-	heading.text = title
-	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.add_theme_font_size_override("font_size", 34)
-	panel.add_child(heading)
-	info = Label.new()
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.text = message
-	info.add_theme_color_override("font_color", Color("#d9e0ec"))
-	panel.add_child(info)
+	scroll.scroll_vertical = 0
+	show_launch_art = with_art
+	resize_account()
+	label(title, "AccountHeading")
+	label(message, "AccountDescription")
+	feedback = PanelContainer.new()
+	feedback.hide()
+	feedback_text = Label.new()
+	feedback_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback.add_child(feedback_text)
+	panel.add_child(feedback)
 
-func button(title: String, action: Callable) -> void:
+func notice(message: String, error := false) -> void:
+	feedback.theme_type_variation = "AccountError" if error else "AccountNotice"
+	feedback_text.theme_type_variation = "AccountErrorText" if error else ""
+	feedback_text.text = message
+	feedback.show()
+
+func button(title: String, action: Callable, variant := "") -> Button:
 	var item := Button.new()
 	item.text = title
-	item.custom_minimum_size.y = 56
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#f6c43d") if panel.get_child_count() == 3 else Color("#2a3444")
-	normal.set_corner_radius_all(8)
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = normal.bg_color.darkened(0.16)
-	var foreground := Color("#171d27") if panel.get_child_count() == 3 else Color.WHITE
-	item.add_theme_stylebox_override("normal", normal)
-	item.add_theme_stylebox_override("hover", normal)
-	item.add_theme_stylebox_override("pressed", pressed)
-	item.add_theme_color_override("font_color", foreground)
-	item.add_theme_color_override("font_hover_color", foreground)
-	item.add_theme_color_override("font_pressed_color", foreground)
+	item.custom_minimum_size.y = 48 if variant == "AccountLink" else 54
+	item.theme_type_variation = variant
+	item.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	item.pressed.connect(action)
 	panel.add_child(item)
+	return item
 
-func show_login(message := "Create an account or sign in to continue.") -> void:
-	page("Your account", message)
+func field_group(title: String) -> VBoxContainer:
+	var group := VBoxContainer.new()
+	group.add_theme_constant_override("separation", 6)
+	panel.add_child(group)
+	label(title, "AccountFieldLabel", group)
+	return group
+
+func input_field(title: String, placeholder: String, limit: int) -> LineEdit:
+	var field := LineEdit.new()
+	field.placeholder_text = placeholder
+	field.accessibility_name = title
+	field.max_length = limit
+	field.custom_minimum_size.y = 52
+	var group := field_group(title)
+	group.add_child(field)
+	add_field_error(field)
+	field.text_changed.connect(func(_value): set_field_error(field, ""))
+	return field
+
+func add_field_error(field: Control) -> void:
+	var error := label("", "AccountErrorText", field.get_parent())
+	error.name = "FieldError"
+	error.hide()
+
+func set_field_error(field: Control, message: String) -> void:
+	var error := field.get_parent().get_node("FieldError") as Label
+	error.text = message
+	error.visible = not message.is_empty()
+	if message.is_empty():
+		field.remove_theme_stylebox_override("normal")
+		field.remove_theme_stylebox_override("focus")
+	else:
+		var border := Color("#BC3434")
+		field.add_theme_stylebox_override("normal", AccountTheme.surface(AccountTheme.WHITE, border, 2))
+		field.add_theme_stylebox_override("focus", AccountTheme.surface(Color.TRANSPARENT, border, 2))
+
+func show_login(message := "") -> void:
+	page("Sign in to Safety First", "Connect your student account to join classes and practice construction safety.", message.is_empty())
+	if not message.is_empty():
+		notice(message, true)
 	button("Create account or sign in", launch_browser)
-	button("Recover account", func(): OS.shell_open("https://safety-first.michaelconstantino.dev/recover"))
+	button("Forgot password?", func(): OS.shell_open("https://safety-first.michaelconstantino.dev/recover"), "AccountLink")
+
+func show_browser_handoff() -> void:
+	page("Finish in your browser", "Complete sign-in in your browser. Safety First will open again when you allow it to return.")
+	button("Open sign-in again", launch_browser)
+	button("Back", func():
+		flow.cancel()
+		show_login(), "AccountLink")
+
+func show_session_check(title: String, message: String) -> void:
+	page(title, message)
+	var progress := ProgressBar.new()
+	progress.indeterminate = true
+	progress.show_percentage = false
+	progress.custom_minimum_size.y = 4
+	panel.add_child(progress)
 
 func launch_browser() -> void:
 	if busy: return
 	if not native_store or not callback_class:
-		info.text = "This build needs Android secure storage and App Link support."
+		notice("This build needs Android secure storage and App Link support.", true)
 		return
 	var params := flow.begin()
 	params.merge({"client_id": CLIENT, "redirect_uri": REDIRECT, "response_type": "code",
 		"scope": "openid profile email offline_access", "resource": API})
 	if OS.shell_open(AUTH + "/oauth2/authorize?" + HTTPClient.new().query_string_from_dict(params)) != OK:
 		flow.cancel()
-		info.text = "Unable to open the browser."
+		notice("Unable to open the browser. Try again.", true)
 	else:
-		info.text = "Complete sign-in in your browser, then return to Safety First."
+		show_browser_handoff()
 
 func _process(_delta: float) -> void:
+	if OS.has_feature("android"):
+		var next_height := DisplayServer.virtual_keyboard_get_height()
+		if next_height != keyboard_height:
+			keyboard_height = next_height
+			resize_account()
+			var focused := get_viewport().gui_get_focus_owner()
+			if focused and scroll.is_ancestor_of(focused):
+				scroll.ensure_control_visible.call_deferred(focused)
 	if busy or not callback_class or Time.get_ticks_msec() < next_check: return
 	next_check = Time.get_ticks_msec() + 400
 	var link: String = callback_class.takeCallback()
@@ -112,10 +221,11 @@ func _process(_delta: float) -> void:
 		if pair.size() == 2: query[pair[0]] = pair[1].uri_decode()
 	var request := flow.exchange(query.get("state",""), query.get("code",""))
 	if request.is_empty():
-		info.text = "Sign-in was canceled or expired. Start again."
+		show_login("Sign-in was canceled or expired. Start again.")
 		return
 	request.merge({"grant_type":"authorization_code", "redirect_uri":REDIRECT})
 	busy = true
+	show_session_check("Confirming your sign-in", "We are securely connecting your student account.")
 	if await tokens(request, true): await profile()
 	busy = false
 
@@ -160,6 +270,7 @@ func tokens(params: Dictionary, new_login: bool) -> bool:
 func resume_session() -> void:
 	if busy: return
 	busy = true
+	show_session_check("Connecting your account", "Checking your saved sign-in.")
 	if await tokens({"grant_type":"refresh_token", "refresh_token":session.refresh_token}, false):
 		await profile()
 	busy = false
@@ -170,6 +281,9 @@ func api(path: String, method := HTTPClient.METHOD_GET, data := {}) -> Dictionar
 
 func profile() -> void:
 	var result := await api("account")
+	if result.status in [0, 502, 503, 504]:
+		await get_tree().create_timer(0.6).timeout
+		result = await api("account")
 	if result.status == 0 and session.has("student_id"):
 		offline()
 		return
@@ -179,7 +293,7 @@ func profile() -> void:
 	var user: Dictionary = result.data
 	if user.get("role", "") == "teacher":
 		sign_out()
-		info.text = "Teacher accounts use the web dashboard."
+		notice("Teacher accounts use the web dashboard.", true)
 	elif user.get("status","") != "active":
 		await choose_org()
 	elif user.get("role","") == "student":
@@ -187,51 +301,147 @@ func profile() -> void:
 		if not persist():
 			sign_out()
 			return
-		page("Student account", str(user.displayName) + " · " + str(user.organization.name))
-		var code := LineEdit.new()
-		code.placeholder_text = "Class code"
-		panel.add_child(code)
-		button("Request class access", func():
+		page("Student account", str(user.displayName) + "\n" + str(user.organization.name))
+		var code := input_field("Class code", "Enter your class code", 64)
+		panel.move_child(feedback, -1)
+		var enrollments := VBoxContainer.new()
+		var request_button := button("Request class access", func(): request_enrollment(code, enrollments))
+		code.text_submitted.connect(func(_text): request_button.pressed.emit())
+		label("My classes", "AccountSectionHeading")
+		panel.add_child(enrollments)
+		button("Refresh enrollments", func():
 			if busy: return
 			busy = true
-			var reply := await api("classes/join", HTTPClient.METHOD_POST, {"code":code.text})
-			info.text = "Enrollment: " + str(reply.data.status) if reply.status == 200 else "Could not join. Check your code and connection."
-			busy = false)
-		button("Sign out", sign_out)
+			await load_enrollments(enrollments)
+			busy = false, "AccountLink")
+		button("Sign out", sign_out, "AccountLink")
+		await load_enrollments(enrollments)
+
+func load_enrollments(list: VBoxContainer) -> void:
+	if list.get_child_count() == 0:
+		label("Loading your classes…", "AccountDescription", list)
+	var result := await api("classes")
+	if not is_instance_valid(list) or not list.is_inside_tree():
+		return
+	for child in list.get_children():
+		list.remove_child(child)
+		child.queue_free()
+	if result.status != 200 or not result.data is Array:
+		label("Could not load classes. Try refreshing.", "AccountErrorText", list)
+		return
+	if result.data.is_empty():
+		label("Your enrollment requests will appear here.", "AccountDescription", list)
+		return
+	for classroom in result.data:
+		var card := PanelContainer.new()
+		card.theme_type_variation = "AccountNotice"
+		list.add_child(card)
+		var details := VBoxContainer.new()
+		card.add_child(details)
+		label(str(classroom.name), "AccountFieldLabel", details)
+		label(str(classroom.term) + " · " + str(classroom.status).capitalize(), "AccountDescription", details)
+
+func request_enrollment(code: LineEdit, list: VBoxContainer) -> void:
+	if busy: return
+	var value := code.text.strip_edges()
+	if value.is_empty():
+		set_field_error(code, "Enter the class code from your teacher.")
+		code.grab_focus()
+		return
+	busy = true
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
+	notice("Sending your request…")
+	var reply := await api("classes/join", HTTPClient.METHOD_POST, {"code": value})
+	if not is_instance_valid(code) or not code.is_inside_tree():
+		busy = false
+		return
+	if reply.status == 200 and reply.data is Dictionary:
+		var status := str(reply.data.get("status", ""))
+		match status:
+			"pending": notice("Request sent. Your teacher will review it.")
+			"approved": notice("Approved. You have access to this class.")
+			_: notice("Enrollment status: " + status.capitalize())
+		code.clear()
+		await load_enrollments(list)
+	elif reply.status == 400:
+		feedback.hide()
+		set_field_error(code, "This class code is invalid or expired.")
+	else:
+		notice("Could not join. Check your connection and try again.", true)
+	busy = false
 
 func choose_org() -> void:
+	show_session_check("Loading organizations", "Getting the organizations you can join.")
 	var result := await api("account/organizations")
 	if result.status != 200 or not result.data is Array:
 		show_login("Unable to load organizations. Reconnect and sign in again.")
 		return
-	page("Choose your organization", "Select the organization you belong to.")
-	var name_input := LineEdit.new()
-	name_input.placeholder_text = "Display name"
-	panel.add_child(name_input)
+	page("Choose your organization", "Select your school or training organization.")
+	var name_input := input_field("Display name", "Enter your display name", 120)
 	var picker := OptionButton.new()
-	panel.add_child(picker)
-	for org in result.data:
-		picker.add_item(str(org.name) + " - " + str(org.description))
-		picker.set_item_metadata(picker.item_count-1, org.id)
-	button("Join organization", func():
-		if busy or picker.selected < 0 or name_input.text.strip_edges().is_empty(): return
+	picker.accessibility_name = "Organization"
+	picker.fit_to_longest_item = false
+	picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	picker.custom_minimum_size.y = 52
+	field_group("Organization").add_child(picker)
+	add_field_error(picker)
+	picker.add_item("Select organization")
+	picker.set_item_disabled(0, true)
+	var organizations: Array = result.data
+	for org in organizations:
+		var org_name := str(org.name)
+		picker.add_item(org_name if org_name.length() <= 36 else org_name.left(35) + "…")
+	var selected_org := label("", "AccountDescription")
+	selected_org.hide()
+	picker.item_selected.connect(func(index: int):
+		set_field_error(picker, "")
+		var selected: Dictionary = organizations[index - 1]
+		selected_org.text = str(selected.name) + "\n" + str(selected.description)
+		selected_org.show())
+	panel.move_child(feedback, -1)
+	if organizations.is_empty():
+		notice("No organizations are available. Ask your teacher for help.")
+	var join := button("Join organization", func():
+		if busy: return
+		var display_name := name_input.text.strip_edges()
+		var name_missing := display_name.is_empty()
+		var organization_missing := picker.selected < 1
+		if name_missing or organization_missing:
+			set_field_error(name_input, "Enter your display name." if name_missing else "")
+			set_field_error(picker, "Select your organization." if organization_missing else "")
+			if name_missing:
+				name_input.grab_focus()
+			else:
+				picker.grab_focus()
+			return
 		busy = true
-		var reply := await api("account/student", HTTPClient.METHOD_POST, {"organizationId":picker.get_item_metadata(picker.selected),"displayName":name_input.text})
+		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+			DisplayServer.virtual_keyboard_hide()
+		notice("Joining your organization…")
+		var org: Dictionary = organizations[picker.selected - 1]
+		var reply := await api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
 		if reply.status == 200: await profile()
-		else: info.text = "Unable to complete onboarding. Check your connection and retry."
+		else: notice("Unable to complete onboarding. Check your connection and retry.", true)
 		busy = false)
-	button("Sign out", sign_out)
+	join.disabled = organizations.is_empty()
+	button("Sign out", sign_out, "AccountLink")
 
 func offline() -> void:
-	page("Offline practice", "Your account was confirmed on this device. Uploads are paused. No downloaded cases are available.")
+	page("You’re offline", "Your account is available on this device. Uploads are paused until you reconnect.")
+	notice("No downloaded cases are available.")
 	button("Reconnect", resume_session)
-	button("Sign out", sign_out)
+	button("Sign out", sign_out, "AccountLink")
+
+func show_sign_out_retry() -> void:
+	page("Sign-out incomplete", "Your session is still on this device.")
+	notice("Secure storage could not be cleared. Try signing out again.", true)
+	button("Retry sign-out", sign_out)
 
 func sign_out() -> void:
 	flow.cancel()
 	if native_store and not native_store.clear(activity):
-		page("Sign-out incomplete", "Secure storage could not be cleared.")
-		button("Retry sign-out", sign_out)
+		show_sign_out_retry()
 		return
 	var refresh: String = session.get("refresh_token","")
 	session.clear()
