@@ -13,6 +13,8 @@ var feedback: PanelContainer
 var feedback_text: Label
 var keyboard_height := -1
 var show_launch_art := false
+var student_view := false
+var student_profile: Dictionary = {}
 var session: Dictionary = {}
 var native_store
 var callback_class
@@ -26,11 +28,21 @@ var next_check := 0
 @onready var brand_pane: PanelContainer = %BrandPane
 @onready var compact_brand: PanelContainer = %CompactBrand
 @onready var compact_artwork: TextureRect = %CompactArtwork
+@onready var student_app_bar: PanelContainer = %StudentAppBar
+@onready var student_avatar: MenuButton = %StudentAvatar
 
 func _ready() -> void:
 	configure_scale()
 	get_window().size_changed.connect(configure_scale)
 	theme = AccountTheme.make()
+	var account_menu := student_avatar.get_popup()
+	account_menu.add_item("Account settings", 0)
+	account_menu.add_item("Sign out", 1)
+	account_menu.id_pressed.connect(func(id: int):
+		if id == 0 and not student_profile.is_empty() and not busy:
+			show_account_settings()
+		elif id == 1:
+			sign_out())
 	RenderingServer.set_default_clear_color(AccountTheme.PAPER)
 	scroll.resized.connect(resize_column, Object.CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(resize_account, Object.CONNECT_DEFERRED)
@@ -74,12 +86,13 @@ func resize_account() -> void:
 	set_inset("margin_top", top)
 	set_inset("margin_bottom", bottom)
 	var editing := keyboard_height > 0
-	var split := size.x - side * 2 >= SPLIT_WIDTH and not editing
+	var split := not student_view and size.x - side * 2 >= SPLIT_WIDTH and not editing
 	brand_pane.visible = split
-	compact_brand.visible = not split and not editing
+	compact_brand.visible = not student_view and not split and not editing
 	compact_artwork.visible = show_launch_art
+	student_app_bar.visible = student_view and not editing
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if split else Control.SIZE_FILL
-	workspace.theme_type_variation = "AccountWorkspace" if split or editing else "AccountWorkspaceCompact"
+	workspace.theme_type_variation = "AccountWorkspace" if student_view or split or editing else "AccountWorkspaceCompact"
 	resize_column()
 
 func set_inset(margin: StringName, pixels: int) -> void:
@@ -88,7 +101,8 @@ func set_inset(margin: StringName, pixels: int) -> void:
 
 func resize_column() -> void:
 	# Leave room for the scrollbar when a focused field or long page needs it.
-	panel.custom_minimum_size.x = clampf(scroll.size.x - 12.0, 0.0, 420.0)
+	var column_limit := 760.0 if student_view else 420.0
+	panel.custom_minimum_size.x = clampf(scroll.size.x - 12.0, 0.0, column_limit)
 
 func label(text: String, variation := "", parent: Control = null) -> Label:
 	var result := Label.new()
@@ -98,15 +112,17 @@ func label(text: String, variation := "", parent: Control = null) -> Label:
 	(parent if parent else panel).add_child(result)
 	return result
 
-func page(title: String, message: String, with_art := false) -> void:
+func page(title: String, message: String, with_art := false, signed_in := false) -> void:
 	for child in panel.get_children():
 		panel.remove_child(child)
 		child.queue_free()
 	scroll.scroll_vertical = 0
+	student_view = signed_in
 	show_launch_art = with_art
 	resize_account()
 	label(title, "AccountHeading")
-	label(message, "AccountDescription")
+	if not message.is_empty():
+		label(message, "AccountDescription")
 	feedback = PanelContainer.new()
 	feedback.hide()
 	feedback_text = Label.new()
@@ -314,21 +330,61 @@ func profile() -> void:
 		if not persist():
 			sign_out()
 			return
-		page("Student account", str(user.displayName) + "\n" + str(user.organization.name))
-		var code := input_field("Class code", "Enter your class code", 64)
-		panel.move_child(feedback, -1)
-		var enrollments := VBoxContainer.new()
-		var request_button := button("Request class access", func(): request_enrollment(code, enrollments))
-		code.text_submitted.connect(func(_text): request_button.pressed.emit())
-		label("My classes", "AccountSectionHeading")
-		panel.add_child(enrollments)
-		button("Refresh enrollments", func():
-			if busy: return
-			busy = true
-			await load_enrollments(enrollments)
-			busy = false, "AccountLink")
-		button("Sign out", sign_out, "AccountLink")
+		set_student_profile(user)
+		await show_classes()
+
+func set_student_profile(user: Dictionary) -> void:
+	student_profile = user
+	var initials := ""
+	for word in str(user.displayName).split(" ", false):
+		initials += word.left(1)
+		if initials.length() >= 2: break
+	student_avatar.text = initials.to_upper() if not initials.is_empty() else "SF"
+	student_avatar.get_popup().set_item_disabled(0, false)
+
+func show_classes() -> void:
+	page("My classes", "", false, true)
+	var enrollments := VBoxContainer.new()
+	panel.add_child(enrollments)
+	var refresh := button("Refresh classes", func():
+		if busy: return
+		busy = true
 		await load_enrollments(enrollments)
+		busy = false, "AccountLink")
+	refresh.size_flags_horizontal = Control.SIZE_SHRINK_END
+	refresh.custom_minimum_size.x = 148
+	panel.add_child(HSeparator.new())
+	label("Join a class", "AccountSectionHeading")
+	var code := input_field("Class code", "Enter your class code", 64)
+	panel.move_child(feedback, -1)
+	var request_button := button("Request class access", func(): request_enrollment(code, enrollments))
+	code.text_submitted.connect(func(_text): request_button.pressed.emit())
+	await load_enrollments(enrollments)
+
+func show_account_settings() -> void:
+	page("Account settings", str(student_profile.get("email", "")), false, true)
+	label(str(student_profile.organization.name), "AccountDescription")
+	var name_input := input_field("Display name", "Enter your display name", 120)
+	name_input.text = str(student_profile.displayName)
+	panel.move_child(feedback, -1)
+	button("Save profile", func():
+		if busy: return
+		var display_name := name_input.text.strip_edges()
+		if display_name.is_empty():
+			set_field_error(name_input, "Enter your display name.")
+			name_input.grab_focus()
+			return
+		busy = true
+		var result := await api("account", HTTPClient.METHOD_PATCH, {"displayName": display_name})
+		busy = false
+		if not is_instance_valid(name_input) or not name_input.is_inside_tree(): return
+		if result.status == 200 and result.data is Dictionary:
+			set_student_profile(result.data)
+			notice("Profile saved.")
+		else:
+			notice("Could not save your profile. Try again.", true))
+	button("Back to classes", func():
+		if not busy: await show_classes(), "AccountLink")
 
 func load_enrollments(list: VBoxContainer) -> void:
 	if list.get_child_count() == 0:
@@ -347,7 +403,7 @@ func load_enrollments(list: VBoxContainer) -> void:
 		return
 	for classroom in result.data:
 		var card := PanelContainer.new()
-		card.theme_type_variation = "AccountNotice"
+		card.theme_type_variation = "StudentClassCard"
 		list.add_child(card)
 		var details := VBoxContainer.new()
 		card.add_child(details)
@@ -441,10 +497,10 @@ func choose_org() -> void:
 	button("Sign out", sign_out, "AccountLink")
 
 func offline() -> void:
-	page("You’re offline", "Your account is available on this device. Uploads are paused until you reconnect.")
+	student_avatar.get_popup().set_item_disabled(0, true)
+	page("You’re offline", "Your account is available on this device. Uploads are paused until you reconnect.", false, true)
 	notice("No downloaded cases are available.")
 	button("Reconnect", resume_session)
-	button("Sign out", sign_out, "AccountLink")
 
 func show_sign_out_retry() -> void:
 	page("Sign-out incomplete", "Your session is still on this device.")
@@ -458,6 +514,8 @@ func sign_out() -> void:
 		return
 	var refresh: String = session.get("refresh_token","")
 	session.clear()
+	student_profile = {}
+	student_avatar.text = "SF"
 	show_login()
 	if not refresh.is_empty():
 		await send(AUTH + "/oauth2/revoke", ["Content-Type: application/x-www-form-urlencoded"], HTTPClient.METHOD_POST, HTTPClient.new().query_string_from_dict({"token":refresh,"client_id":CLIENT,"token_type_hint":"refresh_token"}))

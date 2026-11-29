@@ -28,6 +28,7 @@ func verify_account_gate() -> void:
 	root.add_child(screen)
 	var success := shows(screen.panel, "Connect to the internet and sign in to join your classes.")
 	success = success and not shows(screen.panel, "Class code")
+	success = success and not screen.student_app_bar.visible
 
 	await screen.profile()
 	success = success and shows(screen.panel, "Choose your organization") and not shows(screen.panel, "Class code")
@@ -56,8 +57,15 @@ func verify_account_gate() -> void:
 		"displayName": "Synthetic Student", "organization": {"name": "Synthetic School"}}
 	await screen.profile()
 	success = success and shows(screen.panel, "Class code")
+	success = success and shows(screen.panel, "My classes")
+	success = success and screen.student_app_bar.visible
+	success = success and not screen.brand_pane.visible and not screen.compact_brand.visible
+	screen.student_avatar.get_popup().id_pressed.emit(0)
+	success = success and shows(screen.panel, "Account settings") and not shows(screen.panel, "Class code")
+	success = success and shows(screen.panel, "Display name")
 	await screen.sign_out()
 	success = success and screen.session.is_empty() and not shows(screen.panel, "Class code")
+	success = success and not screen.student_app_bar.visible
 	if not success:
 		push_error("Student account gate regression")
 	quit(0 if success else 1)

@@ -45,6 +45,13 @@ static func make() -> Theme:
 	theme.set_stylebox("panel", "AccountWorkspace", workspace)
 	theme.set_stylebox("panel", "AccountWorkspaceCompact", compact_workspace)
 	theme.set_stylebox("panel", "AccountMasthead", masthead)
+	var app_bar := surface(NAVY)
+	app_bar.content_margin_top = 3
+	app_bar.content_margin_bottom = 3
+	theme.set_type_variation("StudentAppBar", "PanelContainer")
+	theme.set_stylebox("panel", "StudentAppBar", app_bar)
+	theme.set_type_variation("StudentClassCard", "PanelContainer")
+	theme.set_stylebox("panel", "StudentClassCard", surface(WHITE, Color("#D5DEE9"), 1))
 
 	theme.set_color("font_color", "Label", INK)
 	theme.set_type_variation("AccountHeading", "Label")
@@ -80,6 +87,13 @@ static func make() -> Theme:
 	theme.set_stylebox("normal", "AccountLink", surface(Color.TRANSPARENT))
 	theme.set_stylebox("hover", "AccountLink", surface(Color("#EAF2FC")))
 	theme.set_stylebox("pressed", "AccountLink", surface(Color("#DDEAF8")))
+	theme.set_type_variation("StudentAppBarAction", "Button")
+	theme.set_stylebox("normal", "StudentAppBarAction", surface(Color("#E8EFFB"), Color.TRANSPARENT, 0, 24))
+	theme.set_stylebox("hover", "StudentAppBarAction", surface(Color("#D4E2F8"), Color.TRANSPARENT, 0, 24))
+	theme.set_stylebox("pressed", "StudentAppBarAction", surface(Color("#C0D3EF"), Color.TRANSPARENT, 0, 24))
+	theme.set_stylebox("focus", "StudentAppBarAction", surface(Color.TRANSPARENT, AMBER, 2, 24))
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		theme.set_color(state, "StudentAppBarAction", NAVY)
 
 	theme.set_type_variation("AccountFieldLabel", "Label")
 	theme.set_font("font", "AccountFieldLabel", bold)
@@ -95,6 +109,7 @@ static func make() -> Theme:
 	theme.set_stylebox("hover", "OptionButton", surface(WHITE, Color("#17599A"), 1))
 	theme.set_stylebox("pressed", "OptionButton", surface(Color("#EAF2FC"), Color("#17599A"), 1))
 	theme.set_stylebox("panel", "PopupMenu", surface(WHITE, BORDER, 1))
+	theme.set_constant("v_separation", "PopupMenu", 18)
 	theme.set_stylebox("hover", "PopupMenu", surface(Color("#EAF2FC")))
 	theme.set_color("font_color", "PopupMenu", INK)
 	theme.set_color("font_hover_color", "PopupMenu", INK)
