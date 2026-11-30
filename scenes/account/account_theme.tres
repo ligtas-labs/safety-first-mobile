@@ -1,6 +1,6 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://cum6kfnjqngcw"]
 
-[ext_resource type="FontFile" path="res://assets/branding/inter-variable.woff2" id="1_2es0n"]
+[ext_resource type="FontFile" uid="uid://0b3fsb8eplrg" path="res://assets/branding/inter-variable.woff2" id="1_2es0n"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lja7t"]
 content_margin_left = 20.0
@@ -583,6 +583,7 @@ PopupMenu/styles/hover = SubResource("StyleBoxFlat_ohwi1")
 PopupMenu/styles/panel = SubResource("StyleBoxFlat_lhfo8")
 ProgressBar/styles/background = SubResource("StyleBoxFlat_5tyjy")
 ProgressBar/styles/fill = SubResource("StyleBoxFlat_j6lfv")
+RichTextLabel/colors/default_color = Color(0.07058824, 0.16470589, 0.2784314, 1)
 StudentAppBar/base_type = &"PanelContainer"
 StudentAppBar/styles/panel = SubResource("StyleBoxFlat_vu0t3")
 StudentAppBarAction/base_type = &"Button"
@@ -607,4 +608,3 @@ VScrollBar/styles/grabber = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/scroll = SubResource("StyleBoxFlat_08p77")
-RichTextLabel/colors/default_color = Color(0.07058824, 0.16470589, 0.2784314, 1)
