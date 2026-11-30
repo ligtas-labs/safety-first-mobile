@@ -92,3 +92,13 @@ Run `godot --headless --path . --script tests/student_account_test.gd` for the f
 ## Android orientation
 
 Auth, onboarding, Classes, and Account follow device rotation on Android. When an assessment scene is added, call `DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)` on Android when entering that scene. Restore `DisplayServer.SCREEN_SENSOR` when returning to navigation, including cancellation and error exits. Re-entering the student account scene also restores sensor rotation.
+
+## Publish Android artifacts to Drive
+
+The **Publish Android build to Drive** workflow copies a completed APK artifact to the Safety First Mobile Builds folder. It writes `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` and `CHANGES.md`. The date comes from the source run in UTC. The notes include the source branch and commit and either the supplied tester summary or the commit message.
+
+1. In GitHub, configure the `mobile-builds` environment. Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9`. Add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`, authorized by an account that can add files to the folder. Keep the config out of Git and CI logs.
+2. From a trusted build workflow in this repository, upload exactly one APK using `actions/upload-artifact`. The current Godot import workflow only checks project import. It does not produce an APK.
+3. Once the publish workflow is on the default branch, dispatch it with the completed build run ID and artifact name. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
+
+The publisher copies the build artifact. Configure an appropriate signing key in the build workflow if testers need to install over an existing APK or use verified Android App Links.
