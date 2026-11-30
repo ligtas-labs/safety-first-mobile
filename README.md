@@ -12,7 +12,7 @@
 
 ## About
 
-Safety First Mobile is the Android app for scenario-based construction safety learning. The Godot foundation contains project settings, an icon and placeholder folders. A playable case, Android export preset, local saves and API sync are planned.
+Safety First Mobile is the Android app for scenario-based construction safety learning. The student account feature branch includes account scenes, GDScript and branding. A playable case, Android export preset, local saves and API sync are planned.
 
 | Area | Stack |
 | --- | --- |
@@ -44,18 +44,22 @@ The foundation needs no environment file or API URL. For Android export, install
 godot --headless --path . --import
 ```
 
-This is the current CI import check. The foundation has no gameplay test runner or playable scene. When a case is available, verify it on the target device and record the engine version, build, device, Android version and applicable observed results. Use synthetic scenarios and follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
+This is the current CI import check. The existing headless tests cover browser handoff and student account behavior. When a case is available, verify it on the target device and record the engine version, build, device, Android version and applicable observed results. Use synthetic scenarios and follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
 | `project.godot`, `icon.svg`, `icon.svg.import` | Engine settings and icon resources |
-| `scenes/`, `scripts/`, `assets/`, `audio/` | Current placeholders |
+| `app/` | Main scene and startup script |
+| `ui/account/`, `ui/shared/` | Student account, auth flow, shared theme and branding |
+| `systems/account/` | Browser handoff state |
+| `addons/android_auth/` | Native Android auth plugin |
+| `tests/` | Headless browser handoff and student account tests |
 | `.github/workflows/godot.yml` | Headless import check |
 | `docs/` | Product requirements and technical design |
 
-See the [planned simulation layout](docs/DESIGN.md#planned-simulation-layout) and [Godot file protections](docs/DESIGN.md#files-and-identifiers-to-protect).
+See the [target modular layout](docs/DESIGN.md#target-modular-layout) and [Godot file protections](docs/DESIGN.md#files-and-identifiers-to-protect).
 
 ## Deployment
 

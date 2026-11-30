@@ -1,6 +1,6 @@
 extends SceneTree
 
-class AccountFixture extends "res://scripts/student_account.gd":
+class AccountFixture extends "res://ui/account/student_account.gd":
 	var profile_status := 200
 	var account := {"status": "needsOnboarding"}
 	var token_status := 0
@@ -23,7 +23,7 @@ func _initialize() -> void:
 	call_deferred("verify_account_gate")
 
 func verify_account_gate() -> void:
-	var screen = load("res://scenes/student_account.tscn").instantiate()
+	var screen = load("res://ui/account/student_account.tscn").instantiate()
 	screen.set_script(AccountFixture)
 	root.add_child(screen)
 	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR

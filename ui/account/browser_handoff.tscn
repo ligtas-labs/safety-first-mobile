@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="account_theme"]
+
+[node name="BrowserHandoff" type="VBoxContainer"]
+offset_right = 360.0
+theme = ExtResource("account_theme")
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Finish in your browser"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Complete sign-in in your browser. Safety First will open again when you allow it to return."
+autowrap_mode = 3
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Authenticate" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "Open sign-in again"
+text_overrun_behavior = 3
+
+[node name="Back" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"AccountLink"
+text = "Back"
+text_overrun_behavior = 3

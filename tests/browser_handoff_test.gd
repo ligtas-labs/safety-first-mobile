@@ -1,7 +1,7 @@
-﻿extends SceneTree
+extends SceneTree
 
 func _initialize() -> void:
-	var implementation = load("res://scripts/browser_handoff.gd")
+	var implementation = load("res://systems/account/browser_handoff.gd")
 	if implementation == null:
 		quit(1)
 		return
