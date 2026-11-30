@@ -4,13 +4,14 @@ class AccountFixture extends "res://ui/account/student_account.gd":
 	var profile_status := 200
 	var account := {"status": "needsOnboarding"}
 	var token_status := 0
+	var organization_rows: Array = []
 
 	func api(path: String, _method := HTTPClient.METHOD_GET, _data := {}) -> Dictionary:
 		match path:
 			"account":
 				return {"status": profile_status, "data": account}
 			"account/organizations":
-				return {"status": 200, "data": []}
+				return {"status": 200, "data": organization_rows}
 		return {"status": 200, "data": []}
 
 	func send(_url: String, _headers: PackedStringArray, _method: HTTPClient.Method, _body := "") -> Dictionary:
@@ -27,9 +28,18 @@ func verify_account_gate() -> void:
 	screen.set_script(AccountFixture)
 	root.add_child(screen)
 	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR
+	success = success and screen.welcome.visible and not screen.scroll.visible
+	screen.welcome.get_node("Layout/SignIn").pressed.emit()
+	success = success and not screen.welcome.visible and screen.scroll.visible
 	success = success and shows(screen.panel, "Connect to the internet and sign in to join your classes.")
 	success = success and not shows(screen.panel, "Class code")
 	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
+	screen.show_welcome()
+	screen.show_session_check("Signing in", "Checking your saved session.")
+	success = success and shows(screen.panel, "Signing in")
+	success = success and not screen.auth_flow.get_node("%Login").is_visible_in_tree()
+	screen.show_login()
+	success = success and not shows(screen.panel, "Signing in")
 	var auth_button := screen.auth_flow.get_node("%Login/Authenticate") as Button
 	var normal := auth_button.get_theme_stylebox("normal") as StyleBoxFlat
 	var pressed := auth_button.get_theme_stylebox("pressed") as StyleBoxFlat
@@ -46,6 +56,22 @@ func verify_account_gate() -> void:
 
 	await screen.profile()
 	success = success and shows(screen.panel, "Choose your organization") and not shows(screen.panel, "Class code")
+	screen.organization_rows = [{"id": "school", "name": "Synthetic School", "description": ""}]
+	await screen.profile()
+	success = success and shows(screen.panel, "What should we call you?")
+	var onboarding := screen.workspace.get_node("%Organization") as Control
+	onboarding.get_node("Continue").pressed.emit()
+	success = success and shows(screen.panel, "Enter your display name.")
+	screen.onboarding_name.text = "Synthetic Student"
+	onboarding.get_node("Continue").pressed.emit()
+	success = success and shows(screen.panel, "Choose your organization")
+	screen.org_picker.select(1)
+	screen.org_picker.item_selected.emit(1)
+	onboarding.get_node("Back").pressed.emit()
+	success = success and shows(screen.panel, "What should we call you?")
+	success = success and screen.onboarding_name.text == "Synthetic Student"
+	onboarding.get_node("Continue").pressed.emit()
+	success = success and screen.org_picker.selected == 1
 	screen.profile_status = 500
 	screen.session = {"access_token": "fixture", "refresh_token": "fixture"}
 	await screen.profile()

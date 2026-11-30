@@ -32,6 +32,7 @@ var next_check := 0
 @onready var body_padding: MarginContainer = workspace.get_node("%BodyPadding")
 @onready var auth_flow: VBoxContainer = workspace.get_node("%AuthFlow")
 @onready var panel: VBoxContainer = workspace.get_node("%Form")
+@onready var welcome: Control = workspace.get_node("%Welcome")
 @onready var scroll: ScrollContainer = workspace.get_node("%Scroll")
 @onready var center: CenterContainer = workspace.get_node("%Center")
 @onready var portrait_layout: VBoxContainer = %PortraitLayout
@@ -84,11 +85,14 @@ func _ready() -> void:
 			var saved = null if stored.is_empty() else JSON.parse_string(stored)
 			if saved is Dictionary:
 				session = saved
-	show_login()
-	if not session.get("refresh_token", "").is_empty():
+	if session.get("refresh_token", "").is_empty():
+		show_welcome()
+	else:
 		await resume_session()
 
 func connect_screen_actions() -> void:
+	welcome.get_node("Layout/GetStarted").pressed.connect(launch_browser)
+	welcome.get_node("Layout/SignIn").pressed.connect(show_login.bind(""))
 	auth_flow.get_node("%Login/Authenticate").pressed.connect(launch_browser)
 	auth_flow.get_node("%Login/Recover").pressed.connect(func():
 		OS.shell_open("https://safety-first.michaelconstantino.dev/recover"))
@@ -102,6 +106,11 @@ func connect_screen_actions() -> void:
 	workspace.get_node("%Classes/Join").pressed.connect(request_enrollment)
 	class_code.text_submitted.connect(func(_text): request_enrollment())
 	workspace.get_node("%AccountSettings/Save").pressed.connect(save_profile)
+	var setup := workspace.get_node("%Organization")
+	setup.get_node("Continue").pressed.connect(continue_setup)
+	onboarding_name.text_submitted.connect(func(_text): continue_setup())
+	setup.get_node("Back").pressed.connect(func(): show_setup_step(false))
+	setup.get_node("Reload").pressed.connect(choose_org)
 	workspace.get_node("%Organization/Join").pressed.connect(join_organization)
 	workspace.get_node("%Organization/SignOut").pressed.connect(sign_out)
 	workspace.get_node("%Offline/Reconnect").pressed.connect(resume_session)
@@ -138,7 +147,7 @@ func resize_account() -> void:
 	var editing := keyboard_height > 0
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.x > viewport_size.y
-	var split := landscape and not student_view and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
+	var split := landscape and not welcome.visible and not student_view and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
 	var use_split_layout := split or (landscape and student_view)
 	use_landscape_layout(use_split_layout)
 	var header_inset := OS.has_feature("android") and not landscape and not split and not editing
@@ -146,10 +155,10 @@ func resize_account() -> void:
 	set_header_inset(compact_brand, "AccountMasthead", top if header_inset else 0)
 	set_header_inset(student_app_bar, "StudentAppBar", top if header_inset else 0)
 	brand_pane.visible = split
-	compact_brand.visible = not use_split_layout and not student_view and not editing
+	compact_brand.visible = not welcome.visible and not use_split_layout and not student_view and not editing
 	student_app_bar.visible = student_view and not editing
 	student_nav.visible = student_view and current_screen != workspace.get_node("%Offline") and not editing
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if split else Control.SIZE_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if not student_view and not editing else Control.SIZE_FILL
 	workspace.theme_type_variation = "AccountWorkspaceCompact" if header_inset else "AccountWorkspace"
 	resize_column()
 
@@ -193,6 +202,8 @@ func resize_column() -> void:
 	panel.custom_minimum_size.x = clampf(available_width, 0.0, column_limit)
 
 func page(screen: Control, signed_in := false) -> void:
+	welcome.hide()
+	scroll.show()
 	if current_screen:
 		current_screen.hide()
 	auth_flow.visible = screen.get_parent() == auth_flow
@@ -217,6 +228,15 @@ func set_field_error(field: Control, message: String) -> void:
 	error.visible = not message.is_empty()
 	field.theme_type_variation = "" if message.is_empty() else "AccountInvalid" + field.get_class()
 
+func show_welcome() -> void:
+	if current_screen:
+		current_screen.hide()
+	current_screen = null
+	student_view = false
+	scroll.hide()
+	welcome.show()
+	resize_account()
+
 func show_login(message := "") -> void:
 	page(auth_flow.get_node("%Login"))
 	if not message.is_empty():
@@ -239,13 +259,12 @@ func retry_account_check() -> void:
 
 func launch_browser() -> void:
 	if busy: return
+	if welcome.visible:
+		show_login()
 	if not native_store or not callback_class:
 		notice("This build needs Android secure storage and App Link support.", true)
 		return
 	busy = true
-	var button := current_screen.get_node("Authenticate") as Button
-	var button_text := button.text
-	button.text = "Opening browser?"
 	var params := flow.begin()
 	params.merge({"client_id": CLIENT, "redirect_uri": REDIRECT, "response_type": "code",
 		"scope": "openid profile email offline_access", "resource": API})
@@ -253,9 +272,7 @@ func launch_browser() -> void:
 		flow.cancel()
 		notice("Unable to open the browser. Try again.", true)
 	else:
-		await get_tree().create_timer(0.45).timeout
 		show_browser_handoff()
-	button.text = button_text
 	busy = false
 
 func _process(_delta: float) -> void:
@@ -503,8 +520,34 @@ func choose_org() -> void:
 	workspace.get_node("%Organization/SelectedOrganization").hide()
 	workspace.get_node("%Organization/Join").disabled = organizations.is_empty()
 	page(workspace.get_node("%Organization"))
+	show_setup_step(organizations.is_empty())
 	if organizations.is_empty():
 		notice("No organizations are available. Ask your teacher for help.")
+
+func continue_setup() -> void:
+	if onboarding_name.text.strip_edges().is_empty():
+		set_field_error(onboarding_name, "Enter your display name.")
+		onboarding_name.grab_focus()
+		return
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
+	show_setup_step(true)
+	org_picker.grab_focus()
+
+func show_setup_step(choosing: bool) -> void:
+	var setup := workspace.get_node("%Organization")
+	setup.get_node("Progress").text = "Step 2 of 2" if choosing else "Step 1 of 2"
+	setup.get_node("Title").text = "Choose your organization" if choosing else "What should we call you?"
+	setup.get_node("Description").visible = choosing
+	setup.get_node("DisplayName").visible = not choosing
+	setup.get_node("Continue").visible = not choosing
+	setup.get_node("Picker").visible = choosing and not organizations.is_empty()
+	setup.get_node("SelectedOrganization").visible = choosing and org_picker.selected > 0
+	setup.get_node("Join").visible = choosing and not organizations.is_empty()
+	setup.get_node("Back").visible = choosing and not organizations.is_empty()
+	setup.get_node("Reload").visible = organizations.is_empty()
+	if not choosing:
+		setup.get_node("Continue").grab_focus()
 
 func select_organization(index: int) -> void:
 	set_field_error(org_picker, "")
@@ -528,9 +571,18 @@ func join_organization() -> void:
 	busy = true
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
+	var setup := workspace.get_node("%Organization")
+	setup.get_node("Join").disabled = true
+	setup.get_node("Join").text = "Joining..."
+	setup.get_node("Back").disabled = true
+	org_picker.disabled = true
 	notice("Joining your organization…")
 	var org: Dictionary = organizations[org_picker.selected - 1]
 	var reply := await api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
+	setup.get_node("Join").disabled = false
+	setup.get_node("Join").text = "Join organization"
+	setup.get_node("Back").disabled = false
+	org_picker.disabled = false
 	if reply.status == 200:
 		await profile()
 	elif current_screen == workspace.get_node("%Organization"):

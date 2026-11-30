@@ -12,6 +12,8 @@
 
 [ext_resource type="PackedScene" path="res://ui/account/auth_flow.tscn" id="16"]
 
+[ext_resource type="PackedScene" path="res://ui/account/welcome.tscn" id="welcome"]
+
 [sub_resource type="ButtonGroup" id="ButtonGroup_student_nav"]
 
 [node name="Workspace" type="PanelContainer" unique_id=26314133]
@@ -68,6 +70,11 @@ popup/item_0/id = 0
 popup/item_0/disabled = true
 popup/item_1/text = "Sign out"
 popup/item_1/id = 1
+
+[node name="Welcome" parent="WorkspaceLayout" instance=ExtResource("welcome")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="WorkspaceLayout" unique_id=1696789478]
 unique_name_in_owner = true

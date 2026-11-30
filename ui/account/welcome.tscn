@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://ui/shared/branding/safety-first-symbol-transparent.png" id="1"]
+
+[ext_resource type="Texture2D" path="res://ui/shared/branding/safety-first-name-transparent.png" id="2"]
+
+[node name="Welcome" type="MarginContainer"]
+size_flags_vertical = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 18
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Center" type="CenterContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Intro" type="VBoxContainer" parent="Layout/Center"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Symbol" type="TextureRect" parent="Layout/Center/Intro"]
+custom_minimum_size = Vector2(88, 96)
+layout_mode = 2
+texture = ExtResource("1")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="TextureRect" parent="Layout/Center/Intro"]
+custom_minimum_size = Vector2(176, 35)
+layout_mode = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Description" type="Label" parent="Layout/Center/Intro"]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Practice construction safety."
+horizontal_alignment = 1
+
+[node name="GetStarted" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Get started"
+
+[node name="SignIn" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"AccountSecondaryAction"
+text = "I already have an account"

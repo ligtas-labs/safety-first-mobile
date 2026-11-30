@@ -9,6 +9,9 @@ offset_right = 360.0
 theme = ExtResource("account_theme")
 theme_override_constants/separation = 14
 
+[node name="Progress" type="Label" parent="."]
+text = "Step 1 of 2"
+
 [node name="Title" type="Label" parent="."]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
@@ -91,6 +94,19 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 54)
 text = "Join organization"
 text_overrun_behavior = 3
+
+[node name="Continue" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 50)
+text = "Continue"
+
+[node name="Back" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 50)
+text = "Back"
+theme_type_variation = &"AccountLink"
+
+[node name="Reload" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 50)
+text = "Check again"
 
 [node name="SignOut" type="Button" parent="."]
 layout_mode = 2

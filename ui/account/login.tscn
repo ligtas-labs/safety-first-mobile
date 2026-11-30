@@ -35,6 +35,6 @@ text_overrun_behavior = 3
 [node name="Recover" type="Button" parent="."]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 48)
-theme_type_variation = &"AccountLink"
+theme_type_variation = &"AccountSecondaryAction"
 text = "Forgot password?"
 text_overrun_behavior = 3
