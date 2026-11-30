@@ -13,7 +13,6 @@ var feedback: PanelContainer
 var feedback_text: Label
 var organizations: Array = []
 var keyboard_height := -1
-var show_launch_art := false
 var student_view := false
 var account_tab_active := false
 var student_profile: Dictionary = {}
@@ -21,7 +20,13 @@ var session: Dictionary = {}
 var native_store
 var callback_class
 var activity
-var busy := false
+var busy := false:
+	set(value):
+		busy = value
+		if is_node_ready():
+			for path in ["%Login/Authenticate", "%Login/Recover", "%BrowserHandoff/Authenticate", "%BrowserHandoff/Back"]:
+				var button := auth_flow.get_node(path) as Button
+				button.disabled = value
 var next_check := 0
 @onready var workspace: PanelContainer = %Workspace
 @onready var body_padding: MarginContainer = workspace.get_node("%BodyPadding")
@@ -33,7 +38,6 @@ var next_check := 0
 @onready var landscape_layout: HBoxContainer = %LandscapeLayout
 @onready var brand_pane: PanelContainer = %LandscapeLayout/BrandPane
 @onready var compact_brand: PanelContainer = %PortraitLayout/CompactBrand
-@onready var compact_artwork: TextureRect = %PortraitLayout/CompactBrand/Content/CompactArtwork
 @onready var student_app_bar: PanelContainer = workspace.get_node("%StudentAppBar")
 @onready var student_avatar: MenuButton = workspace.get_node("%StudentAvatar")
 @onready var student_nav: PanelContainer = workspace.get_node("%StudentNav")
@@ -134,15 +138,15 @@ func resize_account() -> void:
 	var editing := keyboard_height > 0
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.x > viewport_size.y
-	use_landscape_layout(landscape)
 	var split := landscape and not student_view and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
+	var use_split_layout := split or (landscape and student_view)
+	use_landscape_layout(use_split_layout)
 	var header_inset := OS.has_feature("android") and not landscape and not split and not editing
 	set_inset("margin_top", 0 if header_inset else top)
 	set_header_inset(compact_brand, "AccountMasthead", top if header_inset else 0)
 	set_header_inset(student_app_bar, "StudentAppBar", top if header_inset else 0)
 	brand_pane.visible = split
-	compact_brand.visible = not landscape and not student_view and not editing
-	compact_artwork.visible = show_launch_art
+	compact_brand.visible = not use_split_layout and not student_view and not editing
 	student_app_bar.visible = student_view and not editing
 	student_nav.visible = student_view and current_screen != workspace.get_node("%Offline") and not editing
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if split else Control.SIZE_FILL
@@ -188,7 +192,7 @@ func resize_column() -> void:
 	var available_width := minf(scroll.size.x, viewport_width) - scrollbar_width - padding
 	panel.custom_minimum_size.x = clampf(available_width, 0.0, column_limit)
 
-func page(screen: Control, with_art := false, signed_in := false) -> void:
+func page(screen: Control, signed_in := false) -> void:
 	if current_screen:
 		current_screen.hide()
 	auth_flow.visible = screen.get_parent() == auth_flow
@@ -196,7 +200,6 @@ func page(screen: Control, with_art := false, signed_in := false) -> void:
 	screen.show()
 	scroll.scroll_vertical = 0
 	student_view = signed_in
-	show_launch_art = with_art
 	feedback = screen.get_node("Feedback")
 	feedback_text = feedback.get_node("Message")
 	feedback.hide()
@@ -215,7 +218,7 @@ func set_field_error(field: Control, message: String) -> void:
 	field.theme_type_variation = "" if message.is_empty() else "AccountInvalid" + field.get_class()
 
 func show_login(message := "") -> void:
-	page(auth_flow.get_node("%Login"), message.is_empty())
+	page(auth_flow.get_node("%Login"))
 	if not message.is_empty():
 		notice(message, true)
 
@@ -239,6 +242,10 @@ func launch_browser() -> void:
 	if not native_store or not callback_class:
 		notice("This build needs Android secure storage and App Link support.", true)
 		return
+	busy = true
+	var button := current_screen.get_node("Authenticate") as Button
+	var button_text := button.text
+	button.text = "Opening browser?"
 	var params := flow.begin()
 	params.merge({"client_id": CLIENT, "redirect_uri": REDIRECT, "response_type": "code",
 		"scope": "openid profile email offline_access", "resource": API})
@@ -246,7 +253,10 @@ func launch_browser() -> void:
 		flow.cancel()
 		notice("Unable to open the browser. Try again.", true)
 	else:
+		await get_tree().create_timer(0.45).timeout
 		show_browser_handoff()
+	button.text = button_text
+	busy = false
 
 func _process(_delta: float) -> void:
 	if OS.has_feature("android"):
@@ -381,7 +391,7 @@ func show_classes() -> void:
 	enrollments.hide()
 	enrollment_status.text = "Loading your classes…"
 	enrollment_status.show()
-	page(workspace.get_node("%Classes"), false, true)
+	page(workspace.get_node("%Classes"), true)
 	await load_enrollments()
 
 func refresh_classes() -> void:
@@ -396,7 +406,7 @@ func show_account_settings() -> void:
 	var email := str(student_profile.get("email", ""))
 	workspace.get_node("%AccountSettings/Description").text = email
 	workspace.get_node("%AccountSettings/Description").visible = not email.is_empty()
-	page(workspace.get_node("%AccountSettings"), false, true)
+	page(workspace.get_node("%AccountSettings"), true)
 	workspace.get_node("%AccountSettings/Organization").text = str(student_profile.organization.name)
 	profile_name.text = str(student_profile.displayName)
 	set_field_error(profile_name, "")
@@ -529,7 +539,7 @@ func join_organization() -> void:
 
 func offline() -> void:
 	student_avatar.get_popup().set_item_disabled(0, true)
-	page(workspace.get_node("%Offline"), false, true)
+	page(workspace.get_node("%Offline"), true)
 	notice("No downloaded cases are available.")
 
 func show_sign_out_retry() -> void:

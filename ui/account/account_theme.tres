@@ -7,7 +7,7 @@ content_margin_left = 20.0
 content_margin_top = 20.0
 content_margin_right = 20.0
 content_margin_bottom = 20.0
-bg_color = Color(0.043137256, 0.14509805, 0.27058825, 1)
+bg_color = Color(0.941, 0.965, 0.988, 1)
 border_color = Color(1, 1, 1, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fcg1k"]
@@ -135,7 +135,7 @@ content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.043137256, 0.14509805, 0.27058825, 1)
+bg_color = Color(0.941, 0.965, 0.988, 1)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
@@ -204,11 +204,12 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8ailf"]
 content_margin_left = 14.0
-content_margin_top = 10.0
+content_margin_top = 8.0
 content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_bottom = 12.0
 bg_color = Color(1, 0.7647059, 0.26666668, 1)
-border_color = Color(1, 1, 1, 0)
+border_width_bottom = 5
+border_color = Color(0.57, 0.34, 0.035, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -216,11 +217,12 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r0qhc"]
 content_margin_left = 14.0
-content_margin_top = 10.0
+content_margin_top = 8.0
 content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_bottom = 12.0
 bg_color = Color(1, 0.7058824, 0, 1)
-border_color = Color(1, 1, 1, 0)
+border_width_bottom = 5
+border_color = Color(0.57, 0.34, 0.035, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -228,11 +230,12 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bc64e"]
 content_margin_left = 14.0
-content_margin_top = 10.0
+content_margin_top = 12.0
 content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_bottom = 8.0
 bg_color = Color(0.9137255, 0.6431373, 0, 1)
-border_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.57, 0.34, 0.035, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8

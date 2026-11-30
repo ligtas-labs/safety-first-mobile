@@ -30,6 +30,19 @@ func verify_account_gate() -> void:
 	success = success and shows(screen.panel, "Connect to the internet and sign in to join your classes.")
 	success = success and not shows(screen.panel, "Class code")
 	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
+	var auth_button := screen.auth_flow.get_node("%Login/Authenticate") as Button
+	var normal := auth_button.get_theme_stylebox("normal") as StyleBoxFlat
+	var pressed := auth_button.get_theme_stylebox("pressed") as StyleBoxFlat
+	var focus := auth_button.get_theme_stylebox("focus") as StyleBoxFlat
+	var disabled := auth_button.get_theme_stylebox("disabled") as StyleBoxFlat
+	success = success and normal.border_width_bottom > pressed.border_width_bottom
+	success = success and pressed.content_margin_top > normal.content_margin_top
+	success = success and normal.get_minimum_size().is_equal_approx(pressed.get_minimum_size())
+	success = success and focus.border_width_top > 0 and disabled.bg_color != normal.bg_color
+	screen.busy = true
+	success = success and auth_button.disabled
+	screen.busy = false
+	success = success and not auth_button.disabled
 
 	await screen.profile()
 	success = success and shows(screen.panel, "Choose your organization") and not shows(screen.panel, "Class code")
@@ -41,7 +54,7 @@ func verify_account_gate() -> void:
 	success = success and not shows(screen.panel, "Class code")
 	screen.profile_status = 403
 	await screen.profile()
-	success = success and shows(screen.panel, "Sign in to Safety First") and not shows(screen.panel, "Class code")
+	success = success and shows(screen.panel, "Sign in") and not shows(screen.panel, "Class code")
 	screen.profile_status = 200
 
 	screen.session = {"student_id": "fixture-student", "refresh_token": "fixture"}

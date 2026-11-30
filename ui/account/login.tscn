@@ -13,7 +13,7 @@ theme_override_constants/separation = 14
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
-text = "Sign in to Safety First"
+text = "Sign in"
 autowrap_mode = 3
 
 [node name="Description" type="Label" parent="."]
