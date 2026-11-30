@@ -35,10 +35,15 @@ theme_type_variation = &"StudentAppBar"
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Logo" type="TextureRect" parent="WorkspaceLayout/StudentAppBar/Actions" unique_id=446096882]
+[node name="WordmarkSurface" type="PanelContainer" parent="WorkspaceLayout/StudentAppBar/Actions"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"StudentWordmark"
+
+[node name="Logo" type="TextureRect" parent="WorkspaceLayout/StudentAppBar/Actions/WordmarkSurface" unique_id=446096882]
 custom_minimum_size = Vector2(122, 40)
 layout_mode = 2
-size_flags_horizontal = 0
 mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1
