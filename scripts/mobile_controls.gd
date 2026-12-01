@@ -1,0 +1,105 @@
+extends Control
+
+signal look_dragged(amount: Vector2)
+signal inspect_pressed
+
+var move_input := Vector2.ZERO
+var move_finger := -1
+var look_finger := -1
+
+@onready var base: TextureRect = $Base
+@onready var knob: TextureRect = $Base/Knob
+@onready var inspect_button: TextureRect = $InspectButton
+@onready var feedback: Label = $Feedback
+
+
+func _ready() -> void:
+	for texture_rect in [base, knob, inspect_button]:
+		texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+
+	var caption: Label = $InspectButton/Caption
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	resized.connect(_layout_controls)
+	_layout_controls()
+
+
+func _layout_controls() -> void:
+	var diameter := minf(size.x, size.y) * 0.28
+	var margin := diameter * 0.22
+
+	base.size = Vector2.ONE * diameter
+	base.position = Vector2(margin, size.y - diameter - margin)
+	knob.size = base.size * 0.45
+
+	inspect_button.size = base.size * 0.72
+	inspect_button.position = size - inspect_button.size - Vector2.ONE * margin
+
+	feedback.position = Vector2(0, margin)
+	feedback.size = Vector2(size.x, 40)
+	_reset_touches()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		# Convert the touch to the same coordinates as the HUD.
+		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+
+		if event.pressed and not event.canceled:
+			if inspect_button.get_rect().has_point(point):
+				inspect_pressed.emit()
+			elif move_finger == -1 and base.get_rect().has_point(point):
+				move_finger = event.index
+				_update_joystick(point)
+			elif look_finger == -1 and point.x > size.x * 0.5:
+				look_finger = event.index
+		else:
+			if event.index == move_finger:
+				move_finger = -1
+				_center_knob()
+			if event.index == look_finger:
+				look_finger = -1
+
+	elif event is InputEventScreenDrag:
+		if event.index == move_finger:
+			var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+			_update_joystick(point)
+		elif event.index == look_finger:
+			look_dragged.emit(event.screen_relative)
+
+
+func _update_joystick(point: Vector2) -> void:
+	var center := base.position + base.size * 0.5
+	var travel := (base.size.x - knob.size.x) * 0.5
+	if travel <= 0.0:
+		return
+
+	var offset := (point - center).limit_length(travel)
+	knob.position = (base.size - knob.size) * 0.5 + offset
+	move_input = offset / travel
+	if move_input.length() < 0.12:
+		move_input = Vector2.ZERO
+
+
+func _center_knob() -> void:
+	move_input = Vector2.ZERO
+	knob.position = (base.size - knob.size) * 0.5
+
+
+func _reset_touches() -> void:
+	move_finger = -1
+	look_finger = -1
+	_center_knob()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		_reset_touches()
+
+
+func show_feedback(message: String) -> void:
+	feedback.text = message
