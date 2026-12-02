@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://j45n0ode37l1"]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+[ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="account_theme"]
+
+[node name="Login" type="VBoxContainer" unique_id=2128548866]
+offset_right = 360.0
+theme = ExtResource("account_theme")
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="." unique_id=1716928452]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Sign in to your account"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="." unique_id=638390994]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Connect to the internet and sign in to join your classes."
+autowrap_mode = 3
+
+[node name="Feedback" parent="." unique_id=1669309949 instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Authenticate" type="Button" parent="." unique_id=2119721051]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+text = "Create account or sign in"
+text_overrun_behavior = 3
+
+[node name="Recover" type="Button" parent="." unique_id=1933464938]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"AccountSecondaryAction"
+text = "Forgot password?"
+text_overrun_behavior = 3

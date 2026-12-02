@@ -1,0 +1,1 @@
+Create one folder per instructional case. Keep its Godot scene, case-specific scripts, scenario data, artwork and audio together.

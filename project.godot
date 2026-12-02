@@ -11,13 +11,24 @@ config_version=5
 [application]
 
 config/name="Safety First"
+run/main_scene="res://app/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.918, 0.945, 0.976, 1)
+boot_splash/image="res://ui/shared/branding/safety-first-boot-mark.png"
+boot_splash/fullsize=false
+config/icon="res://ui/shared/branding/safety-first-icon.png"
 
 [display]
 
+window/size/viewport_width=360
+window/size/viewport_height=640
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=6
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/android_auth/plugin.cfg")
 
 [physics]
 
@@ -28,3 +39,4 @@ window/stretch/aspect="expand"
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
