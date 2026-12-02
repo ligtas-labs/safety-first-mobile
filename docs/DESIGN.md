@@ -4,6 +4,8 @@
 
 Godot starts at `app/main.tscn`. Its `main.gd` script instantiates the student account scene in `ui/account/`. The account workspace instances `auth_flow.tscn` for sign-in, browser handoff, session checks and retry, alongside separate account and class screens. The account theme lives in `ui/account/`, shared branding in `ui/shared/branding/`, and browser handoff state in `systems/account/`. The native Android auth bridge is a registered editor plugin in `addons/android_auth/`.
 
+The hot-work tutorial hosts the shared HIRAC worksheet in a canvas layer. The worksheet renders Identification, Analysis and Control from local case data. Each level creates its own HIRAC session to keep one in-memory draft per hazard.
+
 ## Target modular layout
 
 The migration is tracked in the [mobile architecture issue](https://linear.app/ligtas-labs/issue/LIG-143/refactormobile-adopt-gdquest-modular-godot-architecture). Placeholder README.txt files describe planned folders.
@@ -31,7 +33,11 @@ gyms/                         # Optional prototypes excluded from Android export
 - `systems/` may use other systems and independent libraries in `addons/`. Keep system code independent of the app, UI and concrete case files. Keep addons independent of Safety First code.
 - Keep production dependencies out of `gyms/`. The Android preset excludes this folder. Verify the exclusion in an exported build when adding prototypes.
 
-This adapts the four layers described in the [GDQuest modular architecture guide](https://www.gdquest.com/library/modular_game_architecture/). See also [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html).
+This adapts the four layers described in the [GDQuest modular architecture guide](https://www.gdquest.com/library/modular_game_architecture/).
+
+The worksheet accepts a case dictionary with rating options, a matrix indexed by likelihood then severity, and one or more hazards. Each hazard supplies a stable ID, context, optional local texture and control options with stable IDs. The level opens the worksheet with the session's current draft and handles its hazard, draft and close signals. The session keeps choices by hazard ID for the active attempt. Ratings and control selections can remain unanswered when the player moves between sections or leaves the worksheet.
+
+See also [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html).
 
 ## Files and identifiers to protect
 
