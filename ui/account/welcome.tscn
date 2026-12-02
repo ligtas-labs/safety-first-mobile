@@ -1,53 +1,52 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b3vwr1wqdxgir"]
 
-[ext_resource type="Texture2D" path="res://ui/shared/branding/safety-first-symbol-transparent.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://dabyatgqsafwt" path="res://ui/shared/branding/safety-first-symbol-transparent.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://dp6ov1yr1cja3" path="res://ui/shared/branding/safety-first-name-transparent.png" id="2"]
 
-[ext_resource type="Texture2D" path="res://ui/shared/branding/safety-first-name-transparent.png" id="2"]
-
-[node name="Welcome" type="MarginContainer"]
+[node name="Welcome" type="MarginContainer" unique_id=1578493519]
 size_flags_vertical = 3
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 18
 
-[node name="Layout" type="VBoxContainer" parent="."]
+[node name="Layout" type="VBoxContainer" parent="." unique_id=1217594278]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Center" type="CenterContainer" parent="Layout"]
+[node name="Center" type="CenterContainer" parent="Layout" unique_id=1869686193]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Intro" type="VBoxContainer" parent="Layout/Center"]
+[node name="Intro" type="VBoxContainer" parent="Layout/Center" unique_id=804144795]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Symbol" type="TextureRect" parent="Layout/Center/Intro"]
+[node name="Symbol" type="TextureRect" parent="Layout/Center/Intro" unique_id=861647359]
 custom_minimum_size = Vector2(88, 96)
 layout_mode = 2
 texture = ExtResource("1")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Title" type="TextureRect" parent="Layout/Center/Intro"]
+[node name="Title" type="TextureRect" parent="Layout/Center/Intro" unique_id=1672130727]
 custom_minimum_size = Vector2(176, 35)
 layout_mode = 2
 texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Description" type="Label" parent="Layout/Center/Intro"]
+[node name="Description" type="Label" parent="Layout/Center/Intro" unique_id=1192103250]
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = "Practice construction safety."
 horizontal_alignment = 1
 
-[node name="GetStarted" type="Button" parent="Layout"]
+[node name="GetStarted" type="Button" parent="Layout" unique_id=1534337101]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Get started"
 
-[node name="SignIn" type="Button" parent="Layout"]
+[node name="SignIn" type="Button" parent="Layout" unique_id=1888466889]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_type_variation = &"AccountSecondaryAction"

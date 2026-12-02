@@ -13,7 +13,7 @@ public final class CallbackActivity extends Activity {
         super.onCreate(state);
         Uri uri = getIntent().getData();
         if (uri != null && "https".equals(uri.getScheme())
-                && "safety-first.michaelconstantino.dev".equals(uri.getAuthority())
+                && ClientSettings.HOST.equals(uri.getAuthority())
                 && "/mobile/callback".equals(uri.getPath())) {
             callback.set(uri.toString());
             Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
@@ -23,6 +23,11 @@ public final class CallbackActivity extends Activity {
             }
         }
         finish();
+    }
+
+    public static String configuration() {
+        return new String(android.util.Base64.decode(ClientSettings.ENCODED, android.util.Base64.DEFAULT),
+                java.nio.charset.StandardCharsets.UTF_8);
     }
 
     public static String takeCallback() { return callback.getAndSet(""); }

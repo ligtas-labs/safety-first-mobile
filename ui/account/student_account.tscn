@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://by50fgoc5i0sa"]
 
 [ext_resource type="Script" uid="uid://coxgbki75kq5o" path="res://ui/account/student_account.gd" id="1"]
-[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="6"]
+[ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="6"]
 [ext_resource type="PackedScene" path="res://ui/account/portrait_layout.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://ui/account/landscape_layout.tscn" id="17"]
-[ext_resource type="PackedScene" path="res://ui/account/student_workspace.tscn" id="18"]
+[ext_resource type="PackedScene" uid="uid://cm2el2410757u" path="res://ui/account/student_workspace.tscn" id="18"]
 
 [node name="StudentAccount" type="MarginContainer" unique_id=1726548847]
 anchors_preset = 15

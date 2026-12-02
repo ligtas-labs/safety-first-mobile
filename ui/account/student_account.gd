@@ -1,13 +1,9 @@
 extends MarginContainer
 
-const AUTH = "https://ep-small-glitter-aznvrcpt.neonauth.c-3.ap-southeast-1.aws.neon.tech/neondb/auth"
-const CLIENT = "nWGkoMAYBcsoeQeZXrJhpJjfggxyErrl"
-const API = "https://safety-first-api.michaelconstantino.dev"
-const REDIRECT = "https://safety-first.michaelconstantino.dev/mobile/callback"
-const Handoff = preload("res://systems/account/browser_handoff.gd")
+const AccountClient = preload("res://systems/account/account_client.gd")
+var client := AccountClient.new()
 const SPLIT_WIDTH := 680.0
 const TRANSIENT_ACCOUNT_STATUSES := [0, 500, 502, 503, 504]
-var flow := Handoff.new()
 var current_screen: Control
 var feedback: PanelContainer
 var feedback_text: Label
@@ -16,10 +12,6 @@ var keyboard_height := -1
 var student_view := false
 var account_tab_active := false
 var student_profile: Dictionary = {}
-var session: Dictionary = {}
-var native_store
-var callback_class
-var activity
 var busy := false:
 	set(value):
 		busy = value
@@ -79,17 +71,8 @@ func _ready() -> void:
 	scroll.get_v_scroll_bar().visibility_changed.connect(resize_column, Object.CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(resize_account, Object.CONNECT_DEFERRED)
 	resize_account.call_deferred()
-	if Engine.has_singleton("AndroidRuntime"):
-		activity = Engine.get_singleton("AndroidRuntime").getActivity()
-		var java = Engine.get_singleton("JavaClassWrapper")
-		native_store = java.wrap("dev.ligtas.safetyfirst.auth.SessionStorage")
-		callback_class = java.wrap("dev.ligtas.safetyfirst.auth.CallbackActivity")
-		if native_store:
-			var stored: String = native_store.load(activity)
-			var saved = null if stored.is_empty() else JSON.parse_string(stored)
-			if saved is Dictionary:
-				session = saved
-	if session.get("refresh_token", "").is_empty():
+	add_child(client)
+	if not client.has_saved_session():
 		show_welcome()
 	else:
 		await resume_session()
@@ -99,10 +82,10 @@ func connect_screen_actions() -> void:
 	welcome.get_node("Layout/SignIn").pressed.connect(show_login.bind(""))
 	auth_flow.get_node("%Login/Authenticate").pressed.connect(launch_browser)
 	auth_flow.get_node("%Login/Recover").pressed.connect(func():
-		OS.shell_open("https://safety-first.michaelconstantino.dev/recover"))
+		if not client.open_recovery(): notice("Unable to open account recovery.", true))
 	auth_flow.get_node("%BrowserHandoff/Authenticate").pressed.connect(launch_browser)
 	auth_flow.get_node("%BrowserHandoff/Back").pressed.connect(func():
-		flow.cancel()
+		client.cancel_login()
 		show_login())
 	auth_flow.get_node("%AccountRetry/Retry").pressed.connect(retry_account_check)
 	auth_flow.get_node("%AccountRetry/SignOut").pressed.connect(request_sign_out)
@@ -269,19 +252,10 @@ func launch_browser() -> void:
 	if busy: return
 	if welcome.visible:
 		show_login()
-	if not native_store or not callback_class:
-		notice("This build needs Android secure storage and App Link support.", true)
-		return
-	busy = true
-	var params := flow.begin()
-	params.merge({"client_id": CLIENT, "redirect_uri": REDIRECT, "response_type": "code",
-		"scope": "openid profile email offline_access", "resource": API})
-	if OS.shell_open(AUTH + "/oauth2/authorize?" + HTTPClient.new().query_string_from_dict(params)) != OK:
-		flow.cancel()
-		notice("Unable to open the browser. Try again.", true)
-	else:
+	if client.begin_login():
 		show_browser_handoff()
-	busy = false
+	else:
+		notice("Unable to start Android sign-in. Check the account configuration for this build.", true)
 
 func _process(_delta: float) -> void:
 	if OS.has_feature("android"):
@@ -292,84 +266,35 @@ func _process(_delta: float) -> void:
 			var focused := get_viewport().gui_get_focus_owner()
 			if focused and scroll.is_ancestor_of(focused):
 				scroll.ensure_control_visible.call_deferred(focused)
-	if busy or not callback_class or Time.get_ticks_msec() < next_check: return
+	if busy or Time.get_ticks_msec() < next_check: return
 	next_check = Time.get_ticks_msec() + 400
-	var link: String = callback_class.takeCallback()
+	var link: String = client.take_callback()
 	if link.is_empty(): return
-	if link.get_slice("?", 0) != REDIRECT: return
-	var query := {}
-	for part in link.get_slice("?", 1).split("&"):
-		var pair := part.split("=", true, 1)
-		if pair.size() == 2: query[pair[0]] = pair[1].uri_decode()
-	var request := flow.exchange(query.get("state",""), query.get("code",""))
-	if request.is_empty():
-		show_login("Sign-in was canceled or expired. Start again.")
-		return
-	request.merge({"grant_type":"authorization_code", "redirect_uri":REDIRECT})
 	busy = true
 	show_session_check("Confirming your sign-in", "We are securely connecting your student account.")
-	if await tokens(request, true): await profile()
+	await finish_auth(await client.exchange_callback(link))
 	busy = false
 
-func send(url: String, headers: PackedStringArray, method: HTTPClient.Method, body := "") -> Dictionary:
-	var http := HTTPRequest.new()
-	add_child(http)
-	http.timeout = 12
-	http.max_redirects = 0
-	if http.request(url, headers, method, body) != OK:
-		http.queue_free()
-		return {"status":0, "data":null}
-	var reply: Array = await http.request_completed
-	http.queue_free()
-	if reply[0] != HTTPRequest.RESULT_SUCCESS: return {"status":0,"data":null}
-	var json := JSON.new()
-	var response_body: String = reply[3].get_string_from_utf8()
-	var data: Variant = json.data if json.parse(response_body) == OK else null
-	return {"status": reply[1], "data": data}
-
-func persist() -> bool:
-	var saved := session.duplicate()
-	saved.erase("access_token")
-	return native_store != null and native_store.save(activity, JSON.stringify(saved))
-
-func tokens(params: Dictionary, new_login: bool) -> bool:
-	params.merge({"client_id":CLIENT, "resource":API})
-	var reply := await send(AUTH + "/oauth2/token", ["Content-Type: application/x-www-form-urlencoded"],
-		HTTPClient.METHOD_POST, HTTPClient.new().query_string_from_dict(params))
-	if reply.status != 200 or not reply.data is Dictionary or not reply.data.has("access_token"):
-		if not new_login and reply.status == 0 and session.has("student_id"):
-			offline()
-		else:
-			show_login("Reconnect and sign in again. Saved attempts stay on this device.")
-		return false
-	if new_login:
-		session.clear()
-	session.access_token = reply.data.access_token
-	if reply.data.has("refresh_token"): session.refresh_token = reply.data.refresh_token
-	if not persist():
-		session.clear()
-		show_login("Secure storage is unavailable. Please sign in again.")
-		return false
-	return true
+func finish_auth(result: int) -> void:
+	match result:
+		AccountClient.Result.OKAY: await profile()
+		AccountClient.Result.OFFLINE: offline()
+		AccountClient.Result.STORAGE_ERROR: show_login("Secure storage is unavailable. Please sign in again.")
+		_: show_login("Reconnect and sign in again. Saved attempts stay on this device.")
 
 func resume_session() -> void:
 	if busy: return
 	busy = true
 	show_session_check("Connecting your account", "Checking your saved sign-in.")
-	if await tokens({"grant_type":"refresh_token", "refresh_token":session.refresh_token}, false):
-		await profile()
+	await finish_auth(await client.refresh())
 	busy = false
 
-func api(path: String, method := HTTPClient.METHOD_GET, data := {}) -> Dictionary:
-	return await send(API + "/api/" + path, ["Authorization: Bearer " + str(session.get("access_token","")),
-		"Content-Type: application/json"], method, "" if data.is_empty() else JSON.stringify(data))
-
 func profile() -> void:
-	var result := await api("account")
+	var result := await client.api("account")
 	if result.status in TRANSIENT_ACCOUNT_STATUSES:
 		await get_tree().create_timer(0.6).timeout
-		result = await api("account")
-	if result.status == 0 and session.has("student_id"):
+		result = await client.api("account")
+	if result.status == 0 and client.has_verified_student():
 		offline()
 		return
 	if result.status in TRANSIENT_ACCOUNT_STATUSES:
@@ -387,8 +312,7 @@ func profile() -> void:
 	elif user.get("status","") != "active":
 		await choose_org()
 	elif user.get("role","") == "student":
-		session.student_id = user.id
-		if not persist():
+		if not client.remember_student(user.id):
 			sign_out()
 			return
 		set_student_profile(user)
@@ -444,7 +368,7 @@ func save_profile() -> void:
 		profile_name.grab_focus()
 		return
 	busy = true
-	var result := await api("account", HTTPClient.METHOD_PATCH, {"displayName": display_name})
+	var result := await client.api("account", HTTPClient.METHOD_PATCH, {"displayName": display_name})
 	busy = false
 	if current_screen != workspace.get_node("%AccountSettings"): return
 	if result.status == 200 and result.data is Dictionary:
@@ -454,7 +378,7 @@ func save_profile() -> void:
 		notice("Could not save your profile. Try again.", true)
 
 func load_enrollments() -> void:
-	var result := await api("classes")
+	var result := await client.api("classes")
 	if current_screen != workspace.get_node("%Classes"): return
 	enrollments.clear()
 	enrollments.hide()
@@ -489,7 +413,7 @@ func request_enrollment() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
 	notice("Sending your request…")
-	var reply := await api("classes/join", HTTPClient.METHOD_POST, {"code": value})
+	var reply := await client.api("classes/join", HTTPClient.METHOD_POST, {"code": value})
 	if current_screen != workspace.get_node("%Classes"):
 		busy = false
 		return
@@ -510,7 +434,7 @@ func request_enrollment() -> void:
 
 func choose_org() -> void:
 	show_session_check("Loading organizations", "Getting the organizations you can join.")
-	var result := await api("account/organizations")
+	var result := await client.api("account/organizations")
 	if result.status != 200 or not result.data is Array:
 		show_login("Unable to load organizations. Reconnect and sign in again.")
 		return
@@ -586,7 +510,7 @@ func join_organization() -> void:
 	org_picker.disabled = true
 	notice("Joining your organization…")
 	var org: Dictionary = organizations[org_picker.selected - 1]
-	var reply := await api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
+	var reply := await client.api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
 	setup.get_node("Join").disabled = false
 	setup.get_node("Join").text = "Join organization"
 	setup.get_node("Back").disabled = false
@@ -611,14 +535,9 @@ func request_sign_out() -> void:
 		sign_out()
 
 func sign_out() -> void:
-	flow.cancel()
-	if native_store and not native_store.clear(activity):
+	if not client.clear_session():
 		show_sign_out_retry()
 		return
-	var refresh: String = session.get("refresh_token","")
-	session.clear()
 	student_profile = {}
 	student_avatar.text = "SF"
 	show_login()
-	if not refresh.is_empty():
-		await send(AUTH + "/oauth2/revoke", ["Content-Type: application/x-www-form-urlencoded"], HTTPClient.METHOD_POST, HTTPClient.new().query_string_from_dict({"token":refresh,"client_id":CLIENT,"token_type_hint":"refresh_token"}))

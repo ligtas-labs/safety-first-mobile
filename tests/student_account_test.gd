@@ -1,6 +1,9 @@
 extends SceneTree
 
-class AccountFixture extends "res://ui/account/student_account.gd":
+class AccountFixture extends "res://systems/account/account_client.gd":
+	func _ready() -> void:
+		config = {"auth_url":"https://auth.example.test", "api_origin":"https://api.example.test", "client_id":"fixture", "web_origin":"https://web.example.test"}
+
 	var profile_status := 200
 	var account := {"status": "needsOnboarding"}
 	var token_status := 0
@@ -25,7 +28,8 @@ func _initialize() -> void:
 
 func verify_account_gate() -> void:
 	var screen = load("res://ui/account/student_account.tscn").instantiate()
-	screen.set_script(AccountFixture)
+	screen.client.free()
+	screen.client = AccountFixture.new()
 	root.add_child(screen)
 	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR
 	success = success and screen.welcome.visible and not screen.scroll.visible
@@ -56,7 +60,7 @@ func verify_account_gate() -> void:
 
 	await screen.profile()
 	success = success and shows(screen.panel, "Choose your organization") and not shows(screen.panel, "Class code")
-	screen.organization_rows = [{"id": "school", "name": "Synthetic School", "description": ""}]
+	screen.client.organization_rows = [{"id": "school", "name": "Synthetic School", "description": ""}]
 	await screen.profile()
 	success = success and shows(screen.panel, "What should we call you?")
 	var onboarding := screen.workspace.get_node("%Organization") as Control
@@ -72,28 +76,28 @@ func verify_account_gate() -> void:
 	success = success and screen.onboarding_name.text == "Synthetic Student"
 	onboarding.get_node("Continue").pressed.emit()
 	success = success and screen.org_picker.selected == 1
-	screen.profile_status = 500
-	screen.session = {"access_token": "fixture", "refresh_token": "fixture"}
+	screen.client.profile_status = 500
+	screen.client.session = {"access_token": "fixture", "refresh_token": "fixture"}
 	await screen.profile()
 	success = success and shows(screen.panel, "Could not reach Safety First")
-	success = success and screen.session.get("refresh_token") == "fixture"
+	success = success and screen.client.session.get("refresh_token") == "fixture"
 	success = success and not shows(screen.panel, "Class code")
-	screen.profile_status = 403
+	screen.client.profile_status = 403
 	await screen.profile()
-	success = success and shows(screen.panel, "Sign in") and not shows(screen.panel, "Class code")
-	screen.profile_status = 200
+	success = success and screen.auth_flow.get_node("%Login").is_visible_in_tree() and not shows(screen.panel, "Class code")
+	screen.client.profile_status = 200
 
-	screen.session = {"student_id": "fixture-student", "refresh_token": "fixture"}
+	screen.client.session = {"student_id": "fixture-student", "refresh_token": "fixture"}
 	await screen.resume_session()
-	success = success and shows(screen.panel, "You’re offline") and not shows(screen.panel, "Class code")
-	success = success and screen.session.get("student_id") == "fixture-student"
+	success = success and screen.workspace.get_node("%Offline").is_visible_in_tree() and not shows(screen.panel, "Class code")
+	success = success and screen.client.session.get("student_id") == "fixture-student"
 
-	screen.token_status = 401
+	screen.client.token_status = 401
 	await screen.resume_session()
 	success = success and shows(screen.panel, "Reconnect and sign in again. Saved attempts stay on this device.")
 	success = success and not shows(screen.panel, "Class code")
 
-	screen.account = {"status": "active", "role": "student", "id": "fixture-student",
+	screen.client.account = {"status": "active", "role": "student", "id": "fixture-student",
 		"displayName": "Synthetic Student", "organization": {"name": "Synthetic School"}}
 	await screen.profile()
 	success = success and shows(screen.panel, "Class code")
@@ -119,10 +123,10 @@ func verify_account_gate() -> void:
 	screen.auth_flow.get_node("%AccountRetry/SignOut").pressed.emit()
 	for path in ["%Organization/SignOut", "%SignOutRetry/Retry"]:
 		screen.workspace.get_node(path).pressed.emit()
-	success = success and screen.session.get("student_id") == "fixture-student"
+	success = success and screen.client.session.get("student_id") == "fixture-student"
 	screen.busy = false
 	await screen.sign_out()
-	success = success and screen.session.is_empty() and not shows(screen.panel, "Class code")
+	success = success and screen.client.session.is_empty() and not shows(screen.panel, "Class code")
 	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
 	if not success:
 		push_error("Student account gate regression")

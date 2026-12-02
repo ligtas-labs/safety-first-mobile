@@ -79,6 +79,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the Linear issue workflow, testing e
 
 The Android Auth Debug preset targets the isolated Neon auth branch. It uses the existing Safety First web origin for browser sign-in and the Android return link. Its HTTPS API must point to a deployment configured for the same Neon branch and public Android OAuth client.
 
+Copy `auth-client.example.json` to the Git-ignored `auth-client.local.json` and fill in the public auth URL, OAuth client ID, API origin and web origin for the target environment. Alternatively set `SAFETY_FIRST_AUTH_URL`, `SAFETY_FIRST_CLIENT_ID`, `SAFETY_FIRST_API_ORIGIN` and `SAFETY_FIRST_WEB_ORIGIN` in the build environment. Each environment variable overrides its corresponding file value. The bridge build embeds only these four public values and uses the same web origin for Android App Links and recovery. Keep provider secrets and private API keys on the backend. Rebuild the AAR whenever the settings change. Upgrading from the previous session format or changing environments requires signing in again.
+
 From PowerShell, build the native bridge first, then export with Godot 4.7 and its matching Android templates. Supply the installed JDK and Android SDK paths.
 
 ```powershell
@@ -87,7 +89,7 @@ godot --headless --path . --install-android-build-template --export-debug "Andro
 adb install -r "$env:TEMP/safety-first-auth-debug.apk"
 ```
 
-The Android package is dev.ligtas.safetyfirst.authdebug. Serve the corresponding package and approved signing certificate fingerprint as a Digital Asset Links statement at /.well-known/assetlinks.json on safety-first.michaelconstantino.dev. Use apksigner verify --print-certs to read the fingerprint of the APK to be tested. Confirm the domain reports verified with adb shell pm get-app-links dev.ligtas.safetyfirst.authdebug.
+The Android package is dev.ligtas.safetyfirst.authdebug. Serve the corresponding package and approved signing certificate fingerprint as a Digital Asset Links statement at /.well-known/assetlinks.json on the configured web origin. Use apksigner verify --print-certs to read the fingerprint of the APK to be tested. Confirm the domain reports verified with adb shell pm get-app-links dev.ligtas.safetyfirst.authdebug.
 
 Run the handoff state test with godot --headless --path . --script tests/browser_handoff_test.gd. On device, test browser cancellation, sign-in, return to the app, restart, and sign-out. A fresh offline install stays at sign-in. Previously verified students see their offline account state when the network is unavailable. Playable downloaded cases and attempt sync require the gameplay and sync features.
 

@@ -3,3 +3,7 @@
 /android/
 /node_modules
 /addons/android_auth/native/auth.aar
+/auth-client.local.json
+.env
+.env.*
+secrets.cfg

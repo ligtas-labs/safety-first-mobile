@@ -1,40 +1,39 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://blvn1hcjetawj"]
 
 [ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+[ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="account_theme"]
 
-[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="account_theme"]
-
-[node name="AccountRetry" type="VBoxContainer"]
+[node name="AccountRetry" type="VBoxContainer" unique_id=130981790]
 offset_right = 360.0
 theme = ExtResource("account_theme")
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=664458370]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 text = "Could not reach Safety First"
 autowrap_mode = 3
 
-[node name="Description" type="Label" parent="."]
+[node name="Description" type="Label" parent="." unique_id=1986272469]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = "Your sign-in is saved. Check your connection and retry to load your account."
 autowrap_mode = 3
 
-[node name="Feedback" parent="." instance=ExtResource("1")]
+[node name="Feedback" parent="." unique_id=676845980 instance=ExtResource("1")]
 layout_mode = 2
 
-[node name="Retry" type="Button" parent="."]
-layout_mode = 2
+[node name="Retry" type="Button" parent="." unique_id=1139890136]
 custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
 text = "Retry account check"
 text_overrun_behavior = 3
 
-[node name="SignOut" type="Button" parent="."]
-layout_mode = 2
+[node name="SignOut" type="Button" parent="." unique_id=1180546612]
 custom_minimum_size = Vector2(0, 48)
-theme_type_variation = &"AccountLink"
+layout_mode = 2
+theme_type_variation = &"AccountSecondaryAction"
 text = "Sign out"
 text_overrun_behavior = 3
