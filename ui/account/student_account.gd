@@ -62,10 +62,14 @@ func _ready() -> void:
 		if id == 0 and not student_profile.is_empty() and not busy:
 			show_account_settings()
 		elif id == 1:
-			sign_out())
+			request_sign_out())
 	classes_tab.pressed.connect(func():
-		if not busy: await show_classes()
-		else: update_student_tabs())
+		if busy:
+			update_student_tabs()
+			return
+		busy = true
+		await show_classes()
+		busy = false)
 	account_tab.pressed.connect(func():
 		if not busy: show_account_settings()
 		else: update_student_tabs())
@@ -101,7 +105,7 @@ func connect_screen_actions() -> void:
 		flow.cancel()
 		show_login())
 	auth_flow.get_node("%AccountRetry/Retry").pressed.connect(retry_account_check)
-	auth_flow.get_node("%AccountRetry/SignOut").pressed.connect(sign_out)
+	auth_flow.get_node("%AccountRetry/SignOut").pressed.connect(request_sign_out)
 	workspace.get_node("%Classes/Refresh").pressed.connect(refresh_classes)
 	workspace.get_node("%Classes/Join").pressed.connect(request_enrollment)
 	class_code.text_submitted.connect(func(_text): request_enrollment())
@@ -110,11 +114,15 @@ func connect_screen_actions() -> void:
 	setup.get_node("Continue").pressed.connect(continue_setup)
 	onboarding_name.text_submitted.connect(func(_text): continue_setup())
 	setup.get_node("Back").pressed.connect(func(): show_setup_step(false))
-	setup.get_node("Reload").pressed.connect(choose_org)
+	setup.get_node("Reload").pressed.connect(func():
+		if busy: return
+		busy = true
+		await choose_org()
+		busy = false)
 	workspace.get_node("%Organization/Join").pressed.connect(join_organization)
-	workspace.get_node("%Organization/SignOut").pressed.connect(sign_out)
+	workspace.get_node("%Organization/SignOut").pressed.connect(request_sign_out)
 	workspace.get_node("%Offline/Reconnect").pressed.connect(resume_session)
-	workspace.get_node("%SignOutRetry/Retry").pressed.connect(sign_out)
+	workspace.get_node("%SignOutRetry/Retry").pressed.connect(request_sign_out)
 	org_picker.item_selected.connect(select_organization)
 	for field in [class_code, profile_name, onboarding_name]:
 		field.text_changed.connect(func(_text): set_field_error(field, ""))
@@ -597,6 +605,10 @@ func offline() -> void:
 func show_sign_out_retry() -> void:
 	page(workspace.get_node("%SignOutRetry"))
 	notice("Secure storage could not be cleared. Try signing out again.", true)
+
+func request_sign_out() -> void:
+	if not busy:
+		sign_out()
 
 func sign_out() -> void:
 	flow.cancel()

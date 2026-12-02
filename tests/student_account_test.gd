@@ -114,6 +114,13 @@ func verify_account_gate() -> void:
 	success = success and shows(screen.panel, "Account settings") and not shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "Display name")
 	success = success and screen.account_tab.button_pressed
+	screen.busy = true
+	screen.student_avatar.get_popup().id_pressed.emit(1)
+	screen.auth_flow.get_node("%AccountRetry/SignOut").pressed.emit()
+	for path in ["%Organization/SignOut", "%SignOutRetry/Retry"]:
+		screen.workspace.get_node(path).pressed.emit()
+	success = success and screen.session.get("student_id") == "fixture-student"
+	screen.busy = false
 	await screen.sign_out()
 	success = success and screen.session.is_empty() and not shows(screen.panel, "Class code")
 	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
