@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://20m2as2nf681"]
+
+[ext_resource type="Script" uid="uid://q2kyc2aetc0e" path="res://scripts/player.gd" id="1_g2els"]
+[ext_resource type="PackedScene" uid="uid://b4fb6baatgs2h" path="res://assets/hands/arms_rig.glb" id="2_qhqgy"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vdmms"]
+radius = 0.35
+
+[node name="Player" type="CharacterBody3D" unique_id=16123918]
+script = ExtResource("1_g2els")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1775770312]
+shape = SubResource("CapsuleShape3D_vdmms")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=352970603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+current = true
+
+[node name="InspectRay" type="RayCast3D" parent="Camera3D" unique_id=120311836]
+target_position = Vector3(0, 0, -2.5)
+
+[node name="Hands" type="Node3D" parent="Camera3D" unique_id=1104806638]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -1.74, -0.05)
+
+[node name="arms_rig" parent="Camera3D/Hands" unique_id=613808180 instance=ExtResource("2_qhqgy")]
