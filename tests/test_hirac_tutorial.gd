@@ -1,0 +1,254 @@
+extends SceneTree
+
+const SCENE_PATH := "res://scenes/cases/hot_work/hirac_tutorial.tscn"
+const WORKSHEET := preload("res://scenes/shared/hirac/hirac_worksheet.tscn")
+const HotWorkCase := preload("res://scenes/cases/hot_work/hot_work_case.gd")
+const AlternateCase := preload("res://tests/fixtures/hirac_alternate_case.gd")
+const HiracSession := preload("res://scripts/assessment/hirac_session.gd")
+const SIZES := [Vector2i(1152, 648), Vector2i(1512, 648), Vector2i(1152, 2048), Vector2i(400, 700)]
+
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var scene := load(SCENE_PATH) as PackedScene
+	if scene == null:
+		push_error("LIG-76 tutorial scene is missing or invalid.")
+		quit(1)
+		return
+
+	for size in SIZES:
+		await _check_worksheet(scene, size)
+	await _check_case_reuse()
+	print("HIRAC acceptance checks: %d failures" % failures)
+	quit(1 if failures else 0)
+
+
+func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
+	var viewport := SubViewport.new()
+	viewport.size = size
+	root.add_child(viewport)
+	var tutorial := scene.instantiate()
+	viewport.add_child(tutorial)
+	await process_frame
+	await process_frame
+
+	var marker: Button = tutorial.get_node("MarkerLayer/HazardMarker")
+	var open_button := tutorial.get_node_or_null("MarkerLayer/OpenWorksheet") as Button
+	_check(open_button != null, "The HUD has a dedicated worksheet button")
+	if open_button == null:
+		viewport.free()
+		return
+	var worksheet: Control = tutorial.get_node("WorksheetLayer/HiracWorksheet")
+	var close: Button = worksheet.get_node("%Close")
+	var likelihood: OptionButton = worksheet.get_node("%Likelihood")
+	var severity: OptionButton = worksheet.get_node("%Severity")
+	var measure: OptionButton = worksheet.get_node("%Measure")
+	var analysis_tab: Button = worksheet.get_node("%AnalysisTab")
+	var control_tab: Button = worksheet.get_node("%ControlTab")
+	var next: Button = worksheet.get_node("%Next")
+	var score: Label = worksheet.get_node("%RiskResult")
+	var scroll: ScrollContainer = worksheet.get_node("%Scroll")
+	var screen := Rect2(Vector2.ZERO, Vector2(size))
+
+	_check(screen.encloses(marker.get_global_rect()), "Hazard marker fits the viewport")
+	_check(screen.encloses(open_button.get_global_rect()), "The worksheet button fits the viewport")
+	var marker_position := marker.get_global_rect().get_center()
+	var open_position := open_button.get_global_rect().get_center()
+	_click(viewport, open_position)
+	await process_frame
+	await process_frame
+	_check(worksheet.visible, "The HUD button opens the worksheet before a hazard is inspected")
+	_check(worksheet.get_global_rect().is_equal_approx(screen), "Worksheet covers the viewport")
+	_check(screen.encloses(close.get_global_rect()) and close.has_focus(), "Close fits and has focus")
+	var hazard_tab := worksheet.get_node("%Hazards").get_child(0) as Button
+	var panel := worksheet.get_node("%Panel") as Control
+	var tab_rect := hazard_tab.get_global_rect()
+	var panel_rect := panel.get_global_rect()
+	var join_offset := tab_rect.end.y - panel_rect.position.y if size.y > size.x else tab_rect.end.x - panel_rect.position.x
+	_check(join_offset >= 0.0 and join_offset <= 1.0, "The hazard tab meets the panel edge")
+	_check(hazard_tab.get_theme_stylebox("pressed") == hazard_tab.get_theme_stylebox("normal"), "Selection preserves the tab background")
+	_check(hazard_tab.get_theme_color("font_pressed_color") == Color(1, 0.77, 0.35), "Selection highlights the tab text")
+	_check(_selected(likelihood) == 0 and _selected(severity) == 0, "Ratings start unanswered")
+	_check(score.text.is_empty(), "Unanswered result stays blank")
+
+	var close_position := close.get_global_rect().get_center()
+	_click(viewport, marker_position)
+	_check(worksheet.visible and not marker.is_visible_in_tree() and not open_button.is_visible_in_tree(), "Worksheet blocks the underlying HUD")
+	_click(viewport, next.get_global_rect().get_center())
+	await process_frame
+	_check(likelihood.is_visible_in_tree() and analysis_tab.button_pressed, "Next opens the Analysis page")
+	_click(viewport, next.get_global_rect().get_center())
+	await process_frame
+	_check(measure.is_visible_in_tree() and control_tab.button_pressed, "Both ratings may stay unanswered when moving to Control")
+	_check(measure.item_count == 3 and _selected(measure) == null, "Control offers the case measures and starts unanswered")
+	_select(measure, &"move_cardboard")
+	analysis_tab.pressed.emit()
+	_select(likelihood, 3)
+	_check(score.text.is_empty() and _selected(severity) == 0, "Likelihood alone leaves the result blank")
+	control_tab.pressed.emit()
+	_check(_selected(measure) == &"move_cardboard", "Changing a rating leaves the selected measure intact")
+	analysis_tab.pressed.emit()
+	_select(severity, 4)
+	_check(score.text == "3 × 4 = 12 (High risk)", "Both ratings produce the score and label")
+	_select(likelihood, 2)
+	_check(score.text == "2 × 4 = 8 (High risk)", "Changing likelihood updates the result")
+
+	for example in [
+		[5, 1, "5 × 1 = 5 (Low risk)"],
+		[1, 5, "1 × 5 = 5 (Medium risk)"],
+		[3, 1, "3 × 1 = 3 (Low risk)"],
+		[4, 4, "4 × 4 = 16 (Very High risk)"],
+		[5, 5, "5 × 5 = 25 (Extreme risk)"],
+	]:
+		_select(likelihood, example[0])
+		_select(severity, example[1])
+		_check(score.text == example[2], "Expected %s, got %s" % [example[2], score.text])
+
+	await process_frame
+	scroll.ensure_control_visible(score)
+	await process_frame
+	_check(scroll.get_global_rect().encloses(score.get_global_rect()), "The result can be reached by scrolling")
+	for node in scroll.find_children("*", "Label", true, false):
+		var label := node as Label
+		if not label.is_visible_in_tree():
+			continue
+		_check(label.size.x >= label.get_combined_minimum_size().x, "%s fits without clipping" % label.name)
+		_check(label.get_global_rect().end.x <= scroll.get_global_rect().end.x, "%s stays within the scroll width" % label.name)
+
+	_click(viewport, close_position)
+	_check(not worksheet.visible and open_button.has_focus(), "Close returns focus to the HUD button that opened the worksheet")
+	_click(viewport, marker_position)
+	_check(worksheet.visible, "The hazard marker also opens the worksheet")
+	_check(_selected(likelihood) == 5 and _selected(severity) == 5, "Reopening restores both ratings")
+	_check(score.text == "5 × 5 = 25 (Extreme risk)", "Reopening restores the result")
+	control_tab.pressed.emit()
+	_check(_selected(measure) == &"move_cardboard", "Reopening restores the selected measure")
+	_select(measure, &"replace_storage")
+	_check(measure.text == "Use noncombustible storage", "The field shows the revised measure")
+	_check(_selected(likelihood) == 5 and _selected(severity) == 5, "Changing measure leaves both ratings intact")
+	_select(measure, null)
+	analysis_tab.pressed.emit()
+	_select(likelihood, 0)
+	_click(viewport, close_position)
+	_check(not worksheet.visible, "The player can leave with one rating and the measure unanswered")
+	_check(marker.has_focus(), "Close returns focus to the hazard when the hazard opened the worksheet")
+	_click(viewport, open_position)
+	_check(_selected(likelihood) == 0 and _selected(severity) == 5, "Reopening preserves one unanswered rating")
+	_check(_selected(measure) == null, "Reopening preserves an unanswered measure")
+	_check(score.text.is_empty(), "Clearing either rating clears the result")
+	analysis_tab.pressed.emit()
+	_check(likelihood.is_visible_in_tree(), "The player can return to Analysis after reopening")
+	likelihood.grab_focus()
+	_check(likelihood.find_next_valid_focus() == severity, "Keyboard focus advances between the rating inputs")
+
+	var hazards := worksheet.get_node("%Hazards") as BoxContainer
+	_check(hazards.get_child_count() == 2, "The tutorial worksheet has two hazard tabs")
+	if hazards.get_child_count() == 2:
+		var first := hazards.get_child(0) as Button
+		var second := hazards.get_child(1) as Button
+		_check(not first.get_global_rect().intersects(second.get_global_rect()), "The hazard tabs do not overlap")
+		_click(viewport, second.get_global_rect().get_center())
+		_check(second.button_pressed and not first.button_pressed, "The second hazard can be selected from the worksheet")
+		_check(worksheet.get_node("%Identification").is_visible_in_tree() and worksheet.get_node("%IdentifyTab").button_pressed, "Switching from Analysis opens Identification")
+		_check(_selected(severity) == 0, "The second hazard starts with its own blank ratings")
+		_select(severity, 2)
+		control_tab.pressed.emit()
+		_click(viewport, first.get_global_rect().get_center())
+		_check(worksheet.get_node("%Identification").is_visible_in_tree() and worksheet.get_node("%IdentifyTab").button_pressed, "Switching from Control opens Identification")
+		_check(_selected(severity) == 5, "Switching hazards restores the first hazard's draft")
+		_click(viewport, second.get_global_rect().get_center())
+		_check(_selected(severity) == 2, "Switching back restores the second hazard's draft")
+		_click(viewport, close_position)
+		_click(viewport, open_position)
+		_check(_selected(severity) == 2, "The HUD button reopens the last selected hazard")
+		_click(viewport, close_position)
+		_click(viewport, marker_position)
+		_check(_selected(severity) == 5, "The spark marker opens the spark hazard")
+
+	print("LIG-76 and LIG-78 flow checked at %s" % size)
+	viewport.free()
+
+
+func _check_case_reuse() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1152, 648)
+	root.add_child(viewport)
+	var worksheet = WORKSHEET.instantiate()
+	viewport.add_child(worksheet)
+	var hot_work := HiracSession.new(HotWorkCase.DATA)
+	worksheet.draft_changed.connect(hot_work.update_draft)
+	worksheet.open(HotWorkCase.DATA, hot_work.current_draft())
+	var likelihood: OptionButton = worksheet.get_node("%Likelihood")
+	var severity: OptionButton = worksheet.get_node("%Severity")
+	var measure: OptionButton = worksheet.get_node("%Measure")
+	var result: Label = worksheet.get_node("%RiskResult")
+	var hazard_name: Label = worksheet.get_node("%Hazard")
+	var hazard_photo: TextureRect = worksheet.get_node("%HazardPhoto")
+	_select(likelihood, 1)
+	_select(severity, 1)
+	_check(result.text == "1 × 1 = 1 (Low risk)", "The tutorial uses its own risk mapping")
+	worksheet.draft_changed.disconnect(hot_work.update_draft)
+
+	var alternate := HiracSession.new(AlternateCase.DATA)
+	worksheet.draft_changed.connect(alternate.update_draft)
+	worksheet.hazard_requested.connect(func(id: StringName) -> void:
+		worksheet.show_hazard(alternate.select_hazard(id))
+	)
+	worksheet.open(AlternateCase.DATA, alternate.current_draft())
+	_check(hazard_name.text == "A cable crosses the route.", "The same worksheet renders the other case")
+	_check(hazard_photo.visible, "A supplied local hazard image is shown")
+	_check(likelihood.item_count == 3 and _selected(likelihood) == 0, "The other case uses its own ratings and fresh draft")
+	_select(likelihood, 1)
+	_select(severity, 1)
+	_check(result.text == "1 × 1 = 1 (Medium risk)", "The other case uses its own risk mapping")
+	_select(measure, &"cable_cover")
+
+	var hazards: BoxContainer = worksheet.get_node("%Hazards")
+	_check(hazards.get_child_count() == 2, "Hazard tabs reflect the supplied case")
+	(hazards.get_child(1) as Button).pressed.emit()
+	_check(hazard_name.text == "Crates are stacked unevenly.", "Switching hazards updates context")
+	_check(not hazard_photo.visible, "Switching to a hazard without an image clears the previous image")
+	_check(_selected(likelihood) == 0 and _selected(measure) == null, "The second hazard starts with a distinct draft")
+	_select(measure, &"restack")
+	(hazards.get_child(0) as Button).pressed.emit()
+	_check(_selected(likelihood) == 1 and _selected(measure) == &"cable_cover", "Switching back restores the first hazard")
+	(hazards.get_child(1) as Button).pressed.emit()
+	worksheet.open(AlternateCase.DATA, alternate.current_draft())
+	_check(_selected(likelihood) == 0 and _selected(measure) == &"restack", "Reopening restores the selected hazard and its partial draft")
+	_check(hot_work.current_draft()["control_option_id"] == null, "Sessions keep choices isolated between cases")
+	viewport.free()
+
+
+func _selected(option: OptionButton) -> Variant:
+	return option.get_item_metadata(option.selected)
+
+
+func _select(option: OptionButton, id: Variant) -> void:
+	for index in option.item_count:
+		if option.get_item_metadata(index) == id:
+			option.select(index)
+			option.item_selected.emit(index)
+			return
+	_check(false, "Option %s is missing from %s" % [id, option.name])
+
+
+func _click(viewport: SubViewport, point: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	viewport.push_input(event, true)
+	var release := event.duplicate() as InputEventMouseButton
+	release.pressed = false
+	viewport.push_input(release, true)
+
+
+func _check(passed: bool, detail: String) -> void:
+	if not passed:
+		failures += 1
+		push_error(detail)
