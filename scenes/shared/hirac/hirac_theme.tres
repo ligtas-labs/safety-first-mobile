@@ -1,0 +1,227 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.063, 0.141, 0.192, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.47, 0.56, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 18.0
+content_margin_right = 18.0
+content_margin_top = 14.0
+content_margin_bottom = 14.0
+shadow_color = Color(0.008, 0.02, 0.04, 0.6)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="Row"]
+bg_color = Color(0.098, 0.208, 0.271, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.40, 0.48, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Control"]
+bg_color = Color(0.137, 0.247, 0.322, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.29, 0.37, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="ControlHover"]
+bg_color = Color(0.17, 0.23, 0.29, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.29, 0.37, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.77, 0.35, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Popup"]
+bg_color = Color(0.119, 0.157, 0.198, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.29, 0.37, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="HazardMarker"]
+bg_color = Color(1, 0.77, 0.35, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 18.0
+content_margin_right = 18.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="HazardMarkerHover"]
+bg_color = Color(1, 0.85, 0.52, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 18.0
+content_margin_right = 18.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="HazardTabSide"]
+bg_color = Color(0.063, 0.141, 0.192, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.47, 0.56, 1)
+corner_radius_top_left = 9
+corner_radius_bottom_left = 9
+content_margin_left = 12.0
+content_margin_right = 12.0
+
+[sub_resource type="StyleBoxFlat" id="HazardTabTop"]
+bg_color = Color(0.063, 0.141, 0.192, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.33, 0.47, 0.56, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+content_margin_left = 12.0
+content_margin_right = 12.0
+
+[sub_resource type="StyleBoxFlat" id="HazardTabFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.67, 0.78, 0.86, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[resource]
+default_font_size = 20
+Label/colors/font_color = Color(0.94, 0.96, 0.98, 1)
+Button/colors/font_color = Color(0.94, 0.96, 0.98, 1)
+Button/colors/font_pressed_color = Color(0.11, 0.075, 0.02, 1)
+Button/styles/normal = SubResource("Control")
+Button/styles/hover = SubResource("ControlHover")
+Button/styles/pressed = SubResource("HazardMarker")
+Button/styles/hover_pressed = SubResource("HazardMarkerHover")
+Button/styles/focus = SubResource("Focus")
+OptionButton/colors/font_color = Color(0.94, 0.96, 0.98, 1)
+OptionButton/styles/normal = SubResource("Control")
+OptionButton/styles/hover = SubResource("ControlHover")
+OptionButton/styles/pressed = SubResource("ControlHover")
+OptionButton/styles/focus = SubResource("Focus")
+PopupMenu/colors/font_color = Color(0.94, 0.96, 0.98, 1)
+PopupMenu/constants/v_separation = 16
+PopupMenu/styles/panel = SubResource("Popup")
+MarginContainer/constants/margin_left = 36
+MarginContainer/constants/margin_right = 36
+MarginContainer/constants/margin_top = 22
+MarginContainer/constants/margin_bottom = 22
+HBoxContainer/constants/separation = 20
+VBoxContainer/constants/separation = 18
+AssessmentPanel/base_type = &"PanelContainer"
+AssessmentPanel/styles/panel = SubResource("Panel")
+AssessmentRow/base_type = &"PanelContainer"
+AssessmentRow/styles/panel = SubResource("Row")
+AssessmentFields/base_type = &"BoxContainer"
+WorksheetAction/base_type = &"Button"
+WorksheetAction/colors/font_color = Color(0.11, 0.075, 0.02, 1)
+WorksheetAction/colors/font_hover_color = Color(0.11, 0.075, 0.02, 1)
+WorksheetAction/colors/font_focus_color = Color(0.11, 0.075, 0.02, 1)
+WorksheetAction/styles/normal = SubResource("HazardMarker")
+WorksheetAction/styles/hover = SubResource("HazardMarkerHover")
+WorksheetTitle/base_type = &"Label"
+WorksheetTitle/font_sizes/font_size = 36
+SectionHeading/base_type = &"Label"
+SectionHeading/font_sizes/font_size = 29
+FieldCaption/base_type = &"Label"
+FieldCaption/colors/font_color = Color(0.70, 0.77, 0.83, 1)
+FieldCaption/font_sizes/font_size = 19
+RiskResult/base_type = &"Label"
+RiskResult/colors/font_color = Color(1, 0.77, 0.35, 1)
+RiskResult/font_sizes/font_size = 23
+HazardTab/base_type = &"Button"
+HazardTab/colors/font_color = Color(0.78, 0.85, 0.9, 1)
+HazardTab/colors/font_focus_color = Color(0.78, 0.85, 0.9, 1)
+HazardTab/colors/font_hover_color = Color(0.78, 0.85, 0.9, 1)
+HazardTab/colors/font_pressed_color = Color(1, 0.77, 0.35, 1)
+HazardTab/colors/font_hover_pressed_color = Color(1, 0.77, 0.35, 1)
+HazardTab/styles/focus = SubResource("HazardTabFocus")
+HazardTabSide/base_type = &"HazardTab"
+HazardTabSide/styles/normal = SubResource("HazardTabSide")
+HazardTabSide/styles/hover = SubResource("HazardTabSide")
+HazardTabSide/styles/pressed = SubResource("HazardTabSide")
+HazardTabSide/styles/hover_pressed = SubResource("HazardTabSide")
+HazardTabTop/base_type = &"HazardTab"
+HazardTabTop/styles/normal = SubResource("HazardTabTop")
+HazardTabTop/styles/hover = SubResource("HazardTabTop")
+HazardTabTop/styles/pressed = SubResource("HazardTabTop")
+HazardTabTop/styles/hover_pressed = SubResource("HazardTabTop")
+HazardMarker/base_type = &"Button"
+HazardMarker/colors/font_color = Color(0.064, 0.086, 0.111, 1)
+HazardMarker/colors/font_hover_color = Color(0.064, 0.086, 0.111, 1)
+HazardMarker/colors/font_pressed_color = Color(0.064, 0.086, 0.111, 1)
+HazardMarker/colors/font_focus_color = Color(0.064, 0.086, 0.111, 1)
+HazardMarker/styles/normal = SubResource("HazardMarker")
+HazardMarker/styles/hover = SubResource("HazardMarkerHover")
+HazardMarker/styles/pressed = SubResource("HazardMarkerHover")
+HazardMarker/styles/focus = SubResource("Focus")

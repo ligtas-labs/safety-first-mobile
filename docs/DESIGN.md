@@ -2,7 +2,7 @@
 
 ## Implemented foundation and feature layout
 
-The repository currently contains the Godot project settings, project icon and import metadata, and placeholder directories for scenes, scripts, assets and audio.
+The hot-work tutorial hosts the shared HIRAC worksheet in a canvas layer. The worksheet renders Identification, Analysis and Control from local case data. Each level creates its own HIRAC session to keep one in-memory draft per hazard.
 
 ## Planned simulation layout
 
@@ -25,6 +25,8 @@ assets/, audio/                     # resources used by multiple scenes
 ```
 
 Keep a case's scene, script and exclusive resources together. Case scenes and UI call the shared modules through their public methods. Shared assessment and persistence depend on versioned case data supplied by callers. Keep scoring, save writes and network retries out of UI handlers.
+
+The worksheet accepts a case dictionary with rating options, a matrix indexed by likelihood then severity, and one or more hazards. Each hazard supplies a stable ID, context, optional local texture and control options with stable IDs. The level opens the worksheet with the session's current draft and handles its hazard, draft and close signals. The session keeps choices by hazard ID for the active attempt. Ratings and control selections can remain unanswered when the player moves between sections or leaves the worksheet.
 
 See [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) and [GDQuest modular architecture](https://www.gdquest.com/library/modular_game_architecture/).
 
