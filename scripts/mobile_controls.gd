@@ -19,7 +19,14 @@ func _ready() -> void:
 		texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
 	var caption: Label = $InspectButton/Caption
-	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.anchor_left = 0.0
+	caption.anchor_top = 0.53
+	caption.anchor_right = 1.0
+	caption.anchor_bottom = 0.85
+	caption.offset_left = 0.0
+	caption.offset_top = 0.0
+	caption.offset_right = 0.0
+	caption.offset_bottom = 0.0
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

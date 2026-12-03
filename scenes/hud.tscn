@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dh65684wtmiv7" path="res://assets/controls/joystick_pad.png" id="2_uo2fv"]
 [ext_resource type="Texture2D" uid="uid://duwhdntyj4ljq" path="res://assets/controls/joystick_knob.png" id="3_047uy"]
 [ext_resource type="Texture2D" uid="uid://tq0y8fanxrlk" path="res://assets/controls/inspect_button.png" id="4_5pdws"]
+[ext_resource type="Texture2D" uid="uid://cxw58cnue8vrg" path="res://assets/controls/inspect-icon.png" id="5_uo2fv"]
 
 [node name="HUD" type="CanvasLayer" unique_id=467697701]
 
@@ -39,6 +40,17 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0
 text = "Inspect"
+
+[node name="Icon" type="TextureRect" parent="MobileControls/InspectButton" unique_id=1321123048]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.32
+anchor_top = 0.15
+anchor_right = 0.68
+anchor_bottom = 0.55
+texture = ExtResource("5_uo2fv")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Feedback" type="Label" parent="MobileControls" unique_id=932496412]
 layout_mode = 0
