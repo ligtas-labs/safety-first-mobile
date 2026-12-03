@@ -19,26 +19,34 @@ script = ExtResource("1_6fi6k")
 
 [node name="Base" type="TextureRect" parent="MobileControls" unique_id=39375886]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = 87.0
+offset_top = 446.0
+offset_right = 215.0
+offset_bottom = 574.0
 texture = ExtResource("2_uo2fv")
 
 [node name="Knob" type="TextureRect" parent="MobileControls/Base" unique_id=303475365]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = 33.0
+offset_top = 34.0
+offset_right = 97.0
+offset_bottom = 98.0
 texture = ExtResource("3_047uy")
 
 [node name="InspectButton" type="TextureRect" parent="MobileControls" unique_id=737208127]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = 967.0
+offset_top = 502.0
+offset_right = 1031.0
+offset_bottom = 566.0
 texture = ExtResource("4_5pdws")
 
 [node name="Caption" type="Label" parent="MobileControls/InspectButton" unique_id=481906654]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 3.0
+offset_top = 31.0
+offset_right = 60.0
+offset_bottom = 54.0
 text = "Inspect"
 
 [node name="Icon" type="TextureRect" parent="MobileControls/InspectButton" unique_id=1321123048]
@@ -48,6 +56,10 @@ anchor_left = 0.32
 anchor_top = 0.15
 anchor_right = 0.68
 anchor_bottom = 0.55
+offset_left = -0.47999954
+offset_top = 3.3999996
+offset_right = -0.48002243
+offset_bottom = 3.4000053
 texture = ExtResource("5_uo2fv")
 expand_mode = 1
 stretch_mode = 5
@@ -56,3 +68,14 @@ stretch_mode = 5
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0
+
+[node name="JoystickZone" type="Control" parent="MobileControls" unique_id=1814301685]
+layout_mode = 1
+anchor_top = 0.55
+anchor_right = 0.3
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 62.600006
+offset_right = -70.600006
+offset_bottom = -4.0
+mouse_filter = 2

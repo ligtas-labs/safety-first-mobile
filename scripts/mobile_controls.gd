@@ -6,11 +6,13 @@ signal inspect_pressed
 var move_input := Vector2.ZERO
 var move_finger := -1
 var look_finger := -1
+var last_look_position := Vector2.ZERO
 
 @onready var base: TextureRect = $Base
 @onready var knob: TextureRect = $Base/Knob
 @onready var inspect_button: TextureRect = $InspectButton
 @onready var feedback: Label = $Feedback
+@onready var joystick_zone: Control = $JoystickZone
 
 
 func _ready() -> void:
@@ -62,8 +64,9 @@ func _input(event: InputEvent) -> void:
 			elif move_finger == -1 and base.get_rect().has_point(point):
 				move_finger = event.index
 				_update_joystick(point)
-			elif look_finger == -1 and point.x > size.x * 0.5:
+			elif look_finger == -1 and not joystick_zone.get_rect().has_point(point):
 				look_finger = event.index
+				last_look_position = event.position
 		else:
 			if event.index == move_finger:
 				move_finger = -1
@@ -76,7 +79,9 @@ func _input(event: InputEvent) -> void:
 			var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 			_update_joystick(point)
 		elif event.index == look_finger:
-			look_dragged.emit(event.screen_relative)
+			var look_delta: Vector2 = event.position - last_look_position
+			last_look_position = event.position
+			look_dragged.emit(look_delta)
 
 
 func _update_joystick(point: Vector2) -> void:
