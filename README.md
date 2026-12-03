@@ -12,7 +12,7 @@
 
 ## About
 
-Safety First Mobile is the Android app for scenario-based construction safety learning. The Godot foundation contains project settings, an icon and placeholder folders. A playable case, Android export preset, local saves and API sync are planned.
+Safety First Mobile is the Android app for scenario-based construction safety learning. The student account feature branch includes account scenes, GDScript and branding. A playable case, Android export preset, local saves and API sync are planned.
 
 | Area | Stack |
 | --- | --- |
@@ -44,18 +44,22 @@ The foundation needs no environment file or API URL. For Android export, install
 godot --headless --path . --import
 ```
 
-This is the current CI import check. The foundation has no gameplay test runner or playable scene. When a case is available, verify it on the target device and record the engine version, build, device, Android version and applicable observed results. Use synthetic scenarios and follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
+This is the current CI import check. The existing headless tests cover browser handoff and student account behavior. When a case is available, verify it on the target device and record the engine version, build, device, Android version and applicable observed results. Use synthetic scenarios and follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
 | `project.godot`, `icon.svg`, `icon.svg.import` | Engine settings and icon resources |
-| `scenes/`, `scripts/`, `assets/`, `audio/` | Current placeholders |
+| `app/` | Main scene and startup script |
+| `ui/account/`, `ui/shared/` | Student account, auth flow, shared theme and branding |
+| `systems/account/` | Browser handoff state |
+| `addons/android_auth/` | Native Android auth plugin |
+| `tests/` | Headless browser handoff and student account tests |
 | `.github/workflows/godot.yml` | Headless import check |
 | `docs/` | Product requirements and technical design |
 
-See the [planned simulation layout](docs/DESIGN.md#planned-simulation-layout) and [Godot file protections](docs/DESIGN.md#files-and-identifiers-to-protect).
+See the [target modular layout](docs/DESIGN.md#target-modular-layout) and [Godot file protections](docs/DESIGN.md#files-and-identifiers-to-protect).
 
 ## Deployment
 
@@ -70,3 +74,37 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the Linear issue workflow, testing e
 [Web](https://github.com/ligtas-labs/safety-first-web) · [API](https://github.com/ligtas-labs/safety-first-api) · [Mobile](https://github.com/ligtas-labs/safety-first-mobile) · [Linear handbook](https://linear.app/ligtas-labs/document/developer-handbook-mobile-097df6bc3a0b)
 
 [Product requirements](docs/PRD.md) · [Technical design](docs/DESIGN.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
+
+## Android auth debug build
+
+The Android Auth Debug preset targets the isolated Neon auth branch. It uses the existing Safety First web origin for browser sign-in and the Android return link. Its HTTPS API must point to a deployment configured for the same Neon branch and public Android OAuth client.
+
+Copy `auth-client.example.json` to the Git-ignored `auth-client.local.json` and fill in the public auth URL, OAuth client ID, API origin and web origin for the target environment. Alternatively set `SAFETY_FIRST_AUTH_URL`, `SAFETY_FIRST_CLIENT_ID`, `SAFETY_FIRST_API_ORIGIN` and `SAFETY_FIRST_WEB_ORIGIN` in the build environment. Each environment variable overrides its corresponding file value. The bridge build embeds only these four public values and uses the same web origin for Android App Links and recovery. Keep provider secrets and private API keys on the backend. Rebuild the AAR whenever the settings change. Upgrading from the previous session format or changing environments requires signing in again.
+
+From PowerShell, build the native bridge first, then export with Godot 4.7 and its matching Android templates. Supply the installed JDK and Android SDK paths.
+
+```powershell
+./addons/android_auth/native/build.ps1 -JavaHome $env:JAVA_HOME -AndroidJar "$env:ANDROID_HOME/platforms/android-36/android.jar"
+godot --headless --path . --install-android-build-template --export-debug "Android Auth Debug" "$env:TEMP/safety-first-auth-debug.apk"
+adb install -r "$env:TEMP/safety-first-auth-debug.apk"
+```
+
+The Android package is dev.ligtas.safetyfirst.authdebug. Serve the corresponding package and approved signing certificate fingerprint as a Digital Asset Links statement at /.well-known/assetlinks.json on the configured web origin. Use apksigner verify --print-certs to read the fingerprint of the APK to be tested. Confirm the domain reports verified with adb shell pm get-app-links dev.ligtas.safetyfirst.authdebug.
+
+Run the handoff state test with godot --headless --path . --script tests/browser_handoff_test.gd. On device, test browser cancellation, sign-in, return to the app, restart, and sign-out. A fresh offline install stays at sign-in. Previously verified students see their offline account state when the network is unavailable. Playable downloaded cases and attempt sync require the gameplay and sync features.
+
+Run `godot --headless --path . --script tests/student_account_test.gd` for the fresh launch, onboarding, rejected profile, offline and expired session, eligible student, and sign-out gates. It uses synthetic API responses. Verify the browser handoff and provider email separately with an exported build and a synthetic mailbox.
+
+## Android orientation
+
+Auth, onboarding, Classes, and Account follow device rotation on Android. When an assessment scene is added, call `DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)` on Android when entering that scene. Restore `DisplayServer.SCREEN_SENSOR` when returning to navigation, including cancellation and error exits. Re-entering the student account scene also restores sensor rotation.
+
+## Publish Android artifacts to Drive
+
+The **Publish Android build to Drive** workflow copies a completed APK artifact to the Safety First Mobile Builds folder. It writes `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` and `CHANGES.md`. The date comes from the source run in UTC. The notes include the source branch and commit and either the supplied tester summary or the commit message.
+
+1. In GitHub, configure the `mobile-builds` environment. Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9`. Add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`, authorized by an account that can add files to the folder. Keep the config out of Git and CI logs.
+2. From a trusted build workflow in this repository, upload exactly one APK using `actions/upload-artifact`. The current Godot import workflow only checks project import. It does not produce an APK.
+3. Once the publish workflow is on the default branch, dispatch it with the completed build run ID and artifact name. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
+
+The publisher copies the build artifact. Configure an appropriate signing key in the build workflow if testers need to install over an existing APK or use verified Android App Links.

@@ -1,38 +1,43 @@
 # Safety First Mobile technical design
 
-## Implemented foundation and feature layout
+## Current checkout
 
-The repository currently contains the Godot project settings, project icon and import metadata, and placeholder directories for scenes, scripts, assets and audio.
+Godot starts at `app/main.tscn`. Its `main.gd` script instantiates the student account scene in `ui/account/`. The account workspace instances `auth_flow.tscn` for sign-in, browser handoff, session checks and retry, alongside separate account and class screens. The account theme lives in `ui/account/`, shared branding in `ui/shared/branding/`, and browser handoff state in `systems/account/`. The native Android auth bridge is a registered editor plugin in `addons/android_auth/`.
 
-## Planned simulation layout
+## Target modular layout
 
-Group each instructional case as a self-contained scene with its own script and case-specific resources. The same Godot scene conventions work for an educational simulation. Apply GDQuest's separation of case content from reusable behavior where it helps cases share assessment and attempt handling. Add each directory when its first implementation lands.
+The migration is tracked in the [mobile architecture issue](https://linear.app/ligtas-labs/issue/LIG-143/refactormobile-adopt-gdquest-modular-godot-architecture). Placeholder README.txt files describe planned folders.
 
 ```text
 project.godot
-scenes/
-  app/                              # application entry and session navigation
-  cases/
-    tutorial/                       # basic inspection and emergency reporting
-    work_at_height/                 # work at height and pre-work checks
-    temporary_works/                # temporary works and safe sequencing
-  shared/                           # reusable touch controls and UI scenes
-scripts/
-  assessment/                       # reviewed criteria and local result calculation
-  attempts/                         # attempt lifecycle, SQLite saves and recovery
-  sync/                             # authenticated upload and server acknowledgment
-assets/, audio/                     # resources used by multiple scenes
+app/                          # Entry scene, navigation and dependency wiring
+addons/                       # Independent, game-agnostic libraries and Godot plugins
+systems/
+  account/                    # Session behavior and account integration
+  assessment/                 # Reusable assessment rules
+  attempts/                   # Attempt lifecycle, local storage and recovery
+  sync/                       # Submission retries and server acknowledgment
+ui/
+  account/                    # Account screens and presentation scripts
+  shared/                     # Shared controls, themes and branding
+content/
+  cases/<case>/               # Case scene, local script, data, art and audio
+gyms/                         # Optional prototypes excluded from Android exports
 ```
 
-Keep a case's scene, script and exclusive resources together. Case scenes and UI call the shared modules through their public methods. Shared assessment and persistence depend on versioned case data supplied by callers. Keep scoring, save writes and network retries out of UI handlers.
+- `app/` is the composition root. It assembles screens and systems and handles app-wide navigation. The student account coordinator currently also handles account behavior and presentation binding.
+- `ui/` renders supplied state and emits intent signals. The app or case coordinator handles intents through public system methods. Keep scoring, persistence and network retries in systems.
+- `content/` owns case-specific behavior and resources. A case may compose shared UI and call public system methods. Pass versioned scenario and rubric data into systems.
+- `systems/` may use other systems and independent libraries in `addons/`. Keep system code independent of the app, UI and concrete case files. Keep addons independent of Safety First code.
+- Keep production dependencies out of `gyms/`. The Android preset excludes this folder. Verify the exclusion in an exported build when adding prototypes.
 
-See [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) and [GDQuest modular architecture](https://www.gdquest.com/library/modular_game_architecture/).
+This adapts the four layers described in the [GDQuest modular architecture guide](https://www.gdquest.com/library/modular_game_architecture/). See also [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html).
 
 ## Files and identifiers to protect
 
 | Path or identifier | Handling |
 | --- | --- |
-| `project.godot`, `icon.svg`, `icon.svg.import`, `export_presets.cfg` once present | Keep paths and settings intact during folder cleanup. Change settings or export configuration only for a task that requires it. |
+| `project.godot`, `icon.svg`, `icon.svg.import`, `export_presets.cfg` once present | Preserve engine and export settings during moves. Update affected main-scene, icon and other resource paths when their source files move. |
 | `.tscn`, `.tres`, `.uid`, `.import`, `res://` references | Do not hand-edit UIDs or generated import metadata for a move. Use the Godot editor to move referenced resources with their sidecars, then check scene references and headless import. |
 | `.godot/`, generated `android/` | Leave generated output out of version control. |
 | `user://` saves, attempt IDs, scenario and rubric IDs and versions | Preserve across folder moves. Validate backward compatibility before making a schema change. Never commit device saves or signing credentials. |

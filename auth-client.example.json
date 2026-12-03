@@ -1,0 +1,6 @@
+{
+  "auth_url": "https://auth.example.test/auth",
+  "client_id": "public-mobile-client",
+  "api_origin": "https://api.example.test",
+  "web_origin": "https://web.example.test"
+}

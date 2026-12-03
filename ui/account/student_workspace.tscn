@@ -1,0 +1,170 @@
+[gd_scene format=3 uid="uid://cm2el2410757u"]
+
+[ext_resource type="Texture2D" uid="uid://8bfq76gkt3b3" path="res://ui/shared/branding/safety-first-logo.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dlk5a1hpnlc4w" path="res://ui/shared/branding/nav-classes.svg" id="4"]
+[ext_resource type="Texture2D" uid="uid://pc0j27qtdyhp" path="res://ui/shared/branding/nav-account.svg" id="5"]
+[ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="6"]
+[ext_resource type="PackedScene" path="res://ui/account/classes.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://ui/account/account_settings.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://ui/account/organization.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://ui/account/offline.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://ui/account/sign_out_retry.tscn" id="15"]
+
+[ext_resource type="PackedScene" path="res://ui/account/auth_flow.tscn" id="16"]
+
+[ext_resource type="PackedScene" path="res://ui/account/welcome.tscn" id="welcome"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_student_nav"]
+
+[node name="Workspace" type="PanelContainer" unique_id=26314133]
+offset_right = 360.0
+offset_bottom = 640.0
+size_flags_horizontal = 3
+theme = ExtResource("6")
+theme_type_variation = &"AccountWorkspace"
+
+[node name="WorkspaceLayout" type="VBoxContainer" parent="." unique_id=1168719096]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StudentAppBar" type="PanelContainer" parent="WorkspaceLayout" unique_id=367037248]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StudentAppBar"
+
+[node name="Actions" type="HBoxContainer" parent="WorkspaceLayout/StudentAppBar" unique_id=1027289469]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WordmarkSurface" type="PanelContainer" parent="WorkspaceLayout/StudentAppBar/Actions"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"StudentWordmark"
+
+[node name="Logo" type="TextureRect" parent="WorkspaceLayout/StudentAppBar/Actions/WordmarkSurface" unique_id=446096882]
+custom_minimum_size = Vector2(122, 40)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AppBarSpacer" type="Control" parent="WorkspaceLayout/StudentAppBar/Actions" unique_id=910451614]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="StudentAvatar" type="MenuButton" parent="WorkspaceLayout/StudentAppBar/Actions" unique_id=1212957201]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+accessibility_name = "Account menu"
+theme_type_variation = &"StudentAppBarAction"
+text = "SF"
+flat = false
+item_count = 2
+popup/item_0/text = "Account settings"
+popup/item_0/id = 0
+popup/item_0/disabled = true
+popup/item_1/text = "Sign out"
+popup/item_1/id = 1
+
+[node name="Welcome" parent="WorkspaceLayout" instance=ExtResource("welcome")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="WorkspaceLayout" unique_id=1696789478]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Center" type="CenterContainer" parent="WorkspaceLayout/Scroll" unique_id=561612301]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BodyPadding" type="MarginContainer" parent="WorkspaceLayout/Scroll/Center" unique_id=871974971]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Form" type="VBoxContainer" parent="WorkspaceLayout/Scroll/Center/BodyPadding" unique_id=2128588148]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="AuthFlow" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("16")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Classes" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=390529604 instance=ExtResource("11")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="AccountSettings" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=533387866 instance=ExtResource("12")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Organization" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=1437327111 instance=ExtResource("13")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Offline" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=890230799 instance=ExtResource("14")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SignOutRetry" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=2006983313 instance=ExtResource("15")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme = null
+
+[node name="StudentNav" type="PanelContainer" parent="WorkspaceLayout" unique_id=663006386]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StudentNav"
+
+[node name="Tabs" type="HBoxContainer" parent="WorkspaceLayout/StudentNav" unique_id=927470180]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ClassesTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=311290473]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Classes"
+accessibility_name = "Classes"
+theme_type_variation = &"StudentNavTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_student_nav")
+icon = ExtResource("4")
+icon_alignment = 1
+
+[node name="AccountTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=958039186]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Account"
+accessibility_name = "Account"
+theme_type_variation = &"StudentNavTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_student_nav")
+icon = ExtResource("5")
+icon_alignment = 1

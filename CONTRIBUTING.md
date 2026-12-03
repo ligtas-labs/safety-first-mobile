@@ -2,21 +2,19 @@
 
 Start with the [README](README.md) for setup and supported commands. Use the [PRD](docs/PRD.md) and [technical design](docs/DESIGN.md) for requirements and design decisions.
 
-## Project Structure
+## Current project structure
 
 ```text
 safety-first-mobile/
-├── .github/           # GitHub automation and PR templates
-│   └── workflows/     # Continuous integration workflows
-│       └── godot.yml  # Validates Godot headless import
-├── assets/            # Placeholder for shared visual assets
-├── audio/             # Placeholder for audio resources
-├── docs/              # Requirements, design, and development guides
-├── scenes/            # Placeholder for Godot scenes
-├── scripts/           # Placeholder for GDScript code
-├── icon.svg           # Project icon
-├── icon.svg.import    # Godot import settings for the icon
-└── project.godot      # Godot project entry point and engine settings
+  .github/workflows/     # Continuous integration
+  addons/android_auth/   # Native Android auth plugin
+  app/                   # Main scene and startup script
+  docs/                  # Requirements, design and development guides
+  systems/account/       # Browser handoff state
+  tests/                 # Headless account tests
+  ui/account/            # Student account, auth flow and theme
+  ui/shared/branding/    # Visual assets and font
+  project.godot          # Godot project entry point and settings
 ```
 
 ## Ticket and branch workflow
@@ -37,7 +35,7 @@ For assessment, save or sync behavior, start with one observable outcome and a s
 
 ## Code organization
 
-Keep a case's scene, script and exclusive resources together under `scenes/cases/<case>/` as cases land. Keep shared touch controls in `scenes/shared/` and reusable assessment, attempt and sync logic under `scripts/` when used. Use snake_case for GDScript files, functions and variables and PascalCase for named classes and nodes.
+Follow the [target modular layout](docs/DESIGN.md#target-modular-layout) for new modules. Keep a case's scene, script and exclusive resources under `content/cases/<case>/`, shared controls under `ui/shared/`, and reusable behavior under `systems/`. Coordinate moves of existing scenes and scripts through the migration issue linked in the technical design. Use snake_case for GDScript files, functions and variables and PascalCase for named classes and nodes.
 
 Move referenced resources in Godot with their metadata. Run headless import and check affected scene references afterward. Preserve UIDs, `res://` references, `user://` save compatibility, stable attempt IDs and versioned case and rubric identifiers. Keep generated imports and signing keys out of Git. See [Godot file protections](docs/DESIGN.md#files-and-identifiers-to-protect).
 
