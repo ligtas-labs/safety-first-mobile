@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile
 godot --editor --path .
 ```
 
-Import `project.godot` from the Godot Project Manager if using the GUI. Press F5 to run the tutorial, or open `scenes/cases/hot_work/hirac_tutorial.tscn` and press F6. Select the worksheet icon in the upper-right corner and switch between the spark and cable hazards. **Assess spark hazard** at the workbench opens the spark hazard directly.
+Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Select the worksheet icon in the upper-right corner and switch between the spark and cable hazards. **Assess spark hazard** at the workbench opens the spark hazard directly.
 
 The worksheet icon is [Survey by Dewi Sari on Flaticon](https://www.flaticon.com/free-icon/survey_10266430).
 
@@ -58,9 +58,10 @@ The import command matches the current CI check. Existing headless tests cover b
 | `ui/account/`, `ui/shared/` | Student account, auth flow, shared theme and branding |
 | `systems/account/` | Browser handoff state |
 | `addons/android_auth/` | Native Android auth plugin |
-| `scenes/`, `scripts/` | Tutorial, shared worksheet and assessment logic |
+| `content/cases/hot_work/` | Tutorial scene, case data and HUD icon |
+| `ui/shared/hirac/` | Reusable worksheet scene, script and theme |
+| `systems/assessment/` | Risk calculation and per-hazard drafts |
 | `tests/` | Headless browser handoff, student account and tutorial acceptance checks |
-| `assets/`, `audio/` | Shared asset placeholders |
 | `.github/workflows/godot.yml` | Headless import check |
 | `docs/` | Product requirements and technical design |
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dttp6a5mtf24k"
-path="res://.godot/imported/survey_10266430.png-83e3f00328ddf69bac962511e787bcad.ctex"
+path="res://.godot/imported/survey_10266430.png-231506ad5e76bb6732dd7feda3e749fe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/survey_10266430.png"
-dest_files=["res://.godot/imported/survey_10266430.png-83e3f00328ddf69bac962511e787bcad.ctex"]
+source_file="res://content/cases/hot_work/survey_10266430.png"
+dest_files=["res://.godot/imported/survey_10266430.png-231506ad5e76bb6732dd7feda3e749fe.ctex"]
 
 [params]
 

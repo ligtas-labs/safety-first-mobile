@@ -1,7 +1,7 @@
 extends Node3D
 
-const HotWorkCase := preload("res://scenes/cases/hot_work/hot_work_case.gd")
-const HiracSession := preload("res://scripts/assessment/hirac_session.gd")
+const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
+const HiracSession := preload("res://systems/assessment/hirac_session.gd")
 
 var _session := HiracSession.new(HotWorkCase.DATA)
 var _worksheet_opener: Button

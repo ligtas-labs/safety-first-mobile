@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://g6vni686sxg7"]
 
-[ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://scenes/player.tscn" id="1_51s46"]
-[ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://scenes/hud.tscn" id="2_ucomv"]
+[ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="1_51s46"]
+[ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="2_ucomv"]
 
 [node name="ControlsTest" type="Node3D" unique_id=27840540]
 

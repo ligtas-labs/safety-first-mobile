@@ -1,6 +1,6 @@
 extends RefCounted
 
-const RiskAssessment := preload("res://scripts/assessment/risk_assessment.gd")
+const RiskAssessment := preload("res://systems/assessment/risk_assessment.gd")
 
 var _drafts: Dictionary
 var _selected_hazard: StringName

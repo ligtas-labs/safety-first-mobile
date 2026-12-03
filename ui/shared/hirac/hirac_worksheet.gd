@@ -4,7 +4,8 @@ signal draft_changed(draft: Dictionary)
 signal hazard_requested(hazard_id: StringName)
 signal close_requested
 
-const RiskAssessment := preload("res://scripts/assessment/risk_assessment.gd")
+const RiskAssessment := preload("res://systems/assessment/risk_assessment.gd")
+const HazardTab := preload("res://ui/shared/hirac/hazard_tab.tscn")
 const SECTION_TITLES := ["Hazard Identification", "Risk Analysis", "Risk Control"]
 const SHORT_SECTION_TITLES := ["Identify", "Analysis", "Control"]
 const TAB_TITLES := ["1 Identification", "2 Analysis", "3 Control"]
@@ -49,11 +50,9 @@ func open(case_data: Dictionary, draft: Dictionary) -> void:
 	for hazard: Dictionary in case_data["hazards"]:
 		var hazard_id: StringName = hazard["hazard_id"]
 		_hazards[hazard_id] = hazard
-		var tab := Button.new()
+		var tab := HazardTab.instantiate() as Button
 		tab.text = "Hazard %d" % (_hazard_tabs.size() + 1)
 		tab.tooltip_text = hazard["hazard"]
-		tab.custom_minimum_size = Vector2(134, 46)
-		tab.toggle_mode = true
 		tab.pressed.connect(func() -> void: hazard_requested.emit(hazard_id))
 		%Hazards.add_child(tab)
 		_hazard_tabs[hazard_id] = tab

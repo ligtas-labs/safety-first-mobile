@@ -1,10 +1,10 @@
 extends SceneTree
 
-const SCENE_PATH := "res://scenes/cases/hot_work/hirac_tutorial.tscn"
-const WORKSHEET := preload("res://scenes/shared/hirac/hirac_worksheet.tscn")
-const HotWorkCase := preload("res://scenes/cases/hot_work/hot_work_case.gd")
+const SCENE_PATH := "res://content/cases/hot_work/hirac_tutorial.tscn"
+const WORKSHEET := preload("res://ui/shared/hirac/hirac_worksheet.tscn")
+const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
 const AlternateCase := preload("res://tests/fixtures/hirac_alternate_case.gd")
-const HiracSession := preload("res://scripts/assessment/hirac_session.gd")
+const HiracSession := preload("res://systems/assessment/hirac_session.gd")
 const SIZES := [Vector2i(1152, 648), Vector2i(1512, 648), Vector2i(1152, 2048), Vector2i(400, 700)]
 
 var failures := 0

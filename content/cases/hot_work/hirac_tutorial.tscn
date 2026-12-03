@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/cases/hot_work/hirac_tutorial.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/shared/hirac/hirac_worksheet.tscn" id="2"]
-[ext_resource type="Theme" path="res://scenes/shared/hirac/hirac_theme.tres" id="3"]
-[ext_resource type="Texture2D" path="res://assets/survey_10266430.png" id="4"]
+[ext_resource type="Script" path="res://content/cases/hot_work/hirac_tutorial.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
+[ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="3"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/survey_10266430.png" id="4"]
 
 [sub_resource type="Environment" id="WorkshopEnvironment"]
 background_mode = 1
