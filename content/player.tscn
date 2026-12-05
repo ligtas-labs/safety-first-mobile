@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://20m2as2nf681"]
 
-[ext_resource type="Script" uid="uid://q2kyc2aetc0e" path="res://scripts/player.gd" id="1_g2els"]
+[ext_resource type="Script" uid="uid://q2kyc2aetc0e" path="res://systems/player.gd" id="1_g2els"]
 [ext_resource type="PackedScene" uid="uid://b4fb6baatgs2h" path="res://assets/hands/arms_rig.glb" id="2_qhqgy"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vdmms"]

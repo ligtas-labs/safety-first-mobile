@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://behsy7eg5r7ol"]
 
-[ext_resource type="Script" uid="uid://dqdiqf4rg8j6d" path="res://scripts/mobile_controls.gd" id="1_6fi6k"]
+[ext_resource type="Script" uid="uid://dqdiqf4rg8j6d" path="res://systems/mobile_controls.gd" id="1_6fi6k"]
 [ext_resource type="Texture2D" uid="uid://dh65684wtmiv7" path="res://assets/controls/joystick_pad.png" id="2_uo2fv"]
 [ext_resource type="Texture2D" uid="uid://duwhdntyj4ljq" path="res://assets/controls/joystick_knob.png" id="3_047uy"]
 [ext_resource type="Texture2D" uid="uid://tq0y8fanxrlk" path="res://assets/controls/inspect_button.png" id="4_5pdws"]

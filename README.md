@@ -12,12 +12,12 @@
 
 ## About
 
-Safety First Mobile is the Android app for scenario-based construction safety learning. The student account feature branch includes account scenes, GDScript and branding. A playable case, Android export preset, local saves and API sync are planned.
+Safety First Mobile is the Android app for scenario-based construction safety learning. The student account feature branch includes account scenes, GDScript and branding. The first playable scene is an offline hot-work tutorial for assessing a hazard and selecting a protective measure. Android export, durable saves and API sync are planned.
 
 | Area | Stack |
 | --- | --- |
 | Engine and renderer | Godot 4.7, Compatibility |
-| Gameplay scripting | GDScript planned |
+| Gameplay scripting | GDScript |
 | Distribution | Android APK when configured |
 | Import checks and Git hooks | GitHub Actions, pnpm, Husky and Commitlint |
 
@@ -32,7 +32,9 @@ pnpm install --frozen-lockfile
 godot --editor --path .
 ```
 
-Import `project.godot` from the Godot Project Manager if using the GUI. Use F6 once a scene exists, or F5 once a main scene is configured.
+Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Select the worksheet icon in the upper-right corner and switch between the spark and cable hazards. **Assess spark hazard** at the workbench opens the spark hazard directly.
+
+The worksheet icon is [Survey by Dewi Sari on Flaticon](https://www.flaticon.com/free-icon/survey_10266430).
 
 ## Configuration
 
@@ -42,9 +44,10 @@ The foundation needs no environment file or API URL. For Android export, install
 
 ```sh
 godot --headless --path . --import
+godot --headless --path . --script res://tests/test_hirac_tutorial.gd
 ```
 
-This is the current CI import check. The existing headless tests cover browser handoff and student account behavior. When a case is available, verify it on the target device and record the engine version, build, device, Android version and applicable observed results. Use synthetic scenarios and follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
+The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The worksheet checks for LIG-76 and LIG-78 use the synthetic `hot_work_v2` and `alternate_hirac_v1` fixtures. They cover risk mapping, protective measure selection, navigation with unanswered fields, draft restoration, isolation across hazards and cases, and landscape and portrait layouts. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
 ## Repository layout
 
@@ -55,7 +58,10 @@ This is the current CI import check. The existing headless tests cover browser h
 | `ui/account/`, `ui/shared/` | Student account, auth flow, shared theme and branding |
 | `systems/account/` | Browser handoff state |
 | `addons/android_auth/` | Native Android auth plugin |
-| `tests/` | Headless browser handoff and student account tests |
+| `content/cases/hot_work/` | Tutorial scene, case data and HUD icon |
+| `ui/shared/hirac/` | Reusable worksheet scene, script and theme |
+| `systems/assessment/` | Risk calculation and per-hazard drafts |
+| `tests/` | Headless browser handoff, student account and tutorial acceptance checks |
 | `.github/workflows/godot.yml` | Headless import check |
 | `docs/` | Product requirements and technical design |
 
@@ -97,7 +103,7 @@ Run `godot --headless --path . --script tests/student_account_test.gd` for the f
 
 ## Android orientation
 
-Auth, onboarding, Classes, and Account follow device rotation on Android. When an assessment scene is added, call `DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)` on Android when entering that scene. Restore `DisplayServer.SCREEN_SENSOR` when returning to navigation, including cancellation and error exits. Re-entering the student account scene also restores sensor rotation.
+Auth, onboarding, Classes, and Account follow device rotation on Android. The hot-work tutorial uses sensor-based landscape orientation and restores sensor rotation when it leaves the scene tree. Re-entering the student account scene also restores sensor rotation.
 
 ## Publish Android artifacts to Drive
 
