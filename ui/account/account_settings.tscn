@@ -1,0 +1,67 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="account_theme"]
+
+[node name="AccountSettings" type="VBoxContainer"]
+offset_right = 360.0
+theme = ExtResource("account_theme")
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Account settings"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = ""
+autowrap_mode = 3
+
+[node name="Organization" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = ""
+autowrap_mode = 3
+
+[node name="DisplayName" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="DisplayName"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Display name"
+autowrap_mode = 3
+
+[node name="Input" type="LineEdit" parent="DisplayName"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+placeholder_text = "Enter your display name"
+max_length = 120
+accessibility_name = "Display name"
+
+[node name="FieldError" type="Label" parent="DisplayName"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountErrorText"
+text = ""
+autowrap_mode = 3
+visible = false
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Save" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "Save profile"
+text_overrun_behavior = 3

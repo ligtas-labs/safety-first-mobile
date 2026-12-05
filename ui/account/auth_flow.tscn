@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/account/login.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/account/browser_handoff.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://ui/account/session_check.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://ui/account/account_retry.tscn" id="10"]
+
+[node name="AuthFlow" type="VBoxContainer"]
+mouse_filter = 2
+
+[node name="Login" parent="." unique_id=49840278 instance=ExtResource("7")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="BrowserHandoff" parent="." unique_id=760760177 instance=ExtResource("8")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SessionCheck" parent="." unique_id=1564039823 instance=ExtResource("9")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="AccountRetry" parent="." unique_id=1111980741 instance=ExtResource("10")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://b4bep7swf4ha3"]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+[ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="account_theme"]
+
+[node name="SessionCheck" type="VBoxContainer" unique_id=176982529]
+offset_right = 360.0
+theme = ExtResource("account_theme")
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="." unique_id=742289583]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Connecting your account..."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="." unique_id=499305457]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Checking your saved sign-in."
+autowrap_mode = 3
+
+[node name="Feedback" parent="." unique_id=1009721719 instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Progress" type="ProgressBar" parent="." unique_id=16788708]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+show_percentage = false
+indeterminate = true
+editor_preview_indeterminate = false

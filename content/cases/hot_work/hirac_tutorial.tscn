@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://content/cases/hot_work/hirac_tutorial.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
+[ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="3"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/survey_10266430.png" id="4"]
+
+[sub_resource type="Environment" id="WorkshopEnvironment"]
+background_mode = 1
+background_color = Color(0.115, 0.15, 0.19, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.83, 0.89, 1, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="StandardMaterial3D" id="MaterialFloor"]
+albedo_color = Color(0.29, 0.34, 0.40, 1)
+
+[sub_resource type="StandardMaterial3D" id="MaterialWall"]
+albedo_color = Color(0.37, 0.43, 0.49, 1)
+
+[sub_resource type="StandardMaterial3D" id="MaterialBench"]
+albedo_color = Color(0.26, 0.37, 0.43, 1)
+
+[sub_resource type="StandardMaterial3D" id="MaterialBracket"]
+albedo_color = Color(0.58, 0.67, 0.71, 1)
+
+[sub_resource type="StandardMaterial3D" id="MaterialCardboard"]
+albedo_color = Color(0.64, 0.39, 0.19, 1)
+
+[sub_resource type="StandardMaterial3D" id="MaterialScreen"]
+albedo_color = Color(0.16, 0.30, 0.41, 1)
+
+[sub_resource type="StandardMaterial3D" id="MaterialGrinder"]
+albedo_color = Color(0.82, 0.37, 0.13, 1)
+
+[sub_resource type="BoxMesh" id="MeshFloor"]
+material = SubResource("MaterialFloor")
+size = Vector3(14, 0.25, 12)
+
+[sub_resource type="BoxMesh" id="MeshBackWall"]
+material = SubResource("MaterialWall")
+size = Vector3(14, 4, 0.25)
+
+[sub_resource type="BoxMesh" id="MeshBenchTop"]
+material = SubResource("MaterialBench")
+size = Vector3(3.8, 0.18, 1.7)
+
+[sub_resource type="BoxMesh" id="MeshLeg"]
+material = SubResource("MaterialBench")
+size = Vector3(0.2, 1.1, 0.2)
+
+[sub_resource type="BoxMesh" id="MeshSparkScreen"]
+material = SubResource("MaterialScreen")
+size = Vector3(3.75, 1.1, 0.10)
+
+[sub_resource type="BoxMesh" id="MeshSteelBracket"]
+material = SubResource("MaterialBracket")
+size = Vector3(0.52, 0.10, 0.5)
+
+[sub_resource type="BoxMesh" id="MeshGrinder"]
+material = SubResource("MaterialGrinder")
+size = Vector3(0.48, 0.16, 0.23)
+
+[sub_resource type="BoxMesh" id="MeshCardboard"]
+material = SubResource("MaterialCardboard")
+size = Vector3(0.80, 0.08, 0.62)
+
+[node name="HiracTutorial" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("WorkshopEnvironment")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-60, -30, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(4.7, 3.4, 6.5)
+current = true
+fov = 44.0
+
+[node name="Workshop" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(0, -0.125, 0)
+mesh = SubResource("MeshFloor")
+
+[node name="BackWall" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(0, 2, -5.5)
+mesh = SubResource("MeshBackWall")
+
+[node name="BenchTop" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(0, 1.18, 0)
+mesh = SubResource("MeshBenchTop")
+
+[node name="SparkScreen" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(0, 1.81, -0.80)
+mesh = SubResource("MeshSparkScreen")
+
+[node name="SteelBracket" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(-0.35, 1.32, 0.20)
+mesh = SubResource("MeshSteelBracket")
+
+[node name="Grinder" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(-0.87, 1.35, 0.37)
+mesh = SubResource("MeshGrinder")
+
+[node name="Cardboard" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(0.95, 1.31, 0.32)
+mesh = SubResource("MeshCardboard")
+
+[node name="FrontLeftLeg" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(-1.68, 0.55, 0.68)
+mesh = SubResource("MeshLeg")
+
+[node name="FrontRightLeg" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(1.68, 0.55, 0.68)
+mesh = SubResource("MeshLeg")
+
+[node name="BackLeftLeg" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(-1.68, 0.55, -0.68)
+mesh = SubResource("MeshLeg")
+
+[node name="BackRightLeg" type="MeshInstance3D" parent="Workshop"]
+position = Vector3(1.68, 0.55, -0.68)
+mesh = SubResource("MeshLeg")
+
+[node name="HazardAnchor" type="Marker3D" parent="."]
+position = Vector3(0.58, 1.97, 0.40)
+
+[node name="MarkerLayer" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="MarkerLayer"]
+offset_left = 36.0
+offset_top = 22.0
+theme = ExtResource("3")
+theme_type_variation = &"WorksheetTitle"
+mouse_filter = 2
+text = "Hot-work tutorial"
+
+[node name="HazardMarker" type="Button" parent="MarkerLayer"]
+custom_minimum_size = Vector2(240, 56)
+offset_right = 240.0
+offset_bottom = 56.0
+theme = ExtResource("3")
+theme_type_variation = &"HazardMarker"
+text = "Assess spark hazard"
+
+[node name="OpenWorksheet" type="Button" parent="MarkerLayer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -96.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 96.0
+grow_horizontal = 0
+theme = ExtResource("3")
+theme_type_variation = &"WorksheetAction"
+tooltip_text = "Open worksheet"
+accessibility_name = "Open worksheet"
+icon = ExtResource("4")
+expand_icon = true
+icon_alignment = 1
+
+[node name="WorksheetLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="HiracWorksheet" parent="WorksheetLayer" instance=ExtResource("2")]

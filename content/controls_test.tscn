@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://g6vni686sxg7"]
+
+[ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="1_51s46"]
+[ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="2_ucomv"]
+
+[node name="ControlsTest" type="Node3D" unique_id=27840540]
+
+[node name="Floor" type="CSGBox3D" parent="." unique_id=1879016828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+use_collision = true
+size = Vector3(12, 0.2, 12)
+
+[node name="SampleBlock" type="CSGBox3D" parent="." unique_id=482889406 groups=["inspectable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -3)
+use_collision = true
+size = Vector3(1.2, 2, 0.6)
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1106236763]
+transform = Transform3D(0.8660254, 0.40957603, -0.28678823, 0, 0.57357645, 0.81915206, 0.5, -0.7094065, 0.49673176, 0, 0, 0)
+
+[node name="Player" parent="." unique_id=16123918 instance=ExtResource("1_51s46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
+
+[node name="HUD" parent="." unique_id=467697701 instance=ExtResource("2_ucomv")]
