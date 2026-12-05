@@ -55,16 +55,15 @@ func _layout_controls() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		# Convert the touch to the same coordinates as the HUD.
 		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 
 		if event.pressed and not event.canceled:
-			if inspect_button.get_rect().has_point(point):
+			if Rect2(inspect_button.position, inspect_button.size).has_point(point):
 				inspect_pressed.emit()
-			elif move_finger == -1 and base.get_rect().has_point(point):
+			elif move_finger == -1 and Rect2(base.position, base.size).has_point(point):
 				move_finger = event.index
 				_update_joystick(point)
-			elif look_finger == -1 and not joystick_zone.get_rect().has_point(point):
+			elif look_finger == -1 and not Rect2(joystick_zone.position, joystick_zone.size).has_point(point):
 				look_finger = event.index
 				last_look_position = event.position
 		else:

@@ -42,9 +42,9 @@ func _inspect() -> void:
 	inspect_ray.force_raycast_update()
 	var target := inspect_ray.get_collider() as Node
 	if target != null and target.is_in_group("inspectable"):
-			if hand_animation.current_animation != "push_R":
-				hand_animation.play("push_R", 0.08)
-				hand_animation.queue("relax")
-			controls.show_feedback(target.name.capitalize()) #replace w actual ui
+		if hand_animation.current_animation != "push_R":
+			hand_animation.play("push_R", 0.08)
+			hand_animation.queue("relax")
+		controls.show_feedback(target.name.capitalize()) #replace w actual ui
 	else:
 		controls.show_feedback("Aim at a nearby object to inspect it.")
