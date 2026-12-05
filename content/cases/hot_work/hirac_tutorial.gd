@@ -14,6 +14,16 @@ var _worksheet_opener: Button
 @onready var _worksheet = $WorksheetLayer/HiracWorksheet
 
 
+func _enter_tree() -> void:
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
+
+
+func _exit_tree() -> void:
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
+
+
 func _ready() -> void:
 	_camera.look_at(Vector3(0.0, 1.0, 0.0))
 	get_viewport().size_changed.connect(_position_marker)

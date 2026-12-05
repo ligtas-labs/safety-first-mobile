@@ -103,7 +103,7 @@ Run `godot --headless --path . --script tests/student_account_test.gd` for the f
 
 ## Android orientation
 
-Auth, onboarding, Classes, and Account follow device rotation on Android. When an assessment scene is added, call `DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)` on Android when entering that scene. Restore `DisplayServer.SCREEN_SENSOR` when returning to navigation, including cancellation and error exits. Re-entering the student account scene also restores sensor rotation.
+Auth, onboarding, Classes, and Account follow device rotation on Android. The hot-work tutorial uses sensor-based landscape orientation and restores sensor rotation when it leaves the scene tree. Re-entering the student account scene also restores sensor rotation.
 
 ## Publish Android artifacts to Drive
 
