@@ -1,5 +1,6 @@
 extends MarginContainer
 
+const ClassEntry = preload("res://ui/account/class_entry.tscn")
 const AccountClient = preload("res://systems/account/account_client.gd")
 var client := AccountClient.new()
 const SPLIT_WIDTH := 680.0
@@ -39,7 +40,7 @@ var next_check := 0
 
 @onready var class_code: LineEdit = workspace.get_node("%Classes/Code/Input")
 @onready var enrollment_status: Label = workspace.get_node("%Classes/EnrollmentStatus")
-@onready var enrollments: RichTextLabel = workspace.get_node("%Classes/Enrollments")
+@onready var classes_screen: VBoxContainer = workspace.get_node("%Classes")
 @onready var profile_name: LineEdit = workspace.get_node("%AccountSettings/DisplayName/Input")
 @onready var onboarding_name: LineEdit = workspace.get_node("%Organization/DisplayName/Input")
 @onready var org_picker: OptionButton = workspace.get_node("%Organization/Picker/Input")
@@ -336,11 +337,10 @@ func show_classes() -> void:
 	update_student_tabs()
 	class_code.clear()
 	set_field_error(class_code, "")
-	enrollments.clear()
-	enrollments.hide()
+	clear_class_rows()
 	enrollment_status.text = "Loading your classes…"
 	enrollment_status.show()
-	page(workspace.get_node("%Classes"), true)
+	page(classes_screen, true)
 	await load_enrollments()
 
 func refresh_classes() -> void:
@@ -377,30 +377,92 @@ func save_profile() -> void:
 	else:
 		notice("Could not save your profile. Try again.", true)
 
+func clear_class_rows() -> void:
+	for section_name in ["Enrolled", "Requests", "Archived"]:
+		var section := classes_screen.get_node(section_name) as VBoxContainer
+		var rows := section.get_node("Rows")
+		for row in rows.get_children():
+			rows.remove_child(row)
+			row.queue_free()
+		section.hide()
+
 func load_enrollments() -> void:
-	var result := await client.api("classes")
-	if current_screen != workspace.get_node("%Classes"): return
-	enrollments.clear()
-	enrollments.hide()
-	enrollment_status.show()
+	var active := await client.api("classes")
+	if current_screen != classes_screen: return
+	if reject_class_access(active.status): return
+	var archived := await client.api("classes?archived=true")
+	if current_screen != classes_screen: return
+	if reject_class_access(archived.status): return
+
+	clear_class_rows()
+	enrollment_status.text = ""
 	enrollment_status.theme_type_variation = "AccountDescription"
-	if result.status != 200 or not result.data is Array:
-		enrollment_status.text = "Could not load classes. Try refreshing."
+	if active.status != 200 or not active.data is Array:
+		enrollment_status.text = "Could not load current classes. Try refreshing."
+	else:
+		for classroom: Variant in active.data:
+			if not classroom is Dictionary: continue
+			match classroom.get("status"):
+				"approved": add_class_entry("Enrolled", classroom, "Enrolled", true)
+				"pending": add_class_entry("Requests", classroom, "Pending approval", false)
+				"denied": add_class_entry("Requests", classroom, "Request denied", false)
+
+	if archived.status != 200 or not archived.data is Array:
+		if not enrollment_status.text.is_empty(): enrollment_status.text += "\n"
+		enrollment_status.text += "Could not load archived classes. Try refreshing."
+	else:
+		for classroom: Variant in archived.data:
+			if classroom is Dictionary and classroom.get("status") == "approved":
+				add_class_entry("Archived", classroom, "Archived ? Read-only", true)
+
+	if enrollment_status.text.is_empty() and not (
+		classes_screen.get_node("Enrolled").visible or classes_screen.get_node("Requests").visible
+		or classes_screen.get_node("Archived").visible
+	):
+		enrollment_status.text = "Enter your teacher's code to request access to a class."
+	enrollment_status.visible = not enrollment_status.text.is_empty()
+
+func reject_class_access(status: int) -> bool:
+	if status != 401 and status != 403: return false
+	clear_class_rows()
+	if status == 401:
+		show_login("Your session expired. Sign in again to view your classes.")
+	else:
+		enrollment_status.text = "You do not have access to these class records."
 		enrollment_status.theme_type_variation = "AccountErrorText"
-		return
-	if result.data.is_empty():
-		enrollment_status.text = "Your enrollment requests will appear here."
-		return
-	enrollment_status.hide()
-	enrollments.show()
-	for index in range(result.data.size()):
-		var classroom: Dictionary = result.data[index]
-		if index > 0:
-			enrollments.add_text("\n\n")
-		enrollments.push_bold()
-		enrollments.add_text(str(classroom.name))
-		enrollments.pop()
-		enrollments.add_text("\n" + str(classroom.term) + " · " + str(classroom.status).capitalize())
+		enrollment_status.show()
+	return true
+
+func add_class_entry(section_name: String, classroom: Dictionary, status: String, can_view: bool) -> void:
+	var section := classes_screen.get_node(section_name) as VBoxContainer
+	var entry := ClassEntry.instantiate()
+	section.get_node("Rows").add_child(entry)
+	section.show()
+	var title := str(classroom.get("name", "Class"))
+	entry.get_node("Title").text = title
+	entry.get_node("Status").text = status
+	if not can_view: return
+	var details := entry.get_node("Details") as Label
+	var lines := PackedStringArray()
+	var labels := {"teacherName": "Instructor", "courseCode": "Course code", "stubCode": "Stub code"}
+	for field in labels:
+		var value: Variant = classroom.get(field)
+		if value is String and not value.is_empty():
+			lines.append("%s: %s" % [labels[field], value])
+	var starts_on: Variant = classroom.get("startsOn")
+	var ends_on: Variant = classroom.get("endsOn")
+	if starts_on is String and ends_on is String:
+		lines.append("Dates: %s to %s" % [starts_on, ends_on])
+	elif str(classroom.get("term", "")) != "":
+		lines.append("Term: " + str(classroom.term))
+	details.text = "\n".join(lines)
+	var toggle := entry.get_node("Toggle") as Button
+	toggle.show()
+	toggle.accessibility_name = "View class details for " + title
+	toggle.pressed.connect(func():
+		details.visible = not details.visible
+		toggle.text = "Hide class details" if details.visible else "View class details"
+		toggle.accessibility_name = toggle.text + " for " + title)
 
 func request_enrollment() -> void:
 	if busy: return
@@ -425,6 +487,9 @@ func request_enrollment() -> void:
 			_: notice("Enrollment status: " + status.capitalize())
 		class_code.clear()
 		await load_enrollments()
+	elif reply.status in [401, 403]:
+		feedback.hide()
+		reject_class_access(reply.status)
 	elif reply.status == 400:
 		feedback.hide()
 		set_field_error(class_code, "This class code is invalid or expired.")

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[node name="ClassEntry" type="VBoxContainer"]
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+
+[node name="Toggle" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"AccountSecondaryAction"
+text = "View class details"
+text_overrun_behavior = 3
+
+[node name="Details" type="Label" parent="."]
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Divider" type="HSeparator" parent="."]
+layout_mode = 2

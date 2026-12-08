@@ -24,11 +24,47 @@ text = "Loading your classes…"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Enrollments" type="RichTextLabel" parent="." unique_id=1172538780]
+[node name="Enrolled" type="VBoxContainer" parent="."]
 visible = false
 layout_mode = 2
-fit_content = true
-scroll_active = false
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Enrolled"]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Enrolled classes"
+
+[node name="Rows" type="VBoxContainer" parent="Enrolled"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Requests" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Requests"]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Enrollment requests"
+
+[node name="Rows" type="VBoxContainer" parent="Requests"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Archived" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Archived"]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Archived classes"
+
+[node name="Rows" type="VBoxContainer" parent="Archived"]
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="Refresh" type="Button" parent="." unique_id=1015761118]
 custom_minimum_size = Vector2(104, 48)

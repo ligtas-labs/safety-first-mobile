@@ -99,6 +99,8 @@ The Android package is dev.ligtas.safetyfirst.authdebug. Serve the corresponding
 
 Run the handoff state test with godot --headless --path . --script tests/browser_handoff_test.gd. On device, test browser cancellation, sign-in, return to the app, restart, and sign-out. A fresh offline install stays at sign-in. Previously verified students see their offline account state when the network is unavailable. Playable downloaded cases and attempt sync require the gameplay and sync features.
 
+Students can enter a teacher's join code from **My classes**. Enrollment requests show their status separately from approved classes. Approved students can expand class details to see the instructor, course and stub codes, and dates. Archived classes remain read-only. Teachers manage courses, classes, and approval on Web.
+
 Run `godot --headless --path . --script tests/student_account_test.gd` for the fresh launch, onboarding, rejected profile, offline and expired session, eligible student, and sign-out gates. It uses synthetic API responses. Verify the browser handoff and provider email separately with an exported build and a synthetic mailbox.
 
 ## Android orientation
