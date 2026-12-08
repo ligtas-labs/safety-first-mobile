@@ -8,6 +8,14 @@ class AccountFixture extends "res://systems/account/account_client.gd":
 	var account := {"status": "needsOnboarding"}
 	var token_status := 0
 	var organization_rows: Array = []
+	var class_status := 200
+	var class_rows: Array = [
+		{"name": "Site Safety", "status": "approved", "teacherName": "Sample Teacher",
+			"courseCode": "ENGG 1030", "stubCode": "749", "term": "Term 1"},
+		{"name": "Pending Practice", "status": "pending"},
+		{"name": "Denied Practice", "status": "denied"},
+		{"name": "Revoked Practice", "status": "revoked"},
+	]
 
 	func api(path: String, _method := HTTPClient.METHOD_GET, _data := {}) -> Dictionary:
 		match path:
@@ -15,6 +23,15 @@ class AccountFixture extends "res://systems/account/account_client.gd":
 				return {"status": profile_status, "data": account}
 			"account/organizations":
 				return {"status": 200, "data": organization_rows}
+			"classes":
+				return {"status": class_status, "data": class_rows}
+			"classes?archived=true":
+				return {"status": 200, "data": [{"name": "Past Class", "status": "approved", "term": "Term 1"}]}
+			"classes/join":
+				if _method != HTTPClient.METHOD_POST or _data.get("code") != "VALID-CODE":
+					return {"status": 400, "data": null}
+				class_rows.append({"name": "New Request", "status": "pending"})
+				return {"status": 200, "data": {"status": "pending"}}
 		return {"status": 200, "data": []}
 
 	func send(_url: String, _headers: PackedStringArray, _method: HTTPClient.Method, _body := "") -> Dictionary:
@@ -102,6 +119,34 @@ func verify_account_gate() -> void:
 	await screen.profile()
 	success = success and shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "My classes")
+	var classes: Control = screen.workspace.get_node("%Classes")
+	var enrolled: Node = classes.get_node("Enrolled/Rows").get_child(0)
+	var requests: Node = classes.get_node("Requests/Rows")
+	var archived: Node = classes.get_node("Archived/Rows").get_child(0)
+	success = success and shows(classes, "Site Safety") and shows(classes, "Past Class")
+	success = success and shows(classes, "Pending approval") and shows(classes, "Request denied")
+	success = success and not shows(classes, "Revoked Practice")
+	success = success and requests.get_child_count() == 2
+	success = success and not requests.get_child(0).get_node("Toggle").visible
+	success = success and archived.get_node("Status").text.begins_with("Archived")
+	enrolled.get_node("Toggle").pressed.emit()
+	success = success and enrolled.get_node("Details").visible
+	success = success and "Stub code: 749" in enrolled.get_node("Details").text
+	success = success and "Course code: ENGG 1030" in enrolled.get_node("Details").text
+	screen.client.class_status = 403
+	await screen.refresh_classes()
+	success = success and not shows(classes, "Site Safety") and not shows(classes, "Past Class")
+	screen.client.class_status = 200
+	await screen.refresh_classes()
+	success = success and shows(classes, "Site Safety")
+	screen.class_code.text = "INVALID"
+	await screen.request_enrollment()
+	success = success and shows(classes, "This class code is invalid or expired.")
+	success = success and screen.class_code.text == "INVALID"
+	screen.class_code.text = " VALID-CODE "
+	await screen.request_enrollment()
+	success = success and screen.class_code.text.is_empty()
+	success = success and shows(classes, "New Request")
 	success = success and screen.student_app_bar.visible
 	success = success and screen.student_nav.visible and screen.classes_tab.button_pressed
 	success = success and not screen.brand_pane.visible and not screen.compact_brand.visible
