@@ -126,26 +126,6 @@ toggle_mode = true
 text_overrun_behavior = 3
 text = "3 Control"
 
-[node name="EmptyState" type="VBoxContainer" parent="Frame/Layout/Panel/Pages"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-alignment = 1
-
-[node name="Heading" type="Label" parent="Frame/Layout/Panel/Pages/EmptyState"]
-layout_mode = 2
-theme_type_variation = &"SectionHeading"
-text = "No hazards identified"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Hint" type="Label" parent="Frame/Layout/Panel/Pages/EmptyState"]
-layout_mode = 2
-text = "Aim the camera at a hazard and take a photo to add it here."
-horizontal_alignment = 1
-autowrap_mode = 3
-
 [node name="Scroll" type="ScrollContainer" parent="Frame/Layout/Panel/Pages"]
 layout_mode = 2
 unique_name_in_owner = true
@@ -162,44 +142,13 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="PhotoGallery" type="VBoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="HazardPhoto" type="TextureRect" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context/PhotoGallery"]
+[node name="HazardPhoto" type="TextureRect" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context"]
 layout_mode = 2
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(148, 78)
 expand_mode = 1
 stretch_mode = 6
-
-[node name="PhotoNavigation" type="HBoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context/PhotoGallery"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="PreviousPhoto" type="Button" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context/PhotoGallery/PhotoNavigation"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 44)
-layout_mode = 2
-tooltip_text = "Previous photo"
-accessibility_name = "Previous photo"
-text = "‹"
-
-[node name="PhotoPosition" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context/PhotoGallery/PhotoNavigation"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-horizontal_alignment = 1
-
-[node name="NextPhoto" type="Button" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context/PhotoGallery/PhotoNavigation"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 44)
-layout_mode = 2
-tooltip_text = "Next photo"
-accessibility_name = "Next photo"
-text = "›"
 
 [node name="SectionTitle" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context"]
 layout_mode = 2
@@ -459,7 +408,6 @@ fit_to_longest_item = false
 text_overrun_behavior = 3
 
 [node name="Footer" type="HBoxContainer" parent="Frame/Layout/Panel/Pages"]
-unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 

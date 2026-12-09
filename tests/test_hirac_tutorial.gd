@@ -5,10 +5,7 @@ const WORKSHEET := preload("res://ui/shared/hirac/hirac_worksheet.tscn")
 const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
 const AlternateCase := preload("res://tests/fixtures/hirac_alternate_case.gd")
 const HiracSession := preload("res://systems/assessment/hirac_session.gd")
-const SIZES := [
-	Vector2i(1152, 648), Vector2i(1512, 648), Vector2i(844, 390),
-	Vector2i(1152, 2048), Vector2i(400, 700),
-]
+const SIZES := [Vector2i(1152, 648), Vector2i(1512, 648), Vector2i(1152, 2048), Vector2i(400, 700)]
 
 var failures := 0
 
@@ -40,12 +37,8 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	await process_frame
 	await process_frame
 
-	var marker := tutorial.get_node_or_null("CameraLayer/TakePhoto") as Button
-	_check(marker != null, "Phase 1 provides a camera shutter")
-	if marker == null:
-		viewport.free()
-		return
-	var open_button := tutorial.get_node_or_null("CameraLayer/OpenWorksheet") as Button
+	var marker: Button = tutorial.get_node("MarkerLayer/HazardMarker")
+	var open_button := tutorial.get_node_or_null("MarkerLayer/OpenWorksheet") as Button
 	_check(open_button != null, "The HUD has a dedicated worksheet button")
 	if open_button == null:
 		viewport.free()
@@ -62,8 +55,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	var scroll: ScrollContainer = worksheet.get_node("%Scroll")
 	var screen := Rect2(Vector2.ZERO, Vector2(size))
 
-	_check(screen.encloses(marker.get_global_rect()), "Camera shutter fits the viewport")
-	_check(is_equal_approx(marker.get_global_rect().get_center().y, float(size.y) / 2.0), "The shutter stays on the middle right")
+	_check(screen.encloses(marker.get_global_rect()), "Hazard marker fits the viewport")
 	_check(screen.encloses(open_button.get_global_rect()), "The worksheet button fits the viewport")
 	var marker_position := marker.get_global_rect().get_center()
 	var open_position := open_button.get_global_rect().get_center()
@@ -73,48 +65,6 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_check(worksheet.visible, "The HUD button opens the worksheet before a hazard is inspected")
 	_check(worksheet.get_global_rect().is_equal_approx(screen), "Worksheet covers the viewport")
 	_check(screen.encloses(close.get_global_rect()) and close.has_focus(), "Close fits and has focus")
-	_check(worksheet.get_node("%Hazards").get_child_count() == 0, "No hazard tabs before capture")
-	_check(worksheet.get_node("%EmptyState").is_visible_in_tree(), "The empty worksheet explains how to capture")
-	_click(viewport, close.get_global_rect().get_center())
-	var camera: Camera3D = tutorial.get_node("Camera3D")
-	var sparks: Node3D = tutorial.get_node("Workshop/SparksTarget")
-	var cable: Node3D = tutorial.get_node("Workshop/CableTarget")
-	var cabinet: Node3D = tutorial.get_node("Workshop/Cabinet")
-	var aim_before := camera.rotation
-	_drag_to_aim(viewport, screen.get_center(), Vector2(185, 0))
-	_check(not camera.rotation.is_equal_approx(aim_before), "Dragging the view changes the camera aim")
-	_click(viewport, marker_position)
-	_check(not worksheet.visible and tutorial.identified_hazard_ids().is_empty(), "A shot clear of the hazard creates no tab")
-	camera.look_at(cabinet.global_position)
-	_click(viewport, marker_position)
-	_check(not worksheet.visible and tutorial.identified_hazard_ids().is_empty(), "A non-hazard shot does not open the worksheet")
-	camera.look_at(sparks.global_position)
-	var obstruction := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3.ONE * 0.5
-	shape.shape = box
-	obstruction.add_child(shape)
-	tutorial.add_child(obstruction)
-	obstruction.global_position = camera.global_position.lerp(sparks.global_position, 0.3)
-	await physics_frame
-	await physics_frame
-	_click(viewport, marker_position)
-	_check(not worksheet.visible and tutorial.identified_hazard_ids().is_empty(), "An obstacle blocks a shot aimed at a hazard")
-	obstruction.free()
-	await physics_frame
-	_click(viewport, marker_position)
-	await process_frame
-	await process_frame
-	_check(worksheet.visible and tutorial.identified_hazard_ids() == [HotWorkCase.SPARK_HAZARD_ID], "A shot opens the worksheet and records just the aimed hazard")
-	var photo: TextureRect = worksheet.get_node("%HazardPhoto")
-	var gallery: Control = worksheet.get_node("%PhotoNavigation")
-	_check(gallery.is_visible_in_tree() and worksheet.get_node("%PhotoPosition").text == "1 of 2", "A captured hazard shows its first supplied photo")
-	var first_photo := photo.texture
-	worksheet.get_node("%NextPhoto").pressed.emit()
-	_check(photo.texture != first_photo and worksheet.get_node("%PhotoPosition").text == "2 of 2", "Photo navigation displays the next supplied photo in order")
-	worksheet.get_node("%PreviousPhoto").pressed.emit()
-	_check(photo.texture == first_photo, "Previous restores the first photo")
 	var hazard_tab := worksheet.get_node("%Hazards").get_child(0) as Button
 	var panel := worksheet.get_node("%Panel") as Control
 	var tab_rect := hazard_tab.get_global_rect()
@@ -171,9 +121,9 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 		_check(label.get_global_rect().end.x <= scroll.get_global_rect().end.x, "%s stays within the scroll width" % label.name)
 
 	_click(viewport, close_position)
-	_check(not worksheet.visible and marker.has_focus(), "Close returns focus to the shutter that opened the worksheet")
+	_check(not worksheet.visible and open_button.has_focus(), "Close returns focus to the HUD button that opened the worksheet")
 	_click(viewport, marker_position)
-	_check(worksheet.visible, "Photographing the same hazard reopens the worksheet")
+	_check(worksheet.visible, "The hazard marker also opens the worksheet")
 	_check(_selected(likelihood) == 5 and _selected(severity) == 5, "Reopening restores both ratings")
 	_check(score.text == "5 × 5 = 25 (Extreme risk)", "Reopening restores the result")
 	control_tab.pressed.emit()
@@ -186,7 +136,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_select(likelihood, 0)
 	_click(viewport, close_position)
 	_check(not worksheet.visible, "The player can leave with one rating and the measure unanswered")
-	_check(marker.has_focus(), "Close returns focus to the shutter after capture")
+	_check(marker.has_focus(), "Close returns focus to the hazard when the hazard opened the worksheet")
 	_click(viewport, open_position)
 	_check(_selected(likelihood) == 0 and _selected(severity) == 5, "Reopening preserves one unanswered rating")
 	_check(_selected(measure) == null, "Reopening preserves an unanswered measure")
@@ -197,14 +147,6 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_check(likelihood.find_next_valid_focus() == severity, "Keyboard focus advances between the rating inputs")
 
 	var hazards := worksheet.get_node("%Hazards") as BoxContainer
-	_check(hazards.get_child_count() == 1, "Repeat shots do not duplicate tabs")
-	_click(viewport, close.get_global_rect().get_center())
-	camera.look_at(cable.global_position)
-	_click(viewport, marker_position)
-	await process_frame
-	await process_frame
-	_check(worksheet.visible and not gallery.is_visible_in_tree(), "The cable opens with a single photo and no gallery controls")
-	_check(tutorial.identified_hazard_ids() == [HotWorkCase.SPARK_HAZARD_ID, HotWorkCase.CABLE_HAZARD_ID], "Evidence preserves hazard IDs in discovery order")
 	_check(hazards.get_child_count() == 2, "The tutorial worksheet has two hazard tabs")
 	if hazards.get_child_count() == 2:
 		var first := hazards.get_child(0) as Button
@@ -225,11 +167,10 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 		_click(viewport, open_position)
 		_check(_selected(severity) == 2, "The HUD button reopens the last selected hazard")
 		_click(viewport, close_position)
-		camera.look_at(sparks.global_position)
 		_click(viewport, marker_position)
-		_check(_selected(severity) == 5, "Aiming back at the workbench opens the first hazard")
+		_check(_selected(severity) == 5, "The spark marker opens the spark hazard")
 
-	print("LIG-74, LIG-76 and LIG-78 flow checked at %s" % size)
+	print("LIG-76 and LIG-78 flow checked at %s" % size)
 	viewport.free()
 
 
@@ -241,8 +182,7 @@ func _check_case_reuse() -> void:
 	viewport.add_child(worksheet)
 	var hot_work := HiracSession.new(HotWorkCase.DATA)
 	worksheet.draft_changed.connect(hot_work.update_draft)
-	hot_work.identify_hazard(HotWorkCase.SPARK_HAZARD_ID)
-	worksheet.open(HotWorkCase.DATA, hot_work.current_draft(), hot_work.identified_hazard_ids())
+	worksheet.open(HotWorkCase.DATA, hot_work.current_draft())
 	var likelihood: OptionButton = worksheet.get_node("%Likelihood")
 	var severity: OptionButton = worksheet.get_node("%Severity")
 	var measure: OptionButton = worksheet.get_node("%Measure")
@@ -255,14 +195,11 @@ func _check_case_reuse() -> void:
 	worksheet.draft_changed.disconnect(hot_work.update_draft)
 
 	var alternate := HiracSession.new(AlternateCase.DATA)
-	alternate.identify_hazard(&"walkway_cable")
-	alternate.identify_hazard(&"stacked_crates")
-	alternate.select_hazard(&"walkway_cable")
 	worksheet.draft_changed.connect(alternate.update_draft)
 	worksheet.hazard_requested.connect(func(id: StringName) -> void:
 		worksheet.show_hazard(alternate.select_hazard(id))
 	)
-	worksheet.open(AlternateCase.DATA, alternate.current_draft(), alternate.identified_hazard_ids())
+	worksheet.open(AlternateCase.DATA, alternate.current_draft())
 	_check(hazard_name.text == "A cable crosses the route.", "The same worksheet renders the other case")
 	_check(hazard_photo.visible, "A supplied local hazard image is shown")
 	_check(likelihood.item_count == 3 and _selected(likelihood) == 0, "The other case uses its own ratings and fresh draft")
@@ -281,7 +218,7 @@ func _check_case_reuse() -> void:
 	(hazards.get_child(0) as Button).pressed.emit()
 	_check(_selected(likelihood) == 1 and _selected(measure) == &"cable_cover", "Switching back restores the first hazard")
 	(hazards.get_child(1) as Button).pressed.emit()
-	worksheet.open(AlternateCase.DATA, alternate.current_draft(), alternate.identified_hazard_ids())
+	worksheet.open(AlternateCase.DATA, alternate.current_draft())
 	_check(_selected(likelihood) == 0 and _selected(measure) == &"restack", "Reopening restores the selected hazard and its partial draft")
 	_check(hot_work.current_draft()["control_option_id"] == null, "Sessions keep choices isolated between cases")
 	viewport.free()
@@ -307,21 +244,6 @@ func _click(viewport: SubViewport, point: Vector2) -> void:
 	event.pressed = true
 	viewport.push_input(event, true)
 	var release := event.duplicate() as InputEventMouseButton
-	release.pressed = false
-	viewport.push_input(release, true)
-
-
-func _drag_to_aim(viewport: SubViewport, from: Vector2, offset: Vector2) -> void:
-	var touch := InputEventScreenTouch.new()
-	touch.position = from
-	touch.pressed = true
-	viewport.push_input(touch, true)
-	var drag := InputEventScreenDrag.new()
-	drag.position = from + offset
-	drag.relative = offset
-	viewport.push_input(drag, true)
-	var release := touch.duplicate() as InputEventScreenTouch
-	release.position = drag.position
 	release.pressed = false
 	viewport.push_input(release, true)
 

@@ -5,8 +5,6 @@
 [ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="3"]
 [ext_resource type="Texture2D" path="res://content/cases/hot_work/survey_10266430.png" id="4"]
 
-[ext_resource type="Texture2D" path="res://content/cases/hot_work/camera.svg" id="5"]
-
 [sub_resource type="Environment" id="WorkshopEnvironment"]
 background_mode = 1
 background_color = Color(0.115, 0.15, 0.19, 1)
@@ -67,77 +65,6 @@ size = Vector3(0.48, 0.16, 0.23)
 material = SubResource("MaterialCardboard")
 size = Vector3(0.80, 0.08, 0.62)
 
-[sub_resource type="StandardMaterial3D" id="MaterialCable"]
-albedo_color = Color(0.96, 0.53, 0.09, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialRoute"]
-albedo_color = Color(0.73, 0.63, 0.26, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialSpark"]
-shading_mode = 0
-albedo_color = Color(1, 0.7, 0.18, 1)
-
-[sub_resource type="BoxMesh" id="MeshSpark"]
-material = SubResource("MaterialSpark")
-size = Vector3(0.082, 0.014, 0.014)
-
-[sub_resource type="CylinderMesh" id="MeshCable"]
-material = SubResource("MaterialCable")
-top_radius = 0.035
-bottom_radius = 0.035
-height = 2.85
-
-[sub_resource type="BoxMesh" id="MeshRoute"]
-material = SubResource("MaterialRoute")
-size = Vector3(0.08, 0.004, 4.8)
-
-[sub_resource type="BoxMesh" id="MeshCabinet"]
-material = SubResource("MaterialBench")
-size = Vector3(1.25, 2.30, 0.75)
-
-[sub_resource type="BoxShape3D" id="ShapeCabinet"]
-size = Vector3(1.25, 2.30, 0.75)
-
-[sub_resource type="BoxShape3D" id="ShapeBench"]
-size = Vector3(3.8, 0.18, 1.7)
-
-[sub_resource type="BoxShape3D" id="ShapeScreen"]
-size = Vector3(3.75, 1.1, 0.10)
-
-[sub_resource type="BoxShape3D" id="ShapeSparks"]
-size = Vector3(2.4, 0.28, 0.62)
-
-[sub_resource type="BoxShape3D" id="ShapeCable"]
-size = Vector3(2.85, 0.10, 0.14)
-
-[sub_resource type="StyleBoxFlat" id="Shutter"]
-bg_color = Color(1, 0.78, 0.31, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.32, 0.22, 0.08, 1)
-corner_radius_top_left = 34
-corner_radius_top_right = 34
-corner_radius_bottom_left = 34
-corner_radius_bottom_right = 34
-
-[sub_resource type="StyleBoxFlat" id="ShutterFocus"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.9, 0.62, 1)
-corner_radius_top_left = 34
-corner_radius_top_right = 34
-corner_radius_bottom_left = 34
-corner_radius_bottom_right = 34
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
-
 [node name="HiracTutorial" type="Node3D"]
 script = ExtResource("1")
 
@@ -152,9 +79,6 @@ shadow_enabled = true
 position = Vector3(4.7, 3.4, 6.5)
 current = true
 fov = 44.0
-
-[node name="CaptureRay" type="RayCast3D" parent="Camera3D"]
-target_position = Vector3(0, 0, -16)
 
 [node name="Workshop" type="Node3D" parent="."]
 
@@ -182,17 +106,6 @@ mesh = SubResource("MeshSteelBracket")
 position = Vector3(-0.87, 1.35, 0.37)
 mesh = SubResource("MeshGrinder")
 
-[node name="GrindingSparks" type="CPUParticles3D" parent="Workshop"]
-position = Vector3(-0.62, 1.43, 0.39)
-amount = 24
-lifetime = 0.37
-mesh = SubResource("MeshSpark")
-direction = Vector3(1, 0.33, 0)
-spread = 13.0
-gravity = Vector3(0, -3.0, 0)
-initial_velocity_min = 2.0
-initial_velocity_max = 4.0
-
 [node name="Cardboard" type="MeshInstance3D" parent="Workshop"]
 position = Vector3(0.95, 1.31, 0.32)
 mesh = SubResource("MeshCardboard")
@@ -213,222 +126,35 @@ mesh = SubResource("MeshLeg")
 position = Vector3(1.68, 0.55, -0.68)
 mesh = SubResource("MeshLeg")
 
-[node name="BenchBlocker" type="StaticBody3D" parent="Workshop/BenchTop"]
+[node name="HazardAnchor" type="Marker3D" parent="."]
+position = Vector3(0.58, 1.97, 0.40)
 
-[node name="Collision" type="CollisionShape3D" parent="Workshop/BenchTop/BenchBlocker"]
-shape = SubResource("ShapeBench")
+[node name="MarkerLayer" type="CanvasLayer" parent="."]
 
-[node name="ScreenBlocker" type="StaticBody3D" parent="Workshop/SparkScreen"]
-
-[node name="Collision" type="CollisionShape3D" parent="Workshop/SparkScreen/ScreenBlocker"]
-shape = SubResource("ShapeScreen")
-
-[node name="SparksTarget" type="StaticBody3D" parent="Workshop"]
-position = Vector3(0.07, 1.42, 0.36)
-metadata/hazard_id = &"hot_work_grinding_sparks"
-
-[node name="Collision" type="CollisionShape3D" parent="Workshop/SparksTarget"]
-shape = SubResource("ShapeSparks")
-
-[node name="CableTarget" type="StaticBody3D" parent="Workshop"]
-position = Vector3(2.23, 0.05, 2.72)
-rotation_degrees = Vector3(0, -12, 0)
-metadata/hazard_id = &"hot_work_trailing_cable"
-
-[node name="Cable" type="MeshInstance3D" parent="Workshop/CableTarget"]
-rotation_degrees = Vector3(0, 0, 90)
-mesh = SubResource("MeshCable")
-
-[node name="Collision" type="CollisionShape3D" parent="Workshop/CableTarget"]
-shape = SubResource("ShapeCable")
-
-[node name="RouteLeft" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(1.33, 0.005, 2.62)
-mesh = SubResource("MeshRoute")
-
-[node name="RouteRight" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(3.24, 0.005, 2.62)
-mesh = SubResource("MeshRoute")
-
-[node name="Cabinet" type="StaticBody3D" parent="Workshop"]
-position = Vector3(-2.48, 1.15, 1.51)
-
-[node name="CabinetMesh" type="MeshInstance3D" parent="Workshop/Cabinet"]
-mesh = SubResource("MeshCabinet")
-
-[node name="Collision" type="CollisionShape3D" parent="Workshop/Cabinet"]
-shape = SubResource("ShapeCabinet")
-
-[node name="CameraLayer" type="CanvasLayer" parent="."]
-
-[node name="AimSurface" type="Control" parent="CameraLayer"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Reticle" type="Control" parent="CameraLayer"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-mouse_filter = 2
-
-[node name="Mark1" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = -80.0
-offset_top = -50.0
-offset_right = -55.0
-offset_bottom = -47.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark2" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = -80.0
-offset_top = -50.0
-offset_right = -77.0
-offset_bottom = -25.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark3" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = 55.0
-offset_top = -50.0
-offset_right = 80.0
-offset_bottom = -47.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark4" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = 77.0
-offset_top = -50.0
-offset_right = 80.0
-offset_bottom = -25.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark5" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = -80.0
-offset_top = 47.0
-offset_right = -55.0
-offset_bottom = 50.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark6" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = -80.0
-offset_top = 25.0
-offset_right = -77.0
-offset_bottom = 50.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark7" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = 55.0
-offset_top = 47.0
-offset_right = 80.0
-offset_bottom = 50.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark8" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = 77.0
-offset_top = 25.0
-offset_right = 80.0
-offset_bottom = 50.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark9" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = -4.0
-offset_top = -1.0
-offset_right = 4.0
-offset_bottom = 1.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Mark10" type="ColorRect" parent="CameraLayer/Reticle"]
-offset_left = -1.0
-offset_top = -4.0
-offset_right = 1.0
-offset_bottom = 4.0
-mouse_filter = 2
-color = Color(1, 0.89, 0.63, 1)
-
-[node name="Title" type="Label" parent="CameraLayer"]
-offset_left = 16.0
-offset_top = 14.0
+[node name="Title" type="Label" parent="MarkerLayer"]
+offset_left = 36.0
+offset_top = 22.0
 theme = ExtResource("3")
-theme_type_variation = &"SectionHeading"
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
-theme_override_constants/shadow_offset_y = 2
+theme_type_variation = &"WorksheetTitle"
 mouse_filter = 2
-text = "Camera equipped"
+text = "Hot-work tutorial"
 
-[node name="TakePhoto" type="Button" parent="CameraLayer"]
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -86.0
-offset_top = -34.0
-offset_right = -18.0
-offset_bottom = 34.0
+[node name="HazardMarker" type="Button" parent="MarkerLayer"]
+custom_minimum_size = Vector2(240, 56)
+offset_right = 240.0
+offset_bottom = 56.0
 theme = ExtResource("3")
-theme_override_styles/normal = SubResource("Shutter")
-theme_override_styles/hover = SubResource("Shutter")
-theme_override_styles/pressed = SubResource("Shutter")
-theme_override_styles/hover_pressed = SubResource("Shutter")
-theme_override_styles/focus = SubResource("ShutterFocus")
-icon = ExtResource("5")
-icon_alignment = 1
-tooltip_text = "Take photo"
-accessibility_name = "Take photo"
+theme_type_variation = &"HazardMarker"
+text = "Assess spark hazard"
 
-[node name="ShutterLabel" type="Label" parent="CameraLayer"]
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -103.0
-offset_top = 40.0
-offset_right = -1.0
-theme = ExtResource("3")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
-theme_override_constants/shadow_offset_y = 2
-mouse_filter = 2
-text = "Take photo"
-horizontal_alignment = 1
-
-[node name="CameraMessage" type="Label" parent="CameraLayer"]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -56.0
-offset_right = -10.0
-offset_bottom = -10.0
-theme = ExtResource("3")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-mouse_filter = 2
-text = "Center the hazard and take a photo."
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="OpenWorksheet" type="Button" parent="CameraLayer"]
+[node name="OpenWorksheet" type="Button" parent="MarkerLayer"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -67.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = 67.0
+offset_left = -96.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 96.0
 grow_horizontal = 0
 theme = ExtResource("3")
 theme_type_variation = &"WorksheetAction"
