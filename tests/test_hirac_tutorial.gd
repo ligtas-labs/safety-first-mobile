@@ -40,6 +40,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	await process_frame
 	await process_frame
 
+	tutorial.get_node("CameraLayer/ItemSelector/Camera").pressed.emit()
 	var marker := tutorial.get_node_or_null("CameraLayer/TakePhoto") as Button
 	_check(marker != null, "Phase 1 provides a camera shutter")
 	if marker == null:
@@ -76,16 +77,21 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_check(worksheet.get_node("%Hazards").get_child_count() == 0, "No hazard tabs before capture")
 	_check(worksheet.get_node("%EmptyState").is_visible_in_tree(), "The empty worksheet explains how to capture")
 	_click(viewport, close.get_global_rect().get_center())
-	var camera: Camera3D = tutorial.get_node("Camera3D")
+	var camera: Camera3D = tutorial.get_node("Player/Camera3D")
 	var sparks: Node3D = tutorial.get_node("Workshop/SparksTarget")
 	var cable: Node3D = tutorial.get_node("Workshop/CableTarget")
 	var cabinet: Node3D = tutorial.get_node("Workshop/Cabinet")
-	var aim_before := camera.rotation
+	var hud = tutorial.get_node("CameraLayer")
+	var aim_before := camera.global_rotation
 	_drag_to_aim(viewport, screen.get_center(), Vector2(185, 0))
-	_check(not camera.rotation.is_equal_approx(aim_before), "Dragging the view changes the camera aim")
+	_check(not camera.global_rotation.is_equal_approx(aim_before), "Dragging the view changes the camera aim")
 	_click(viewport, marker_position)
 	_check(not worksheet.visible and tutorial.identified_hazard_ids().is_empty(), "A shot clear of the hazard creates no tab")
 	camera.look_at(cabinet.global_position)
+	await physics_frame
+	await physics_frame
+	_check(hud.get_node("CameraMessage").text != "hazard in frame", "A non-hazard does not show ready feedback")
+	var neutral_style: StyleBox = marker.get_theme_stylebox("normal")
 	_click(viewport, marker_position)
 	_check(not worksheet.visible and tutorial.identified_hazard_ids().is_empty(), "A non-hazard shot does not open the worksheet")
 	camera.look_at(sparks.global_position)
@@ -99,13 +105,27 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	obstruction.global_position = camera.global_position.lerp(sparks.global_position, 0.3)
 	await physics_frame
 	await physics_frame
+	_check(marker.get_theme_stylebox("normal") == neutral_style, "An obstacle keeps the shutter neutral")
 	_click(viewport, marker_position)
 	_check(not worksheet.visible and tutorial.identified_hazard_ids().is_empty(), "An obstacle blocks a shot aimed at a hazard")
 	obstruction.free()
 	await physics_frame
+	await physics_frame
+	_check(hud.get_node("CameraMessage").text == "Hazard in frame.", "A visible eligible hazard shows ready text")
+	_check(marker.get_theme_stylebox("normal") != neutral_style, "The shutter changes appearance when a hazard is in frame")
+	_check(hud.get_node("Reticle/Mark1").color.g > hud.get_node("Reticle/Mark1").color.r, "The aiming box turns green")
+	_check(tutorial.identified_hazard_ids().is_empty(), "Aiming feedback alone does not identify a hazard")
 	_click(viewport, marker_position)
-	await process_frame
-	await process_frame
+	_check(not worksheet.visible, "The capture preview precedes the worksheet")
+	var preview := hud.get_node_or_null("CapturePreview") as Control
+	_check(preview != null and preview.visible, "A successful capture shows a snapshot animation")
+	if preview != null:
+		_check(preview.get_node("PhotoFrame/Photo").texture == HotWorkCase.DATA.hazards[0].photos[0], "The snapshot uses the supplied hazard photo")
+		_check(screen.encloses(preview.get_node("PhotoFrame").get_global_rect()), "The snapshot frame fits the viewport")
+	hud.capture_requested.emit()
+	hud.worksheet_requested.emit(open_button)
+	_check(not worksheet.visible and tutorial.identified_hazard_ids().size() == 1, "Repeated input cannot skip the preview or create another hazard")
+	await _wait_for_worksheet(worksheet)
 	_check(worksheet.visible and tutorial.identified_hazard_ids() == [HotWorkCase.SPARK_HAZARD_ID], "A shot opens the worksheet and records just the aimed hazard")
 	var photo: TextureRect = worksheet.get_node("%HazardPhoto")
 	var gallery: Control = worksheet.get_node("%PhotoNavigation")
@@ -173,6 +193,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_click(viewport, close_position)
 	_check(not worksheet.visible and marker.has_focus(), "Close returns focus to the shutter that opened the worksheet")
 	_click(viewport, marker_position)
+	await _wait_for_worksheet(worksheet)
 	_check(worksheet.visible, "Photographing the same hazard reopens the worksheet")
 	_check(_selected(likelihood) == 5 and _selected(severity) == 5, "Reopening restores both ratings")
 	_check(score.text == "5 × 5 = 25 (Extreme risk)", "Reopening restores the result")
@@ -201,8 +222,9 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_click(viewport, close.get_global_rect().get_center())
 	camera.look_at(cable.global_position)
 	_click(viewport, marker_position)
-	await process_frame
-	await process_frame
+	if hud.has_node("CapturePreview"):
+		_check(hud.get_node("CapturePreview/PhotoFrame/Photo").texture == HotWorkCase.DATA.hazards[1].photos[0], "Each hazard previews its own supplied image")
+	await _wait_for_worksheet(worksheet)
 	_check(worksheet.visible and not gallery.is_visible_in_tree(), "The cable opens with a single photo and no gallery controls")
 	_check(tutorial.identified_hazard_ids() == [HotWorkCase.SPARK_HAZARD_ID, HotWorkCase.CABLE_HAZARD_ID], "Evidence preserves hazard IDs in discovery order")
 	_check(hazards.get_child_count() == 2, "The tutorial worksheet has two hazard tabs")
@@ -227,6 +249,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 		_click(viewport, close_position)
 		camera.look_at(sparks.global_position)
 		_click(viewport, marker_position)
+		await _wait_for_worksheet(worksheet)
 		_check(_selected(severity) == 5, "Aiming back at the workbench opens the first hazard")
 
 	print("LIG-74, LIG-76 and LIG-78 flow checked at %s" % size)
@@ -298,6 +321,12 @@ func _select(option: OptionButton, id: Variant) -> void:
 			option.item_selected.emit(index)
 			return
 	_check(false, "Option %s is missing from %s" % [id, option.name])
+
+
+func _wait_for_worksheet(worksheet: Control) -> void:
+	var deadline := Time.get_ticks_msec() + 2000
+	while not worksheet.visible and Time.get_ticks_msec() < deadline:
+		await process_frame
 
 
 func _click(viewport: SubViewport, point: Vector2) -> void:

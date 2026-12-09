@@ -1,0 +1,378 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/shared/hirac/hazard_camera_hud.gd" id="10"]
+
+[ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="3"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/survey_10266430.png" id="4"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/camera.svg" id="5"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/empty-hands.svg" id="8"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/camera-slot.svg" id="9"]
+
+
+
+
+[sub_resource type="ButtonGroup" id="EquipmentGroup"]
+
+[sub_resource type="StyleBoxFlat" id="SlotFocus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.92, 0.97, 0.6)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="ItemSlot"]
+bg_color = Color(0.06, 0.14, 0.19, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.49, 0.56, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="SelectedSlot"]
+bg_color = Color(0.24, 0.28, 0.25, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.78, 0.31, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="Shutter"]
+bg_color = Color(1, 0.78, 0.31, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.32, 0.22, 0.08, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_left = 34
+corner_radius_bottom_right = 34
+
+[sub_resource type="StyleBoxFlat" id="ShutterFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.62, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_left = 34
+corner_radius_bottom_right = 34
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="ReadyShutter"]
+bg_color = Color(0.3, 0.9, 0.45, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.08, 0.3, 0.16, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_left = 34
+corner_radius_bottom_right = 34
+
+[node name="HazardCameraHUD" type="CanvasLayer"]
+script = ExtResource("10")
+ready_shutter_style = SubResource("ReadyShutter")
+layer = 1
+
+[node name="Reticle" type="Control" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+mouse_filter = 2
+
+[node name="Mark1" type="ColorRect" parent="Reticle"]
+offset_left = -80.0
+offset_top = -50.0
+offset_right = -55.0
+offset_bottom = -47.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark2" type="ColorRect" parent="Reticle"]
+offset_left = -80.0
+offset_top = -50.0
+offset_right = -77.0
+offset_bottom = -25.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark3" type="ColorRect" parent="Reticle"]
+offset_left = 55.0
+offset_top = -50.0
+offset_right = 80.0
+offset_bottom = -47.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark4" type="ColorRect" parent="Reticle"]
+offset_left = 77.0
+offset_top = -50.0
+offset_right = 80.0
+offset_bottom = -25.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark5" type="ColorRect" parent="Reticle"]
+offset_left = -80.0
+offset_top = 47.0
+offset_right = -55.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark6" type="ColorRect" parent="Reticle"]
+offset_left = -80.0
+offset_top = 25.0
+offset_right = -77.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark7" type="ColorRect" parent="Reticle"]
+offset_left = 55.0
+offset_top = 47.0
+offset_right = 80.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark8" type="ColorRect" parent="Reticle"]
+offset_left = 77.0
+offset_top = 25.0
+offset_right = 80.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark9" type="ColorRect" parent="Reticle"]
+offset_left = -4.0
+offset_top = -1.0
+offset_right = 4.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Mark10" type="ColorRect" parent="Reticle"]
+offset_left = -1.0
+offset_top = -4.0
+offset_right = 1.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.63, 1)
+
+[node name="Title" type="Label" parent="."]
+visible = false
+offset_left = 16.0
+offset_top = 14.0
+theme = ExtResource("3")
+theme_type_variation = &"SectionHeading"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
+theme_override_constants/shadow_offset_y = 2
+mouse_filter = 2
+text = "Camera equipped"
+
+[node name="TakePhoto" type="Button" parent="."]
+visible = false
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -86.0
+offset_top = -34.0
+offset_right = -18.0
+offset_bottom = 34.0
+theme = ExtResource("3")
+theme_override_styles/normal = SubResource("Shutter")
+theme_override_styles/hover = SubResource("Shutter")
+theme_override_styles/pressed = SubResource("Shutter")
+theme_override_styles/hover_pressed = SubResource("Shutter")
+theme_override_styles/focus = SubResource("ShutterFocus")
+icon = ExtResource("5")
+icon_alignment = 1
+tooltip_text = "Take photo"
+accessibility_name = "Take photo"
+
+[node name="ShutterLabel" type="Label" parent="."]
+visible = false
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -103.0
+offset_top = 40.0
+offset_right = -1.0
+theme = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
+theme_override_constants/shadow_offset_y = 2
+mouse_filter = 2
+text = "Take photo"
+horizontal_alignment = 1
+
+[node name="CameraMessage" type="Label" parent="."]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -56.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme = ExtResource("3")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+mouse_filter = 2
+text = "Center the hazard and take a photo."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="OpenWorksheet" type="Button" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -67.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 67.0
+grow_horizontal = 0
+theme = ExtResource("3")
+theme_type_variation = &"WorksheetAction"
+tooltip_text = "Open worksheet"
+accessibility_name = "Open worksheet"
+icon = ExtResource("4")
+expand_icon = true
+icon_alignment = 1
+
+[node name="ItemSelector" type="HBoxContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_top = -104.0
+offset_right = 60.0
+offset_bottom = -48.0
+theme = ExtResource("3")
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="EmptyHands" type="Button" parent="ItemSelector"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("EquipmentGroup")
+theme_override_styles/normal = SubResource("ItemSlot")
+theme_override_styles/hover = SubResource("ItemSlot")
+theme_override_styles/pressed = SubResource("SelectedSlot")
+theme_override_styles/hover_pressed = SubResource("SelectedSlot")
+button_pressed = true
+tooltip_text = "Empty hands"
+theme_override_styles/focus = SubResource("SlotFocus")
+accessibility_name = "Empty hands"
+icon = ExtResource("8")
+icon_alignment = 1
+
+[node name="Camera" type="Button" parent="ItemSelector"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("EquipmentGroup")
+theme_override_styles/normal = SubResource("ItemSlot")
+theme_override_styles/hover = SubResource("ItemSlot")
+theme_override_styles/pressed = SubResource("SelectedSlot")
+theme_override_styles/hover_pressed = SubResource("SelectedSlot")
+tooltip_text = "Camera"
+theme_override_styles/focus = SubResource("SlotFocus")
+accessibility_name = "Camera"
+icon = ExtResource("9")
+icon_alignment = 1
+
+[node name="CapturePreview" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="CapturePreview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.04, 0.06, 0.92)
+
+[node name="PhotoFrame" type="ColorRect" parent="CapturePreview"]
+layout_mode = 1
+anchor_left = 0.12
+anchor_top = 0.1
+anchor_right = 0.88
+anchor_bottom = 0.83
+mouse_filter = 2
+color = Color(0.96, 0.96, 0.93, 1)
+
+[node name="Photo" type="TextureRect" parent="CapturePreview/PhotoFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="CapturePreview"]
+layout_mode = 1
+anchor_left = 0.05
+anchor_top = 0.85
+anchor_right = 0.95
+anchor_bottom = 0.96
+mouse_filter = 2
+theme = ExtResource("3")
+text = "Photo captured"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Flash" type="ColorRect" parent="CapturePreview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+

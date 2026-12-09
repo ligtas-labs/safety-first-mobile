@@ -16,7 +16,7 @@ func _init(case_data: Dictionary) -> void:
 
 ## A repeated capture selects the existing draft and preserves its answers.
 func identify_hazard(hazard_id: StringName) -> Dictionary:
-	if not _configured_hazards.has(hazard_id):
+	if not is_configured_hazard(hazard_id):
 		return {}
 	if not _drafts.has(hazard_id):
 		_identified_hazards.append(hazard_id)
@@ -27,6 +27,10 @@ func identify_hazard(hazard_id: StringName) -> Dictionary:
 			"control_option_id": null,
 		}
 	return select_hazard(hazard_id)
+
+
+func is_configured_hazard(hazard_id: StringName) -> bool:
+	return _configured_hazards.has(hazard_id)
 
 
 func identified_hazard_ids() -> Array[StringName]:
