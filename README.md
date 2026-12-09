@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile
 godot --editor --path .
 ```
 
-Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Select the worksheet icon in the upper-right corner and switch between the spark and cable hazards. **Assess spark hazard** at the workbench opens the spark hazard directly.
+Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Drag the view to center a hazard in the aiming brackets, then tap **Take photo** on the middle right. Photograph the workbench and the trailing cable to add their tabs to the worksheet. Close the worksheet to resume aiming, or use the worksheet icon at the upper right to reopen your draft. The workbench has two supplied photos to browse. The cable has one.
 
 The worksheet icon is [Survey by Dewi Sari on Flaticon](https://www.flaticon.com/free-icon/survey_10266430).
 
@@ -47,7 +47,7 @@ godot --headless --path . --import
 godot --headless --path . --script res://tests/test_hirac_tutorial.gd
 ```
 
-The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The worksheet checks for LIG-76 and LIG-78 use the synthetic `hot_work_v2` and `alternate_hirac_v1` fixtures. They cover risk mapping, protective measure selection, navigation with unanswered fields, draft restoration, isolation across hazards and cases, and landscape and portrait layouts. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
+The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks for LIG-74, LIG-76 and LIG-78 use the synthetic `hot_work_v3` and `alternate_hirac_v1` fixtures. They cover camera aiming, successful and blocked shots, identification evidence, photo order, risk mapping, control selection, and draft restoration in landscape and portrait. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
 ## Repository layout
 

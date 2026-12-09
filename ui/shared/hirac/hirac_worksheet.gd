@@ -14,6 +14,8 @@ var _hazards: Dictionary
 var _hazard_tabs: Dictionary
 var _draft: Dictionary
 var _case_data: Dictionary
+var _photos: Array[Texture2D]
+var _photo_index := 0
 var _section := 0
 var _compact := false
 
@@ -36,11 +38,13 @@ func _ready() -> void:
 		_tabs[index].pressed.connect(_show_section.bind(index))
 	%Previous.pressed.connect(_go_to_adjacent_section.bind(-1))
 	%Next.pressed.connect(_go_to_adjacent_section.bind(1))
+	%PreviousPhoto.pressed.connect(_move_photo.bind(-1))
+	%NextPhoto.pressed.connect(_move_photo.bind(1))
 	resized.connect(_update_layout)
 
 
 ## The level supplies local case data and owns the drafts. Hazard IDs must be unique in the case.
-func open(case_data: Dictionary, draft: Dictionary) -> void:
+func open(case_data: Dictionary, draft: Dictionary, identified_hazards: Array[StringName]) -> void:
 	_case_data = case_data
 	_hazards.clear()
 	_hazard_tabs.clear()
@@ -48,11 +52,11 @@ func open(case_data: Dictionary, draft: Dictionary) -> void:
 		%Hazards.remove_child(child)
 		child.queue_free()
 	for hazard: Dictionary in case_data["hazards"]:
-		var hazard_id: StringName = hazard["hazard_id"]
-		_hazards[hazard_id] = hazard
+		_hazards[hazard["hazard_id"]] = hazard
+	for hazard_id in identified_hazards:
 		var tab := HazardTab.instantiate() as Button
 		tab.text = "Hazard %d" % (_hazard_tabs.size() + 1)
-		tab.tooltip_text = hazard["hazard"]
+		tab.tooltip_text = _hazards[hazard_id]["hazard"]
 		tab.pressed.connect(func() -> void: hazard_requested.emit(hazard_id))
 		%Hazards.add_child(tab)
 		_hazard_tabs[hazard_id] = tab
@@ -65,6 +69,14 @@ func open(case_data: Dictionary, draft: Dictionary) -> void:
 ## Called by the level when the player switches to a different hazard in the open worksheet.
 func show_hazard(draft: Dictionary) -> void:
 	_draft = draft.duplicate()
+	%EmptyState.visible = draft.is_empty()
+	%Steps.visible = not draft.is_empty()
+	%Scroll.visible = not draft.is_empty()
+	%Footer.visible = not draft.is_empty()
+	%HazardDock.visible = not _hazard_tabs.is_empty()
+	if draft.is_empty():
+		_set_photos({})
+		return
 	var hazard_id: StringName = draft["hazard_id"]
 	var hazard: Dictionary = _hazards[hazard_id]
 	for id: StringName in _hazard_tabs:
@@ -74,14 +86,40 @@ func show_hazard(draft: Dictionary) -> void:
 	%PossibleHarm.text = hazard["possible_harm"]
 	%ExistingControl.text = hazard["existing_control"]
 	%ControlExisting.text = hazard["existing_control"]
-	%HazardPhoto.texture = hazard.get("photo")
-	%HazardPhoto.visible = %HazardPhoto.texture != null
+	_set_photos(hazard)
 	var rating_choices := _rating_choices(_case_data["rating_options"])
 	_set_options(_likelihood, rating_choices, draft["likelihood_id"], RiskAssessment.UNANSWERED)
 	_set_options(_severity, rating_choices, draft["severity_id"], RiskAssessment.UNANSWERED)
 	_set_options(_measure, hazard["control_options"], draft["control_option_id"], null)
 	_update_result()
 	_show_section(0)
+
+
+func _set_photos(hazard: Dictionary) -> void:
+	_photos.clear()
+	for photo: Texture2D in hazard.get("photos", []):
+		_photos.append(photo)
+	# Older cases can still supply a single photo.
+	if _photos.is_empty() and hazard.get("photo") is Texture2D:
+		_photos.append(hazard["photo"])
+	_photo_index = 0
+	%PhotoGallery.visible = not _photos.is_empty()
+	%HazardPhoto.visible = not _photos.is_empty()
+	%PhotoNavigation.visible = _photos.size() > 1
+	_update_photo()
+
+
+func _move_photo(direction: int) -> void:
+	if not _photos.is_empty():
+		_photo_index = clampi(_photo_index + direction, 0, _photos.size() - 1)
+		_update_photo()
+
+
+func _update_photo() -> void:
+	%HazardPhoto.texture = null if _photos.is_empty() else _photos[_photo_index]
+	%PhotoPosition.text = "" if _photos.is_empty() else "%d of %d" % [_photo_index + 1, _photos.size()]
+	%PreviousPhoto.disabled = _photo_index == 0
+	%NextPhoto.disabled = _photo_index >= _photos.size() - 1
 
 
 func _unhandled_input(event: InputEvent) -> void:
