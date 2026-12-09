@@ -1,9 +1,10 @@
 extends RefCounted
 
 const SPARK_HAZARD_ID := &"hot_work_grinding_sparks"
+const CABLE_HAZARD_ID := &"hot_work_trailing_cable"
 
 const DATA := {
-	"fixture_version": "hot_work_v2",
+	"fixture_version": "hot_work_v3",
 	"hazards": [
 		{
 			"hazard_id": SPARK_HAZARD_ID,
@@ -11,17 +12,22 @@ const DATA := {
 			"hazard": "Sparks from the grinder can reach nearby cardboard offcuts.",
 			"possible_harm": "The cardboard could catch fire and expose people nearby to burns or smoke.",
 			"existing_control": "A spark screen stands on one side of the bench. The offcuts are on the open side.",
+			"photos": [
+				preload("res://content/cases/hot_work/sparks-overview.jpg"),
+				preload("res://content/cases/hot_work/sparks-detail.jpg"),
+			],
 			"control_options": [
 				{"id": &"move_cardboard", "label": "Move cardboard away"},
 				{"id": &"replace_storage", "label": "Use noncombustible storage"},
 			],
 		},
 		{
-			"hazard_id": &"hot_work_trailing_cable",
+			"hazard_id": CABLE_HAZARD_ID,
 			"work_activity": "Carrying parts between the bench and the storage rack.",
 			"hazard": "An extension cable crosses the walkway beside the workbench.",
 			"possible_harm": "A person carrying parts could trip and fall.",
 			"existing_control": "The walkway is marked on the floor.",
+			"photos": [preload("res://content/cases/hot_work/cable-walkway.jpg")],
 			"control_options": [
 				{"id": &"reroute_cable", "label": "Reroute the cable"},
 				{"id": &"fit_cable_cover", "label": "Fit a cable cover"},

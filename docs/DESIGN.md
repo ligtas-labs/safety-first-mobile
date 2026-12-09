@@ -35,7 +35,7 @@ gyms/                         # Optional prototypes excluded from Android export
 
 This adapts the four layers described in the [GDQuest modular architecture guide](https://www.gdquest.com/library/modular_game_architecture/).
 
-The worksheet accepts a case dictionary with rating options, a matrix indexed by likelihood then severity, and one or more hazards. Each hazard supplies a stable ID, context, optional local texture and control options with stable IDs. The level opens the worksheet with the session's current draft and handles its hazard, draft and close signals. The session keeps choices by hazard ID for the active attempt. Ratings and control selections can remain unanswered when the player moves between sections or leaves the worksheet.
+The worksheet accepts a case dictionary with rating options, a matrix indexed by likelihood then severity, and a configured hazard list. Each hazard supplies a stable ID, context, an optional ordered list of local `photos` (or a single `photo` for older cases), and control options with stable IDs. The level opens the worksheet with the session's current draft and identified IDs in discovery order. The session starts empty and creates a draft on first identification. Ratings and control selections can remain unanswered while the player works.
 
 See also [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html).
 
@@ -54,7 +54,7 @@ godot --headless --path . --import
 godot --headless --path . --script res://tests/test_hirac_tutorial.gd
 ```
 
-Open `content/cases/hot_work/hirac_tutorial.tscn` with F6 to exercise both worksheet openers (the HUD button and the spark marker). Verify that clearing either rating clears the result, switching hazards restores the right draft, and the same ratings use the supplied case's matrix. On an available Android device, verify worksheet taps using the tutorial entry in a test build.
+Open `content/cases/hot_work/hirac_tutorial.tscn` with F6. Check the empty worksheet, aim and capture both hazards, and try a shot at a non-hazard object. A capture ray checks the first collider under the camera center. Only a configured hazard ID registers, and the worksheet displays case-supplied images. Repeat a capture to verify the draft is reused. Assessment can compare `identified_hazard_ids()` with the configured case IDs to find omissions. On an available Android device, verify touch capture and photo browsing using the tutorial entry in a test build.
 
 ## Files and identifiers to protect
 
