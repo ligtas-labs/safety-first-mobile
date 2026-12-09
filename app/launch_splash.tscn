@@ -1,0 +1,225 @@
+[gd_scene format=3 uid="uid://bpl4nkrn03xog"]
+
+[ext_resource type="Texture2D" uid="uid://7rst0uftrh5b" path="res://ui/shared/branding/splash-mascot/hard-hat.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bhlru3igd4xg4" path="res://ui/shared/branding/splash-mascot/open-book.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://d3wepmptu4vi1" path="res://ui/shared/branding/splash-mascot/safety-first-wordmark.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://d4ibquvffj6cc" path="res://ui/shared/branding/splash-mascot/ligtas-labs-horizontal.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://cx7601tdd310c" path="res://ui/shared/branding/splash-mascot/face-base.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://b5q1g6wo8h5be" path="res://ui/shared/branding/splash-mascot/eyes-open.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://c3yptqnho222b" path="res://ui/shared/branding/splash-mascot/eyes-closed.png" id="7"]
+[ext_resource type="Script" uid="uid://k5pav1sv1dn3" path="res://app/launch_splash.gd" id="8"]
+[ext_resource type="FontFile" uid="uid://0b3fsb8eplrg" path="res://ui/shared/branding/inter-variable.woff2" id="9"]
+
+[sub_resource type="Animation" id="RESET"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -8)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift/Face/EyesOpen:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift/Face/EyesClosed:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift/Face:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="mascot_reveal"]
+resource_name = "mascot_reveal"
+length = 1.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.36),
+"transitions": PackedFloat32Array(-2, 1),
+"update": 0,
+"values": [Vector2(0, -8), Vector2(0, -238)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift/Face/EyesOpen:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.49, 0.61),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift/Face/EyesClosed:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.49, 0.61),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Artwork/SafeArea/MarkSlot/Mark/Lift/Face:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.27),
+"transitions": PackedFloat32Array(1, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="SplashClips"]
+_data = {
+&"RESET": SubResource("RESET"),
+&"mascot_reveal": SubResource("mascot_reveal")
+}
+
+[node name="LaunchSplash" type="Control" unique_id=99441456]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("8")
+
+[node name="Artwork" type="ColorRect" parent="." unique_id=2106489395]
+layout_mode = 0
+offset_right = 360.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.918, 0.945, 0.976, 1)
+
+[node name="SafeArea" type="Control" parent="Artwork" unique_id=607834907]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="MarkSlot" type="Control" parent="Artwork/SafeArea" unique_id=1776716271]
+anchors_preset = 0
+anchor_left = 0.2
+anchor_top = 0.24
+anchor_right = 0.8
+anchor_bottom = 0.6
+mouse_filter = 2
+
+[node name="Mark" type="Node2D" parent="Artwork/SafeArea/MarkSlot" unique_id=224186657]
+position = Vector2(108, 138.24)
+scale = Vector2(0.17, 0.17)
+
+[node name="Lift" type="Node2D" parent="Artwork/SafeArea/MarkSlot/Mark" unique_id=1225228635]
+position = Vector2(0, -8)
+
+[node name="Face" type="Sprite2D" parent="Artwork/SafeArea/MarkSlot/Mark/Lift" unique_id=749661599]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(-285, 0)
+scale = Vector2(1.96, 1.96)
+texture = ExtResource("5")
+centered = false
+
+[node name="EyesOpen" type="Sprite2D" parent="Artwork/SafeArea/MarkSlot/Mark/Lift/Face" unique_id=892104314]
+texture = ExtResource("6")
+centered = false
+
+[node name="EyesClosed" type="Sprite2D" parent="Artwork/SafeArea/MarkSlot/Mark/Lift/Face" unique_id=2035251384]
+visible = false
+texture = ExtResource("7")
+centered = false
+
+[node name="Hat" type="Sprite2D" parent="Artwork/SafeArea/MarkSlot/Mark/Lift" unique_id=408200359]
+position = Vector2(-354, -325)
+texture = ExtResource("1")
+centered = false
+
+[node name="Book" type="Sprite2D" parent="Artwork/SafeArea/MarkSlot/Mark" unique_id=1255883897]
+position = Vector2(-344.5, 66)
+texture = ExtResource("2")
+centered = false
+
+[node name="Wordmark" type="TextureRect" parent="Artwork/SafeArea" unique_id=124381780]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.6
+anchor_right = 0.5
+anchor_bottom = 0.69
+offset_left = -105.0
+offset_right = 105.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Publisher" type="CenterContainer" parent="Artwork/SafeArea" unique_id=381250657]
+layout_mode = 0
+anchor_left = 0.1
+anchor_top = 0.87
+anchor_right = 0.9
+anchor_bottom = 0.97
+mouse_filter = 2
+
+[node name="Credit" type="HBoxContainer" parent="Artwork/SafeArea/Publisher" unique_id=487832661]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="By" type="Label" parent="Artwork/SafeArea/Publisher/Credit" unique_id=1229164499]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.043, 0.145, 0.271, 1)
+theme_override_fonts/font = ExtResource("9")
+theme_override_font_sizes/font_size = 12
+text = "by"
+
+[node name="Logo" type="TextureRect" parent="Artwork/SafeArea/Publisher/Credit" unique_id=2039268204]
+custom_minimum_size = Vector2(112, 28)
+layout_mode = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1773728692]
+libraries/ = SubResource("SplashClips")
+autoplay = &"mascot_reveal"

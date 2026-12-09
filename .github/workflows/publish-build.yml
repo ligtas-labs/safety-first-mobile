@@ -1,0 +1,84 @@
+name: Publish Android build to Drive
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Repository workflow run ID that produced the APK
+        required: true
+        type: string
+      artifact_name:
+        description: GitHub Actions artifact containing one APK
+        required: true
+        type: string
+      changes:
+        description: Optional summary for testers
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: mobile-builds
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
+          path: downloaded
+      - name: Prepare build and release notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          CHANGES: ${{ inputs.changes }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .head_repository.full_name == $repo' <<< "$run" > /dev/null
+          branch=$(jq -r '.head_branch' <<< "$run")
+          sha=$(jq -r '.head_sha' <<< "$run")
+          build_date=$(jq -r '.created_at[0:10]' <<< "$run")
+          safe_branch=$(printf '%s' "$branch" | tr -c 'a-zA-Z0-9._-' '-')
+          mapfile -d '' apks < <(find downloaded -type f -name '*.apk' -print0)
+          if [[ "${#apks[@]}" -ne 1 ]]; then
+            echo 'The artifact must contain exactly one APK.' >&2
+            exit 1
+          fi
+          mkdir upload
+          cp -- "${apks[0]}" upload/Safety-First.apk
+          gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq .commit.message > commit-message.txt
+          {
+            printf '# Safety First Android build\n\n'
+            printf 'Branch: %s\nCommit: %s\nBuild run: https://github.com/%s/actions/runs/%s\n\n' "$branch" "$sha" "$GITHUB_REPOSITORY" "$BUILD_RUN_ID"
+            printf '## Changes\n\n'
+            if [[ -n "$CHANGES" ]]; then
+              printf '%s\n' "$CHANGES"
+            else
+              cat commit-message.txt
+            fi
+          } > upload/CHANGES.md
+          printf 'DRIVE_DESTINATION=%s/%s/%s-%s\n' "$build_date" "$safe_branch" "${sha:0:7}" "$BUILD_RUN_ID" >> "$GITHUB_ENV"
+      - name: Upload APK and notes
+        shell: bash
+        env:
+          RCLONE_CONFIG_CONTENT: ${{ secrets.MOBILE_BUILDS_RCLONE_CONFIG }}
+          DRIVE_FOLDER_ID: ${{ vars.MOBILE_BUILDS_DRIVE_FOLDER_ID }}
+        run: |
+          set -euo pipefail
+          : "${RCLONE_CONFIG_CONTENT:?Set MOBILE_BUILDS_RCLONE_CONFIG}"
+          : "${DRIVE_FOLDER_ID:?Set MOBILE_BUILDS_DRIVE_FOLDER_ID}"
+          sudo apt-get update -qq
+          sudo apt-get install -y rclone
+          umask 077
+          config=$(mktemp)
+          trap 'rm -f -- "$config"' EXIT
+          printf '%s\n' "$RCLONE_CONFIG_CONTENT" > "$config"
+          rclone --config "$config" copy --drive-root-folder-id "$DRIVE_FOLDER_ID" upload "drive:$DRIVE_DESTINATION"
+          printf 'Uploaded to Drive: `%s`\n' "$DRIVE_DESTINATION" >> "$GITHUB_STEP_SUMMARY"
