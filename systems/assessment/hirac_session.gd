@@ -22,9 +22,14 @@ func identify_hazard(hazard_id: StringName) -> Dictionary:
 		_identified_hazards.append(hazard_id)
 		_drafts[hazard_id] = {
 			"hazard_id": hazard_id,
+			"hazard_option_id": null,
+			"possible_harm_option_id": null,
+			"existing_control_option_id": null,
+			"exposed_group_ids": [],
 			"likelihood_id": RiskAssessment.UNANSWERED,
 			"severity_id": RiskAssessment.UNANSWERED,
 			"control_option_id": null,
+			"control_reason_id": null,
 		}
 	return select_hazard(hazard_id)
 
@@ -40,7 +45,7 @@ func identified_hazard_ids() -> Array[StringName]:
 func current_draft() -> Dictionary:
 	if _selected_hazard.is_empty():
 		return {}
-	return _drafts[_selected_hazard].duplicate()
+	return _drafts[_selected_hazard].duplicate(true)
 
 
 func select_hazard(hazard_id: StringName) -> Dictionary:
@@ -53,4 +58,4 @@ func select_hazard(hazard_id: StringName) -> Dictionary:
 func update_draft(draft: Dictionary) -> void:
 	var hazard_id: StringName = draft.get("hazard_id", &"")
 	if _drafts.has(hazard_id):
-		_drafts[hazard_id] = draft.duplicate()
+		_drafts[hazard_id] = draft.duplicate(true)

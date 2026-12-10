@@ -19,6 +19,8 @@ var _neutral_shutter_style: StyleBox
 
 
 func _ready() -> void:
+	$CapturePreview.hide()
+	$CapturePreview/Flash.color = Color.WHITE
 	_neutral_shutter_style = capture_button.get_theme_stylebox("normal")
 	_empty_slot.pressed.connect(_select_camera.bind(false))
 	_camera_slot.pressed.connect(_select_camera.bind(true))

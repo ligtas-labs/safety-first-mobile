@@ -1,5 +1,23 @@
 [gd_scene format=3]
 
 [node name="HazardTab" type="Button"]
-custom_minimum_size = Vector2(134, 46)
+custom_minimum_size = Vector2(102, 44)
+theme_type_variation = &"HazardTabSide"
 toggle_mode = true
+text_overrun_behavior = 3
+
+[node name="Join" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = 2.0
+offset_right = 3.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.063, 0.141, 0.192, 1)

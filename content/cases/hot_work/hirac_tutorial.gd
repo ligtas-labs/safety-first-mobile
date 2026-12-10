@@ -6,6 +6,9 @@ const HiracSession := preload("res://systems/assessment/hirac_session.gd")
 var _session := HiracSession.new(HotWorkCase.DATA)
 var _worksheet_opener: Button
 var _capture_in_progress := false
+var _previous_window_size := Vector2i.ZERO
+var _previous_content_scale_size := Vector2i.ZERO
+var _previous_orientation := DisplayServer.SCREEN_SENSOR
 
 @onready var _player = $Player
 @onready var _camera: Camera3D = $Player/Camera3D
@@ -17,12 +20,23 @@ var _capture_in_progress := false
 
 func _enter_tree() -> void:
 	if OS.has_feature("android"):
+		_previous_orientation = DisplayServer.screen_get_orientation()
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
+	if get_viewport() == get_tree().root:
+		_previous_content_scale_size = get_window().content_scale_size
+		get_window().content_scale_size = Vector2i(844, 390)
+	if not OS.has_feature("android") and get_viewport() == get_tree().root and DisplayServer.get_name() != "headless":
+		_previous_window_size = get_window().size
+		get_window().size = Vector2i(844, 390)
 
 
 func _exit_tree() -> void:
 	if OS.has_feature("android"):
-		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
+		DisplayServer.screen_set_orientation(_previous_orientation)
+	elif _previous_window_size != Vector2i.ZERO:
+		get_window().size = _previous_window_size
+	if _previous_content_scale_size != Vector2i.ZERO:
+		get_window().content_scale_size = _previous_content_scale_size
 
 
 func _ready() -> void:

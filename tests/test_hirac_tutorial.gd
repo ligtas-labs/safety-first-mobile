@@ -27,6 +27,8 @@ func _run() -> void:
 	for size in SIZES:
 		await _check_worksheet(scene, size)
 	await _check_case_reuse()
+	for size in [Vector2i(844, 390), Vector2i(640, 360), Vector2i(568, 320)]:
+		await _check_phase_two(size)
 	print("HIRAC acceptance checks: %d failures" % failures)
 	quit(1 if failures else 0)
 
@@ -139,9 +141,10 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	var panel := worksheet.get_node("%Panel") as Control
 	var tab_rect := hazard_tab.get_global_rect()
 	var panel_rect := panel.get_global_rect()
-	var join_offset := tab_rect.end.y - panel_rect.position.y if size.y > size.x else tab_rect.end.x - panel_rect.position.x
-	_check(join_offset >= 0.0 and join_offset <= 1.0, "The hazard tab meets the panel edge")
-	_check(hazard_tab.get_theme_stylebox("pressed") == hazard_tab.get_theme_stylebox("normal"), "Selection preserves the tab background")
+	_check(screen.encloses(tab_rect), "The hazard tab fits within the viewport")
+	if size.x > size.y:
+		_check(absf(tab_rect.end.x - panel_rect.position.x) <= 2.0, "Landscape hazard tabs join the worksheet edge")
+	_check(hazard_tab.text == "Hazard 1" and hazard_tab.get_theme_stylebox("pressed") != hazard_tab.get_theme_stylebox("normal"), "Attached hazard tabs use numbered labels and distinct selected backgrounds")
 	_check(hazard_tab.get_theme_color("font_pressed_color") == Color(1, 0.77, 0.35), "Selection highlights the tab text")
 	_check(_selected(likelihood) == 0 and _selected(severity) == 0, "Ratings start unanswered")
 	_check(score.text.is_empty(), "Unanswered result stays blank")
@@ -164,9 +167,11 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_check(_selected(measure) == &"move_cardboard", "Changing a rating leaves the selected measure intact")
 	analysis_tab.pressed.emit()
 	_select(severity, 4)
-	_check(score.text == "3 × 4 = 12 (High risk)", "Both ratings produce the score and label")
+	_check(_risk_text(score) == "3 × 4 = 12 (High risk)", "Both ratings produce the score and label")
+	var risk_caption := score.get_parent().get_node("Caption") as Label
+	_check(risk_caption.autowrap_mode == TextServer.AUTOWRAP_OFF, "The risk caption cannot wrap one character per line")
 	_select(likelihood, 2)
-	_check(score.text == "2 × 4 = 8 (High risk)", "Changing likelihood updates the result")
+	_check(_risk_text(score) == "2 × 4 = 8 (High risk)", "Changing likelihood updates the result")
 
 	for example in [
 		[5, 1, "5 × 1 = 5 (Low risk)"],
@@ -177,12 +182,14 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	]:
 		_select(likelihood, example[0])
 		_select(severity, example[1])
-		_check(score.text == example[2], "Expected %s, got %s" % [example[2], score.text])
+		_check(_risk_text(score) == example[2], "Expected %s, got %s" % [example[2], score.text])
 
 	await process_frame
 	scroll.ensure_control_visible(score)
 	await process_frame
-	_check(scroll.get_global_rect().encloses(score.get_global_rect()), "The result can be reached by scrolling")
+	# Godot scroll offsets are integer design units, even when the panel is scaled.
+	var scroll_pixel := ceilf(scroll.get_global_transform().get_scale().y)
+	_check(scroll.get_global_rect().grow(scroll_pixel).encloses(score.get_global_rect()), "The result can be reached by scrolling")
 	for node in scroll.find_children("*", "Label", true, false):
 		var label := node as Label
 		if not label.is_visible_in_tree():
@@ -196,7 +203,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	await _wait_for_worksheet(worksheet)
 	_check(worksheet.visible, "Photographing the same hazard reopens the worksheet")
 	_check(_selected(likelihood) == 5 and _selected(severity) == 5, "Reopening restores both ratings")
-	_check(score.text == "5 × 5 = 25 (Extreme risk)", "Reopening restores the result")
+	_check(_risk_text(score) == "5 × 5 = 25 (Extreme risk)", "Reopening restores the result")
 	control_tab.pressed.emit()
 	_check(_selected(measure) == &"move_cardboard", "Reopening restores the selected measure")
 	_select(measure, &"replace_storage")
@@ -270,11 +277,14 @@ func _check_case_reuse() -> void:
 	var severity: OptionButton = worksheet.get_node("%Severity")
 	var measure: OptionButton = worksheet.get_node("%Measure")
 	var result: Label = worksheet.get_node("%RiskResult")
-	var hazard_name: Label = worksheet.get_node("%Hazard")
+	var hazard_name: Label = worksheet.get_node("%LegacyHazard")
+	var hazard_option: OptionButton = worksheet.get_node("%Hazard")
+	var groups: VBoxContainer = worksheet.get_node("%ExposedChoices")
+	var reasons: VBoxContainer = worksheet.get_node("%ReasonChoices")
 	var hazard_photo: TextureRect = worksheet.get_node("%HazardPhoto")
 	_select(likelihood, 1)
 	_select(severity, 1)
-	_check(result.text == "1 × 1 = 1 (Low risk)", "The tutorial uses its own risk mapping")
+	_check(_risk_text(result) == "1 × 1 = 1 (Low risk)", "The tutorial uses its own risk mapping")
 	worksheet.draft_changed.disconnect(hot_work.update_draft)
 
 	var alternate := HiracSession.new(AlternateCase.DATA)
@@ -286,21 +296,23 @@ func _check_case_reuse() -> void:
 		worksheet.show_hazard(alternate.select_hazard(id))
 	)
 	worksheet.open(AlternateCase.DATA, alternate.current_draft(), alternate.identified_hazard_ids())
-	_check(hazard_name.text == "A cable crosses the route.", "The same worksheet renders the other case")
+	_check(hazard_name.visible and hazard_name.text == "A cable crosses the route.", "The same worksheet renders legacy case context")
 	_check(hazard_photo.visible, "A supplied local hazard image is shown")
 	_check(likelihood.item_count == 3 and _selected(likelihood) == 0, "The other case uses its own ratings and fresh draft")
 	_select(likelihood, 1)
 	_select(severity, 1)
-	_check(result.text == "1 × 1 = 1 (Medium risk)", "The other case uses its own risk mapping")
+	_check(_risk_text(result) == "1 × 1 = 1 (Medium risk)", "The other case uses its own risk mapping")
 	_select(measure, &"cable_cover")
 
 	var hazards: BoxContainer = worksheet.get_node("%Hazards")
 	_check(hazards.get_child_count() == 2, "Hazard tabs reflect the supplied case")
 	(hazards.get_child(1) as Button).pressed.emit()
-	_check(hazard_name.text == "Crates are stacked unevenly.", "Switching hazards updates context")
+	_check(hazard_option.visible and not hazard_name.visible and hazard_option.get_item_metadata(1) == &"uneven_crates", "The alternate case supplies its own hazard choices")
+	_check(groups.get_child_count() == 1 and groups.get_child(0).text == "Workers restocking shelves", "The alternate case supplies its own exposed groups")
 	_check(not hazard_photo.visible, "Switching to a hazard without an image clears the previous image")
 	_check(_selected(likelihood) == 0 and _selected(measure) == null, "The second hazard starts with a distinct draft")
 	_select(measure, &"restack")
+	_check(reasons.get_child_count() == 1 and "stable stack" in reasons.get_child(0).text, "The alternate case supplies its own reason")
 	(hazards.get_child(0) as Button).pressed.emit()
 	_check(_selected(likelihood) == 1 and _selected(measure) == &"cable_cover", "Switching back restores the first hazard")
 	(hazards.get_child(1) as Button).pressed.emit()
@@ -308,6 +320,125 @@ func _check_case_reuse() -> void:
 	_check(_selected(likelihood) == 0 and _selected(measure) == &"restack", "Reopening restores the selected hazard and its partial draft")
 	_check(hot_work.current_draft()["control_option_id"] == null, "Sessions keep choices isolated between cases")
 	viewport.free()
+
+
+func _check_phase_two(size: Vector2i) -> void:
+	var viewport := SubViewport.new()
+	viewport.size = size
+	root.add_child(viewport)
+	var worksheet := WORKSHEET.instantiate() as Control
+	viewport.add_child(worksheet)
+	var session := HiracSession.new(HotWorkCase.DATA)
+	session.identify_hazard(HotWorkCase.SPARK_HAZARD_ID)
+	session.identify_hazard(HotWorkCase.CABLE_HAZARD_ID)
+	session.select_hazard(HotWorkCase.SPARK_HAZARD_ID)
+	worksheet.draft_changed.connect(session.update_draft)
+	worksheet.hazard_requested.connect(func(id: StringName) -> void:
+		worksheet.show_hazard(session.select_hazard(id))
+	)
+	worksheet.close_requested.connect(worksheet.hide)
+	worksheet.open(HotWorkCase.DATA, session.current_draft(), session.identified_hazard_ids())
+	await process_frame
+	await process_frame
+	var hazard := worksheet.get_node_or_null("%Hazard") as OptionButton
+	var harm := worksheet.get_node_or_null("%PossibleHarm") as OptionButton
+	var existing := worksheet.get_node_or_null("%ExistingControl") as OptionButton
+	var control_existing := worksheet.get_node_or_null("%ControlExisting") as OptionButton
+	var groups := worksheet.get_node_or_null("%ExposedChoices") as VBoxContainer
+	var reasons := worksheet.get_node_or_null("%ReasonChoices") as VBoxContainer
+	if not (hazard and harm and existing and control_existing and groups and reasons):
+		_check(false, "Phase 2 provides all dropdowns and choice groups at %s" % size)
+		viewport.free()
+		return
+
+	var scroll := worksheet.get_node("%Scroll") as ScrollContainer
+	var measure := worksheet.get_node("%Measure") as OptionButton
+	var close := worksheet.get_node("%Close") as Button
+	var footer := worksheet.get_node("%Footer") as Control
+	var tabs := worksheet.get_node("%Hazards") as Container
+	var screen := Rect2(Vector2.ZERO, Vector2(size))
+	_check(screen.encloses(close.get_global_rect()) and screen.encloses(footer.get_global_rect()), "Landscape navigation stays on screen")
+	_check(tabs.get_global_rect().end.x <= scroll.get_global_rect().position.x, "Hazard tabs stay beside the landscape form")
+	if size.x >= 680:
+		_check(hazard.get_global_rect().position.x < groups.get_global_rect().position.x, "Identification choices sit beside exposed groups")
+	else:
+		_check(hazard.get_global_rect().position.y < groups.get_global_rect().position.y, "Small landscape screens stack answer groups within the form")
+	_check(hazard.item_count == 4 and harm.item_count == 4, "The fixture supplies the Identification options")
+	_check(_selected(hazard) == null and _selected(harm) == null and _selected(existing) == null, "Phase 2 dropdowns start unanswered")
+	_check(groups.get_child_count() == 3 and reasons.get_child_count() == 0, "The fixture provides groups and waits for a measure before showing reasons")
+	if groups.get_child_count() != 3:
+		viewport.free()
+		return
+
+	_select(hazard, &"sparks_near_cardboard")
+	_select(harm, &"burns_smoke")
+	_select(existing, &"one_sided_screen")
+	_check(_selected(control_existing) == &"one_sided_screen", "Analysis and Control share the existing-control answer")
+	for index in [0, 1]:
+		var choice := groups.get_child(index) as CheckBox
+		scroll.ensure_control_visible(choice)
+		await process_frame
+		_check(choice.size.y >= 44 and scroll.get_global_rect().encloses(choice.get_global_rect()), "Exposed group is a reachable touch target")
+		_click(viewport, choice.get_global_rect().get_center())
+	_check(session.current_draft()["exposed_group_ids"] == [&"operator", &"nearby"], "Multiple exposed groups are recorded by ID")
+	var copied_draft := session.current_draft()
+	copied_draft["exposed_group_ids"].clear()
+	_check(session.current_draft()["exposed_group_ids"].size() == 2, "Reading a draft does not expose its mutable group selections")
+
+	worksheet.get_node("%ControlTab").pressed.emit()
+	_check(worksheet.get_node("%ReasonPlaceholder").visible, "The unanswered measure shows a reason skeleton")
+	_select(measure, &"move_cardboard")
+	_check(not worksheet.get_node("%ReasonPlaceholder").visible, "Supplied reasons replace the skeleton")
+	if reasons.get_child_count() != 3:
+		_check(false, "The selected measure supplies three reasons")
+		viewport.free()
+		return
+	var wrong_reason := reasons.get_child(2) as CheckBox
+	_check(wrong_reason.get_theme_color("font_pressed_color").r > 0.9, "Selected reasons retain light text on the dark background")
+	await process_frame
+	scroll.ensure_control_visible(wrong_reason)
+	await process_frame
+	_check(wrong_reason.size.y >= 44 and scroll.get_global_rect().encloses(wrong_reason.get_global_rect()), "A long rationale is a reachable touch target")
+	_click(viewport, wrong_reason.get_global_rect().get_center())
+	_check(session.current_draft()["control_option_id"] == &"move_cardboard" and session.current_draft()["control_reason_id"] == &"visibility", "An incorrect reason is recorded independently from the measure")
+	_click(viewport, wrong_reason.get_global_rect().get_center())
+	_check(not wrong_reason.button_pressed and session.current_draft()["control_reason_id"] == null, "Clicking the selected reason again leaves it unanswered")
+	_click(viewport, wrong_reason.get_global_rect().get_center())
+	(reasons.get_child(0) as CheckBox).button_pressed = true
+	_check(not wrong_reason.button_pressed and session.current_draft()["control_reason_id"] == &"distance", "Selecting another reason replaces the selection")
+	_select(measure, &"replace_storage")
+	_check(session.current_draft()["control_reason_id"] == null, "Changing the measure clears an inapplicable reason")
+	(reasons.get_child(1) as CheckBox).button_pressed = true
+	_select(measure, &"move_cardboard")
+	_check(session.current_draft()["control_reason_id"] == &"ignition", "A reason supplied for both measures stays selected")
+
+	(tabs.get_child(1) as Button).pressed.emit()
+	_check(_selected(hazard) == null and _selected(harm) == null and _selected(existing) == null and session.current_draft()["exposed_group_ids"].is_empty(), "The second hazard has its own unanswered fields")
+	_select(hazard, &"cable_crossing")
+	(tabs.get_child(0) as Button).pressed.emit()
+	close.pressed.emit()
+	worksheet.open(HotWorkCase.DATA, session.current_draft(), session.identified_hazard_ids())
+	_check(_selected(hazard) == &"sparks_near_cardboard" and _selected(harm) == &"burns_smoke", "Identification selections survive switching and reopening")
+	_check(_selected(existing) == &"one_sided_screen" and (groups.get_child(0) as CheckBox).button_pressed, "Existing control and exposed groups survive reopening")
+	_check((reasons.get_child(1) as CheckBox).button_pressed, "The selected rationale survives reopening")
+	for group: CheckBox in groups.get_children():
+		group.button_pressed = false
+	worksheet.get_node("%ControlTab").pressed.emit()
+	var selected_reason := reasons.get_child(1) as CheckBox
+	await process_frame
+	scroll.ensure_control_visible(selected_reason)
+	await process_frame
+	_click(viewport, selected_reason.get_global_rect().get_center())
+	_check(session.current_draft()["exposed_group_ids"].is_empty() and session.current_draft()["control_reason_id"] == null, "Groups and rationale can be cleared")
+	(tabs.get_child(1) as Button).pressed.emit()
+	_check(_selected(hazard) == &"cable_crossing" and _selected(harm) == null, "The second hazard retains its partial draft")
+	print("Phase 2 worksheet checked at %s" % size)
+	viewport.free()
+
+
+func _risk_text(result: Label) -> String:
+	var tag := result.get_node("%RiskTag") as Label
+	return result.text + " (" + tag.text + ")"
 
 
 func _selected(option: OptionButton) -> Variant:

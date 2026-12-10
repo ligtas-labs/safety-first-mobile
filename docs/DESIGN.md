@@ -37,6 +37,8 @@ This adapts the four layers described in the [GDQuest modular architecture guide
 
 The worksheet accepts a case dictionary with rating options, a matrix indexed by likelihood then severity, and a configured hazard list. Each hazard supplies a stable ID, context, an optional ordered list of local `photos` (or a single `photo` for older cases), and control options with stable IDs. The level opens the worksheet with the session's current draft and identified IDs in discovery order. The session starts empty and creates a draft on first identification. Ratings and control selections can remain unanswered while the player works.
 
+Cases can supply `hazard_options`, `possible_harm_options`, `existing_control_options`, and `exposed_group_options` as arrays of choices with stable IDs and labels. A control option can supply its own `reasons` in the same format. Reuse a reason ID across measures when it applies to both. The draft stores the measure and reason IDs separately, and stores exposed group IDs independently of hazard identification. Older fixtures can keep supplying read-only hazard, harm, and existing-control text.
+
 See also [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html).
 
 ## LIG-76 HIRAC migration
