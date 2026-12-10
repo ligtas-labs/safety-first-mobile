@@ -8,6 +8,9 @@ class AccountFixture extends "res://systems/account/account_client.gd":
 	var account := {"status": "needsOnboarding"}
 	var token_status := 0
 	var organization_rows: Array = []
+	signal release_classes
+	var hold_classes := false
+	var class_fetches := 0
 	var class_status := 200
 	var class_rows: Array = [
 		{"name": "Site Safety", "status": "approved", "teacherName": "Sample Teacher",
@@ -24,6 +27,9 @@ class AccountFixture extends "res://systems/account/account_client.gd":
 			"account/organizations":
 				return {"status": 200, "data": organization_rows}
 			"classes":
+				class_fetches += 1
+				if hold_classes:
+					await release_classes
 				return {"status": class_status, "data": class_rows}
 			"classes?archived=true":
 				return {"status": 200, "data": [{"name": "Past Class", "status": "approved", "term": "Term 1"}]}
@@ -116,10 +122,15 @@ func verify_account_gate() -> void:
 
 	screen.client.account = {"status": "active", "role": "student", "id": "fixture-student",
 		"displayName": "Synthetic Student", "organization": {"name": "Synthetic School"}}
+	screen.client.hold_classes = true
 	await screen.profile()
+	var classes: Control = screen.workspace.get_node("%Classes")
+	success = success and classes.get_node("Loading/Skeleton").is_visible_in_tree()
+	screen.client.hold_classes = false
+	screen.client.release_classes.emit()
+	success = success and not classes.get_node("Loading").visible
 	success = success and shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "My classes")
-	var classes: Control = screen.workspace.get_node("%Classes")
 	var enrolled: Node = classes.get_node("Enrolled/Rows").get_child(0)
 	var requests: Node = classes.get_node("Requests/Rows")
 	var archived: Node = classes.get_node("Archived/Rows").get_child(0)
@@ -127,12 +138,12 @@ func verify_account_gate() -> void:
 	success = success and shows(classes, "Pending approval") and shows(classes, "Request denied")
 	success = success and not shows(classes, "Revoked Practice")
 	success = success and requests.get_child_count() == 2
-	success = success and not requests.get_child(0).get_node("Toggle").visible
-	success = success and archived.get_node("Status").text.begins_with("Archived")
-	enrolled.get_node("Toggle").pressed.emit()
-	success = success and enrolled.get_node("Details").visible
-	success = success and "Stub code: 749" in enrolled.get_node("Details").text
-	success = success and "Course code: ENGG 1030" in enrolled.get_node("Details").text
+	success = success and not requests.get_child(0).get_node("Content/Toggle").visible
+	success = success and archived.get_node("Content/StatusBadge/Status").text.begins_with("Archived")
+	enrolled.get_node("Content/Toggle").pressed.emit()
+	success = success and enrolled.get_node("Content/Details").visible
+	success = success and enrolled.get_node("Content/Codes/StubBadge/Value").text == "Stub code: 749"
+	success = success and enrolled.get_node("Content/Codes/CourseBadge/Value").text == "Course code: ENGG 1030"
 	screen.client.class_status = 403
 	await screen.refresh_classes()
 	success = success and not shows(classes, "Site Safety") and not shows(classes, "Past Class")
@@ -147,6 +158,24 @@ func verify_account_gate() -> void:
 	await screen.request_enrollment()
 	success = success and screen.class_code.text.is_empty()
 	success = success and shows(classes, "New Request")
+	var fetch_count: int = screen.client.class_fetches
+	screen.account_tab.pressed.emit()
+	screen.classes_tab.pressed.emit()
+	success = success and screen.client.class_fetches == fetch_count and shows(classes, "Site Safety")
+	screen.classes_loaded_at = Time.get_ticks_msec() - screen.CLASS_REFRESH_MS
+	screen.client.hold_classes = true
+	screen.account_tab.pressed.emit()
+	screen.classes_tab.pressed.emit()
+	success = success and screen.class_loading
+	success = success and shows(classes, "Site Safety")
+	success = success and not classes.get_node("Loading/Skeleton").visible
+	screen.account_tab.pressed.emit()
+	success = success and shows(screen.panel, "Account settings")
+	screen.client.hold_classes = false
+	screen.client.release_classes.emit()
+	screen.classes_tab.pressed.emit()
+	success = success and screen.client.class_fetches == fetch_count + 1
+	success = success and not classes.get_node("Loading").visible
 	success = success and screen.student_app_bar.visible
 	success = success and screen.student_nav.visible and screen.classes_tab.button_pressed
 	success = success and not screen.brand_pane.visible and not screen.compact_brand.visible

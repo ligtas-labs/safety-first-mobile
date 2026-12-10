@@ -4,6 +4,15 @@ const ClassEntry = preload("res://ui/account/class_entry.tscn")
 const AccountClient = preload("res://systems/account/account_client.gd")
 var client := AccountClient.new()
 const SPLIT_WIDTH := 680.0
+const CLASS_REFRESH_MS := 60_000
+const PULL_THRESHOLD := 64.0
+var classes_loaded_at := -1
+var class_loading := false
+var class_load_generation := 0
+var active_class_rows: Array = []
+var archived_class_rows: Array = []
+var pull_start := Vector2.ZERO
+var pull_index := -1
 const TRANSIENT_ACCOUNT_STATUSES := [0, 500, 502, 503, 504]
 var current_screen: Control
 var feedback: PanelContainer
@@ -51,18 +60,22 @@ func _ready() -> void:
 	configure_scale()
 	get_window().size_changed.connect(configure_scale)
 	var account_menu := student_avatar.get_popup()
+	account_menu.add_item("Refresh classes", 2)
+	account_menu.about_to_popup.connect(func():
+		account_menu.set_item_disabled(account_menu.get_item_index(2),
+			current_screen != classes_screen or class_loading or busy))
 	account_menu.id_pressed.connect(func(id: int):
 		if id == 0 and not student_profile.is_empty() and not busy:
 			show_account_settings()
 		elif id == 1:
-			request_sign_out())
+			request_sign_out()
+		elif id == 2:
+			refresh_classes())
 	classes_tab.pressed.connect(func():
 		if busy:
 			update_student_tabs()
 			return
-		busy = true
-		await show_classes()
-		busy = false)
+		show_classes())
 	account_tab.pressed.connect(func():
 		if not busy: show_account_settings()
 		else: update_student_tabs())
@@ -90,7 +103,6 @@ func connect_screen_actions() -> void:
 		show_login())
 	auth_flow.get_node("%AccountRetry/Retry").pressed.connect(retry_account_check)
 	auth_flow.get_node("%AccountRetry/SignOut").pressed.connect(request_sign_out)
-	workspace.get_node("%Classes/Refresh").pressed.connect(refresh_classes)
 	workspace.get_node("%Classes/Join").pressed.connect(request_enrollment)
 	class_code.text_submitted.connect(func(_text): request_enrollment())
 	workspace.get_node("%AccountSettings/Save").pressed.connect(save_profile)
@@ -317,13 +329,15 @@ func profile() -> void:
 			sign_out()
 			return
 		set_student_profile(user)
-		await show_classes()
+		show_classes()
 
 func set_student_profile(user: Dictionary) -> void:
+	if student_profile.get("id") != user.get("id"):
+		reset_class_cache()
 	student_profile = user
 	var initials := ""
 	for word in str(user.displayName).split(" ", false):
-		initials += word.left(1)
+		if word.left(1).is_valid_identifier(): initials += word.left(1)
 		if initials.length() >= 2: break
 	student_avatar.text = initials.to_upper() if not initials.is_empty() else "SF"
 	student_avatar.get_popup().set_item_disabled(0, false)
@@ -335,19 +349,30 @@ func update_student_tabs() -> void:
 func show_classes() -> void:
 	account_tab_active = false
 	update_student_tabs()
-	class_code.clear()
-	set_field_error(class_code, "")
-	clear_class_rows()
-	enrollment_status.text = "Loading your classes…"
-	enrollment_status.show()
-	page(classes_screen, true)
-	await load_enrollments()
+	if current_screen != classes_screen:
+		page(classes_screen, true)
+	if classes_loaded_at == -1 or Time.get_ticks_msec() - classes_loaded_at >= CLASS_REFRESH_MS:
+		load_enrollments()
 
 func refresh_classes() -> void:
-	if busy: return
-	busy = true
+	if busy or current_screen != classes_screen: return
 	await load_enrollments()
-	busy = false
+
+func _input(event: InputEvent) -> void:
+	if current_screen != classes_screen or busy:
+		pull_index = -1
+		return
+	var touch := event as InputEventScreenTouch
+	if touch == null: return
+	if touch.pressed:
+		if pull_index == -1 and scroll.scroll_vertical == 0 and scroll.get_global_rect().has_point(touch.position):
+			pull_start = touch.position
+			pull_index = touch.index
+	elif touch.index == pull_index:
+		pull_index = -1
+		var distance := touch.position - pull_start
+		if not touch.canceled and distance.y >= PULL_THRESHOLD and distance.y > absf(distance.x):
+			refresh_classes()
 
 func show_account_settings() -> void:
 	account_tab_active = true
@@ -379,55 +404,86 @@ func save_profile() -> void:
 
 func clear_class_rows() -> void:
 	for section_name in ["Enrolled", "Requests", "Archived"]:
-		var section := classes_screen.get_node(section_name) as VBoxContainer
-		var rows := section.get_node("Rows")
-		for row in rows.get_children():
-			rows.remove_child(row)
-			row.queue_free()
-		section.hide()
+		clear_class_section(section_name)
+
+func clear_class_section(section_name: String) -> void:
+	var section := classes_screen.get_node(section_name) as VBoxContainer
+	var rows := section.get_node("Rows")
+	for row in rows.get_children():
+		rows.remove_child(row)
+		row.queue_free()
+	section.hide()
+
+func reset_class_cache() -> void:
+	class_load_generation += 1
+	class_loading = false
+	classes_loaded_at = -1
+	active_class_rows.clear()
+	archived_class_rows.clear()
+	clear_class_rows()
+	enrollment_status.hide()
+	classes_screen.get_node("Loading").hide()
+	class_code.clear()
+	set_field_error(class_code, "")
 
 func load_enrollments() -> void:
-	var active := await client.api("classes")
-	if current_screen != classes_screen: return
-	if reject_class_access(active.status): return
-	var archived := await client.api("classes?archived=true")
-	if current_screen != classes_screen: return
-	if reject_class_access(archived.status): return
+	if class_loading: return
+	class_loading = true
+	var generation := class_load_generation
+	var loading := classes_screen.get_node("Loading") as Control
+	var first_load := classes_loaded_at == -1
+	loading.show()
+	loading.get_node("Skeleton").visible = first_load
+	loading.get_node("Progress").text = "Loading classes..." if first_load else "Refreshing classes..."
+	enrollment_status.hide()
 
-	clear_class_rows()
-	enrollment_status.text = ""
-	enrollment_status.theme_type_variation = "AccountDescription"
-	if active.status != 200 or not active.data is Array:
-		enrollment_status.text = "Could not load current classes. Try refreshing."
-	else:
-		for classroom: Variant in active.data:
+	var active := await client.api("classes")
+	if generation != class_load_generation: return
+	if reject_class_access(active.status): return
+	var active_ok: bool = active.status == 200 and active.data is Array
+	if active_ok and (first_load or active_class_rows != active.data):
+		active_class_rows = active.data.duplicate(true)
+		clear_class_section("Enrolled")
+		clear_class_section("Requests")
+		for classroom: Variant in active_class_rows:
 			if not classroom is Dictionary: continue
 			match classroom.get("status"):
 				"approved": add_class_entry("Enrolled", classroom, "Enrolled", true)
 				"pending": add_class_entry("Requests", classroom, "Pending approval", false)
 				"denied": add_class_entry("Requests", classroom, "Request denied", false)
+	if active_ok:
+		loading.get_node("Skeleton").hide()
 
-	if archived.status != 200 or not archived.data is Array:
-		if not enrollment_status.text.is_empty(): enrollment_status.text += "\n"
-		enrollment_status.text += "Could not load archived classes. Try refreshing."
-	else:
-		for classroom: Variant in archived.data:
+	var archived := await client.api("classes?archived=true")
+	if generation != class_load_generation: return
+	if reject_class_access(archived.status): return
+	var archived_ok: bool = archived.status == 200 and archived.data is Array
+	if archived_ok and (first_load or archived_class_rows != archived.data):
+		archived_class_rows = archived.data.duplicate(true)
+		clear_class_section("Archived")
+		for classroom: Variant in archived_class_rows:
 			if classroom is Dictionary and classroom.get("status") == "approved":
-				add_class_entry("Archived", classroom, "Archived ? Read-only", true)
+				add_class_entry("Archived", classroom, "Archived - read-only", true)
 
-	if enrollment_status.text.is_empty() and not (
-		classes_screen.get_node("Enrolled").visible or classes_screen.get_node("Requests").visible
-		or classes_screen.get_node("Archived").visible
-	):
+	class_loading = false
+	classes_loaded_at = Time.get_ticks_msec()
+	loading.hide()
+	enrollment_status.theme_type_variation = "AccountDescription"
+	enrollment_status.text = ""
+	if not active_ok or not archived_ok:
+		enrollment_status.text = "Some classes could not load. Pull down to retry."
+	elif not (classes_screen.get_node("Enrolled").visible or classes_screen.get_node("Requests").visible
+		or classes_screen.get_node("Archived").visible):
 		enrollment_status.text = "Enter your teacher's code to request access to a class."
 	enrollment_status.visible = not enrollment_status.text.is_empty()
 
 func reject_class_access(status: int) -> bool:
 	if status != 401 and status != 403: return false
-	clear_class_rows()
+	reset_class_cache()
 	if status == 401:
 		show_login("Your session expired. Sign in again to view your classes.")
 	else:
+		classes_loaded_at = Time.get_ticks_msec()
 		enrollment_status.text = "You do not have access to these class records."
 		enrollment_status.theme_type_variation = "AccountErrorText"
 		enrollment_status.show()
@@ -439,30 +495,56 @@ func add_class_entry(section_name: String, classroom: Dictionary, status: String
 	section.get_node("Rows").add_child(entry)
 	section.show()
 	var title := str(classroom.get("name", "Class"))
-	entry.get_node("Title").text = title
-	entry.get_node("Status").text = status
+	var content := entry.get_node("Content")
+	content.get_node("Title").text = title
+	content.get_node("StatusBadge/Status").text = status
 	if not can_view: return
-	var details := entry.get_node("Details") as Label
+	content.get_node("Banner").show()
+	var codes := content.get_node("Codes") as HFlowContainer
+	codes.show()
+	set_code_badge(codes.get_node("CourseBadge"), "Course code", classroom.get("courseCode"))
+	set_code_badge(codes.get_node("StubBadge"), "Stub code", classroom.get("stubCode"))
+	codes.visible = codes.get_node("CourseBadge").visible or codes.get_node("StubBadge").visible
+
+	var details := content.get_node("Details") as Label
 	var lines := PackedStringArray()
-	var labels := {"teacherName": "Instructor", "courseCode": "Course code", "stubCode": "Stub code"}
-	for field in labels:
-		var value: Variant = classroom.get(field)
-		if value is String and not value.is_empty():
-			lines.append("%s: %s" % [labels[field], value])
+	var instructor: Variant = classroom.get("teacherName")
+	if instructor is String and not instructor.is_empty():
+		lines.append("Instructor: " + instructor)
 	var starts_on: Variant = classroom.get("startsOn")
 	var ends_on: Variant = classroom.get("endsOn")
 	if starts_on is String and ends_on is String:
-		lines.append("Dates: %s to %s" % [starts_on, ends_on])
+		lines.append("Dates: %s to %s" % [format_class_date(starts_on), format_class_date(ends_on)])
 	elif str(classroom.get("term", "")) != "":
 		lines.append("Term: " + str(classroom.term))
 	details.text = "\n".join(lines)
-	var toggle := entry.get_node("Toggle") as Button
+	var toggle := content.get_node("Toggle") as Button
 	toggle.show()
 	toggle.accessibility_name = "View class details for " + title
 	toggle.pressed.connect(func():
 		details.visible = not details.visible
 		toggle.text = "Hide class details" if details.visible else "View class details"
 		toggle.accessibility_name = toggle.text + " for " + title)
+
+func set_code_badge(badge: PanelContainer, label: String, value: Variant) -> void:
+	if not value is String or value.is_empty(): return
+	var caption := badge.get_node("Value") as Label
+	caption.text = "%s: %s" % [label, value]
+	var font := caption.get_theme_font("font")
+	var font_size := caption.get_theme_font_size("font_size")
+	caption.custom_minimum_size.x = minf(font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2.0, 200.0)
+	caption.tooltip_text = caption.text
+	caption.accessibility_name = caption.text
+	badge.show()
+
+func format_class_date(value: String) -> String:
+	var parts := value.split("-")
+	if parts.size() != 3: return value
+	var month := int(parts[1])
+	var months := ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+		"Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+	if month < 1 or month > months.size(): return value
+	return "%s %d, %s" % [months[month - 1], int(parts[2]), parts[0]]
 
 func request_enrollment() -> void:
 	if busy: return
@@ -486,6 +568,8 @@ func request_enrollment() -> void:
 			"approved": notice("Approved. You have access to this class.")
 			_: notice("Enrollment status: " + status.capitalize())
 		class_code.clear()
+		class_load_generation += 1
+		class_loading = false
 		await load_enrollments()
 	elif reply.status in [401, 403]:
 		feedback.hide()
@@ -603,6 +687,7 @@ func sign_out() -> void:
 	if not client.clear_session():
 		show_sign_out_retry()
 		return
+	reset_class_cache()
 	student_profile = {}
 	student_avatar.text = "SF"
 	show_login()

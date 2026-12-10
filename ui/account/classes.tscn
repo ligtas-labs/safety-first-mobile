@@ -13,15 +13,54 @@ custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 text = "My classes"
-horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Loading" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Progress" type="Label" parent="Loading"]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Loading classes..."
+autowrap_mode = 3
+
+[node name="Skeleton" type="PanelContainer" parent="Loading"]
+layout_mode = 2
+theme_type_variation = &"StudentClassCard"
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Loading/Skeleton"]
+layout_mode = 2
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="Banner" type="ColorRect" parent="Loading/Skeleton/Rows"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.88, 0.92, 0.97, 1)
+
+[node name="Title" type="ColorRect" parent="Loading/Skeleton/Rows"]
+custom_minimum_size = Vector2(170, 18)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.88, 0.92, 0.97, 1)
+
+[node name="Metadata" type="ColorRect" parent="Loading/Skeleton/Rows"]
+custom_minimum_size = Vector2(110, 14)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.92, 0.95, 0.99, 1)
 
 [node name="EnrollmentStatus" type="Label" parent="." unique_id=110439965]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 text = "Loading your classes…"
-horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Enrolled" type="VBoxContainer" parent="."]
@@ -65,15 +104,6 @@ text = "Archived classes"
 [node name="Rows" type="VBoxContainer" parent="Archived"]
 layout_mode = 2
 theme_override_constants/separation = 8
-
-[node name="Refresh" type="Button" parent="." unique_id=1015761118]
-custom_minimum_size = Vector2(104, 48)
-layout_mode = 2
-size_flags_horizontal = 8
-accessibility_name = "Refresh classes"
-theme_type_variation = &"AccountSecondaryAction"
-text = "Refresh"
-text_overrun_behavior = 3
 
 [node name="Separator" type="HSeparator" parent="." unique_id=1868809178]
 layout_mode = 2

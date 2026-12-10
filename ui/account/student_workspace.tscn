@@ -145,9 +145,11 @@ theme_override_constants/separation = 8
 
 [node name="ClassesTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=311290473]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "Classes"
 tooltip_text = "Classes"
 accessibility_name = "Classes"
 theme_type_variation = &"StudentNavTab"
@@ -155,12 +157,16 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_student_nav")
 icon = ExtResource("4")
 icon_alignment = 1
+vertical_icon_alignment = 0
+vertical_alignment = 2
 
 [node name="AccountTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=958039186]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "Account"
 tooltip_text = "Account"
 accessibility_name = "Account"
 theme_type_variation = &"StudentNavTab"
@@ -168,3 +174,5 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_student_nav")
 icon = ExtResource("5")
 icon_alignment = 1
+vertical_icon_alignment = 0
+vertical_alignment = 2
