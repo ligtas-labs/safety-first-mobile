@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://cm2el2410757u"]
 
 [ext_resource type="Texture2D" uid="uid://8bfq76gkt3b3" path="res://ui/shared/branding/safety-first-logo.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://dlk5a1hpnlc4w" path="res://ui/shared/branding/nav-classes.svg" id="4"]
-[ext_resource type="Texture2D" uid="uid://pc0j27qtdyhp" path="res://ui/shared/branding/nav-account.svg" id="5"]
+[ext_resource type="PackedScene" path="res://ui/account/student_pages.tscn" id="pages"]
 [ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="6"]
-[ext_resource type="PackedScene" path="res://ui/account/classes.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://ui/shared/navigation/student_bottom_nav.tscn" id="student_nav"]
+[ext_resource type="PackedScene" path="res://ui/classes/join_class_sheet.tscn" id="join_sheet"]
+[ext_resource type="PackedScene" path="res://ui/classes/classes.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/account/account_settings.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://ui/account/organization.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://ui/account/offline.tscn" id="14"]
@@ -14,7 +15,15 @@
 
 [ext_resource type="PackedScene" path="res://ui/account/welcome.tscn" id="welcome"]
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_student_nav"]
+[ext_resource type="PackedScene" path="res://ui/classes/class_details.tscn" id="class_details"]
+[ext_resource type="Texture2D" path="res://ui/shared/navigation/back.svg" id="back_icon"]
+
+[ext_resource type="Texture2D" path="res://ui/shared/navigation/cloud_offline.svg" id="offline_icon"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_offline_banner"]
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.063, 0.16, 0.28, 1)
 
 [node name="Workspace" type="PanelContainer" unique_id=26314133]
 offset_right = 360.0
@@ -27,23 +36,29 @@ theme_type_variation = &"AccountWorkspace"
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="StudentAppBar" type="PanelContainer" parent="WorkspaceLayout" unique_id=367037248]
+[node name="AppChrome" type="VBoxContainer" parent="WorkspaceLayout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="StudentAppBar" type="PanelContainer" parent="WorkspaceLayout/AppChrome" unique_id=367037248]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"StudentAppBar"
 
-[node name="Actions" type="HBoxContainer" parent="WorkspaceLayout/StudentAppBar" unique_id=1027289469]
+[node name="Actions" type="HBoxContainer" parent="WorkspaceLayout/AppChrome/StudentAppBar" unique_id=1027289469]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="WordmarkSurface" type="PanelContainer" parent="WorkspaceLayout/StudentAppBar/Actions"]
+[node name="WordmarkSurface" type="PanelContainer" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"StudentWordmark"
 
-[node name="Logo" type="TextureRect" parent="WorkspaceLayout/StudentAppBar/Actions/WordmarkSurface" unique_id=446096882]
+[node name="Logo" type="TextureRect" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions/WordmarkSurface" unique_id=446096882]
 custom_minimum_size = Vector2(122, 40)
 layout_mode = 2
 mouse_filter = 2
@@ -51,12 +66,12 @@ texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="AppBarSpacer" type="Control" parent="WorkspaceLayout/StudentAppBar/Actions" unique_id=910451614]
+[node name="AppBarSpacer" type="Control" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions" unique_id=910451614]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="StudentAvatar" type="MenuButton" parent="WorkspaceLayout/StudentAppBar/Actions" unique_id=1212957201]
+[node name="StudentAvatar" type="MenuButton" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions" unique_id=1212957201]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -70,6 +85,61 @@ popup/item_0/id = 0
 popup/item_0/disabled = true
 popup/item_1/text = "Sign out"
 popup/item_1/id = 1
+
+[node name="DetailBar" type="PanelContainer" parent="WorkspaceLayout/AppChrome"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StudentAppBar"
+
+[node name="Row" type="HBoxContainer" parent="WorkspaceLayout/AppChrome/DetailBar"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="WorkspaceLayout/AppChrome/DetailBar/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+theme_type_variation = &"StudentAppBarAction"
+icon = ExtResource("back_icon")
+icon_alignment = 1
+accessibility_name = "Back"
+
+[node name="Title" type="Label" parent="WorkspaceLayout/AppChrome/DetailBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccountSectionHeading"
+horizontal_alignment = 1
+
+[node name="Balance" type="Control" parent="WorkspaceLayout/AppChrome/DetailBar/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+mouse_filter = 2
+
+[node name="OfflineBanner" type="PanelContainer" parent="WorkspaceLayout/AppChrome"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_offline_banner")
+
+[node name="Center" type="CenterContainer" parent="WorkspaceLayout/AppChrome/OfflineBanner"]
+layout_mode = 2
+
+[node name="Content" type="HBoxContainer" parent="WorkspaceLayout/AppChrome/OfflineBanner/Center"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="WorkspaceLayout/AppChrome/OfflineBanner/Center/Content"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("offline_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Message" type="Label" parent="WorkspaceLayout/AppChrome/OfflineBanner/Center/Content"]
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "You're offline"
 
 [node name="Welcome" parent="WorkspaceLayout" instance=ExtResource("welcome")]
 unique_name_in_owner = true
@@ -107,7 +177,17 @@ theme_override_constants/separation = 14
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="StudentPages" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("pages")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="Classes" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=390529604 instance=ExtResource("11")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ClassDetails" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("class_details")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -133,38 +213,12 @@ visible = false
 layout_mode = 2
 theme = null
 
-[node name="StudentNav" type="PanelContainer" parent="WorkspaceLayout" unique_id=663006386]
+[node name="StudentNav" parent="WorkspaceLayout" instance=ExtResource("student_nav")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"StudentNav"
 
-[node name="Tabs" type="HBoxContainer" parent="WorkspaceLayout/StudentNav" unique_id=927470180]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="ClassesTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=311290473]
+[node name="JoinClassSheet" parent="." instance=ExtResource("join_sheet")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+visible = false
 layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Classes"
-accessibility_name = "Classes"
-theme_type_variation = &"StudentNavTab"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_student_nav")
-icon = ExtResource("4")
-icon_alignment = 1
-
-[node name="AccountTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=958039186]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Account"
-accessibility_name = "Account"
-theme_type_variation = &"StudentNavTab"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_student_nav")
-icon = ExtResource("5")
-icon_alignment = 1

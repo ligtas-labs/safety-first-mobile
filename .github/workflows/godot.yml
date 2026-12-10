@@ -1,4 +1,4 @@
-name: Godot import
+name: Godot checks
 on:
   pull_request:
     branches: [development, main]
@@ -17,4 +17,7 @@ jobs:
           version: 4.7.0
           use-dotnet: false
           include-templates: false
+      - run: python3 scripts/install_godot_addons.py
       - run: godot --headless --path . --import
+      - run: godot --headless --path . --script tests/student_account_test.gd
+      - run: godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/gdunit --ignoreHeadlessMode

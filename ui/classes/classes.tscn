@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://dimpr6fyms556"]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+[ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="account_theme"]
+
+[node name="Classes" type="VBoxContainer" unique_id=52099604]
+offset_right = 360.0
+theme = ExtResource("account_theme")
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="." unique_id=1478713788]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "My classes"
+autowrap_mode = 3
+
+[node name="OpenJoin" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"AccountSecondaryAction"
+text = "+ Join a class"
+accessibility_name = "Join a class"
+
+[node name="PullHint" type="Label" parent="."]
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+horizontal_alignment = 1
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Loading" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Progress" type="Label" parent="Loading"]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Loading classes..."
+autowrap_mode = 3
+
+[node name="Skeleton" type="PanelContainer" parent="Loading"]
+layout_mode = 2
+theme_type_variation = &"StudentClassCard"
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Loading/Skeleton"]
+layout_mode = 2
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="Banner" type="ColorRect" parent="Loading/Skeleton/Rows"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.88, 0.92, 0.97, 1)
+
+[node name="Title" type="ColorRect" parent="Loading/Skeleton/Rows"]
+custom_minimum_size = Vector2(170, 18)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.88, 0.92, 0.97, 1)
+
+[node name="Metadata" type="ColorRect" parent="Loading/Skeleton/Rows"]
+custom_minimum_size = Vector2(110, 14)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.92, 0.95, 0.99, 1)
+
+[node name="EnrollmentStatus" type="Label" parent="." unique_id=110439965]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Loading your classes…"
+autowrap_mode = 3
+
+[node name="Enrolled" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Enrolled"]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Enrolled classes"
+
+[node name="Rows" type="VBoxContainer" parent="Enrolled"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Requests" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Requests"]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Enrollment requests"
+
+[node name="Rows" type="VBoxContainer" parent="Requests"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Archived" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Archived"]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Archived classes"
+
+[node name="Rows" type="VBoxContainer" parent="Archived"]
+layout_mode = 2
+theme_override_constants/separation = 8
