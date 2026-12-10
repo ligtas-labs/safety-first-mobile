@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile
 godot --editor --path .
 ```
 
-Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Select the worksheet icon in the upper-right corner and switch between the spark and cable hazards. **Assess spark hazard** at the workbench opens the spark hazard directly.
+Install the [pinned add-ons](#add-ons-and-regression-tests) before importing or exporting. Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Select the worksheet icon in the upper-right corner and switch between the spark and cable hazards. **Assess spark hazard** at the workbench opens the spark hazard directly.
 
 The worksheet icon is [Survey by Dewi Sari on Flaticon](https://www.flaticon.com/free-icon/survey_10266430).
 
@@ -96,6 +96,20 @@ adb install -r "$env:TEMP/safety-first-auth-debug.apk"
 ```
 
 The Android package is dev.ligtas.safetyfirst.authdebug. Serve the corresponding package and approved signing certificate fingerprint as a Digital Asset Links statement at /.well-known/assetlinks.json on the configured web origin. Use apksigner verify --print-certs to read the fingerprint of the APK to be tested. Confirm the domain reports verified with adb shell pm get-app-links dev.ligtas.safetyfirst.authdebug.
+
+### Add-ons and regression tests
+
+Install Python 3, then run the pinned add-on installer from the repository root before importing the project or exporting Android. The installer verifies SHA-256 checksums. Run it again on a fresh checkout.
+
+```powershell
+python scripts/install_godot_addons.py
+godot --headless --path . --import
+godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/gdunit --ignoreHeadlessMode
+```
+
+The gdUnit4 suites cover bottom navigation and SQLite persistence using synthetic data. To use the gdUnit4 panel, enable it under **Project Settings > Plugins** after installing it. Test code and gdUnit4 are excluded from exports. Godot-SQLite ships as a native GDExtension and automatically registers after import. Writable database files belong under `user://`. After a successful online student sign-in, SQLite caches the verified profile and organization. Opening My Classes online also caches active enrollments, request statuses and archived classes from the API. The cache is scoped to the verified student and app environment. Android keeps the refresh token in encrypted storage.
+
+To smoke-test the fallback, sign in and open My Classes while online. Close the app, disable connectivity and reopen it. After the connection check, the app shows the cached profile and classes with an offline indicator. Restore connectivity and choose **Reconnect** from the avatar menu to revalidate the session and refresh the records. Signing out clears the account cache. Offline viewing starts after the first successful sync. Name edits and enrollment requests require a connection.
 
 Run the handoff state test with godot --headless --path . --script tests/browser_handoff_test.gd. On device, test browser cancellation, sign-in, return to the app, restart, and sign-out. A fresh offline install stays at sign-in. Previously verified students see their offline account state when the network is unavailable. Playable downloaded cases and attempt sync require the gameplay and sync features.
 
