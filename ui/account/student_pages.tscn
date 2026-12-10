@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="feedback"]
+
+[node name="StudentPages" type="VBoxContainer"]
+theme_override_constants/separation = 14
+
+[node name="Home" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Home"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Dashboard"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Home"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Pick up where you left off or find your next activity."
+autowrap_mode = 3
+
+[node name="Feedback" parent="Home" instance=ExtResource("feedback")]
+layout_mode = 2
+
+[node name="Classes" type="Button" parent="Home"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Open my classes"
+
+[node name="Modules" type="Button" parent="Home"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Browse modules"
+
+[node name="Manual" type="Button" parent="Home"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Open training manual"
+
+[node name="Modules" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Modules"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Modules"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Modules"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Learning modules are not available in this build."
+autowrap_mode = 3
+
+[node name="Feedback" parent="Modules" instance=ExtResource("feedback")]
+layout_mode = 2
+
+[node name="Manual" type="Button" parent="Modules"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Open training manual"
+
+[node name="Assignments" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Assignments"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Assignments"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Assignments"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Assignment access is not available on mobile yet."
+autowrap_mode = 3
+
+[node name="Feedback" parent="Assignments" instance=ExtResource("feedback")]
+layout_mode = 2
+
+[node name="Classes" type="Button" parent="Assignments"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Open my classes"
+
+[node name="Progress" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Progress"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "My progress"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Progress"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Progress records are not available on mobile yet."
+autowrap_mode = 3
+
+[node name="Feedback" parent="Progress" instance=ExtResource("feedback")]
+layout_mode = 2
+
+[node name="Manual" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Manual"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Training manual"
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Manual"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Use a class code from your instructor to request access. Pending requests appear under My Classes. Once approved, open the class card to view its details."
+autowrap_mode = 3
+
+[node name="Feedback" parent="Manual" instance=ExtResource("feedback")]
+layout_mode = 2
+
+[node name="Classes" type="Button" parent="Manual"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Open my classes"
+
+[node name="Modules" type="Button" parent="Manual"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Back to modules"

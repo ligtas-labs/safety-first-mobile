@@ -2,7 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://8bfq76gkt3b3" path="res://ui/shared/branding/safety-first-logo.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://dlk5a1hpnlc4w" path="res://ui/shared/branding/nav-classes.svg" id="4"]
-[ext_resource type="Texture2D" uid="uid://pc0j27qtdyhp" path="res://ui/shared/branding/nav-account.svg" id="5"]
+[ext_resource type="Texture2D" path="res://ui/shared/branding/nav-home.svg" id="home"]
+[ext_resource type="Texture2D" path="res://ui/shared/branding/nav-modules.svg" id="modules"]
+[ext_resource type="Texture2D" path="res://ui/shared/branding/nav-assignments.svg" id="assignments"]
+[ext_resource type="Texture2D" path="res://ui/shared/branding/nav-progress.svg" id="progress"]
+[ext_resource type="PackedScene" path="res://ui/account/student_pages.tscn" id="pages"]
 [ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="6"]
 [ext_resource type="PackedScene" path="res://ui/account/classes.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/account/account_settings.tscn" id="12"]
@@ -107,6 +111,11 @@ theme_override_constants/separation = 14
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="StudentPages" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("pages")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="Classes" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=390529604 instance=ExtResource("11")]
 unique_name_in_owner = true
 visible = false
@@ -141,16 +150,29 @@ theme_type_variation = &"StudentNav"
 
 [node name="Tabs" type="HBoxContainer" parent="WorkspaceLayout/StudentNav" unique_id=927470180]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 0
 
-[node name="ClassesTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=311290473]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
+[node name="HomeTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 11
+text = "Home"
+accessibility_name = "Home"
+theme_type_variation = &"StudentNavTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_student_nav")
+icon = ExtResource("home")
+icon_alignment = 1
+vertical_icon_alignment = 0
+vertical_alignment = 2
+
+[node name="ClassesTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
 text = "Classes"
-tooltip_text = "Classes"
 accessibility_name = "Classes"
 theme_type_variation = &"StudentNavTab"
 toggle_mode = true
@@ -160,19 +182,47 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 vertical_alignment = 2
 
-[node name="AccountTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs" unique_id=958039186]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
+[node name="ModulesTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 14
-text = "Account"
-tooltip_text = "Account"
-accessibility_name = "Account"
+theme_override_font_sizes/font_size = 11
+text = "Modules"
+accessibility_name = "Modules"
 theme_type_variation = &"StudentNavTab"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_student_nav")
-icon = ExtResource("5")
+icon = ExtResource("modules")
+icon_alignment = 1
+vertical_icon_alignment = 0
+vertical_alignment = 2
+
+[node name="AssignmentsTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Assignments"
+accessibility_name = "Assignments"
+theme_type_variation = &"StudentNavTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_student_nav")
+icon = ExtResource("assignments")
+icon_alignment = 1
+vertical_icon_alignment = 0
+vertical_alignment = 2
+
+[node name="ProgressTab" type="Button" parent="WorkspaceLayout/StudentNav/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Progress"
+accessibility_name = "Progress"
+theme_type_variation = &"StudentNavTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_student_nav")
+icon = ExtResource("progress")
 icon_alignment = 1
 vertical_icon_alignment = 0
 vertical_alignment = 2
