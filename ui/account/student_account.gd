@@ -14,6 +14,8 @@ var archived_class_rows: Array = []
 var pull_start := Vector2.ZERO
 var pull_index := -1
 var join_animation: Tween
+var join_drag_pointer := -2
+var join_drag_origin := 0.0
 const TRANSIENT_ACCOUNT_STATUSES := [0, 500, 502, 503, 504]
 var current_screen: Control
 var feedback: PanelContainer
@@ -51,7 +53,9 @@ var next_check := 0
 @onready var student_pages: VBoxContainer = workspace.get_node("%StudentPages")
 
 @onready var join_sheet: Control = workspace.get_node("%JoinClassSheet")
-@onready var join_content: VBoxContainer = join_sheet.get_node("Layout/Sheet/Scroll/Content")
+@onready var join_layout: VBoxContainer = join_sheet.get_node("Layout")
+@onready var join_handle: Control = join_layout.get_node("Sheet/Stack/Handle")
+@onready var join_content: VBoxContainer = join_layout.get_node("Sheet/Stack/Scroll/Content")
 @onready var class_code: LineEdit = join_content.get_node("Code/Input")
 @onready var join_feedback: PanelContainer = join_content.get_node("Feedback")
 @onready var pull_hint: Label = workspace.get_node("%Classes/PullHint")
@@ -388,6 +392,8 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			close_join_sheet()
+		elif not busy:
+			handle_join_drag(event)
 		return
 	if current_screen != classes_screen or busy or class_loading:
 		pull_index = -1
@@ -594,10 +600,10 @@ func format_class_date(value: String) -> String:
 
 func resize_join_sheet() -> void:
 	var sheet_scroll := join_content.get_parent() as ScrollContainer
-	var surface := sheet_scroll.get_parent() as PanelContainer
+	var surface := join_layout.get_node("Sheet") as PanelContainer
 	var padding := surface.get_theme_stylebox("panel").get_minimum_size()
 	sheet_scroll.custom_minimum_size.y = minf(join_content.get_combined_minimum_size().y,
-		maxf(join_sheet.size.y - padding.y, 0.0))
+		maxf(join_sheet.size.y - padding.y - join_handle.get_combined_minimum_size().y, 0.0))
 
 func open_join_sheet() -> void:
 	if busy: return
@@ -606,19 +612,55 @@ func open_join_sheet() -> void:
 	join_sheet.show()
 	resize_join_sheet()
 	join_sheet.modulate.a = 0.0
-	if join_animation:
-		join_animation.kill()
-	var layout := join_sheet.get_node("Layout") as Control
-	layout.offset_top = 24
-	layout.offset_bottom = 24
-	join_animation = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	join_animation.tween_property(layout, "offset_top", 0.0, 0.20)
-	join_animation.tween_property(layout, "offset_bottom", 0.0, 0.20)
+	set_join_offset(24.0)
+	animate_join_home()
 	join_animation.tween_property(join_sheet, "modulate:a", 1.0, 0.16)
 	join_content.get_node("Header/Close").grab_focus()
 
+func set_join_offset(distance: float) -> void:
+	join_layout.offset_top = distance
+	join_layout.offset_bottom = distance
+
+func animate_join_home() -> void:
+	if join_animation:
+		join_animation.kill()
+	join_animation = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	join_animation.tween_method(set_join_offset, join_layout.offset_top, 0.0, 0.20)
+
+func handle_join_drag(event: InputEvent) -> void:
+	var pointer := -1
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		pointer = event.index
+	elif event is InputEventMouse:
+		if event.device == InputEvent.DEVICE_ID_EMULATION: return
+		if event is InputEventMouseButton and event.button_index != MOUSE_BUTTON_LEFT: return
+	else:
+		return
+	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		if event.pressed and join_drag_pointer == -2 and join_handle.get_global_rect().has_point(event.position):
+			join_drag_pointer = pointer
+			join_drag_origin = event.position.y - join_layout.offset_top
+			if join_animation:
+				join_animation.kill()
+			join_sheet.modulate.a = 1.0
+		elif not event.pressed and join_drag_pointer == pointer:
+			join_drag_pointer = -2
+			var canceled: bool = event is InputEventScreenTouch and event.canceled
+			if not canceled and join_layout.offset_top >= PULL_THRESHOLD:
+				close_join_sheet()
+			else:
+				animate_join_home()
+		else:
+			return
+	elif join_drag_pointer == pointer:
+		set_join_offset(maxf(event.position.y - join_drag_origin, 0.0))
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
 func close_join_sheet() -> void:
 	if busy: return
+	join_drag_pointer = -2
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
 	join_sheet.hide()

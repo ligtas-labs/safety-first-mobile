@@ -574,6 +574,13 @@ bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_join_grip"]
+bg_color = Color(0.55, 0.62, 0.70, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
 [resource]
 default_font = ExtResource("1_2es0n")
 default_font_size = 16
@@ -676,6 +683,8 @@ StudentNavTab/base_type = &"Button"
 StudentNavTab/colors/font_hover_pressed_color = Color(0.043, 0.145, 0.271, 1)
 StudentNavTab/colors/font_pressed_color = Color(0.043, 0.145, 0.271, 1)
 StudentNavTab/constants/icon_max_width = 24
+JoinSheetGrip/base_type = &"Panel"
+JoinSheetGrip/styles/panel = SubResource("StyleBoxFlat_join_grip")
 JoinSheet/base_type = &"PanelContainer"
 JoinSheet/styles/panel = SubResource("StyleBoxFlat_join_sheet")
 StudentNavTab/styles/hover = SubResource("StyleBoxFlat_jww12")

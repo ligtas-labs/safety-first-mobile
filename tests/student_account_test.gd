@@ -173,6 +173,12 @@ func verify_account_gate() -> void:
 	var sheet_rect: Rect2 = screen.join_sheet.get_global_rect()
 	var input_rect: Rect2 = screen.class_code.get_global_rect()
 	success = success and screen.class_code.is_visible_in_tree() and sheet_rect.encloses(input_rect)
+	drag_sheet(screen, 20)
+	await create_timer(0.25).timeout
+	success = success and screen.join_sheet.visible and is_zero_approx(screen.join_layout.offset_top)
+	drag_sheet(screen, 82)
+	success = success and not screen.join_sheet.visible
+	classes.get_node("OpenJoin").pressed.emit()
 	screen.class_code.text = "INVALID"
 	await screen.request_enrollment()
 	success = success and shows(screen.join_sheet, "This class code is invalid or expired.")
@@ -251,6 +257,18 @@ func verify_account_gate() -> void:
 	if not success:
 		push_error("Student account gate regression")
 	quit(0 if success else 1)
+
+func drag_sheet(screen, distance: float) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.position = screen.join_handle.get_global_rect().get_center()
+	touch.pressed = true
+	screen._input(touch)
+	var motion := InputEventScreenDrag.new()
+	motion.position = touch.position + Vector2(0, distance)
+	screen._input(motion)
+	touch.pressed = false
+	touch.position = motion.position
+	screen._input(touch)
 
 func shows(panel: Control, text: String) -> bool:
 	for child in panel.find_children("*", "Label", true, false):

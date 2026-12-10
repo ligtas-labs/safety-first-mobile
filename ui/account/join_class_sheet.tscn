@@ -28,26 +28,42 @@ mouse_filter = 2
 layout_mode = 2
 theme_type_variation = &"JoinSheet"
 
-[node name="Scroll" type="ScrollContainer" parent="Layout/Sheet"]
+[node name="Stack" type="VBoxContainer" parent="Layout/Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Handle" type="CenterContainer" parent="Layout/Sheet/Stack"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_default_cursor_shape = 6
+tooltip_text = "Drag down to dismiss"
+
+[node name="Grip" type="Panel" parent="Layout/Sheet/Stack/Handle"]
+custom_minimum_size = Vector2(40, 4)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"JoinSheetGrip"
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Sheet/Stack"]
 layout_mode = 2
 horizontal_scroll_mode = 0
 follow_focus = true
 
-[node name="Content" type="VBoxContainer" parent="Layout/Sheet/Scroll"]
+[node name="Content" type="VBoxContainer" parent="Layout/Sheet/Stack/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Header" type="HBoxContainer" parent="Layout/Sheet/Scroll/Content"]
+[node name="Header" type="HBoxContainer" parent="Layout/Sheet/Stack/Scroll/Content"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Layout/Sheet/Scroll/Content/Header"]
+[node name="Title" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"AccountSectionHeading"
 text = "Join a class"
 
-[node name="Close" type="Button" parent="Layout/Sheet/Scroll/Content/Header"]
+[node name="Close" type="Button" parent="Layout/Sheet/Stack/Scroll/Content/Header"]
 custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 theme_type_variation = &"AccountSecondaryAction"
@@ -56,18 +72,18 @@ accessibility_name = "Close join class sheet"
 focus_next = NodePath("../../Code/Input")
 focus_previous = NodePath("../../Join")
 
-[node name="Code" type="VBoxContainer" parent="Layout/Sheet/Scroll/Content" unique_id=1667955197]
+[node name="Code" type="VBoxContainer" parent="Layout/Sheet/Stack/Scroll/Content" unique_id=1667955197]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Label" type="Label" parent="Layout/Sheet/Scroll/Content/Code" unique_id=206329995]
+[node name="Label" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Code" unique_id=206329995]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Class code"
 autowrap_mode = 3
 
-[node name="Input" type="LineEdit" parent="Layout/Sheet/Scroll/Content/Code" unique_id=390361345]
+[node name="Input" type="LineEdit" parent="Layout/Sheet/Stack/Scroll/Content/Code" unique_id=390361345]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 accessibility_name = "Class code"
@@ -76,17 +92,17 @@ max_length = 64
 focus_next = NodePath("../../Join")
 focus_previous = NodePath("../../Header/Close")
 
-[node name="FieldError" type="Label" parent="Layout/Sheet/Scroll/Content/Code" unique_id=813562338]
+[node name="FieldError" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Code" unique_id=813562338]
 visible = false
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountErrorText"
 autowrap_mode = 3
 
-[node name="Feedback" parent="Layout/Sheet/Scroll/Content" unique_id=395641893 instance=ExtResource("1")]
+[node name="Feedback" parent="Layout/Sheet/Stack/Scroll/Content" unique_id=395641893 instance=ExtResource("1")]
 layout_mode = 2
 
-[node name="Join" type="Button" parent="Layout/Sheet/Scroll/Content" unique_id=589111276]
+[node name="Join" type="Button" parent="Layout/Sheet/Stack/Scroll/Content" unique_id=589111276]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 text = "Request class access"
