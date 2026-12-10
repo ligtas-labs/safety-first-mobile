@@ -20,7 +20,8 @@ var feedback_text: Label
 var organizations: Array = []
 var keyboard_height := -1
 var student_view := false
-var account_tab_active := false
+var student_destination := "Home"
+var account_return_screen: Control
 var student_profile: Dictionary = {}
 var busy := false:
 	set(value):
@@ -44,8 +45,9 @@ var next_check := 0
 @onready var student_app_bar: PanelContainer = workspace.get_node("%StudentAppBar")
 @onready var student_avatar: MenuButton = workspace.get_node("%StudentAvatar")
 @onready var student_nav: PanelContainer = workspace.get_node("%StudentNav")
-@onready var classes_tab: Button = workspace.get_node("%ClassesTab")
-@onready var account_tab: Button = workspace.get_node("%AccountTab")
+@onready var tabs: HBoxContainer = student_nav.get_node("Tabs")
+@onready var classes_tab: Button = tabs.get_node("ClassesTab")
+@onready var student_pages: VBoxContainer = workspace.get_node("%StudentPages")
 
 @onready var class_code: LineEdit = workspace.get_node("%Classes/Code/Input")
 @onready var enrollment_status: Label = workspace.get_node("%Classes/EnrollmentStatus")
@@ -71,14 +73,13 @@ func _ready() -> void:
 			request_sign_out()
 		elif id == 2:
 			refresh_classes())
-	classes_tab.pressed.connect(func():
-		if busy:
-			update_student_tabs()
-			return
-		show_classes())
-	account_tab.pressed.connect(func():
-		if not busy: show_account_settings()
-		else: update_student_tabs())
+	for tab: Button in tabs.get_children():
+		tab.pressed.connect(open_student_destination.bind(str(tab.name).trim_suffix("Tab")))
+	for screen in student_pages.get_children():
+		for child in screen.get_children():
+			if child is Button:
+				child.pressed.connect(open_student_destination.bind(str(child.name)))
+	workspace.get_node("%AccountSettings/Back").pressed.connect(close_account_settings)
 	connect_screen_actions()
 	RenderingServer.set_default_clear_color(Color("#F9FAFC"))
 	scroll.resized.connect(resize_column, Object.CONNECT_DEFERRED)
@@ -147,7 +148,6 @@ func resize_account() -> void:
 		bottom += roundi(maxi(covered, display_size.y - safe.end.y) * ratio)
 	set_inset("margin_left", left)
 	set_inset("margin_right", right)
-	set_inset("margin_bottom", bottom)
 	var editing := keyboard_height > 0
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.x > viewport_size.y
@@ -156,12 +156,16 @@ func resize_account() -> void:
 	use_landscape_layout(use_split_layout)
 	var header_inset := OS.has_feature("android") and not landscape and not split and not editing
 	set_inset("margin_top", 0 if header_inset else top)
-	set_header_inset(compact_brand, "AccountMasthead", top if header_inset else 0)
-	set_header_inset(student_app_bar, "StudentAppBar", top if header_inset else 0)
+	set_surface_inset(compact_brand, "AccountMasthead", SIDE_TOP, top if header_inset else 0)
+	set_surface_inset(student_app_bar, "StudentAppBar", SIDE_TOP, top if header_inset else 0)
 	brand_pane.visible = split
 	compact_brand.visible = not welcome.visible and not use_split_layout and not student_view and not editing
 	student_app_bar.visible = student_view and not editing
-	student_nav.visible = student_view and current_screen != workspace.get_node("%Offline") and not editing
+	var show_nav := student_view and not editing and current_screen != workspace.get_node("%Offline") \
+		and current_screen != workspace.get_node("%AccountSettings")
+	student_nav.visible = show_nav
+	set_inset("margin_bottom", 0 if show_nav else bottom)
+	set_surface_inset(student_nav, "StudentNav", SIDE_BOTTOM, bottom if show_nav else 0)
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if not student_view and not editing else Control.SIZE_FILL
 	workspace.theme_type_variation = "AccountWorkspaceCompact" if header_inset else "AccountWorkspace"
 	resize_column()
@@ -179,17 +183,17 @@ func use_landscape_layout(landscape: bool) -> void:
 	if is_instance_valid(focused) and workspace.is_ancestor_of(focused):
 		focused.grab_focus.call_deferred()
 
-func set_header_inset(header: PanelContainer, variation: StringName, pixels: int) -> void:
+func set_surface_inset(container: PanelContainer, variation: StringName, side: Side, pixels: int) -> void:
 	var base := theme.get_stylebox("panel", variation)
-	var top := base.content_margin_top + pixels
-	if header.get_theme_stylebox("panel").content_margin_top == top:
+	var margin := base.get_content_margin(side) + pixels
+	if container.get_theme_stylebox("panel").get_content_margin(side) == margin:
 		return
 	if pixels == 0:
-		header.remove_theme_stylebox_override("panel")
+		container.remove_theme_stylebox_override("panel")
 		return
 	var surface := base.duplicate() as StyleBox
-	surface.content_margin_top = top
-	header.add_theme_stylebox_override("panel", surface)
+	surface.set_content_margin(side, margin)
+	container.add_theme_stylebox_override("panel", surface)
 
 func set_inset(margin: StringName, pixels: int) -> void:
 	if not has_theme_constant_override(margin) or get_theme_constant(margin) != pixels:
@@ -211,9 +215,10 @@ func page(screen: Control, signed_in := false) -> void:
 	if current_screen:
 		current_screen.hide()
 	auth_flow.visible = screen.get_parent() == auth_flow
+	student_pages.visible = screen.get_parent() == student_pages
 	current_screen = screen
 	screen.show()
-	scroll.scroll_vertical = 0
+	scroll.set_deferred("scroll_vertical", 0)
 	student_view = signed_in
 	feedback = screen.get_node("Feedback")
 	feedback_text = feedback.get_node("Message")
@@ -329,7 +334,7 @@ func profile() -> void:
 			sign_out()
 			return
 		set_student_profile(user)
-		show_classes()
+		open_student_destination("Home", true)
 
 func set_student_profile(user: Dictionary) -> void:
 	if student_profile.get("id") != user.get("id"):
@@ -343,12 +348,23 @@ func set_student_profile(user: Dictionary) -> void:
 	student_avatar.get_popup().set_item_disabled(0, false)
 
 func update_student_tabs() -> void:
-	classes_tab.set_pressed_no_signal(not account_tab_active)
-	account_tab.set_pressed_no_signal(account_tab_active)
+	for tab: Button in tabs.get_children():
+		tab.set_pressed_no_signal(str(tab.name) == student_destination + "Tab")
+
+func open_student_destination(destination: String, from_session := false) -> void:
+	if busy and not from_session:
+		update_student_tabs()
+		return
+	student_destination = "Modules" if destination == "Manual" else destination
+	update_student_tabs()
+	if destination == "Classes":
+		show_classes()
+	else:
+		var screen := student_pages.get_node(destination) as Control
+		if current_screen != screen:
+			page(screen, true)
 
 func show_classes() -> void:
-	account_tab_active = false
-	update_student_tabs()
 	if current_screen != classes_screen:
 		page(classes_screen, true)
 	if classes_loaded_at == -1 or Time.get_ticks_msec() - classes_loaded_at >= CLASS_REFRESH_MS:
@@ -375,15 +391,23 @@ func _input(event: InputEvent) -> void:
 			refresh_classes()
 
 func show_account_settings() -> void:
-	account_tab_active = true
-	update_student_tabs()
-	var email := str(student_profile.get("email", ""))
-	workspace.get_node("%AccountSettings/Description").text = email
-	workspace.get_node("%AccountSettings/Description").visible = not email.is_empty()
-	page(workspace.get_node("%AccountSettings"), true)
-	workspace.get_node("%AccountSettings/Organization").text = str(student_profile.organization.name)
-	profile_name.text = str(student_profile.displayName)
+	var settings := workspace.get_node("%AccountSettings") as Control
+	if current_screen == settings: return
+	account_return_screen = current_screen
+	page(settings, true)
+	settings.get_node("Email/Value").text = str(student_profile.get("email", "")) if student_profile.get("email") else "Unavailable"
+	settings.get_node("Role/Value").text = str(student_profile.get("role", "")).capitalize()
+	var organization: Variant = student_profile.get("organization")
+	settings.get_node("Organization/Value").text = str(organization.get("name", "")) if organization is Dictionary else "Unavailable"
+	profile_name.text = str(student_profile.get("displayName", ""))
 	set_field_error(profile_name, "")
+
+func close_account_settings() -> void:
+	if busy: return
+	if account_return_screen == classes_screen:
+		show_classes()
+	elif is_instance_valid(account_return_screen):
+		page(account_return_screen, true)
 
 func save_profile() -> void:
 	if busy: return
@@ -689,5 +713,6 @@ func sign_out() -> void:
 		return
 	reset_class_cache()
 	student_profile = {}
+	account_return_screen = null
 	student_avatar.text = "SF"
 	show_login()

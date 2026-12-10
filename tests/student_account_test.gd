@@ -23,6 +23,8 @@ class AccountFixture extends "res://systems/account/account_client.gd":
 	func api(path: String, _method := HTTPClient.METHOD_GET, _data := {}) -> Dictionary:
 		match path:
 			"account":
+				if _method == HTTPClient.METHOD_PATCH and profile_status == 200:
+					account["displayName"] = _data["displayName"]
 				return {"status": profile_status, "data": account}
 			"account/organizations":
 				return {"status": 200, "data": organization_rows}
@@ -121,9 +123,23 @@ func verify_account_gate() -> void:
 	success = success and not shows(screen.panel, "Class code")
 
 	screen.client.account = {"status": "active", "role": "student", "id": "fixture-student",
-		"displayName": "Synthetic Student", "organization": {"name": "Synthetic School"}}
+		"displayName": "Synthetic Student", "email": "student@example.test", "organization": {"name": "Synthetic School"}}
 	screen.client.hold_classes = true
 	await screen.profile()
+	success = success and shows(screen.panel, "Dashboard") and screen.client.class_fetches == 0
+	await process_frame
+	success = success and screen.tabs.get_child_count() == 5
+	for tab: Button in screen.tabs.get_children():
+		success = success and tab.size.x >= 44 and tab.size.y >= 44 and tab.size.y <= 56
+	screen.open_student_destination("Modules")
+	success = success and shows(screen.panel, "Modules")
+	screen.student_pages.get_node("Modules/Manual").pressed.emit()
+	success = success and shows(screen.panel, "Training manual")
+	screen.open_student_destination("Assignments")
+	success = success and shows(screen.panel, "Assignments")
+	screen.open_student_destination("Progress")
+	success = success and shows(screen.panel, "My progress")
+	screen.classes_tab.pressed.emit()
 	var classes: Control = screen.workspace.get_node("%Classes")
 	success = success and classes.get_node("Loading/Skeleton").is_visible_in_tree()
 	screen.client.hold_classes = false
@@ -159,17 +175,17 @@ func verify_account_gate() -> void:
 	success = success and screen.class_code.text.is_empty()
 	success = success and shows(classes, "New Request")
 	var fetch_count: int = screen.client.class_fetches
-	screen.account_tab.pressed.emit()
+	screen.student_avatar.get_popup().id_pressed.emit(0)
 	screen.classes_tab.pressed.emit()
 	success = success and screen.client.class_fetches == fetch_count and shows(classes, "Site Safety")
 	screen.classes_loaded_at = Time.get_ticks_msec() - screen.CLASS_REFRESH_MS
 	screen.client.hold_classes = true
-	screen.account_tab.pressed.emit()
+	screen.student_avatar.get_popup().id_pressed.emit(0)
 	screen.classes_tab.pressed.emit()
 	success = success and screen.class_loading
 	success = success and shows(classes, "Site Safety")
 	success = success and not classes.get_node("Loading/Skeleton").visible
-	screen.account_tab.pressed.emit()
+	screen.student_avatar.get_popup().id_pressed.emit(0)
 	success = success and shows(screen.panel, "Account settings")
 	screen.client.hold_classes = false
 	screen.client.release_classes.emit()
@@ -188,10 +204,18 @@ func verify_account_gate() -> void:
 	success = success and screen.class_code.text == "TEST-CODE"
 	success = success and screen.body_padding.get_theme_constant("margin_left") == 16
 	success = success and screen.body_padding.get_theme_constant("margin_right") == 16
-	screen.account_tab.pressed.emit()
+	screen.student_avatar.get_popup().id_pressed.emit(0)
 	success = success and shows(screen.panel, "Account settings") and not shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "Display name")
-	success = success and screen.account_tab.button_pressed
+	success = success and shows(screen.panel, "student@example.test")
+	success = success and shows(screen.panel, "Student") and shows(screen.panel, "Synthetic School")
+	success = success and not screen.student_nav.visible
+	screen.profile_name.text = " Updated Student "
+	await screen.save_profile()
+	success = success and shows(screen.panel, "Profile saved.")
+	success = success and screen.student_profile.displayName == "Updated Student"
+	screen.workspace.get_node("%AccountSettings/Back").pressed.emit()
+	success = success and screen.student_nav.visible and shows(screen.panel, "My classes")
 	screen.busy = true
 	screen.student_avatar.get_popup().id_pressed.emit(1)
 	screen.auth_flow.get_node("%AccountRetry/SignOut").pressed.emit()

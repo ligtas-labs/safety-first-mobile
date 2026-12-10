@@ -16,19 +16,23 @@ theme_type_variation = &"AccountHeading"
 text = "Account settings"
 autowrap_mode = 3
 
-[node name="Description" type="Label" parent="."]
-custom_minimum_size = Vector2(1, 0)
-visible = false
+[node name="Back" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_type_variation = &"AccountDescription"
-text = ""
+text = "Back"
+
+[node name="ProfileHeading" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Profile"
 autowrap_mode = 3
 
-[node name="Organization" type="Label" parent="."]
+[node name="ProfileHelp" type="Label" parent="."]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
-text = ""
+text = "Choose the name others see in your classes."
 autowrap_mode = 3
 
 [node name="DisplayName" type="VBoxContainer" parent="."]
@@ -65,3 +69,67 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 54)
 text = "Save profile"
 text_overrun_behavior = 3
+
+[node name="DetailsDivider" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="DetailsHeading" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Account details"
+autowrap_mode = 3
+
+[node name="Email" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Email"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Sign-in email"
+autowrap_mode = 3
+
+[node name="Value" type="Label" parent="Email"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = ""
+autowrap_mode = 3
+
+[node name="Role" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Role"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Role"
+autowrap_mode = 3
+
+[node name="Value" type="Label" parent="Role"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = ""
+autowrap_mode = 3
+
+[node name="Organization" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Organization"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Organization"
+autowrap_mode = 3
+
+[node name="Value" type="Label" parent="Organization"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = ""
+autowrap_mode = 3

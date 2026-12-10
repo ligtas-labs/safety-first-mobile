@@ -486,26 +486,19 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plwah"]
-content_margin_left = 5.0
-content_margin_top = 5.0
-content_margin_right = 5.0
-content_margin_bottom = 5.0
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
 bg_color = Color(1, 1, 1, 1)
-border_width_left = 1
 border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.8352941, 0.87058824, 0.9137255, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jww12"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(0.91764706, 0.9490196, 0.9882353, 1)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 8
@@ -514,10 +507,10 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hn7ux"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(1, 1, 1, 0)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 8
@@ -526,11 +519,11 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kigrg"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(1, 0.7058824, 0, 1)
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.98, 0.91, 0.73, 1)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
@@ -671,6 +664,7 @@ StudentClassCard/styles/panel = SubResource("StyleBoxFlat_md1b2")
 StudentNav/base_type = &"PanelContainer"
 StudentNav/styles/panel = SubResource("StyleBoxFlat_plwah")
 StudentNavTab/base_type = &"Button"
+StudentNavTab/constants/icon_max_width = 19
 StudentNavTab/styles/hover = SubResource("StyleBoxFlat_jww12")
 StudentNavTab/styles/normal = SubResource("StyleBoxFlat_hn7ux")
 StudentNavTab/styles/pressed = SubResource("StyleBoxFlat_kigrg")
