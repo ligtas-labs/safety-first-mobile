@@ -145,7 +145,7 @@ func verify_account_gate() -> void:
 	screen.client.hold_classes = false
 	screen.client.release_classes.emit()
 	success = success and not classes.get_node("Loading").visible
-	success = success and shows(screen.panel, "Class code")
+	success = success and screen.classes_screen.get_node("OpenJoin").is_visible_in_tree()
 	success = success and shows(screen.panel, "My classes")
 	var enrolled: Node = classes.get_node("Enrolled/Rows").get_child(0)
 	var requests: Node = classes.get_node("Requests/Rows")
@@ -166,14 +166,36 @@ func verify_account_gate() -> void:
 	screen.client.class_status = 200
 	await screen.refresh_classes()
 	success = success and shows(classes, "Site Safety")
+	success = success and screen.student_avatar.get_popup().item_count == 2
+	success = success and not screen.class_code.is_visible_in_tree()
+	classes.get_node("OpenJoin").pressed.emit()
+	await create_timer(0.25).timeout
+	var sheet_rect: Rect2 = screen.join_sheet.get_global_rect()
+	var input_rect: Rect2 = screen.class_code.get_global_rect()
+	success = success and screen.class_code.is_visible_in_tree() and sheet_rect.encloses(input_rect)
 	screen.class_code.text = "INVALID"
 	await screen.request_enrollment()
-	success = success and shows(classes, "This class code is invalid or expired.")
+	success = success and shows(screen.join_sheet, "This class code is invalid or expired.")
 	success = success and screen.class_code.text == "INVALID"
 	screen.class_code.text = " VALID-CODE "
 	await screen.request_enrollment()
-	success = success and screen.class_code.text.is_empty()
+	success = success and screen.class_code.text.is_empty() and not screen.join_sheet.visible
 	success = success and shows(classes, "New Request")
+	await process_frame
+	screen.scroll.scroll_vertical = 0
+	var touch := InputEventScreenTouch.new()
+	touch.position = screen.scroll.get_global_rect().position + Vector2(10, 12)
+	touch.pressed = true
+	screen._input(touch)
+	var drag := InputEventScreenDrag.new()
+	drag.position = touch.position + Vector2(0, 76)
+	screen._input(drag)
+	success = success and screen.pull_hint.visible and screen.pull_hint.text == "Release to refresh"
+	var before_pull: int = screen.client.class_fetches
+	touch.pressed = false
+	touch.position = drag.position
+	screen._input(touch)
+	success = success and not screen.pull_hint.visible and screen.client.class_fetches == before_pull + 1
 	var fetch_count: int = screen.client.class_fetches
 	screen.student_avatar.get_popup().id_pressed.emit(0)
 	screen.classes_tab.pressed.emit()
