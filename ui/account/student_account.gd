@@ -13,6 +13,7 @@ var active_class_rows: Array = []
 var archived_class_rows: Array = []
 var pull_start := Vector2.ZERO
 var pull_index := -1
+var join_animation: Tween
 const TRANSIENT_ACCOUNT_STATUSES := [0, 500, 502, 503, 504]
 var current_screen: Control
 var feedback: PanelContainer
@@ -49,7 +50,11 @@ var next_check := 0
 @onready var classes_tab: Button = tabs.get_node("ClassesTab")
 @onready var student_pages: VBoxContainer = workspace.get_node("%StudentPages")
 
-@onready var class_code: LineEdit = workspace.get_node("%Classes/Code/Input")
+@onready var join_sheet: Control = workspace.get_node("%JoinClassSheet")
+@onready var join_content: VBoxContainer = join_sheet.get_node("Layout/Sheet/Scroll/Content")
+@onready var class_code: LineEdit = join_content.get_node("Code/Input")
+@onready var join_feedback: PanelContainer = join_content.get_node("Feedback")
+@onready var pull_hint: Label = workspace.get_node("%Classes/PullHint")
 @onready var enrollment_status: Label = workspace.get_node("%Classes/EnrollmentStatus")
 @onready var classes_screen: VBoxContainer = workspace.get_node("%Classes")
 @onready var profile_name: LineEdit = workspace.get_node("%AccountSettings/DisplayName/Input")
@@ -62,17 +67,11 @@ func _ready() -> void:
 	configure_scale()
 	get_window().size_changed.connect(configure_scale)
 	var account_menu := student_avatar.get_popup()
-	account_menu.add_item("Refresh classes", 2)
-	account_menu.about_to_popup.connect(func():
-		account_menu.set_item_disabled(account_menu.get_item_index(2),
-			current_screen != classes_screen or class_loading or busy))
 	account_menu.id_pressed.connect(func(id: int):
 		if id == 0 and not student_profile.is_empty() and not busy:
 			show_account_settings()
 		elif id == 1:
-			request_sign_out()
-		elif id == 2:
-			refresh_classes())
+			request_sign_out())
 	for tab: Button in tabs.get_children():
 		tab.pressed.connect(open_student_destination.bind(str(tab.name).trim_suffix("Tab")))
 	for screen in student_pages.get_children():
@@ -104,7 +103,14 @@ func connect_screen_actions() -> void:
 		show_login())
 	auth_flow.get_node("%AccountRetry/Retry").pressed.connect(retry_account_check)
 	auth_flow.get_node("%AccountRetry/SignOut").pressed.connect(request_sign_out)
-	workspace.get_node("%Classes/Join").pressed.connect(request_enrollment)
+	classes_screen.get_node("OpenJoin").pressed.connect(open_join_sheet)
+	join_content.get_node("Join").pressed.connect(request_enrollment)
+	join_content.get_node("Header/Close").pressed.connect(close_join_sheet)
+	join_sheet.get_node("Scrim").gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			close_join_sheet())
+	join_sheet.resized.connect(resize_join_sheet, Object.CONNECT_DEFERRED)
+	join_content.minimum_size_changed.connect(resize_join_sheet, Object.CONNECT_DEFERRED)
 	class_code.text_submitted.connect(func(_text): request_enrollment())
 	workspace.get_node("%AccountSettings/Save").pressed.connect(save_profile)
 	var setup := workspace.get_node("%Organization")
@@ -210,10 +216,13 @@ func resize_column() -> void:
 	panel.custom_minimum_size.x = clampf(available_width, 0.0, column_limit)
 
 func page(screen: Control, signed_in := false) -> void:
+	join_sheet.hide()
 	welcome.hide()
 	scroll.show()
 	if current_screen:
 		current_screen.hide()
+	pull_index = -1
+	pull_hint.hide()
 	auth_flow.visible = screen.get_parent() == auth_flow
 	student_pages.visible = screen.get_parent() == student_pages
 	current_screen = screen
@@ -375,8 +384,20 @@ func refresh_classes() -> void:
 	await load_enrollments()
 
 func _input(event: InputEvent) -> void:
-	if current_screen != classes_screen or busy:
+	if join_sheet.visible:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			close_join_sheet()
+		return
+	if current_screen != classes_screen or busy or class_loading:
 		pull_index = -1
+		pull_hint.hide()
+		return
+	var drag := event as InputEventScreenDrag
+	if drag != null and pull_index != -1 and drag.index == pull_index:
+		var movement := drag.position - pull_start
+		pull_hint.visible = movement.y > 14 and movement.y > absf(movement.x)
+		pull_hint.text = "Release to refresh" if movement.y >= PULL_THRESHOLD else "Pull down to refresh"
 		return
 	var touch := event as InputEventScreenTouch
 	if touch == null: return
@@ -386,6 +407,7 @@ func _input(event: InputEvent) -> void:
 			pull_index = touch.index
 	elif touch.index == pull_index:
 		pull_index = -1
+		pull_hint.hide()
 		var distance := touch.position - pull_start
 		if not touch.canceled and distance.y >= PULL_THRESHOLD and distance.y > absf(distance.x):
 			refresh_classes()
@@ -570,8 +592,40 @@ func format_class_date(value: String) -> String:
 	if month < 1 or month > months.size(): return value
 	return "%s %d, %s" % [months[month - 1], int(parts[2]), parts[0]]
 
-func request_enrollment() -> void:
+func resize_join_sheet() -> void:
+	var sheet_scroll := join_content.get_parent() as ScrollContainer
+	var surface := sheet_scroll.get_parent() as PanelContainer
+	var padding := surface.get_theme_stylebox("panel").get_minimum_size()
+	sheet_scroll.custom_minimum_size.y = minf(join_content.get_combined_minimum_size().y,
+		maxf(join_sheet.size.y - padding.y, 0.0))
+
+func open_join_sheet() -> void:
 	if busy: return
+	join_feedback.hide()
+	set_field_error(class_code, "")
+	join_sheet.show()
+	resize_join_sheet()
+	join_sheet.modulate.a = 0.0
+	if join_animation:
+		join_animation.kill()
+	var layout := join_sheet.get_node("Layout") as Control
+	layout.offset_top = 24
+	layout.offset_bottom = 24
+	join_animation = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	join_animation.tween_property(layout, "offset_top", 0.0, 0.20)
+	join_animation.tween_property(layout, "offset_bottom", 0.0, 0.20)
+	join_animation.tween_property(join_sheet, "modulate:a", 1.0, 0.16)
+	join_content.get_node("Header/Close").grab_focus()
+
+func close_join_sheet() -> void:
+	if busy: return
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
+	join_sheet.hide()
+	classes_screen.get_node("OpenJoin").grab_focus()
+
+func request_enrollment() -> void:
+	if busy or not join_sheet.visible: return
 	var value := class_code.text.strip_edges()
 	if value.is_empty():
 		set_field_error(class_code, "Enter the class code from your teacher.")
@@ -580,12 +634,17 @@ func request_enrollment() -> void:
 	busy = true
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
-	notice("Sending your request…")
+	var submit := join_content.get_node("Join") as Button
+	submit.disabled = true
+	submit.text = "Sending request..."
+	join_feedback.hide()
 	var reply := await client.api("classes/join", HTTPClient.METHOD_POST, {"code": value})
-	if current_screen != workspace.get_node("%Classes"):
-		busy = false
-		return
+	submit.text = "Request class access"
+	submit.disabled = false
+	busy = false
+	if current_screen != classes_screen: return
 	if reply.status == 200 and reply.data is Dictionary:
+		close_join_sheet()
 		var status := str(reply.data.get("status", ""))
 		match status:
 			"pending": notice("Request sent. Your teacher will review it.")
@@ -596,14 +655,14 @@ func request_enrollment() -> void:
 		class_loading = false
 		await load_enrollments()
 	elif reply.status in [401, 403]:
-		feedback.hide()
+		close_join_sheet()
 		reject_class_access(reply.status)
 	elif reply.status == 400:
-		feedback.hide()
 		set_field_error(class_code, "This class code is invalid or expired.")
 	else:
-		notice("Could not join. Check your connection and try again.", true)
-	busy = false
+		join_feedback.theme_type_variation = "AccountError"
+		join_feedback.get_node("Message").text = "Could not join. Check your connection and try again."
+		join_feedback.show()
 
 func choose_org() -> void:
 	show_session_check("Loading organizations", "Getting the organizations you can join.")

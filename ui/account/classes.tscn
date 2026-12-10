@@ -15,6 +15,23 @@ theme_type_variation = &"AccountHeading"
 text = "My classes"
 autowrap_mode = 3
 
+[node name="OpenJoin" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"AccountSecondaryAction"
+text = "+ Join a class"
+accessibility_name = "Join a class"
+
+[node name="PullHint" type="Label" parent="."]
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+horizontal_alignment = 1
+
+[node name="Feedback" parent="." instance=ExtResource("1")]
+layout_mode = 2
+
 [node name="Loading" type="VBoxContainer" parent="."]
 visible = false
 layout_mode = 2
@@ -104,47 +121,3 @@ text = "Archived classes"
 [node name="Rows" type="VBoxContainer" parent="Archived"]
 layout_mode = 2
 theme_override_constants/separation = 8
-
-[node name="Separator" type="HSeparator" parent="." unique_id=1868809178]
-layout_mode = 2
-
-[node name="JoinHeading" type="Label" parent="." unique_id=1660528397]
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-theme_type_variation = &"AccountSectionHeading"
-text = "Join a class"
-autowrap_mode = 3
-
-[node name="Code" type="VBoxContainer" parent="." unique_id=1667955197]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Label" type="Label" parent="Code" unique_id=206329995]
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-theme_type_variation = &"AccountFieldLabel"
-text = "Class code"
-autowrap_mode = 3
-
-[node name="Input" type="LineEdit" parent="Code" unique_id=390361345]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-accessibility_name = "Class code"
-placeholder_text = "Enter your class code"
-max_length = 64
-
-[node name="FieldError" type="Label" parent="Code" unique_id=813562338]
-visible = false
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-theme_type_variation = &"AccountErrorText"
-autowrap_mode = 3
-
-[node name="Feedback" parent="." unique_id=395641893 instance=ExtResource("1")]
-layout_mode = 2
-
-[node name="Join" type="Button" parent="." unique_id=589111276]
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-text = "Request class access"
-text_overrun_behavior = 3

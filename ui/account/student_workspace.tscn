@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://ui/shared/branding/nav-progress.svg" id="progress"]
 [ext_resource type="PackedScene" path="res://ui/account/student_pages.tscn" id="pages"]
 [ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="6"]
+[ext_resource type="PackedScene" path="res://ui/account/join_class_sheet.tscn" id="join_sheet"]
 [ext_resource type="PackedScene" path="res://ui/account/classes.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/account/account_settings.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://ui/account/organization.tscn" id="13"]
@@ -226,3 +227,8 @@ icon = ExtResource("progress")
 icon_alignment = 1
 vertical_icon_alignment = 0
 vertical_alignment = 2
+
+[node name="JoinClassSheet" parent="." instance=ExtResource("join_sheet")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
