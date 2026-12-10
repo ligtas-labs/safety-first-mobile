@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="feedback"]
+[ext_resource type="Texture2D" path="res://ui/shared/branding/auth-construction.webp" id="banner"]
+
+[node name="ClassDetails" type="VBoxContainer"]
+theme_override_constants/separation = 14
+
+[node name="Banner" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(0, 108)
+layout_mode = 2
+texture = ExtResource("banner")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+autowrap_mode = 3
+
+[node name="Badges" type="HFlowContainer" parent="."]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
+[node name="Status" type="PanelContainer" parent="Badges"]
+layout_mode = 2
+theme_type_variation = &"StudentBadge"
+
+[node name="Value" type="Label" parent="Badges/Status"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="Course" type="PanelContainer" parent="Badges"]
+layout_mode = 2
+theme_type_variation = &"StudentBadge"
+
+[node name="Value" type="Label" parent="Badges/Course"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text_overrun_behavior = 3
+
+[node name="Stub" type="PanelContainer" parent="Badges"]
+layout_mode = 2
+theme_type_variation = &"StudentBadge"
+
+[node name="Value" type="Label" parent="Badges/Stub"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text_overrun_behavior = 3
+
+[node name="Metadata" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"StudentClassCard"
+
+[node name="Fields" type="VBoxContainer" parent="Metadata"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InstructorLabel" type="Label" parent="Metadata/Fields"]
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Instructor"
+
+[node name="Instructor" type="Label" parent="Metadata/Fields"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ScheduleLabel" type="Label" parent="Metadata/Fields"]
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Schedule"
+
+[node name="Schedule" type="Label" parent="Metadata/Fields"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Feedback" parent="." instance=ExtResource("feedback")]
+layout_mode = 2

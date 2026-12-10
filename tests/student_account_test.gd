@@ -43,6 +43,8 @@ class AccountFixture extends "res://systems/account/account_client.gd":
 		return {"status": 200, "data": []}
 
 	func send(_url: String, _headers: PackedStringArray, _method: HTTPClient.Method, _body := "") -> Dictionary:
+		if token_status == 200:
+			return {"status": 200, "data": {"access_token": "fixture-access-token"}}
 		return {"status": token_status, "data": null}
 
 	func persist() -> bool:
@@ -55,6 +57,7 @@ func verify_account_gate() -> void:
 	var screen = load("res://ui/account/student_account.tscn").instantiate()
 	screen.client.free()
 	screen.client = AccountFixture.new()
+	screen.client.cache.path = "user://account-ui-fixture-%d.sqlite" % OS.get_process_id()
 	root.add_child(screen)
 	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR
 	success = success and screen.welcome.visible and not screen.scroll.visible
@@ -122,14 +125,15 @@ func verify_account_gate() -> void:
 	success = success and shows(screen.panel, "Reconnect and sign in again. Saved attempts stay on this device.")
 	success = success and not shows(screen.panel, "Class code")
 
+	screen.client.session = {"refresh_token": "new-fixture-token"}
 	screen.client.account = {"status": "active", "role": "student", "id": "fixture-student",
 		"displayName": "Synthetic Student", "email": "student@example.test", "organization": {"name": "Synthetic School"}}
 	screen.client.hold_classes = true
 	await screen.profile()
 	success = success and shows(screen.panel, "Dashboard") and screen.client.class_fetches == 0
 	await process_frame
-	success = success and screen.tabs.get_child_count() == 5
-	for tab: Button in screen.tabs.get_children():
+	success = success and screen.student_nav.get_node("Tabs").get_child_count() == 5
+	for tab: Button in screen.student_nav.get_node("Tabs").get_children():
 		success = success and tab.size.x >= 44 and tab.size.y >= 44 and tab.size.y <= 56
 	screen.open_student_destination("Modules")
 	success = success and shows(screen.panel, "Modules")
@@ -139,7 +143,7 @@ func verify_account_gate() -> void:
 	success = success and shows(screen.panel, "Assignments")
 	screen.open_student_destination("Progress")
 	success = success and shows(screen.panel, "My progress")
-	screen.classes_tab.pressed.emit()
+	screen.student_nav.get_node("Tabs/Classes").pressed.emit()
 	var classes: Control = screen.workspace.get_node("%Classes")
 	success = success and classes.get_node("Loading/Skeleton").is_visible_in_tree()
 	screen.client.hold_classes = false
@@ -154,10 +158,21 @@ func verify_account_gate() -> void:
 	success = success and shows(classes, "Pending approval") and shows(classes, "Request denied")
 	success = success and not shows(classes, "Revoked Practice")
 	success = success and requests.get_child_count() == 2
-	success = success and not requests.get_child(0).get_node("Content/Toggle").visible
+	success = success and not requests.get_child(0).get_node("Content/OpenDetails").visible
 	success = success and archived.get_node("Content/StatusBadge/Status").text.begins_with("Archived")
-	enrolled.get_node("Content/Toggle").pressed.emit()
-	success = success and enrolled.get_node("Content/Details").visible
+	enrolled.get_node("Content/OpenDetails").pressed.emit()
+	success = success and screen.class_details_screen.is_visible_in_tree() and not classes.visible
+	success = success and shows(screen.class_details_screen, "Sample Teacher")
+	await process_frame
+	var detail_badges := screen.class_details_screen.get_node("Badges") as HFlowContainer
+	success = success and detail_badges.get_line_count() == 1
+	success = success and shows(detail_badges, "Course ENGG 1030") and shows(detail_badges, "Stub 749")
+	success = success and shows(screen.detail_bar, "Class details") and not screen.student_nav.visible
+	screen.detail_bar.get_node("Row/Back").pressed.emit()
+	success = success and classes.is_visible_in_tree() and not screen.class_details_screen.visible
+	archived.get_node("Content/OpenDetails").pressed.emit()
+	success = success and shows(screen.class_details_screen, "Archived - read-only")
+	screen.detail_bar.get_node("Row/Back").pressed.emit()
 	success = success and enrolled.get_node("Content/Codes/StubBadge/Value").text == "Stub code: 749"
 	success = success and enrolled.get_node("Content/Codes/CourseBadge/Value").text == "Course code: ENGG 1030"
 	screen.client.class_status = 403
@@ -204,24 +219,24 @@ func verify_account_gate() -> void:
 	success = success and not screen.pull_hint.visible and screen.client.class_fetches == before_pull + 1
 	var fetch_count: int = screen.client.class_fetches
 	screen.student_avatar.get_popup().id_pressed.emit(0)
-	screen.classes_tab.pressed.emit()
+	screen.student_nav.get_node("Tabs/Classes").pressed.emit()
 	success = success and screen.client.class_fetches == fetch_count and shows(classes, "Site Safety")
 	screen.classes_loaded_at = Time.get_ticks_msec() - screen.CLASS_REFRESH_MS
 	screen.client.hold_classes = true
 	screen.student_avatar.get_popup().id_pressed.emit(0)
-	screen.classes_tab.pressed.emit()
+	screen.student_nav.get_node("Tabs/Classes").pressed.emit()
 	success = success and screen.class_loading
 	success = success and shows(classes, "Site Safety")
-	success = success and not classes.get_node("Loading/Skeleton").visible
+	success = success and not classes.get_node("Loading").visible
 	screen.student_avatar.get_popup().id_pressed.emit(0)
-	success = success and shows(screen.panel, "Account settings")
+	success = success and shows(screen.detail_bar, "Account settings")
 	screen.client.hold_classes = false
 	screen.client.release_classes.emit()
-	screen.classes_tab.pressed.emit()
+	screen.student_nav.get_node("Tabs/Classes").pressed.emit()
 	success = success and screen.client.class_fetches == fetch_count + 1
 	success = success and not classes.get_node("Loading").visible
 	success = success and screen.student_app_bar.visible
-	success = success and screen.student_nav.visible and screen.classes_tab.button_pressed
+	success = success and screen.student_nav.visible and screen.student_nav.get_node("Tabs/Classes").button_pressed
 	success = success and not screen.brand_pane.visible and not screen.compact_brand.visible
 	screen.class_code.text = "TEST-CODE"
 	screen.use_landscape_layout(true)
@@ -233,17 +248,48 @@ func verify_account_gate() -> void:
 	success = success and screen.body_padding.get_theme_constant("margin_left") == 16
 	success = success and screen.body_padding.get_theme_constant("margin_right") == 16
 	screen.student_avatar.get_popup().id_pressed.emit(0)
-	success = success and shows(screen.panel, "Account settings") and not shows(screen.panel, "Class code")
+	success = success and shows(screen.detail_bar, "Account settings") and not shows(screen.panel, "Class code")
 	success = success and shows(screen.panel, "Display name")
+	var count := screen.profile_name.get_parent().get_node("Count") as Label
+	success = success and count.text.ends_with("/ 120")
+	screen.profile_name.text = "A".repeat(120)
+	screen.profile_name.text_changed.emit(screen.profile_name.text)
+	success = success and count.text == "120 / 120  Limit reached"
 	success = success and shows(screen.panel, "student@example.test")
 	success = success and shows(screen.panel, "Student") and shows(screen.panel, "Synthetic School")
+	await process_frame
+	var role := screen.workspace.get_node("%AccountSettings/Role") as HBoxContainer
+	var role_value := role.get_node("Badge/Value") as Label
+	success = success and role_value.size.x > 40
+	success = success and role.get_node("Badge").position.x >= role.get_node("Label").size.x
 	success = success and not screen.student_nav.visible
 	screen.profile_name.text = " Updated Student "
 	await screen.save_profile()
 	success = success and shows(screen.panel, "Profile saved.")
 	success = success and screen.student_profile.displayName == "Updated Student"
-	screen.workspace.get_node("%AccountSettings/Back").pressed.emit()
+	screen.detail_bar.get_node("Row/Back").pressed.emit()
 	success = success and screen.student_nav.visible and shows(screen.panel, "My classes")
+	screen.client.token_status = 0
+	screen.clear_student_view()
+	await screen.resume_session()
+	success = success and screen.using_saved_data and shows(screen.panel, "My classes")
+	await process_frame
+	var offline_banner := screen.workspace.get_node("%OfflineBanner") as PanelContainer
+	success = success and offline_banner.is_visible_in_tree() and shows(offline_banner, "You're offline")
+	success = success and is_equal_approx(offline_banner.size.x, screen.student_app_bar.size.x)
+	success = success and is_equal_approx(offline_banner.position.y, screen.student_app_bar.position.y + screen.student_app_bar.size.y)
+	success = success and shows(screen.panel, "Site Safety") and shows(screen.panel, "Past Class")
+	success = success and screen.classes_screen.get_node("OpenJoin").disabled
+	screen.student_avatar.get_popup().id_pressed.emit(0)
+	success = success and shows(screen.panel, "student@example.test") and not screen.profile_name.editable
+	screen.detail_bar.get_node("Row/Back").pressed.emit()
+	success = success and shows(screen.panel, "My classes")
+	screen.client.class_rows = [{"name": "New online class", "status": "approved"}]
+	screen.client.token_status = 200
+	await screen.resume_session()
+	success = success and not screen.using_saved_data and shows(screen.panel, "New online class")
+	success = success and not shows(screen.panel, "Site Safety")
+	success = success and not screen.classes_screen.get_node("OpenJoin").disabled
 	screen.busy = true
 	screen.student_avatar.get_popup().id_pressed.emit(1)
 	screen.auth_flow.get_node("%AccountRetry/SignOut").pressed.emit()
@@ -254,6 +300,8 @@ func verify_account_gate() -> void:
 	await screen.sign_out()
 	success = success and screen.client.session.is_empty() and not shows(screen.panel, "Class code")
 	success = success and not screen.student_app_bar.visible and not screen.student_nav.visible
+	if FileAccess.file_exists(screen.client.cache.path):
+		DirAccess.remove_absolute(screen.client.cache.path)
 	if not success:
 		push_error("Student account gate regression")
 	quit(0 if success else 1)

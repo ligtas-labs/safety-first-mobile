@@ -85,13 +85,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text_overrun_behavior = 3
 
-[node name="Details" type="Label" parent="Content"]
-visible = false
-layout_mode = 2
-theme_type_variation = &"AccountDescription"
-autowrap_mode = 3
-
-[node name="Toggle" type="Button" parent="Content"]
+[node name="OpenDetails" type="Button" parent="Content"]
 visible = false
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2

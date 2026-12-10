@@ -92,6 +92,12 @@ max_length = 64
 focus_next = NodePath("../../Join")
 focus_previous = NodePath("../../Header/Close")
 
+[node name="Count" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Code"]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+
 [node name="FieldError" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Code" unique_id=813562338]
 visible = false
 custom_minimum_size = Vector2(1, 0)

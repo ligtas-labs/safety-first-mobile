@@ -7,3 +7,6 @@
 .env
 .env.*
 secrets.cfg
+/addons/gdUnit4/
+/addons/godot-sqlite/
+/reports/
