@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+
+[node name="JoinClassSheet" type="Control"]
+layout_mode = 2
+
+[node name="Scrim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.10, 0.18, 0.48)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Spacer" type="Control" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Sheet" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"JoinSheet"
+
+[node name="Stack" type="VBoxContainer" parent="Layout/Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Handle" type="CenterContainer" parent="Layout/Sheet/Stack"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_default_cursor_shape = 6
+tooltip_text = "Drag down to dismiss"
+
+[node name="Grip" type="Panel" parent="Layout/Sheet/Stack/Handle"]
+custom_minimum_size = Vector2(40, 4)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"JoinSheetGrip"
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Sheet/Stack"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Layout/Sheet/Stack/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Layout/Sheet/Stack/Scroll/Content"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccountSectionHeading"
+text = "Join a class"
+
+[node name="Close" type="Button" parent="Layout/Sheet/Stack/Scroll/Content/Header"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"AccountSecondaryAction"
+text = "X"
+accessibility_name = "Close join class sheet"
+focus_next = NodePath("../../Code/Input")
+focus_previous = NodePath("../../Join")
+
+[node name="Code" type="VBoxContainer" parent="Layout/Sheet/Stack/Scroll/Content" unique_id=1667955197]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Code" unique_id=206329995]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Class code"
+autowrap_mode = 3
+
+[node name="Input" type="LineEdit" parent="Layout/Sheet/Stack/Scroll/Content/Code" unique_id=390361345]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+accessibility_name = "Class code"
+placeholder_text = "Enter your class code"
+max_length = 64
+focus_next = NodePath("../../Join")
+focus_previous = NodePath("../../Header/Close")
+
+[node name="Count" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Code"]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+
+[node name="FieldError" type="Label" parent="Layout/Sheet/Stack/Scroll/Content/Code" unique_id=813562338]
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountErrorText"
+autowrap_mode = 3
+
+[node name="Feedback" parent="Layout/Sheet/Stack/Scroll/Content" unique_id=395641893 instance=ExtResource("1")]
+layout_mode = 2
+
+[node name="Join" type="Button" parent="Layout/Sheet/Stack/Scroll/Content" unique_id=589111276]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+text = "Request class access"
+text_overrun_behavior = 3
+focus_next = NodePath("../Header/Close")
+focus_previous = NodePath("../Code/Input")
