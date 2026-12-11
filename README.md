@@ -52,6 +52,7 @@ The foundation needs no environment file or API URL. For Android export, install
 godot --headless --path . --import
 godot --headless --path . --script res://tests/test_hirac_tutorial.gd
 godot --headless --path . --script res://tests/test_hirac_movement.gd
+godot --headless --path . --script res://tests/test_hirac_priority.gd
 ```
 
 The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks use the synthetic `hot_work_v4` and `alternate_hirac_v2` fixtures. They cover camera shots, photo order, risk mapping, draft restoration, Phase 2 dropdowns, exposed groups, and measure-dependent reasons. Landscape checks at 844 × 390, 640 × 360, and 568 × 320 exercise the new controls and scrolling. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
@@ -123,3 +124,5 @@ The **Publish Android build to Drive** workflow copies a completed APK artifact 
 3. Once the publish workflow is on the default branch, dispatch it with the completed build run ID and artifact name. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
 
 The publisher copies the build artifact. Configure an appropriate signing key in the build workflow if testers need to install over an existing APK or use verified Android App Links.
+
+The General tab above the hazard tabs compares identified hazards. Rated hazards default to descending likelihood × severity score; equal scores keep discovery order. Chevron buttons select a manual order, and Use rating order restores automatic sorting. Incomplete hazards remain visible with Enter ratings. Ranking is held by the current session independently of hazard discovery order. New eligible hazards append in manual mode; changes to complete ratings preserve the chosen manual order.

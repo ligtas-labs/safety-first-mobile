@@ -49,6 +49,9 @@ func _ready() -> void:
 	_set_camera_hands(_camera_layer.camera_equipped)
 	_camera_layer.capture_requested.connect(_take_photo)
 	_camera_layer.worksheet_requested.connect(_open_worksheet)
+	_worksheet.general_requested.connect(_show_general)
+	_worksheet.priority_move_requested.connect(_move_priority)
+	_worksheet.rating_order_requested.connect(_use_rating_order)
 	_worksheet.draft_changed.connect(_session.update_draft)
 	_worksheet.hazard_requested.connect(_switch_hazard)
 	_worksheet.close_requested.connect(_close_worksheet)
@@ -96,7 +99,9 @@ func _open_worksheet(opener: Button) -> void:
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
-	_worksheet.open(HotWorkCase.DATA, _session.current_draft(), identified_hazard_ids())
+	_worksheet.open(HotWorkCase.DATA, _session.current_draft(), identified_hazard_ids(), _session.priority_state())
+	if _session.general_selected or _session.current_draft().is_empty():
+		_show_general()
 
 
 func _switch_hazard(hazard_id: StringName) -> void:
@@ -122,3 +127,17 @@ func _set_camera_hands(equipped: bool) -> void:
 ## Assessment compares these IDs with the case's expected hazards for this attempt.
 func identified_hazard_ids() -> Array[StringName]:
 	return _session.identified_hazard_ids()
+
+
+func _show_general() -> void:
+	_session.select_general()
+	_worksheet.update_general(_session.priority_state())
+	_worksheet.show_general()
+
+func _move_priority(id: StringName, direction: int) -> void:
+	_session.move_priority(id, direction)
+	_worksheet.update_general(_session.priority_state())
+
+func _use_rating_order() -> void:
+	_session.use_rating_order()
+	_worksheet.update_general(_session.priority_state())

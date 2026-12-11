@@ -76,3 +76,7 @@ See the [PRD](PRD.md) for stable requirement IDs, the proposed cross-app workflo
 ## Verification
 
 Move Godot resources with their metadata; verify affected references and headless import. For gameplay changes record scene/APK, device, engine, network state, save/restart and retry results. See the [README](../README.md) for current commands and the [PRD](PRD.md) for acceptance checks.
+
+### General priority sheet
+
+The case coordinator supplies `session.priority_state()` as the optional fourth argument to `worksheet.open(case_data, draft, identified_ids, priority_state)`. Each open replaces the complete General presentation; omitting it clears previous ranking rows. `worksheet.update_general(state)` refreshes the detached snapshot after changes. General emits `general_requested`, `priority_move_requested(id, direction)`, and `rating_order_requested`; the coordinator changes the session and sends back refreshed state. Shared UI never owns or mutates a live assessment session.

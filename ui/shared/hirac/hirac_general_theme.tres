@@ -1,0 +1,74 @@
+[gd_resource type="Theme" load_steps=6 format=3]
+[ext_resource type="FontFile" path="res://ui/shared/branding/inter-variable.woff2" id="1"]
+[sub_resource type="FontVariation" id="Bold"]
+base_font = ExtResource("1")
+variation_opentype = {"wght": 600.0}
+[sub_resource type="StyleBoxFlat" id="Row"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.098, 0.216, 0.275, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.271, 0.376, 0.42, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.098, 0.216, 0.275, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.271, 0.376, 0.42, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.14, 0.28, 0.35, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.59, 0.65, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+[resource]
+default_font = ExtResource("1")
+GeneralHeading/base_type = &"Label"
+GeneralHeading/fonts/font = SubResource("Bold")
+GeneralHeading/font_sizes/font_size = 17
+GeneralLabel/base_type = &"Label"
+GeneralLabel/fonts/font = SubResource("Bold")
+GeneralLabel/font_sizes/font_size = 13
+GeneralBody/base_type = &"Label"
+GeneralBody/font_sizes/font_size = 13
+GeneralBody/colors/font_color = Color(0.678, 0.753, 0.792, 1)
+GeneralCaption/base_type = &"Label"
+GeneralCaption/font_sizes/font_size = 11
+GeneralCaption/colors/font_color = Color(0.678, 0.753, 0.792, 1)
+GeneralRisk/base_type = &"GeneralLabel"
+GeneralRisk/colors/font_color = Color(1, 0.808, 0.396, 1)
+GeneralRank/base_type = &"GeneralRisk"
+GeneralRank/font_sizes/font_size = 17
+GeneralPending/base_type = &"GeneralCaption"
+GeneralPending/font_sizes/font_size = 17
+GeneralRow/base_type = &"PanelContainer"
+GeneralRow/styles/panel = SubResource("Row")
+GeneralButton/base_type = &"Button"
+GeneralButton/fonts/font = SubResource("Bold")
+GeneralButton/font_sizes/font_size = 13
+GeneralButton/styles/normal = SubResource("Button")
+GeneralButton/styles/disabled = SubResource("Button")
+GeneralButton/styles/hover = SubResource("Hover")

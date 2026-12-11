@@ -1,0 +1,121 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/priority_up.svg" id="1"]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/priority_down.svg" id="2"]
+[node name="PriorityRow" type="PanelContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"GeneralRow"
+[node name="Fields" type="HFlowContainer" parent="."]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+[node name="Rank" type="Label" parent="Fields"]
+layout_mode = 2
+custom_minimum_size = Vector2(28, 44)
+size_flags_vertical = 4
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "1"
+theme_type_variation = &"GeneralRank"
+[node name="Details" type="VBoxContainer" parent="Fields"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 44)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+alignment = 1
+[node name="Hazard" type="Label" parent="Fields/Details"]
+layout_mode = 2
+text = "Hazard 1"
+autowrap_mode = 3
+theme_type_variation = &"WorksheetText"
+[node name="Ratings" type="HBoxContainer" parent="Fields"]
+layout_mode = 2
+custom_minimum_size = Vector2(150, 44)
+size_flags_vertical = 4
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="LikelihoodLabel" type="Label" parent="Fields/Ratings"]
+layout_mode = 2
+text = "Likelihood"
+theme_type_variation = &"GeneralCaption"
+[node name="Likelihood" type="Label" parent="Fields/Ratings"]
+layout_mode = 2
+text = "3"
+theme_type_variation = &"GeneralCaption"
+[node name="SeverityLabel" type="Label" parent="Fields/Ratings"]
+layout_mode = 2
+text = "× Severity"
+theme_type_variation = &"GeneralCaption"
+[node name="Severity" type="Label" parent="Fields/Ratings"]
+layout_mode = 2
+text = "4"
+theme_type_variation = &"GeneralCaption"
+[node name="Risk" type="Label" parent="Fields"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 44)
+size_flags_vertical = 4
+vertical_alignment = 1
+text = "12 · High risk"
+theme_type_variation = &"GeneralRisk"
+[node name="Actions" type="HBoxContainer" parent="Fields"]
+layout_mode = 2
+custom_minimum_size = Vector2(134, 44)
+size_flags_vertical = 4
+alignment = 2
+theme_override_constants/separation = 8
+[node name="Up" type="Button" parent="Fields/Actions"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+
+tooltip_text = "Move up"
+theme_type_variation = &"GeneralButton"
+[node name="Down" type="Button" parent="Fields/Actions"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_vertical = 4
+
+tooltip_text = "Move down"
+theme_type_variation = &"GeneralButton"
+[node name="EnterRatings" type="Button" parent="Fields/Actions"]
+layout_mode = 2
+visible = false
+custom_minimum_size = Vector2(134, 44)
+size_flags_vertical = 4
+text = "Enter ratings"
+theme_type_variation = &"GeneralButton"
+
+[node name="Chevron" type="TextureRect" parent="Fields/Actions/Up"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 9.0
+offset_bottom = 9.0
+texture = ExtResource("1")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+flip_v = true
+
+[node name="Chevron" type="TextureRect" parent="Fields/Actions/Down"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 9.0
+offset_bottom = 9.0
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+flip_v = false

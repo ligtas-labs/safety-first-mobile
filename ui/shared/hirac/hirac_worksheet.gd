@@ -2,6 +2,9 @@ extends Control
 
 signal draft_changed(draft: Dictionary)
 signal hazard_requested(hazard_id: StringName)
+signal general_requested
+signal priority_move_requested(hazard_id: StringName, direction: int)
+signal rating_order_requested
 signal close_requested
 
 const RiskAssessment := preload("res://systems/assessment/risk_assessment.gd")
@@ -20,6 +23,7 @@ var _photos: Array[Texture2D]
 var _photo_index := 0
 var _section := 0
 var _compact := false
+
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _close: Button = %Close
@@ -62,12 +66,17 @@ func _ready() -> void:
 	%Next.pressed.connect(_go_to_adjacent_section.bind(1))
 	%PreviousPhoto.pressed.connect(_move_photo.bind(-1))
 	%NextPhoto.pressed.connect(_move_photo.bind(1))
+	%GeneralTab.pressed.connect(func() -> void: general_requested.emit())
+	%GeneralSheet.move_requested.connect(func(id: StringName, direction: int) -> void: priority_move_requested.emit(id, direction))
+	%GeneralSheet.rating_order_requested.connect(func() -> void: rating_order_requested.emit())
+	%GeneralSheet.ratings_requested.connect(_general_ratings_requested)
 	resized.connect(_update_layout)
 
 
 ## The level supplies local case data and owns the drafts. Hazard IDs must be unique in the case.
-func open(case_data: Dictionary, draft: Dictionary, identified_hazards: Array[StringName]) -> void:
+func open(case_data: Dictionary, draft: Dictionary, identified_hazards: Array[StringName], priority_state: Dictionary = {}) -> void:
 	_case_data = case_data
+	update_general(priority_state)
 	_hazards.clear()
 	_hazard_tabs.clear()
 	_clear_buttons(%Hazards)
@@ -82,17 +91,23 @@ func open(case_data: Dictionary, draft: Dictionary, identified_hazards: Array[St
 	show_hazard(draft)
 	show()
 	_update_layout()
+	if draft.is_empty():
+		show_general()
 	_close.grab_focus()
 
 
 ## Called by the level when the player switches to a different hazard in the open worksheet.
 func show_hazard(draft: Dictionary) -> void:
+	%GeneralSheet.hide()
+	%GeneralTab.set_pressed_no_signal(false)
+	%GeneralTab.z_index = 0
+	%GeneralTab.get_node("Join").hide()
 	_draft = draft.duplicate(true)
 	%EmptyState.visible = draft.is_empty()
 	%Steps.visible = not draft.is_empty()
 	%Scroll.visible = not draft.is_empty()
 	%Footer.visible = not draft.is_empty()
-	%HazardDock.visible = not _hazard_tabs.is_empty()
+	%HazardDock.show()
 	if draft.is_empty():
 		_set_photos({})
 		return
@@ -354,11 +369,14 @@ func _update_layout() -> void:
 		dock.reparent(dock_parent, false)
 		dock_parent.move_child(dock, 0)
 	dock.custom_minimum_size = Vector2(0, 44) if narrow else Vector2(102, 0)
-	%SideTabs.visible = not narrow and not _hazard_tabs.is_empty()
+	%SideTabs.visible = not narrow
 	dock.size_flags_vertical = Control.SIZE_FILL
 	dock.clip_contents = narrow
 	dock.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if narrow else ScrollContainer.SCROLL_MODE_DISABLED
 	dock.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if narrow else ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	%DockContents.vertical = not narrow
+	%GeneralTab.theme_type_variation = &"HazardTabTop" if narrow else &"HazardTabSide"
+	%GeneralTab.get_node("Join").visible = %GeneralTab.button_pressed and not narrow
 	%Hazards.vertical = not narrow
 	for tab: Button in _hazard_tabs.values():
 		tab.theme_type_variation = &"HazardTabTop" if narrow else &"HazardTabSide"
@@ -375,3 +393,24 @@ func _update_layout() -> void:
 	for i in _tabs.size():
 		_tabs[i].text = SHORT_SECTION_TITLES[i] if _compact else TAB_TITLES[i]
 	_update_section_labels()
+
+
+func update_general(presentation: Dictionary) -> void:
+	%GeneralSheet.configure(_case_data, presentation)
+	%GeneralSheet.refresh()
+
+func show_general() -> void:
+	%GeneralSheet.show()
+	for control: Control in [%EmptyState, %Steps, %Scroll, %Footer]:
+		control.hide()
+	for tab: Button in _hazard_tabs.values():
+		tab.set_pressed_no_signal(false)
+		tab.z_index = 0
+		tab.get_node("Join").hide()
+	%GeneralTab.set_pressed_no_signal(true)
+	%GeneralTab.z_index = 1
+	%GeneralTab.get_node("Join").visible = size.x >= size.y
+
+func _general_ratings_requested(id: StringName) -> void:
+	hazard_requested.emit(id)
+	_show_section(1)

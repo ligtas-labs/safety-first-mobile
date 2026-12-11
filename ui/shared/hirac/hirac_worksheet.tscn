@@ -4,6 +4,9 @@
 [ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/reason_skeleton.tscn" id="3"]
 
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_general.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hazard_tab.tscn" id="5"]
+
 [node name="HiracWorksheet" type="Control"]
 offset_right = 844.0
 offset_bottom = 390.0
@@ -60,7 +63,19 @@ horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 custom_minimum_size = Vector2(90, 0)
 
-[node name="Hazards" type="BoxContainer" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock"]
+[node name="DockContents" type="BoxContainer" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+vertical = true
+theme_override_constants/separation = 6
+
+[node name="GeneralTab" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock/DockContents" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "General"
+
+[node name="Hazards" type="BoxContainer" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock/DockContents"]
 layout_mode = 2
 theme_override_constants/separation = 6
 unique_name_in_owner = true
@@ -99,6 +114,11 @@ unique_name_in_owner = true
 theme_type_variation = &"WorksheetButton"
 custom_minimum_size = Vector2(74, 44)
 text = "Close ×"
+
+[node name="GeneralSheet" parent="Frame/Layout/WorksheetRow/Panel/Pages" instance=ExtResource("4")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 
 [node name="Steps" type="HBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
 layout_mode = 2
