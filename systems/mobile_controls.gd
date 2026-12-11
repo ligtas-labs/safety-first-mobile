@@ -13,7 +13,10 @@ var last_look_position := Vector2.ZERO
 @onready var inspect_button: TextureRect = $InspectButton
 @onready var feedback: Label = $Feedback
 @onready var joystick_zone: Control = $JoystickZone
+@onready var open_book_button: Button = $OpenBook
+@onready var hazard_book = $"../HazardBook"
 
+var book_is_open := false
 
 func _ready() -> void:
 	for texture_rect in [base, knob, inspect_button]:
@@ -35,6 +38,10 @@ func _ready() -> void:
 
 	resized.connect(_layout_controls)
 	_layout_controls()
+	
+	open_book_button.pressed.connect(_open_hazard_book)
+	hazard_book.closed.connect(_close_hazard_book)
+	hazard_book.hide()
 
 
 func _layout_controls() -> void:
@@ -54,10 +61,15 @@ func _layout_controls() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if book_is_open:
+		return
+		
 	if event is InputEventScreenTouch:
 		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 
 		if event.pressed and not event.canceled:
+			if open_book_button.get_rect().has_point(point):
+				return
 			if Rect2(inspect_button.position, inspect_button.size).has_point(point):
 				inspect_pressed.emit()
 			elif move_finger == -1 and Rect2(base.position, base.size).has_point(point):
@@ -114,3 +126,16 @@ func _notification(what: int) -> void:
 
 func show_feedback(message: String) -> void:
 	feedback.text = message
+	
+func _open_hazard_book() -> void:
+	book_is_open = true
+	_reset_touches()
+	hide()
+	hazard_book.open_book()
+
+
+func _close_hazard_book() -> void:
+	book_is_open = false
+	_reset_touches()
+	show()
+	open_book_button.grab_focus()
