@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://tq0y8fanxrlk" path="res://assets/controls/inspect_button.png" id="4_5pdws"]
 [ext_resource type="Texture2D" uid="uid://cxw58cnue8vrg" path="res://assets/controls/inspect-icon.png" id="5_uo2fv"]
 [ext_resource type="Texture2D" uid="uid://b1kpwyi6pkiu6" path="res://assets/controls/hazard_book.png" id="6_6ux2l"]
+[ext_resource type="PackedScene" uid="uid://divnpukhjcjs1" path="res://ui/hazard_book/hazard_book.tscn" id="7_kn18b"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u86sv"]
 bg_color = Color(0.09019608, 0.13725491, 0.1764706, 1)
@@ -137,3 +138,6 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_gx8u5")
 icon = ExtResource("6_6ux2l")
 icon_alignment = 1
 expand_icon = true
+
+[node name="HazardBook" parent="." unique_id=1175529798 instance=ExtResource("7_kn18b")]
+visible = false
