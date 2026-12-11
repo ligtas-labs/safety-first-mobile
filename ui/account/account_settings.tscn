@@ -1,67 +1,126 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://y7c3ldrau8ha"]
 
 [ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+[ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="account_theme"]
 
-[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="account_theme"]
-
-[node name="AccountSettings" type="VBoxContainer"]
+[node name="AccountSettings" type="VBoxContainer" unique_id=1630835913]
 offset_right = 360.0
 theme = ExtResource("account_theme")
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="."]
+[node name="ProfileHeading" type="Label" parent="." unique_id=1656619865]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
-theme_type_variation = &"AccountHeading"
-text = "Account settings"
+theme_type_variation = &"AccountSectionHeading"
+text = "Profile"
 autowrap_mode = 3
 
-[node name="Description" type="Label" parent="."]
-custom_minimum_size = Vector2(1, 0)
-visible = false
-layout_mode = 2
-theme_type_variation = &"AccountDescription"
-text = ""
-autowrap_mode = 3
-
-[node name="Organization" type="Label" parent="."]
+[node name="ProfileHelp" type="Label" parent="." unique_id=1466412325]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
-text = ""
+text = "Choose the name others see in your classes."
 autowrap_mode = 3
 
-[node name="DisplayName" type="VBoxContainer" parent="."]
+[node name="DisplayName" type="VBoxContainer" parent="." unique_id=1894692300]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Label" type="Label" parent="DisplayName"]
+[node name="Label" type="Label" parent="DisplayName" unique_id=1554706037]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Display name"
 autowrap_mode = 3
 
-[node name="Input" type="LineEdit" parent="DisplayName"]
-layout_mode = 2
+[node name="Input" type="LineEdit" parent="DisplayName" unique_id=477215215]
 custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+accessibility_name = "Display name"
 placeholder_text = "Enter your display name"
 max_length = 120
-accessibility_name = "Display name"
 
-[node name="FieldError" type="Label" parent="DisplayName"]
+[node name="Count" type="Label" parent="DisplayName" unique_id=67116053]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+
+[node name="FieldError" type="Label" parent="DisplayName" unique_id=1734954429]
+visible = false
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountErrorText"
-text = ""
 autowrap_mode = 3
-visible = false
 
-[node name="Feedback" parent="." instance=ExtResource("1")]
+[node name="Feedback" parent="." unique_id=1650056591 instance=ExtResource("1")]
 layout_mode = 2
 
-[node name="Save" type="Button" parent="."]
-layout_mode = 2
+[node name="Save" type="Button" parent="." unique_id=1347912718]
 custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
 text = "Save profile"
 text_overrun_behavior = 3
+
+[node name="DetailsDivider" type="HSeparator" parent="." unique_id=396407234]
+layout_mode = 2
+
+[node name="DetailsHeading" type="Label" parent="." unique_id=2014733541]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Account details"
+autowrap_mode = 3
+
+[node name="Email" type="VBoxContainer" parent="." unique_id=175233285]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Email" unique_id=1531183299]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Sign-in email"
+autowrap_mode = 3
+
+[node name="Value" type="Label" parent="Email" unique_id=937576395]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+
+[node name="Role" type="HBoxContainer" parent="." unique_id=156597077]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Role" unique_id=1672265116]
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Role"
+
+[node name="Badge" type="PanelContainer" parent="Role" unique_id=1766052387]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_type_variation = &"StudentBadge"
+
+[node name="Value" type="Label" parent="Role/Badge" unique_id=1141203443]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+
+[node name="Organization" type="VBoxContainer" parent="." unique_id=110552808]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Organization" unique_id=806400937]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Organization"
+autowrap_mode = 3
+
+[node name="Value" type="Label" parent="Organization" unique_id=1299138588]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3

@@ -289,6 +289,22 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_join_sheet"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_join_grip"]
+bg_color = Color(0.55, 0.62, 0.7, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7hw48"]
 content_margin_left = 14.0
 content_margin_top = 10.0
@@ -469,6 +485,17 @@ corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_student_badge"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.89, 0.94, 1, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_md1b2"]
 content_margin_left = 14.0
 content_margin_top = 10.0
@@ -486,26 +513,19 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plwah"]
-content_margin_left = 5.0
+content_margin_left = 1.0
 content_margin_top = 5.0
-content_margin_right = 5.0
-content_margin_bottom = 5.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
 bg_color = Color(1, 1, 1, 1)
-border_width_left = 1
 border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.8352941, 0.87058824, 0.9137255, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jww12"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(0.91764706, 0.9490196, 0.9882353, 1)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 8
@@ -514,10 +534,10 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hn7ux"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(1, 1, 1, 0)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 8
@@ -526,11 +546,11 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kigrg"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(1, 0.7058824, 0, 1)
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.98, 0.91, 0.73, 1)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
@@ -630,6 +650,10 @@ Button/styles/focus = SubResource("StyleBoxFlat_gtp6y")
 Button/styles/hover = SubResource("StyleBoxFlat_8ailf")
 Button/styles/normal = SubResource("StyleBoxFlat_r0qhc")
 Button/styles/pressed = SubResource("StyleBoxFlat_bc64e")
+JoinSheet/base_type = &"PanelContainer"
+JoinSheet/styles/panel = SubResource("StyleBoxFlat_join_sheet")
+JoinSheetGrip/base_type = &"Panel"
+JoinSheetGrip/styles/panel = SubResource("StyleBoxFlat_join_grip")
 Label/colors/font_color = Color(0.07058824, 0.16470589, 0.2784314, 1)
 LineEdit/colors/caret_color = Color(0.043137256, 0.14509805, 0.27058825, 1)
 LineEdit/colors/font_color = Color(0.07058824, 0.16470589, 0.2784314, 1)
@@ -666,11 +690,16 @@ StudentAppBarAction/styles/focus = SubResource("StyleBoxFlat_ao65t")
 StudentAppBarAction/styles/hover = SubResource("StyleBoxFlat_ul2yk")
 StudentAppBarAction/styles/normal = SubResource("StyleBoxFlat_6usd0")
 StudentAppBarAction/styles/pressed = SubResource("StyleBoxFlat_7kodw")
+StudentBadge/base_type = &"PanelContainer"
+StudentBadge/styles/panel = SubResource("StyleBoxFlat_student_badge")
 StudentClassCard/base_type = &"PanelContainer"
 StudentClassCard/styles/panel = SubResource("StyleBoxFlat_md1b2")
 StudentNav/base_type = &"PanelContainer"
 StudentNav/styles/panel = SubResource("StyleBoxFlat_plwah")
 StudentNavTab/base_type = &"Button"
+StudentNavTab/colors/font_hover_pressed_color = Color(0.043, 0.145, 0.271, 1)
+StudentNavTab/colors/font_pressed_color = Color(0.043, 0.145, 0.271, 1)
+StudentNavTab/constants/icon_max_width = 24
 StudentNavTab/styles/hover = SubResource("StyleBoxFlat_jww12")
 StudentNavTab/styles/normal = SubResource("StyleBoxFlat_hn7ux")
 StudentNavTab/styles/pressed = SubResource("StyleBoxFlat_kigrg")
