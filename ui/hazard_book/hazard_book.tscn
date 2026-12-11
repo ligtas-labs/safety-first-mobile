@@ -1,0 +1,246 @@
+[gd_scene format=3 uid="uid://divnpukhjcjs1"]
+
+[ext_resource type="Script" uid="uid://5hj4eankfm21" path="res://ui/hazard_book/hazard_book.gd" id="1_3aetc"]
+[ext_resource type="Texture2D" uid="uid://b1kpwyi6pkiu6" path="res://assets/controls/hazard_book.png" id="1_7grbr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vdmms"]
+bg_color = Color(0.9607843, 0.94509804, 0.9019608, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.09019608, 0.13725491, 0.1764706, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.39607844)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5fjhv"]
+bg_color = Color(0.09019608, 0.13725491, 0.1764706, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="HazardBook" type="Control" unique_id=1175529798]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3aetc")
+
+[node name="BackgroundDim" type="ColorRect" parent="." unique_id=994390080]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="BookMargin" type="MarginContainer" parent="." unique_id=121384761]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="BookPanel" type="PanelContainer" parent="BookMargin" unique_id=1602382403]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_vdmms")
+
+[node name="ContentMargin" type="MarginContainer" parent="BookMargin/BookPanel" unique_id=1393190536]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="BookMargin/BookPanel/ContentMargin" unique_id=1384430933]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="BookMargin/BookPanel/ContentMargin/Layout" unique_id=1731119082]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/Header" unique_id=1630905746]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "← Back"
+
+[node name="BookIcon" type="TextureRect" parent="BookMargin/BookPanel/ContentMargin/Layout/Header" unique_id=1478467622]
+self_modulate = Color(0.09019608, 0.13725491, 0.1764706, 1)
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("1_7grbr")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="BookMargin/BookPanel/ContentMargin/Layout/Header" unique_id=408512619]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.09019608, 0.13725491, 0.1764706, 1)
+theme_override_font_sizes/font_size = 22
+text = "HAZARD BOOK"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/Header" unique_id=342975281]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_5fjhv")
+text = "x"
+
+[node name="Separator" type="HSeparator" parent="BookMargin/BookPanel/ContentMargin/Layout" unique_id=1890977257]
+layout_mode = 2
+
+[node name="Filters" type="HBoxContainer" parent="BookMargin/BookPanel/ContentMargin/Layout" unique_id=1959461042]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Search" type="LineEdit" parent="BookMargin/BookPanel/ContentMargin/Layout/Filters" unique_id=802313125]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search hazards..."
+
+[node name="Category" type="OptionButton" parent="BookMargin/BookPanel/ContentMargin/Layout/Filters" unique_id=1569617192]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ClearFilters" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/Filters" unique_id=1511256450]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clear"
+
+[node name="EmptyResults" type="Label" parent="BookMargin/BookPanel/ContentMargin/Layout" unique_id=973845423]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 1
+text = "No hazards found."
+autowrap_mode = 3
+
+[node name="ActivityScroll" type="ScrollContainer" parent="BookMargin/BookPanel/ContentMargin/Layout" unique_id=49862609]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ActivityGrid" type="GridContainer" parent="BookMargin/BookPanel/ContentMargin/Layout/ActivityScroll" unique_id=129985589]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="HousekeepingCard" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/ActivityScroll/ActivityGrid" unique_id=1533614244]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Housekeeping"
+
+[node name="MaterialHandlingCard" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/ActivityScroll/ActivityGrid" unique_id=263012482]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Material Handling"
+
+[node name="PaintingCard" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/ActivityScroll/ActivityGrid" unique_id=1191206367]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Painting"
+
+[node name="ExcavationCard" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/ActivityScroll/ActivityGrid" unique_id=167615102]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Excavation"
+
+[node name="HeavyEquipmentCard" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/ActivityScroll/ActivityGrid" unique_id=450531103]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Heavy Equipment"
+
+[node name="DetailScroll" type="ScrollContainer" parent="BookMargin/BookPanel/ContentMargin/Layout" unique_id=466354344]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DetailBody" type="VBoxContainer" parent="BookMargin/BookPanel/ContentMargin/Layout/DetailScroll" unique_id=1596114628]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="HazardName" type="Label" parent="BookMargin/BookPanel/ContentMargin/Layout/DetailScroll/DetailBody" unique_id=157939425]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.09019608, 0.13725491, 0.1764706, 1)
+theme_override_font_sizes/font_size = 22
+text = "Hazard Name"
+autowrap_mode = 3
+
+[node name="Summary" type="Label" parent="BookMargin/BookPanel/ContentMargin/Layout/DetailScroll/DetailBody" unique_id=978606970]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.14901961, 0.21568628, 0.27450982, 1)
+text = "Hazard description goes here."
+autowrap_mode = 3
+
+[node name="SourcesButton" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/DetailScroll/DetailBody" unique_id=812168192]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sources"
+
+[node name="SourceText" type="Label" parent="BookMargin/BookPanel/ContentMargin/Layout/DetailScroll/DetailBody" unique_id=1180459036]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.14901961, 0.21568628, 0.27450982, 1)
+theme_override_font_sizes/font_size = 14
+text = "COSH Training Manual"
+autowrap_mode = 3
+
+[node name="OpenPractice" type="Button" parent="BookMargin/BookPanel/ContentMargin/Layout/DetailScroll/DetailBody" unique_id=770730822]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Open Practice Activity"
+
+[node name="LaunchError" type="Label" parent="BookMargin/BookPanel/ContentMargin/Layout/DetailScroll/DetailBody" unique_id=1023845192]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 1
+text = "Unable to open practice activity."
+autowrap_mode = 3
+
+[node name="PracticeHost" type="VBoxContainer" parent="BookMargin/BookPanel/ContentMargin/Layout" unique_id=1687807820]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
