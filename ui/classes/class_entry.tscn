@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://ui/shared/branding/auth-construction.webp" id="1_banner"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.92, 0.95, 0.99, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_outline"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.74, 0.81, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[node name="ClassEntry" type="PanelContainer"]
+theme_type_variation = &"StudentClassCard"
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Banner" type="TextureRect" parent="Content"]
+visible = false
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("1_banner")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="Content"]
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+autowrap_mode = 3
+
+[node name="StatusBadge" type="PanelContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Status" type="Label" parent="Content/StatusBadge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="Codes" type="HFlowContainer" parent="Content"]
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="CourseBadge" type="PanelContainer" parent="Content/Codes"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Value" type="Label" parent="Content/Codes/CourseBadge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text_overrun_behavior = 3
+
+[node name="StubBadge" type="PanelContainer" parent="Content/Codes"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_outline")
+
+[node name="Value" type="Label" parent="Content/Codes/StubBadge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text_overrun_behavior = 3
+
+[node name="OpenDetails" type="Button" parent="Content"]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"AccountSecondaryAction"
+text = "View class details"
+text_overrun_behavior = 3
