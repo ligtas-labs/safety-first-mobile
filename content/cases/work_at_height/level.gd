@@ -1,0 +1,233 @@
+extends "res://systems/simulation/hirac_bridge.gd"
+
+signal leave(action: String, previous: Dictionary)
+
+const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
+const Generator = preload("res://systems/simulation/hazard_generator.gd")
+const Changes = preload("res://systems/simulation/changing_hazards.gd")
+const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.risk_matrix
+const RECORDS = {
+	"log": "Site office  /  Facade work order\nProposed platform P-17. Register entry P-17 only. Compare against the unit plate and permit on the upper deck.",
+	"plate": "Unit plate  /  P-19\nAssigned to the facade crew. Compare with the register at the site office.",
+	"permit": "Pre-work inspection  /  P-19\nInspector signature: pending. No release recorded for this shift."
+}
+
+var repository
+var run: Dictionary
+var mode := ""
+var checkpoint_time := 0.0
+var pending: Dictionary
+@onready var body = $Practice/Shade/Card/Body
+
+
+func _ready() -> void:
+	if run.is_empty():
+		run = Generator.start(LEVEL, [])
+	var first := Generator.worksheet(LEVEL, run.variant, false, Matrix)
+	var second := Generator.worksheet(LEVEL, run.variant, true, Matrix)
+	_attempt = Attempt.new(first, second)
+	_attempt.attempt_id = run.id
+	_restore_sheet(_attempt.initial, run.get("initial", {}))
+	if run.state != "initial":
+		_attempt.complete()
+		_restore_sheet(_attempt.active, run.get("reassessment", {}))
+	_session = _attempt.active
+	super()
+	_player.position = run.get("position", _player.position)
+	_player.rotation.y = run.get("yaw", 0.0)
+	_camera.rotation.x = run.get("pitch", 0.0)
+	_player.inspected.connect(_inspect_record)
+	_controls.reserved_controls.append($Practice/Pause)
+	$Practice/Pause.pressed.connect(pause_game)
+	for button in body.get_node("Actions").get_children():
+		button.pressed.connect(_action.bind(button.get_index()))
+	_worksheet.draft_changed.connect(func(_draft): _save())
+	_apply_world()
+	if not _save(): return
+	_dialog("brief", "Work at height  /  Practice", "Inspect the office log on the left and both upper deck records via the stairs on the right. Photograph hazards with the camera. Complete HIRAC, then use Submit to decide whether work can start.", ["Continue"])
+
+
+func _restore_sheet(sheet, saved: Dictionary) -> void:
+	if saved.is_empty(): return
+	for id in saved.identified:
+		sheet.identify_hazard(id)
+		sheet.update_draft(saved.drafts[id])
+	if saved.manual:
+		for i in saved.order.size():
+			var id = saved.order[i]
+			while sheet.priority_order().find(id) > i:
+				sheet.move_priority(id, -1)
+
+
+func _apply_world() -> void:
+	var changed: bool = run.state == "reassessment"
+	for item in $Site.get_children():
+		if item.has_meta("variant"):
+			var enabled: bool = changed and item.get_meta("variant") == run.variant
+			item.visible = enabled
+			item.get_node("Collision").disabled = not enabled
+	_camera_layer.set_reassessment_available(changed)
+	$Practice/Objective.text = ("Repeat checks" if changed else "Inspect site") + "  /  %d of 3 records" % run.records.size()
+
+
+func _aimed_hazard_id() -> StringName:
+	var id := super()
+	if run.state == "reassessment" and id != &"":
+		var target = _capture_ray.get_collider()
+		if target.get_meta("variant", -1) != run.variant: return &""
+	return id
+
+
+func _take_photo() -> void:
+	if _capture_in_progress: return
+	var id := _aimed_hazard_id()
+	if id != &"" and _camera_layer.camera_equipped:
+		run.events.append({"photo": id, "stage": run.state})
+		run.photos[run.state + "/" + str(id)] = true
+	await super()
+	_save()
+
+
+func _inspect_record(target: Node) -> void:
+	var id: String = target.get_meta("record")
+	if not run.records.has(id):
+		run.records.append(id)
+		run.events.append({"record": id, "stage": run.state})
+	_apply_world()
+	if not _save(): return
+	var message: String = RECORDS[id]
+	if run.state == "reassessment" and run.variant == 0 and id == "plate":
+		message = "Replacement unit P-22 delivered. No corresponding entry in the office register."
+	_dialog("record", "Inspection record", message, ["Close"])
+
+
+func _submit_stage() -> void:
+	if _assessment.mode != "confirmation" or not _assessment.visible: return
+	_close_worksheet()
+	if run.records.size() < 3:
+		_dialog("record", "Checks outstanding", "Inspect the site log, unit plate and permit before making a decision.", ["Return"])
+		return
+	_dialog("decision", "May work proceed?", "Use the current records and conditions. Deferring for qualified review records a review request.", ["Proceed", "Defer for review", "Inspect more"])
+
+
+func _decide(index: int) -> void:
+	if not _attempt.completion_gap().is_empty(): return
+	_snapshot()
+	var next := Changes.decide(run, ["Proceed", "Defer for review"][index], LEVEL.changes[run.variant])
+	if next.is_empty(): return
+	if next.state == "reassessment":
+		next.position = Vector3(0,1.02,8)
+		next.yaw = 0.0
+		next.pitch = 0.0
+	if not _persist(next): return
+	_finish_transition()
+
+
+func _finish_transition() -> void:
+	_attempt.complete()
+	_session = _attempt.active
+	if run.state == "reassessment":
+		_player.position = run.position
+		_player.rotation.y = 0
+		_camera.rotation.x = 0
+		_apply_world()
+		_dialog("change", "Site conditions changed", "A shift update has arrived. Repeat the three checks, photograph the changed condition and reassess before your final decision.", ["Review site"])
+	else:
+		var missed := PackedStringArray()
+		for id in _attempt.evidence().initial.missed:
+			missed.append(LEVEL.hazards[id].hazard)
+		var choices := PackedStringArray()
+		for event in run.events:
+			if event.has("decision"): choices.append(event.decision)
+		var feedback := "Work held for qualified review." if choices[-1] != "Proceed" else "Unresolved inspection concerns remain. Review the records before authorizing work."
+		_dialog("complete", "Local practice complete", "%s\n%s\nMissed: %s" % [" ? ".join(choices), feedback, ", ".join(missed) if missed.size() else "None"], ["Retry", "New practice", "Modules"])
+
+
+func _snapshot() -> void:
+	run.position = _player.position
+	run.yaw = _player.rotation.y
+	run.pitch = _camera.rotation.x
+	run[run.state] = _attempt.active.priority_state()
+
+
+func _persist(value: Dictionary) -> bool:
+	if repository != null and not repository.save(value):
+		pending = value
+		_dialog("error", "Save failed", "Progress is still in memory. Free storage and try again.", ["Retry save"])
+		return false
+	run = value
+	pending = {}
+	return true
+
+
+func _save() -> bool:
+	if run.state == "complete" or not pending.is_empty(): return false
+	_snapshot()
+	return _persist(run)
+
+
+func _process(delta: float) -> void:
+	$Practice/Pause.visible = _camera_layer.visible and not _capture_in_progress
+	$Practice/Objective.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped
+	if not $Practice/Pause.visible: return
+	checkpoint_time += delta
+	if checkpoint_time > 5:
+		checkpoint_time = 0
+		_save()
+
+
+func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
+	mode = kind
+	_player.set_input_enabled(false)
+	$HUD.hide()
+	_camera_layer.hide()
+	$Practice/Shade.show()
+	body.get_node("Title").text = title
+	body.get_node("Message").text = text
+	for button in body.get_node("Actions").get_children():
+		button.visible = button.get_index() < actions.size()
+		if button.visible: button.text = actions[button.get_index()]
+
+
+func _action(index: int) -> void:
+	match mode:
+		"complete":
+			leave.emit(["retry","new","modules"][index], run)
+			return
+		"decision":
+			if index < 2:
+				_decide(index)
+				return
+		"error":
+			var changed: bool = pending.state != run.state
+			if not _persist(pending): return
+			if changed:
+				_finish_transition()
+				return
+		"pause":
+			if index == 1:
+				_dialog("exit", "Save and leave?", "Resume this attempt from Modules.", ["Save and exit","Cancel"])
+				return
+		"exit":
+			if index == 0:
+				if _save(): leave.emit("modules", run)
+				return
+	mode = ""
+	$Practice/Shade.hide()
+	_close_worksheet()
+
+
+func pause_game() -> void:
+	if _capture_in_progress or mode in ["error","complete"]: return
+	if _worksheet.visible or _assessment.visible: _close_worksheet()
+	if _save(): _dialog("pause", "Practice paused", "Your inspection progress is saved locally.", ["Resume","Save and exit"])
+
+
+func _notification(what: int) -> void:
+	if not is_node_ready(): return
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		if mode == "": pause_game()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if mode == "complete": leave.emit("modules", run)
+		elif mode == "pause": _action(0)
+		else: pause_game()
