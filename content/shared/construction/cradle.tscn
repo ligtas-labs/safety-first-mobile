@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Cradle.glb" id="Cradle"]
+[sub_resource type="BoxShape3D" id="Platform"]
+size = Vector3(5, 1.35, 1.2)
+[node name="Cradle" type="StaticBody3D"]
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Platform")
+position = Vector3(0,0.675,0)
+[node name="Model" parent="." instance=ExtResource("Cradle")]

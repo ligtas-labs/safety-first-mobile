@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Office.glb" id="Office"]
+[sub_resource type="BoxShape3D" id="Office"]
+size = Vector3(4, 3, 3)
+[node name="Office" type="StaticBody3D"]
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Office")
+position = Vector3(0,1.5,0)
+[node name="Model" parent="." instance=ExtResource("Office")]

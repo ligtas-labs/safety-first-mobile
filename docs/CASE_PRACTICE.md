@@ -1,0 +1,20 @@
+# Android practice levels
+
+Case 1 uses synthetic practice content based on Chapters 1-3 Table 6 and Chapter 4 page 44. The scenario, answers, controls and feedback still need expert review. The local decision does not award credit. No classroom submission or network sync occurs.
+
+## Assemble another level
+
+1. Duplicate the Case 1 scene and level resource into a new case folder. Give it a unique level ID and pin a new revision whenever evidence or hazard meanings change. Keep the player, HUD, capture ray and worksheet layers together. Replace the Case 1 record text, objectives and spawn with your own case controller extending the shared HIRAC bridge.
+2. Drag construction scenes from `content/shared/construction` into the level. Put a stable `hazard_id` on each collider. Add `record` and the inspectable group only for documents. Check camera visibility from an accessible standing position. Normal inspection reaches 2.5 m, camera evidence reaches 10 m.
+3. Add each hazard to the definition with an authored image, choices and exposed groups. Use the worksheet IDs from the shared HIRAC contract. Artwork should match what the viewfinder can see. Do not store viewport captures or learner images.
+4. Define one or more changes. Each entry supplies an affected ID, before/after description and replacement worksheet fields. Give the added scene root a zero-based variant number and the same hazard ID. A fresh run rotates variants. A linked retry keeps its parent variant. The generator and changing_hazards are independent of the map.
+5. Save after each meaningful action. Persist the transition before applying the changed scene. Keep the initial worksheet read-only. Submit in the level means finish a local assessment stage. Coordinate any future upload with LIG-85 and use the same durable attempt ID.
+6. Add a Modules entry only after the case is playable. Update catalog routing and make the repository query use the new level ID. Test traversal, occlusion, both worksheets, resume and same-condition retry.
+
+## Verification
+
+Run Godot 4.7 headless import and run `tests/case_site_test.gd` and `tests/case_practice_test.gd` with --headless --path . --script. Check the real Compatibility renderer and Android orientation separately. F6 on Case 1 is an ephemeral scene preview. Enter through Modules for SQLite persistence.
+
+## Asset register
+
+All eleven GLBs under the work_at_height models folder are original low-poly geometry generated for this project using trimesh primitives. The JPGs are Godot renders of those models. No externally downloaded game art was added. Existing hands, UI and HIRAC assets retain their original provenance.

@@ -132,6 +132,10 @@ func _decide(index: int) -> void:
 		next.position = Vector3(0,1.02,8)
 		next.yaw = 0.0
 		next.pitch = 0.0
+	if next.state == "complete":
+		next.completed = Time.get_datetime_string_from_system(true)
+		next.missed = _attempt.evidence().initial.missed
+		# LIG-85 handoff: local practice only. Do not enqueue for class submission.
 	if not _persist(next): return
 	_finish_transition()
 
@@ -242,8 +246,14 @@ func pause_game() -> void:
 func _notification(what: int) -> void:
 	if not is_node_ready(): return
 	if what == NOTIFICATION_APPLICATION_PAUSED:
-		if mode == "": pause_game()
+		if mode == "":
+			if _capture_in_progress: _save()
+			else: pause_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if mode == "complete": leave.emit("modules", run)
 		elif mode == "pause": _action(0)
+		elif mode == "exit": _action(1)
+		elif mode == "decision": _action(2)
+		elif mode in ["record", "brief", "change"]: _action(0)
+		elif _worksheet.visible or _assessment.visible: _close_worksheet()
 		else: pause_game()

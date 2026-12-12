@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Timber.glb" id="Timber"]
+[sub_resource type="BoxShape3D" id="Access"]
+size = Vector3(1.85, 1, 1.2)
+[node name="Timber" type="StaticBody3D"]
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Access")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="." instance=ExtResource("Timber")]
