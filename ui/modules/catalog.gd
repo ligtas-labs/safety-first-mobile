@@ -15,11 +15,11 @@ var back_default: bool
 
 
 func _ready() -> void:
-	$Play.pressed.connect(_play)
-	$History.pressed.connect(_history)
-	$Restart.pressed.connect(func(): $Confirm.popup_centered())
+	%Play.pressed.connect(_play)
+	%History.pressed.connect(_history)
+	%Restart.pressed.connect(func(): $Confirm.popup_centered())
 	$Confirm.confirmed.connect(_restart)
-	$Tutorial.pressed.connect(_launch.bind(DEMO, {}))
+	%Tutorial.pressed.connect(_launch.bind(DEMO, {}))
 
 
 func prepare(account, owner: String) -> void:
@@ -32,13 +32,15 @@ func prepare(account, owner: String) -> void:
 
 
 func _error() -> void:
-	$Status.text = "Practice storage unavailable. Reopen Modules to retry."
-	$Play.disabled = true
-	$History.hide()
-	$Restart.hide()
+	%Status.text = "Practice storage unavailable. Reopen Modules to retry."
+	%Play.disabled = true
+	%History.hide()
+	%Restart.hide()
 
 
 func _refresh() -> void:
+	%Past.hide()
+	%History.text = "History"
 	history = store.history(Level.level_id)
 	if history.has(null):
 		_error()
@@ -46,17 +48,17 @@ func _refresh() -> void:
 	current = {}
 	if history and history[0].state in ["initial","reassessment"]:
 		current = history[0]
-	$Play.disabled = false
-	$History.visible = not history.is_empty()
-	$Restart.visible = not current.is_empty()
-	$Play.text = "Start practice" if current.is_empty() else "Resume practice"
-	$Status.text = "Inspect the suspended platform and compare pre-work records."
+	%Play.disabled = false
+	%History.visible = not history.is_empty()
+	%Restart.visible = not current.is_empty()
+	%Play.text = "Start practice" if current.is_empty() else "Resume practice"
+	%Status.text = "3 records   /   2 assessment stages"
 	if current:
-		$Status.text = "Saved / " + current.state.capitalize()
+		%Status.text = "Saved   /   %s   /   %d of 3 records" % [current.state.capitalize(), current.records.size()]
 		if current.revision != Level.revision:
-			$Status.text = "Saved practice requires an earlier content version."
-			$Play.disabled = true
-			$Restart.hide()
+			%Status.text = "Saved practice requires an earlier content version."
+			%Play.disabled = true
+			%Restart.hide()
 
 
 func _history() -> void:
@@ -66,7 +68,9 @@ func _history() -> void:
 		for event in item.events:
 			if event.has("decision"): summary += " / " + event.decision
 		rows.append(item.started.replace("T"," ") + " UTC / " + summary)
-	$Status.text = "\n".join(rows)
+	%Past.text = "\n".join(rows)
+	%Past.visible = not %Past.visible
+	%History.text = "Hide history" if %Past.visible else "History"
 
 
 func _restart() -> void:
@@ -83,7 +87,7 @@ func _launch(path: String, attempt: Dictionary) -> void:
 	if scene or not host: return
 	var packed = load(path)
 	if not packed:
-		$Status.text = "Level unavailable. Your progress is preserved."
+		%Status.text = "Level unavailable. Your progress is preserved."
 		return
 	scene = packed.instantiate()
 	back_default = get_tree().quit_on_go_back
@@ -108,5 +112,5 @@ func _return(action: String, previous: Dictionary) -> void:
 	host.show()
 	host.configure_scale()
 	if store and store.db: _refresh()
-	if action in ["new","retry"] and not $Play.disabled:
+	if action in ["new","retry"] and not %Play.disabled:
 		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}))

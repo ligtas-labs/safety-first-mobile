@@ -60,7 +60,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
-text = "Practice on this device. Practice does not earn class credit."
+text = "Practice is saved locally without class credit."
 autowrap_mode = 3
 
 [node name="Catalog" parent="Modules" instance=ExtResource("catalog")]

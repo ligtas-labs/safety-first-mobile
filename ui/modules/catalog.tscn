@@ -4,35 +4,101 @@
 [node name="Catalog" type="VBoxContainer"]
 script = ExtResource("1")
 theme_override_constants/separation = 10
-[node name="Tutorial" type="Button" parent="."]
-text = "Tutorial   /   Hot work preview"
-custom_minimum_size = Vector2(0,46)
-[node name="Image" type="TextureRect" parent="."]
+[node name="Height" type="PanelContainer" parent="."]
+theme_type_variation = &"StudentClassCard"
+[node name="Body" type="VBoxContainer" parent="Height"]
+theme_override_constants/separation = 8
+[node name="Image" type="TextureRect" parent="Height/Body"]
 texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 6
-custom_minimum_size = Vector2(0,128)
-[node name="Heading" type="Label" parent="."]
-theme_type_variation = &"AccountHeading"
-text = "01    Work at height"
+custom_minimum_size = Vector2(0,136)
+[node name="Kicker" type="Label" parent="Height/Body"]
+theme_type_variation = &"AccountFieldLabel"
 autowrap_mode = 3
-[node name="Status" type="Label" parent="."]
+text = "CASE  01     /     PRACTICE"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.18,0.36,0.55,1)
+[node name="Title" type="Label" parent="Height/Body"]
+theme_type_variation = &"AccountSectionHeading"
+autowrap_mode = 3
+text = "Work at height"
+[node name="Description" type="Label" parent="Height/Body"]
 theme_type_variation = &"AccountDescription"
 autowrap_mode = 3
-text = "Inspect the suspended platform and compare pre-work records."
-[node name="Play" type="Button" parent="."]
-custom_minimum_size = Vector2(0,46)
+text = "Inspect the suspended platform, compare records and reassess a change on site."
+[node name="Status" type="Label" parent="Height/Body"]
+theme_type_variation = &"AccountFieldLabel"
+autowrap_mode = 3
+text = ""
+unique_name_in_owner = true
+[node name="Play" type="Button" parent="Height/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
 text = "Start practice"
-[node name="Restart" type="Button" parent="."]
-custom_minimum_size = Vector2(0,46)
+[node name="Actions" type="HBoxContainer" parent="Height/Body"]
+theme_override_constants/separation = 6
+[node name="Restart" type="Button" parent="Height/Body/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
 text = "Restart"
-[node name="History" type="Button" parent="."]
-custom_minimum_size = Vector2(0,46)
-text = "Previous attempts"
-[node name="Next" type="Button" parent="."]
-custom_minimum_size = Vector2(0,46)
-text = "02   Temporary works / Coming soon"
-disabled = true
+theme_type_variation = &"AccountSecondaryAction"
+[node name="History" type="Button" parent="Height/Body/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
+text = "History"
+theme_type_variation = &"AccountSecondaryAction"
+[node name="Past" type="Label" parent="Height/Body"]
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+text = ""
+unique_name_in_owner = true
+visible = false
+[node name="TutorialCard" type="PanelContainer" parent="."]
+theme_type_variation = &"StudentClassCard"
+[node name="Body" type="VBoxContainer" parent="TutorialCard"]
+theme_override_constants/separation = 8
+[node name="Kicker" type="Label" parent="TutorialCard/Body"]
+theme_type_variation = &"AccountFieldLabel"
+autowrap_mode = 3
+text = "TUTORIAL     /     PREVIEW"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.18,0.36,0.55,1)
+[node name="Title" type="Label" parent="TutorialCard/Body"]
+theme_type_variation = &"AccountSectionHeading"
+autowrap_mode = 3
+text = "Hot work"
+[node name="Description" type="Label" parent="TutorialCard/Body"]
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+text = "Try the camera and hazard worksheet before your first inspection."
+[node name="Tutorial" type="Button" parent="TutorialCard/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
+text = "Open tutorial"
+theme_type_variation = &"AccountSecondaryAction"
+[node name="Future" type="PanelContainer" parent="."]
+theme_type_variation = &"StudentClassCard"
+[node name="Body" type="VBoxContainer" parent="Future"]
+theme_override_constants/separation = 8
+[node name="Kicker" type="Label" parent="Future/Body"]
+theme_type_variation = &"AccountFieldLabel"
+autowrap_mode = 3
+text = "CASE  02     /     COMING SOON"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.18,0.36,0.55,1)
+[node name="Title" type="Label" parent="Future/Body"]
+theme_type_variation = &"AccountSectionHeading"
+autowrap_mode = 3
+text = "Temporary works"
+[node name="Description" type="Label" parent="Future/Body"]
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+text = "Review concrete pour preparations and the planned work sequence."
 [node name="Confirm" type="ConfirmationDialog" parent="."]
 title = "Restart practice?"
 dialog_text = "Keep the old attempt as abandoned and restart with the same conditions?"
