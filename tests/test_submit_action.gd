@@ -57,6 +57,7 @@ func _run() -> void:
 	assert(scene._attempt.stage == "complete" and panel.mode == "notice")
 	assert(submit.disabled)
 	panel.get_node("%Resume").pressed.emit()
+	assert(initial.has_focus())
 	print("Separate submit, validation, confirmation and worksheet buttons: passed")
 	scene.queue_free()
 	await process_frame
