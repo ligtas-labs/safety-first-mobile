@@ -28,7 +28,24 @@ func history(level: String) -> Array:
 
 func save(run: Dictionary) -> bool:
 	# One atomic SQLite statement includes the event log, both sheets and checkpoint.
-	return db != null and db.query_with_bindings(
+	if db == null: return false
+	if not run.has("replaces"): return _write(run)
+	var rows := history(run.level)
+	if rows.is_empty() or rows.has(null) or rows[0].id != run.replaces: return false
+	if not db.query("BEGIN IMMEDIATE"): return false
+	var old: Dictionary = rows[0]
+	old.state = "abandoned"
+	var replacement := run.duplicate(true)
+	replacement.erase("replaces")
+	if _write(old) and _write(replacement) and db.query("COMMIT"):
+		run.erase("replaces")
+		return true
+	db.query("ROLLBACK")
+	return false
+
+
+func _write(run: Dictionary) -> bool:
+	return db.query_with_bindings(
 		"INSERT INTO practice VALUES(?,?,?,?,?) ON CONFLICT(owner,level,id) DO UPDATE SET state=excluded.state,payload=excluded.payload",
 		[scope, run.level, run.id, run.state, var_to_str(run)])
 

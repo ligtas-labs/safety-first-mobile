@@ -1,5 +1,7 @@
 extends "res://systems/simulation/hirac_bridge.gd"
 
+signal preview_closed
+
 const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
 
 func _init() -> void:
@@ -8,6 +10,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	$Preview/Exit.visible = preview_closed.has_connections()
+	$Preview/Exit.pressed.connect(preview_closed.emit)
 	_player.position = $Spawn.position
 	_player.look_at(Vector3($Workshop/SparksTarget.position.x, _player.position.y, $Workshop/SparksTarget.position.z))
 	_camera.look_at($Workshop/SparksTarget.global_position)
@@ -41,3 +45,8 @@ func _submit_stage() -> void:
 	else:
 		_assessment.show_notice("Reassessment submitted", "Both assessments are submitted and available for review.")
 
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		preview_closed.emit()

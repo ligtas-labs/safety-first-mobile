@@ -142,6 +142,7 @@ func connect_screen_actions() -> void:
 		update_character_count(field)
 
 func configure_scale() -> void:
+	if process_mode == Node.PROCESS_MODE_DISABLED: return
 	var window := get_window()
 	var display := DisplayServer.screen_get_size() if OS.has_feature("android") else window.size
 	var base := Vector2i(640, 360) if display.x > display.y else Vector2i(360, 640)
@@ -408,6 +409,8 @@ func open_student_destination(destination: String, from_session := false) -> voi
 	if busy and not from_session:
 		update_student_tabs()
 		return
+	if destination == "Modules":
+		student_pages.get_node("Modules/Catalog").prepare(self, client.cache_scope())
 	student_destination = "Modules" if destination == "Manual" else destination
 	update_student_tabs()
 	if destination == "Classes":
