@@ -1,7 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Rail.glb" id="Rail"]
 [sub_resource type="BoxShape3D" id="DeckEnd0"]
-size = Vector3(4, 1.1, 0.1)
+size = Vector3(2, 1.1, 0.1)
 [node name="Rail" type="StaticBody3D"]
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("DeckEnd0")

@@ -17,4 +17,16 @@ Run Godot 4.7 headless import and run `tests/case_site_test.gd` and `tests/case_
 
 ## Asset register
 
-All eleven GLBs under the work_at_height models folder are original low-poly geometry generated for this project using trimesh primitives. The JPGs are Godot renders of those models. No externally downloaded game art was added. Existing hands, UI and HIRAC assets retain their original provenance.
+The GLBs are original models built for this project with Blender and trimesh. Worker, Facade and Barangay were modeled in Blender 5.3. The JPG evidence photos are Godot renders. Existing hands, UI and HIRAC assets retain their original provenance.
+
+The yard shader blends two Poly Haven CC0 diffuse textures at 1K resolution. The concrete also tiles across the deck and walls.
+
+- [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02)
+- [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry)
+- [Asset license](https://polyhaven.com/license)
+
+## Student entry and site route
+
+Use the Android Auth Debug preset and the existing main scene. Open Modules in the student account and choose Work at height. Practice history is scoped to that account. The older standalone fixture uses a separate Android sandbox and has no matching student identity.
+
+From spawn, take the right stairs up to the inspection deck. Cross to the opposite end and turn toward the building to reach the second flight. Turn right on the landing to explore floor 2. The second floor is optional. Return to the deck for the unit plate and permit.
