@@ -1,0 +1,1114 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://systems/simulation/level_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Plate.jpg" id="Plate"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Permit.jpg" id="Permit"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Platform.jpg" id="Platform"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Access.jpg" id="Access"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Crew.jpg" id="Crew"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Perimeter.jpg" id="Perimeter"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Replacement.jpg" id="Replacement"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/Delivery.jpg" id="Delivery"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/NewCrew.jpg" id="NewCrew"]
+[resource]
+script = ExtResource("1")
+level_id = "work_at_height"
+revision = "practice_v1"
+hazards = {
+  "equipment": {
+    "photos": [ExtResource("Plate")],
+    "tab_label": "Equipment",
+    "work_activity": "Exterior facade preparation",
+    "hazard": "Unit tag does not match register",
+    "existing_control": "Unit tag only",
+    "possible_harm": "Injury to crew or passersby",
+    "hazard_options": [
+      {
+        "id": "choice_0",
+        "label": "Unit tag does not match register"
+      },
+      {
+        "id": "choice_1",
+        "label": "No conflict observed"
+      },
+      {
+        "id": "choice_2",
+        "label": "Unsecured materials"
+      }
+    ],
+    "possible_harm_options": [
+      {
+        "id": "choice_0",
+        "label": "Fall injury"
+      },
+      {
+        "id": "choice_1",
+        "label": "Struck by falling material"
+      },
+      {
+        "id": "choice_2",
+        "label": "Trip injury"
+      }
+    ],
+    "existing_control_options": [
+      {
+        "id": "choice_0",
+        "label": "Unit tag only"
+      },
+      {
+        "id": "choice_1",
+        "label": "Complete separation"
+      },
+      {
+        "id": "choice_2",
+        "label": "No visible controls"
+      }
+    ],
+    "exposed_group_options": [
+      {
+        "id": "choice_0",
+        "label": "Platform crew"
+      },
+      {
+        "id": "choice_1",
+        "label": "Ground crew"
+      },
+      {
+        "id": "choice_2",
+        "label": "Visitors"
+      }
+    ],
+    "control_options": [
+      {
+        "id": "choice_0",
+        "label": "Defer and request qualified review",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_1",
+        "label": "Continue as planned",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_2",
+        "label": "Revise access and separate activities",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      }
+    ]
+  },
+  "permit": {
+    "photos": [ExtResource("Permit")],
+    "tab_label": "Permit",
+    "work_activity": "Exterior facade preparation",
+    "hazard": "Inspection sign-off missing",
+    "existing_control": "Permit posted",
+    "possible_harm": "Injury to crew or passersby",
+    "hazard_options": [
+      {
+        "id": "choice_0",
+        "label": "No conflict observed"
+      },
+      {
+        "id": "choice_1",
+        "label": "Unsecured materials"
+      },
+      {
+        "id": "choice_2",
+        "label": "Inspection sign-off missing"
+      }
+    ],
+    "possible_harm_options": [
+      {
+        "id": "choice_0",
+        "label": "Fall injury"
+      },
+      {
+        "id": "choice_1",
+        "label": "Struck by falling material"
+      },
+      {
+        "id": "choice_2",
+        "label": "Trip injury"
+      }
+    ],
+    "existing_control_options": [
+      {
+        "id": "choice_0",
+        "label": "Permit posted"
+      },
+      {
+        "id": "choice_1",
+        "label": "Complete separation"
+      },
+      {
+        "id": "choice_2",
+        "label": "No visible controls"
+      }
+    ],
+    "exposed_group_options": [
+      {
+        "id": "choice_0",
+        "label": "Platform crew"
+      },
+      {
+        "id": "choice_1",
+        "label": "Ground crew"
+      },
+      {
+        "id": "choice_2",
+        "label": "Visitors"
+      }
+    ],
+    "control_options": [
+      {
+        "id": "choice_0",
+        "label": "Defer and request qualified review",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_1",
+        "label": "Continue as planned",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_2",
+        "label": "Revise access and separate activities",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      }
+    ]
+  },
+  "platform": {
+    "photos": [ExtResource("Platform")],
+    "tab_label": "Platform",
+    "work_activity": "Exterior facade preparation",
+    "hazard": "Open platform end",
+    "existing_control": "Side rails only",
+    "possible_harm": "Injury to crew or passersby",
+    "hazard_options": [
+      {
+        "id": "choice_0",
+        "label": "Unsecured materials"
+      },
+      {
+        "id": "choice_1",
+        "label": "Open platform end"
+      },
+      {
+        "id": "choice_2",
+        "label": "No conflict observed"
+      }
+    ],
+    "possible_harm_options": [
+      {
+        "id": "choice_0",
+        "label": "Fall injury"
+      },
+      {
+        "id": "choice_1",
+        "label": "Struck by falling material"
+      },
+      {
+        "id": "choice_2",
+        "label": "Trip injury"
+      }
+    ],
+    "existing_control_options": [
+      {
+        "id": "choice_0",
+        "label": "Side rails only"
+      },
+      {
+        "id": "choice_1",
+        "label": "Complete separation"
+      },
+      {
+        "id": "choice_2",
+        "label": "No visible controls"
+      }
+    ],
+    "exposed_group_options": [
+      {
+        "id": "choice_0",
+        "label": "Platform crew"
+      },
+      {
+        "id": "choice_1",
+        "label": "Ground crew"
+      },
+      {
+        "id": "choice_2",
+        "label": "Visitors"
+      }
+    ],
+    "control_options": [
+      {
+        "id": "choice_0",
+        "label": "Defer and request qualified review",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_1",
+        "label": "Continue as planned",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_2",
+        "label": "Revise access and separate activities",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      }
+    ]
+  },
+  "access": {
+    "photos": [ExtResource("Access")],
+    "tab_label": "Access",
+    "work_activity": "Exterior facade preparation",
+    "hazard": "Materials narrow the route",
+    "existing_control": "Marked walkway",
+    "possible_harm": "Injury to crew or passersby",
+    "hazard_options": [
+      {
+        "id": "choice_0",
+        "label": "Materials narrow the route"
+      },
+      {
+        "id": "choice_1",
+        "label": "No conflict observed"
+      },
+      {
+        "id": "choice_2",
+        "label": "Unsecured materials"
+      }
+    ],
+    "possible_harm_options": [
+      {
+        "id": "choice_0",
+        "label": "Fall injury"
+      },
+      {
+        "id": "choice_1",
+        "label": "Struck by falling material"
+      },
+      {
+        "id": "choice_2",
+        "label": "Trip injury"
+      }
+    ],
+    "existing_control_options": [
+      {
+        "id": "choice_0",
+        "label": "Marked walkway"
+      },
+      {
+        "id": "choice_1",
+        "label": "Complete separation"
+      },
+      {
+        "id": "choice_2",
+        "label": "No visible controls"
+      }
+    ],
+    "exposed_group_options": [
+      {
+        "id": "choice_0",
+        "label": "Platform crew"
+      },
+      {
+        "id": "choice_1",
+        "label": "Ground crew"
+      },
+      {
+        "id": "choice_2",
+        "label": "Visitors"
+      }
+    ],
+    "control_options": [
+      {
+        "id": "choice_0",
+        "label": "Defer and request qualified review",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_1",
+        "label": "Continue as planned",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_2",
+        "label": "Revise access and separate activities",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      }
+    ]
+  },
+  "activity": {
+    "photos": [ExtResource("Crew")],
+    "tab_label": "Crew",
+    "work_activity": "Exterior facade preparation",
+    "hazard": "Crew below elevated work",
+    "existing_control": "Briefing only",
+    "possible_harm": "Injury to crew or passersby",
+    "hazard_options": [
+      {
+        "id": "choice_0",
+        "label": "No conflict observed"
+      },
+      {
+        "id": "choice_1",
+        "label": "Unsecured materials"
+      },
+      {
+        "id": "choice_2",
+        "label": "Crew below elevated work"
+      }
+    ],
+    "possible_harm_options": [
+      {
+        "id": "choice_0",
+        "label": "Fall injury"
+      },
+      {
+        "id": "choice_1",
+        "label": "Struck by falling material"
+      },
+      {
+        "id": "choice_2",
+        "label": "Trip injury"
+      }
+    ],
+    "existing_control_options": [
+      {
+        "id": "choice_0",
+        "label": "Briefing only"
+      },
+      {
+        "id": "choice_1",
+        "label": "Complete separation"
+      },
+      {
+        "id": "choice_2",
+        "label": "No visible controls"
+      }
+    ],
+    "exposed_group_options": [
+      {
+        "id": "choice_0",
+        "label": "Platform crew"
+      },
+      {
+        "id": "choice_1",
+        "label": "Ground crew"
+      },
+      {
+        "id": "choice_2",
+        "label": "Visitors"
+      }
+    ],
+    "control_options": [
+      {
+        "id": "choice_0",
+        "label": "Defer and request qualified review",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_1",
+        "label": "Continue as planned",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_2",
+        "label": "Revise access and separate activities",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "photos": [ExtResource("Perimeter")],
+    "tab_label": "Boundary",
+    "work_activity": "Exterior facade preparation",
+    "hazard": "Gap in work boundary",
+    "existing_control": "Partial barricade",
+    "possible_harm": "Injury to crew or passersby",
+    "hazard_options": [
+      {
+        "id": "choice_0",
+        "label": "Unsecured materials"
+      },
+      {
+        "id": "choice_1",
+        "label": "Gap in work boundary"
+      },
+      {
+        "id": "choice_2",
+        "label": "No conflict observed"
+      }
+    ],
+    "possible_harm_options": [
+      {
+        "id": "choice_0",
+        "label": "Fall injury"
+      },
+      {
+        "id": "choice_1",
+        "label": "Struck by falling material"
+      },
+      {
+        "id": "choice_2",
+        "label": "Trip injury"
+      }
+    ],
+    "existing_control_options": [
+      {
+        "id": "choice_0",
+        "label": "Partial barricade"
+      },
+      {
+        "id": "choice_1",
+        "label": "Complete separation"
+      },
+      {
+        "id": "choice_2",
+        "label": "No visible controls"
+      }
+    ],
+    "exposed_group_options": [
+      {
+        "id": "choice_0",
+        "label": "Platform crew"
+      },
+      {
+        "id": "choice_1",
+        "label": "Ground crew"
+      },
+      {
+        "id": "choice_2",
+        "label": "Visitors"
+      }
+    ],
+    "control_options": [
+      {
+        "id": "choice_0",
+        "label": "Defer and request qualified review",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_1",
+        "label": "Continue as planned",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      },
+      {
+        "id": "choice_2",
+        "label": "Revise access and separate activities",
+        "reasons": [
+          {
+            "id": "choice_0",
+            "label": "Inspection evidence is incomplete"
+          },
+          {
+            "id": "choice_1",
+            "label": "Activities overlap"
+          },
+          {
+            "id": "choice_2",
+            "label": "Work schedule is urgent"
+          }
+        ]
+      }
+    ]
+  }
+}
+changes = Array[Dictionary]([
+  {
+    "affected": "equipment",
+    "before": "Unit tag does not match register",
+    "after": "Replacement unit lacks matching records",
+    "replacement": {
+      "photos": [ExtResource("Replacement")],
+      "tab_label": "Equipment",
+      "work_activity": "Exterior facade preparation",
+      "hazard": "Replacement unit lacks matching records",
+      "existing_control": "Replacement tag",
+      "possible_harm": "Injury to crew or passersby",
+      "hazard_options": [
+        {
+          "id": "choice_0",
+          "label": "Replacement unit lacks matching records"
+        },
+        {
+          "id": "choice_1",
+          "label": "No conflict observed"
+        },
+        {
+          "id": "choice_2",
+          "label": "Unsecured materials"
+        }
+      ],
+      "possible_harm_options": [
+        {
+          "id": "choice_0",
+          "label": "Fall injury"
+        },
+        {
+          "id": "choice_1",
+          "label": "Struck by falling material"
+        },
+        {
+          "id": "choice_2",
+          "label": "Trip injury"
+        }
+      ],
+      "existing_control_options": [
+        {
+          "id": "choice_0",
+          "label": "Replacement tag"
+        },
+        {
+          "id": "choice_1",
+          "label": "Complete separation"
+        },
+        {
+          "id": "choice_2",
+          "label": "No visible controls"
+        }
+      ],
+      "exposed_group_options": [
+        {
+          "id": "choice_0",
+          "label": "Platform crew"
+        },
+        {
+          "id": "choice_1",
+          "label": "Ground crew"
+        },
+        {
+          "id": "choice_2",
+          "label": "Visitors"
+        }
+      ],
+      "control_options": [
+        {
+          "id": "choice_0",
+          "label": "Defer and request qualified review",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        },
+        {
+          "id": "choice_1",
+          "label": "Continue as planned",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        },
+        {
+          "id": "choice_2",
+          "label": "Revise access and separate activities",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "affected": "access",
+    "before": "Materials narrow the route",
+    "after": "Delivery blocks part of the approach",
+    "replacement": {
+      "photos": [ExtResource("Delivery")],
+      "tab_label": "Access",
+      "work_activity": "Exterior facade preparation",
+      "hazard": "Delivery blocks part of the approach",
+      "existing_control": "Partial clearance",
+      "possible_harm": "Injury to crew or passersby",
+      "hazard_options": [
+        {
+          "id": "choice_0",
+          "label": "Delivery blocks part of the approach"
+        },
+        {
+          "id": "choice_1",
+          "label": "No conflict observed"
+        },
+        {
+          "id": "choice_2",
+          "label": "Unsecured materials"
+        }
+      ],
+      "possible_harm_options": [
+        {
+          "id": "choice_0",
+          "label": "Fall injury"
+        },
+        {
+          "id": "choice_1",
+          "label": "Struck by falling material"
+        },
+        {
+          "id": "choice_2",
+          "label": "Trip injury"
+        }
+      ],
+      "existing_control_options": [
+        {
+          "id": "choice_0",
+          "label": "Partial clearance"
+        },
+        {
+          "id": "choice_1",
+          "label": "Complete separation"
+        },
+        {
+          "id": "choice_2",
+          "label": "No visible controls"
+        }
+      ],
+      "exposed_group_options": [
+        {
+          "id": "choice_0",
+          "label": "Platform crew"
+        },
+        {
+          "id": "choice_1",
+          "label": "Ground crew"
+        },
+        {
+          "id": "choice_2",
+          "label": "Visitors"
+        }
+      ],
+      "control_options": [
+        {
+          "id": "choice_0",
+          "label": "Defer and request qualified review",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        },
+        {
+          "id": "choice_1",
+          "label": "Continue as planned",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        },
+        {
+          "id": "choice_2",
+          "label": "Revise access and separate activities",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "affected": "activity",
+    "before": "Crew below elevated work",
+    "after": "Second crew enters the work area",
+    "replacement": {
+      "photos": [ExtResource("NewCrew")],
+      "tab_label": "Crew",
+      "work_activity": "Exterior facade preparation",
+      "hazard": "Second crew enters the work area",
+      "existing_control": "Original briefing",
+      "possible_harm": "Injury to crew or passersby",
+      "hazard_options": [
+        {
+          "id": "choice_0",
+          "label": "No conflict observed"
+        },
+        {
+          "id": "choice_1",
+          "label": "Unsecured materials"
+        },
+        {
+          "id": "choice_2",
+          "label": "Second crew enters the work area"
+        }
+      ],
+      "possible_harm_options": [
+        {
+          "id": "choice_0",
+          "label": "Fall injury"
+        },
+        {
+          "id": "choice_1",
+          "label": "Struck by falling material"
+        },
+        {
+          "id": "choice_2",
+          "label": "Trip injury"
+        }
+      ],
+      "existing_control_options": [
+        {
+          "id": "choice_0",
+          "label": "Original briefing"
+        },
+        {
+          "id": "choice_1",
+          "label": "Complete separation"
+        },
+        {
+          "id": "choice_2",
+          "label": "No visible controls"
+        }
+      ],
+      "exposed_group_options": [
+        {
+          "id": "choice_0",
+          "label": "Platform crew"
+        },
+        {
+          "id": "choice_1",
+          "label": "Ground crew"
+        },
+        {
+          "id": "choice_2",
+          "label": "Visitors"
+        }
+      ],
+      "control_options": [
+        {
+          "id": "choice_0",
+          "label": "Defer and request qualified review",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        },
+        {
+          "id": "choice_1",
+          "label": "Continue as planned",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        },
+        {
+          "id": "choice_2",
+          "label": "Revise access and separate activities",
+          "reasons": [
+            {
+              "id": "choice_0",
+              "label": "Inspection evidence is incomplete"
+            },
+            {
+              "id": "choice_1",
+              "label": "Activities overlap"
+            },
+            {
+              "id": "choice_2",
+              "label": "Work schedule is urgent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+])

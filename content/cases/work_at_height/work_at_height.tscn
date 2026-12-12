@@ -1,0 +1,731 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hazard_camera_hud.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/assessment_panel.tscn" id="13"]
+[ext_resource type="Script" path="res://content/cases/work_at_height/level.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/practice.tscn" id="ui"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Facade.glb" id="Facade"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Cradle.glb" id="Cradle"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Stair.glb" id="Stair"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Rail.glb" id="Rail"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Office.glb" id="Office"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Board.glb" id="Board"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Timber.glb" id="Timber"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Worker.glb" id="Worker"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Barricade.glb" id="Barricade"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Case.glb" id="Case"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Skyline.glb" id="Skyline"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.17,0.41,0.68,1)
+sky_horizon_color = Color(0.84,0.87,0.9,1)
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.84,0.88,1,1)
+ambient_light_energy = 0.43
+fog_enabled = true
+fog_density = 0.004
+[sub_resource type="StandardMaterial3D" id="concrete"]
+albedo_color = Color(0.52,0.50,0.46,1)
+roughness = 0.93
+[sub_resource type="BoxShape3D" id="Ground"]
+size = Vector3(26, 0.3, 26)
+[sub_resource type="BoxMesh" id="mGround"]
+size = Vector3(26, 0.3, 26)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="Facade"]
+size = Vector3(25, 15, 4)
+[sub_resource type="BoxShape3D" id="Platform"]
+size = Vector3(5, 1.35, 1.2)
+[sub_resource type="BoxShape3D" id="UpperDeck"]
+size = Vector3(24, 0.4, 4.2)
+[sub_resource type="BoxMesh" id="mUpperDeck"]
+size = Vector3(24, 0.4, 4.2)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="Stairs"]
+size = Vector3(2.4, 0.12, 8.62)
+[sub_resource type="BoxShape3D" id="Side0"]
+size = Vector3(0.3, 5, 26)
+[sub_resource type="BoxMesh" id="mSide0"]
+size = Vector3(0.3, 5, 26)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="StairSide0"]
+size = Vector3(0.12, 2.16, 8.65)
+[sub_resource type="BoxMesh" id="mStairSide0"]
+size = Vector3(0.12, 2.16, 8.65)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="DeckEnd0"]
+size = Vector3(4, 1.1, 0.1)
+[sub_resource type="BoxShape3D" id="Column0"]
+size = Vector3(0.65, 3, 0.65)
+[sub_resource type="BoxMesh" id="mColumn0"]
+size = Vector3(0.65, 3, 0.65)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="Side1"]
+size = Vector3(0.3, 5, 26)
+[sub_resource type="BoxMesh" id="mSide1"]
+size = Vector3(0.3, 5, 26)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="StairSide1"]
+size = Vector3(0.12, 2.16, 8.65)
+[sub_resource type="BoxMesh" id="mStairSide1"]
+size = Vector3(0.12, 2.16, 8.65)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="DeckEnd1"]
+size = Vector3(4, 1.1, 0.1)
+[sub_resource type="BoxShape3D" id="Column1"]
+size = Vector3(0.65, 3, 0.65)
+[sub_resource type="BoxMesh" id="mColumn1"]
+size = Vector3(0.65, 3, 0.65)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="Outer0"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner0"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer1"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner1"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer2"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner2"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer3"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner3"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer4"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner4"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer5"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner5"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer6"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner6"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer7"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner7"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer8"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner8"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer9"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer10"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Outer11"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Inner11"]
+size = Vector3(2, 1.15, 0.1)
+[sub_resource type="BoxShape3D" id="Back"]
+size = Vector3(25, 5, 0.25)
+[sub_resource type="BoxMesh" id="mBack"]
+size = Vector3(25, 5, 0.25)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="Office"]
+size = Vector3(4, 3, 3)
+[sub_resource type="BoxShape3D" id="Register"]
+size = Vector3(1.5, 2, 0.2)
+[sub_resource type="BoxShape3D" id="Plate"]
+size = Vector3(1.5, 2, 0.2)
+[sub_resource type="BoxShape3D" id="Permit"]
+size = Vector3(1.5, 2, 0.2)
+[sub_resource type="BoxShape3D" id="Access"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="Crew"]
+size = Vector3(0.9, 1.85, 0.6)
+[sub_resource type="BoxShape3D" id="Perimeter"]
+size = Vector3(2, 0.9, 0.4)
+[sub_resource type="BoxShape3D" id="Replacement"]
+size = Vector3(0.65, 0.65, 0.65)
+[sub_resource type="BoxShape3D" id="Delivery"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="NewCrew"]
+size = Vector3(0.8, 1.85, 0.6)
+[sub_resource type="BoxShape3D" id="Store0"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="Fence0"]
+size = Vector3(2, 0.9, 0.4)
+[sub_resource type="BoxShape3D" id="Store1"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="Fence1"]
+size = Vector3(2, 0.9, 0.4)
+[sub_resource type="BoxShape3D" id="Store2"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="Fence2"]
+size = Vector3(2, 0.9, 0.4)
+[sub_resource type="BoxShape3D" id="Store3"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="Fence3"]
+size = Vector3(2, 0.9, 0.4)
+[sub_resource type="BoxShape3D" id="Store4"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="Fence4"]
+size = Vector3(2, 0.9, 0.4)
+[sub_resource type="BoxShape3D" id="Store5"]
+size = Vector3(1.85, 1, 1.2)
+[sub_resource type="BoxShape3D" id="Fence5"]
+size = Vector3(2, 0.9, 0.4)
+
+[node name="WorkAtHeight" type="Node3D"]
+script = ExtResource("level")
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-47,-35,0)
+light_energy = 0.72
+shadow_enabled = true
+directional_shadow_max_distance = 36.0
+[node name="Site" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="Site"]
+position = Vector3(0, -0.15, 0)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Ground"]
+shape = SubResource("Ground")
+[node name="Mesh" type="MeshInstance3D" parent="Site/Ground"]
+mesh = SubResource("mGround")
+
+[node name="Facade" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 0, -12.6)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Facade"]
+shape = SubResource("Facade")
+position = Vector3(0,7.5,0)
+[node name="Model" parent="Site/Facade" instance=ExtResource("Facade")]
+
+[node name="Platform" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 3.45, -9.4)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "platform"
+[node name="Collision" type="CollisionShape3D" parent="Site/Platform"]
+shape = SubResource("Platform")
+position = Vector3(0,0.675,0)
+[node name="Model" parent="Site/Platform" instance=ExtResource("Cradle")]
+
+[node name="UpperDeck" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 3, -6.1)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/UpperDeck"]
+shape = SubResource("UpperDeck")
+[node name="Mesh" type="MeshInstance3D" parent="Site/UpperDeck"]
+mesh = SubResource("mUpperDeck")
+
+[node name="Stairs" type="StaticBody3D" parent="Site"]
+position = Vector3(8, 1.6, 0)
+rotation_degrees = Vector3(21.8, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Stairs"]
+shape = SubResource("Stairs")
+[node name="Model" parent="Site/Stairs" instance=ExtResource("Stair")]
+position = Vector3(0,0,0)
+rotation_degrees = Vector3(-21.8,0,0)
+
+[node name="Side0" type="StaticBody3D" parent="Site"]
+position = Vector3(-12.5, 2, 0)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Side0"]
+shape = SubResource("Side0")
+[node name="Mesh" type="MeshInstance3D" parent="Site/Side0"]
+mesh = SubResource("mSide0")
+
+[node name="StairSide0" type="StaticBody3D" parent="Site"]
+position = Vector3(6.8, 1.6, 0)
+rotation_degrees = Vector3(21.8, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/StairSide0"]
+shape = SubResource("StairSide0")
+[node name="Mesh" type="MeshInstance3D" parent="Site/StairSide0"]
+mesh = SubResource("mStairSide0")
+visible = false
+
+[node name="DeckEnd0" type="StaticBody3D" parent="Site"]
+position = Vector3(-11.95, 3.2, -6)
+rotation_degrees = Vector3(0, 90, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckEnd0"]
+shape = SubResource("DeckEnd0")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/DeckEnd0" instance=ExtResource("Rail")]
+
+[node name="Column0" type="StaticBody3D" parent="Site"]
+position = Vector3(-6, 1.5, -6)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Column0"]
+shape = SubResource("Column0")
+[node name="Mesh" type="MeshInstance3D" parent="Site/Column0"]
+mesh = SubResource("mColumn0")
+
+[node name="Side1" type="StaticBody3D" parent="Site"]
+position = Vector3(12.5, 2, 0)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Side1"]
+shape = SubResource("Side1")
+[node name="Mesh" type="MeshInstance3D" parent="Site/Side1"]
+mesh = SubResource("mSide1")
+
+[node name="StairSide1" type="StaticBody3D" parent="Site"]
+position = Vector3(9.2, 1.6, 0)
+rotation_degrees = Vector3(21.8, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/StairSide1"]
+shape = SubResource("StairSide1")
+[node name="Mesh" type="MeshInstance3D" parent="Site/StairSide1"]
+mesh = SubResource("mStairSide1")
+visible = false
+
+[node name="DeckEnd1" type="StaticBody3D" parent="Site"]
+position = Vector3(11.95, 3.2, -6)
+rotation_degrees = Vector3(0, 90, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckEnd1"]
+shape = SubResource("DeckEnd1")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/DeckEnd1" instance=ExtResource("Rail")]
+
+[node name="Column1" type="StaticBody3D" parent="Site"]
+position = Vector3(6, 1.5, -6)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Column1"]
+shape = SubResource("Column1")
+[node name="Mesh" type="MeshInstance3D" parent="Site/Column1"]
+mesh = SubResource("mColumn1")
+
+[node name="Outer0" type="StaticBody3D" parent="Site"]
+position = Vector3(-11, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer0"]
+shape = SubResource("Outer0")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer0" instance=ExtResource("Rail")]
+
+[node name="Inner0" type="StaticBody3D" parent="Site"]
+position = Vector3(-11, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner0"]
+shape = SubResource("Inner0")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner0" instance=ExtResource("Rail")]
+
+[node name="Outer1" type="StaticBody3D" parent="Site"]
+position = Vector3(-9, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer1"]
+shape = SubResource("Outer1")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer1" instance=ExtResource("Rail")]
+
+[node name="Inner1" type="StaticBody3D" parent="Site"]
+position = Vector3(-9, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner1"]
+shape = SubResource("Inner1")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner1" instance=ExtResource("Rail")]
+
+[node name="Outer2" type="StaticBody3D" parent="Site"]
+position = Vector3(-7, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer2"]
+shape = SubResource("Outer2")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer2" instance=ExtResource("Rail")]
+
+[node name="Inner2" type="StaticBody3D" parent="Site"]
+position = Vector3(-7, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner2"]
+shape = SubResource("Inner2")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner2" instance=ExtResource("Rail")]
+
+[node name="Outer3" type="StaticBody3D" parent="Site"]
+position = Vector3(-5, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer3"]
+shape = SubResource("Outer3")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer3" instance=ExtResource("Rail")]
+
+[node name="Inner3" type="StaticBody3D" parent="Site"]
+position = Vector3(-5, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner3"]
+shape = SubResource("Inner3")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner3" instance=ExtResource("Rail")]
+
+[node name="Outer4" type="StaticBody3D" parent="Site"]
+position = Vector3(-3, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer4"]
+shape = SubResource("Outer4")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer4" instance=ExtResource("Rail")]
+
+[node name="Inner4" type="StaticBody3D" parent="Site"]
+position = Vector3(-3, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner4"]
+shape = SubResource("Inner4")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner4" instance=ExtResource("Rail")]
+
+[node name="Outer5" type="StaticBody3D" parent="Site"]
+position = Vector3(-1, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer5"]
+shape = SubResource("Outer5")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer5" instance=ExtResource("Rail")]
+
+[node name="Inner5" type="StaticBody3D" parent="Site"]
+position = Vector3(-1, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner5"]
+shape = SubResource("Inner5")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner5" instance=ExtResource("Rail")]
+
+[node name="Outer6" type="StaticBody3D" parent="Site"]
+position = Vector3(1, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer6"]
+shape = SubResource("Outer6")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer6" instance=ExtResource("Rail")]
+
+[node name="Inner6" type="StaticBody3D" parent="Site"]
+position = Vector3(1, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner6"]
+shape = SubResource("Inner6")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner6" instance=ExtResource("Rail")]
+
+[node name="Outer7" type="StaticBody3D" parent="Site"]
+position = Vector3(3, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer7"]
+shape = SubResource("Outer7")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer7" instance=ExtResource("Rail")]
+
+[node name="Inner7" type="StaticBody3D" parent="Site"]
+position = Vector3(3, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner7"]
+shape = SubResource("Inner7")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner7" instance=ExtResource("Rail")]
+
+[node name="Outer8" type="StaticBody3D" parent="Site"]
+position = Vector3(5, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer8"]
+shape = SubResource("Outer8")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer8" instance=ExtResource("Rail")]
+
+[node name="Inner8" type="StaticBody3D" parent="Site"]
+position = Vector3(5, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner8"]
+shape = SubResource("Inner8")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner8" instance=ExtResource("Rail")]
+
+[node name="Outer9" type="StaticBody3D" parent="Site"]
+position = Vector3(7, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer9"]
+shape = SubResource("Outer9")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer9" instance=ExtResource("Rail")]
+
+[node name="Outer10" type="StaticBody3D" parent="Site"]
+position = Vector3(9, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer10"]
+shape = SubResource("Outer10")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer10" instance=ExtResource("Rail")]
+
+[node name="Outer11" type="StaticBody3D" parent="Site"]
+position = Vector3(11, 3.2, -8.12)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outer11"]
+shape = SubResource("Outer11")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Outer11" instance=ExtResource("Rail")]
+
+[node name="Inner11" type="StaticBody3D" parent="Site"]
+position = Vector3(11, 3.2, -4.04)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Inner11"]
+shape = SubResource("Inner11")
+position = Vector3(0,0.575,0)
+[node name="Model" parent="Site/Inner11" instance=ExtResource("Rail")]
+
+[node name="Back" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 2, 12.5)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Back"]
+shape = SubResource("Back")
+[node name="Mesh" type="MeshInstance3D" parent="Site/Back"]
+mesh = SubResource("mBack")
+
+[node name="Office" type="StaticBody3D" parent="Site"]
+position = Vector3(-8, 0, 2)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Office"]
+shape = SubResource("Office")
+position = Vector3(0,1.5,0)
+[node name="Model" parent="Site/Office" instance=ExtResource("Office")]
+
+[node name="Register" type="StaticBody3D" parent="Site" groups=["inspectable"]]
+position = Vector3(-5, 0, 4)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/record = "log"
+[node name="Collision" type="CollisionShape3D" parent="Site/Register"]
+shape = SubResource("Register")
+position = Vector3(0,1.0,0)
+[node name="Model" parent="Site/Register" instance=ExtResource("Board")]
+[node name="Sign" type="Label3D" parent="Site/Register"]
+position = Vector3(0,1.91,0.09)
+font_size = 44
+pixel_size = 0.0024
+text = "01   /   SITE LOG"
+
+[node name="Plate" type="StaticBody3D" parent="Site" groups=["inspectable"]]
+position = Vector3(3, 3.2, -7.25)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "equipment"
+metadata/record = "plate"
+[node name="Collision" type="CollisionShape3D" parent="Site/Plate"]
+shape = SubResource("Plate")
+position = Vector3(0,1.0,0)
+[node name="Model" parent="Site/Plate" instance=ExtResource("Board")]
+[node name="Sign" type="Label3D" parent="Site/Plate"]
+position = Vector3(0,1.91,0.09)
+font_size = 44
+pixel_size = 0.0024
+text = "02   /   UNIT ID"
+
+[node name="Permit" type="StaticBody3D" parent="Site" groups=["inspectable"]]
+position = Vector3(-3, 3.2, -7.25)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "permit"
+metadata/record = "permit"
+[node name="Collision" type="CollisionShape3D" parent="Site/Permit"]
+shape = SubResource("Permit")
+position = Vector3(0,1.0,0)
+[node name="Model" parent="Site/Permit" instance=ExtResource("Board")]
+[node name="Sign" type="Label3D" parent="Site/Permit"]
+position = Vector3(0,1.91,0.09)
+font_size = 44
+pixel_size = 0.0024
+text = "03   /   PERMIT"
+
+[node name="Access" type="StaticBody3D" parent="Site"]
+position = Vector3(4, 0, 3)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "access"
+[node name="Collision" type="CollisionShape3D" parent="Site/Access"]
+shape = SubResource("Access")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Access" instance=ExtResource("Timber")]
+
+[node name="Crew" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 0, -2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "activity"
+[node name="Collision" type="CollisionShape3D" parent="Site/Crew"]
+shape = SubResource("Crew")
+position = Vector3(0,0.925,0)
+[node name="Model" parent="Site/Crew" instance=ExtResource("Worker")]
+
+[node name="Perimeter" type="StaticBody3D" parent="Site"]
+position = Vector3(-2, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "boundary"
+[node name="Collision" type="CollisionShape3D" parent="Site/Perimeter"]
+shape = SubResource("Perimeter")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="Site/Perimeter" instance=ExtResource("Barricade")]
+
+[node name="Replacement" type="StaticBody3D" parent="Site"]
+position = Vector3(1.7, 3.65, -7.2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "equipment"
+metadata/variant = 0
+visible = false
+[node name="Collision" type="CollisionShape3D" parent="Site/Replacement"]
+shape = SubResource("Replacement")
+disabled = true
+[node name="Model" parent="Site/Replacement" instance=ExtResource("Case")]
+
+[node name="Delivery" type="StaticBody3D" parent="Site"]
+position = Vector3(6, 0, 3)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "access"
+metadata/variant = 1
+visible = false
+[node name="Collision" type="CollisionShape3D" parent="Site/Delivery"]
+shape = SubResource("Delivery")
+disabled = true
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Delivery" instance=ExtResource("Timber")]
+
+[node name="NewCrew" type="StaticBody3D" parent="Site"]
+position = Vector3(1.4, 0, -3)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/hazard_id = "activity"
+metadata/variant = 2
+visible = false
+[node name="Collision" type="CollisionShape3D" parent="Site/NewCrew"]
+shape = SubResource("NewCrew")
+disabled = true
+position = Vector3(0,0.925,0)
+[node name="Model" parent="Site/NewCrew" instance=ExtResource("Worker")]
+
+[node name="Store0" type="StaticBody3D" parent="Site"]
+position = Vector3(-10, 0, -2.0)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Store0"]
+shape = SubResource("Store0")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Store0" instance=ExtResource("Timber")]
+
+[node name="Fence0" type="StaticBody3D" parent="Site"]
+position = Vector3(4.0, 0, 10)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Fence0"]
+shape = SubResource("Fence0")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="Site/Fence0" instance=ExtResource("Barricade")]
+
+[node name="Store1" type="StaticBody3D" parent="Site"]
+position = Vector3(-8, 0, -2.0)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Store1"]
+shape = SubResource("Store1")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Store1" instance=ExtResource("Timber")]
+
+[node name="Fence1" type="StaticBody3D" parent="Site"]
+position = Vector3(5.5, 0, 10)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Fence1"]
+shape = SubResource("Fence1")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="Site/Fence1" instance=ExtResource("Barricade")]
+
+[node name="Store2" type="StaticBody3D" parent="Site"]
+position = Vector3(-6, 0, -2.0)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Store2"]
+shape = SubResource("Store2")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Store2" instance=ExtResource("Timber")]
+
+[node name="Fence2" type="StaticBody3D" parent="Site"]
+position = Vector3(7.0, 0, 10)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Fence2"]
+shape = SubResource("Fence2")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="Site/Fence2" instance=ExtResource("Barricade")]
+
+[node name="Store3" type="StaticBody3D" parent="Site"]
+position = Vector3(-10, 0, -3.6)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Store3"]
+shape = SubResource("Store3")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Store3" instance=ExtResource("Timber")]
+
+[node name="Fence3" type="StaticBody3D" parent="Site"]
+position = Vector3(8.5, 0, 10)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Fence3"]
+shape = SubResource("Fence3")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="Site/Fence3" instance=ExtResource("Barricade")]
+
+[node name="Store4" type="StaticBody3D" parent="Site"]
+position = Vector3(-8, 0, -3.6)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Store4"]
+shape = SubResource("Store4")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Store4" instance=ExtResource("Timber")]
+
+[node name="Fence4" type="StaticBody3D" parent="Site"]
+position = Vector3(10.0, 0, 10)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Fence4"]
+shape = SubResource("Fence4")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="Site/Fence4" instance=ExtResource("Barricade")]
+
+[node name="Store5" type="StaticBody3D" parent="Site"]
+position = Vector3(-6, 0, -3.6)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Store5"]
+shape = SubResource("Store5")
+position = Vector3(0,0.5,0)
+[node name="Model" parent="Site/Store5" instance=ExtResource("Timber")]
+
+[node name="Fence5" type="StaticBody3D" parent="Site"]
+position = Vector3(11.5, 0, 10)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Fence5"]
+shape = SubResource("Fence5")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="Site/Fence5" instance=ExtResource("Barricade")]
+
+[node name="City0" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 0, -30)
+rotation_degrees = Vector3(0, 0, 0)
+[node name="Model" parent="Site/City0" instance=ExtResource("Skyline")]
+
+[node name="City1" type="StaticBody3D" parent="Site"]
+position = Vector3(32, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+[node name="Model" parent="Site/City1" instance=ExtResource("Skyline")]
+
+[node name="City2" type="StaticBody3D" parent="Site"]
+position = Vector3(-32, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
+[node name="Model" parent="Site/City2" instance=ExtResource("Skyline")]
+
+[node name="City3" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 0, 30)
+rotation_degrees = Vector3(0, 180, 0)
+[node name="Model" parent="Site/City3" instance=ExtResource("Skyline")]
+
+[node name="Player" parent="." instance=ExtResource("6")]
+position = Vector3(0,1.02,8)
+[node name="CaptureRay" type="RayCast3D" parent="Player/Camera3D"]
+target_position = Vector3(0,0,-10)
+[node name="HUD" parent="." instance=ExtResource("7")]
+[node name="CameraLayer" parent="." unique_id=802973986 instance=ExtResource("11")]
+
+[node name="WorksheetLayer" type="CanvasLayer" parent="." unique_id=874381681]
+layer = 2
+
+[node name="HiracWorksheet" parent="WorksheetLayer" unique_id=976580646 instance=ExtResource("2")]
+layout_mode = 3
+
+
+
+[node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]
+
+[node name="Practice" parent="." instance=ExtResource("ui")]
