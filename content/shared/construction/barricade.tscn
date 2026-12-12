@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Barricade.glb" id="Barricade"]
+[sub_resource type="BoxShape3D" id="Perimeter"]
+size = Vector3(2, 0.9, 0.4)
+[node name="Barricade" type="StaticBody3D"]
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Perimeter")
+position = Vector3(0,0.45,0)
+[node name="Model" parent="." instance=ExtResource("Barricade")]

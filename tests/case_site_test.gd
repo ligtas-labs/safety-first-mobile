@@ -43,6 +43,19 @@ func walk() -> void:
 			game._player._inspect()
 			check(game.mode == "record", "inspect " + name)
 			game._action(0)
+	# The same camera ray must reject original targets after each authored change.
+	var changes = ["Replacement","Delivery","NewCrew"]
+	var points = [Vector3(2,4.2,-5),Vector3(6,1,6),Vector3(2,1,0)]
+	for i in changes.size():
+		game.run.variant = i
+		game.run.state = "reassessment"
+		game._apply_world()
+		var target = game.get_node("Site/" + changes[i])
+		game._player.position = points[i]
+		await physics_frame
+		game._camera.look_at(target.global_position + Vector3.UP * (0.0 if i == 0 else 0.65))
+		await physics_frame
+		check(game._aimed_hazard_id() == target.get_meta("hazard_id"), "changed " + changes[i])
 	game.free()
 	print("Site failed: ", failed)
 	quit(int(failed))
