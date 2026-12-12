@@ -61,6 +61,13 @@ func verify_account_gate() -> void:
 	root.add_child(screen)
 	var success := int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR
 	success = success and screen.welcome.visible and not screen.scroll.visible
+	if OS.is_debug_build():
+		screen.welcome.get_node("Layout/Practice").pressed.emit()
+		success = success and screen.student_pages.get_node("Modules/Guest").is_visible_in_tree()
+		success = success and not screen.student_nav.visible and screen.client.session.is_empty()
+		success = success and screen.student_pages.get_node("Modules/Catalog").store.scope == "debug-guest-v1"
+		screen.student_pages.get_node("Modules/Guest/Back").pressed.emit()
+		success = success and screen.welcome.visible
 	screen.welcome.get_node("Layout/SignIn").pressed.emit()
 	success = success and not screen.welcome.visible and screen.scroll.visible
 	success = success and shows(screen.panel, "Connect to the internet and sign in to join your classes.")

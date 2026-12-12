@@ -49,6 +49,16 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="Guest" type="VBoxContainer" parent="Modules"]
+visible = false
+[node name="Back" type="Button" parent="Modules/Guest"]
+custom_minimum_size = Vector2(0,44)
+theme_type_variation = &"AccountLink"
+text = "Back to sign in"
+[node name="Note" type="Label" parent="Modules/Guest"]
+theme_type_variation = &"AccountFieldLabel"
+autowrap_mode = 3
+text = "Guest practice only. Anyone using this device can resume these attempts."
 [node name="Title" type="Label" parent="Modules"]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2

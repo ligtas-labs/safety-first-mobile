@@ -51,3 +51,9 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_type_variation = &"AccountSecondaryAction"
 text = "I already have an account"
+
+[node name="Practice" type="Button" parent="Layout"]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+theme_type_variation = &"AccountSecondaryAction"
+text = "Practice offline (debug)"
