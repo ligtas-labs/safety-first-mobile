@@ -1,0 +1,83 @@
+extends SceneTree
+
+const Map = preload("res://content/cases/work_at_height/work_at_height.tscn")
+const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
+const Gen = preload("res://systems/simulation/hazard_generator.gd")
+const Store = preload("res://systems/attempts/attempt_repository.gd")
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("test")
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(message)
+
+
+func answer(game, id) -> void:
+	var draft = game._session.identify_hazard(id)
+	for k in ["hazard","possible_harm","existing_control","control"]:
+		draft[k + "_option_id"] = "choice_0"
+	draft.control_reason_id = "choice_0"
+	draft.exposed_group_ids = ["choice_0"]
+	draft.likelihood_id = 2
+	draft.severity_id = 3
+	game._session.update_draft(draft)
+	check(game._attempt.completion_gap().is_empty(), "worksheet incomplete")
+
+
+func test() -> void:
+	var store = Store.new()
+	store.path = "user://case-test-%s.sqlite" % Time.get_ticks_usec()
+	check(store.open("student_a"), "open")
+	for variant in 3:
+		var game = Map.instantiate()
+		game.repository = store
+		game.run = Gen.start(Level, store.history(Level.level_id))
+		var id = game.run.id
+		root.add_child(game)
+		game._action(0)
+		check(game.run.variant == variant, "rotation")
+		for name in ["Plate","Permit","Register"]:
+			game._inspect_record(game.get_node("Site/"+name))
+			game._action(0)
+		answer(game, &"equipment")
+		game._open_initial_worksheet(game.get_node("Practice/Pause"))
+		game._close_worksheet()
+		game._decide(0)
+		game.free()
+		var restored = store.history(Level.level_id)[0]
+		check(restored.state == "reassessment" and restored.id == id, "atomic transition")
+		game = Map.instantiate()
+		game.run = restored
+		game.repository = store
+		root.add_child(game)
+		game._action(0)
+		check(game._attempt.initial.read_only and game.identified_hazard_ids().is_empty(), "fresh evidence required")
+		check(game.run.events.size() == 5, "one change")
+		for name in ["Plate","Permit","Register"]:
+			game._inspect_record(game.get_node("Site/"+name))
+			game._action(0)
+		answer(game, Level.changes[variant].affected)
+		game._decide(1)
+		check(game.mode == "complete", "debrief")
+		var retry = Gen.start(Level, [], game.run)
+		check(retry.id != id and retry.parent == id and retry.variant == variant, "retry")
+		game.free()
+	var original = Gen.start(Level, [])
+	check(store.save(original), "start before restart")
+	var replacement = Gen.start(Level, [], original)
+	replacement.replaces = original.id
+	check(store.save(replacement), "transactional restart")
+	var records = store.history(Level.level_id)
+	check(records[0].id == replacement.id and records[1].state == "abandoned", "restart history")
+	store.scope = "student_b"
+	check(store.history(Level.level_id).is_empty(), "learner isolation")
+	store.db.close_db()
+	store.db = null
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(store.path))
+	print("Case 1 failures: ", failures)
+	quit(failures)

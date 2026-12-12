@@ -1,0 +1,38 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://ui/modules/catalog.gd" id="1"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/overview.jpg" id="2"]
+[node name="Catalog" type="VBoxContainer"]
+script = ExtResource("1")
+theme_override_constants/separation = 10
+[node name="Tutorial" type="Button" parent="."]
+text = "Tutorial   /   Hot work preview"
+custom_minimum_size = Vector2(0,46)
+[node name="Image" type="TextureRect" parent="."]
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 6
+custom_minimum_size = Vector2(0,128)
+[node name="Heading" type="Label" parent="."]
+theme_type_variation = &"AccountHeading"
+text = "01    Work at height"
+autowrap_mode = 3
+[node name="Status" type="Label" parent="."]
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+text = "Inspect the suspended platform and compare pre-work records."
+[node name="Play" type="Button" parent="."]
+custom_minimum_size = Vector2(0,46)
+text = "Start practice"
+[node name="Restart" type="Button" parent="."]
+custom_minimum_size = Vector2(0,46)
+text = "Restart"
+[node name="History" type="Button" parent="."]
+custom_minimum_size = Vector2(0,46)
+text = "Previous attempts"
+[node name="Next" type="Button" parent="."]
+custom_minimum_size = Vector2(0,46)
+text = "02   Temporary works / Coming soon"
+disabled = true
+[node name="Confirm" type="ConfirmationDialog" parent="."]
+title = "Restart practice?"
+dialog_text = "Keep the old attempt as abandoned and restart with the same conditions?"

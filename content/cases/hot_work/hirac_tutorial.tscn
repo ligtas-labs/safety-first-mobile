@@ -326,3 +326,12 @@ layout_mode = 3
 [node name="WalkwayBox" parent="Workshop" instance=ExtResource("12")]
 
 [node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]
+
+[node name="Preview" type="CanvasLayer" parent="."]
+layer = 3
+[node name="Exit" type="Button" parent="Preview"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 106.0
+offset_bottom = 48.0
+text = "Modules"

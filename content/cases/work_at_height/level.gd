@@ -37,13 +37,19 @@ func _ready() -> void:
 	_player.rotation.y = run.get("yaw", 0.0)
 	_camera.rotation.x = run.get("pitch", 0.0)
 	_player.inspected.connect(_inspect_record)
+	_camera_layer.get_node("Title").position.x = 124
 	_controls.reserved_controls.append($Practice/Pause)
 	$Practice/Pause.pressed.connect(pause_game)
 	for button in body.get_node("Actions").get_children():
 		button.pressed.connect(_action.bind(button.get_index()))
+	_worksheet.priority_move_requested.connect(func(_id, _direction): _save())
+	_worksheet.rating_order_requested.connect(_save)
 	_worksheet.draft_changed.connect(func(_draft): _save())
 	_apply_world()
 	if not _save(): return
+	if run.state == "reassessment":
+		_dialog("change", "Resume reassessment", "Site conditions changed. Repeat checks and photograph the changed condition. Records remaining: %d" % (3 - run.records.size()), ["Continue"])
+		return
 	_dialog("brief", "Work at height  /  Practice", "Inspect the office log on the left and both upper deck records via the stairs on the right. Photograph hazards with the camera. Complete HIRAC, then use Submit to decide whether work can start.", ["Continue"])
 
 
@@ -57,6 +63,7 @@ func _restore_sheet(sheet, saved: Dictionary) -> void:
 			var id = saved.order[i]
 			while sheet.priority_order().find(id) > i:
 				sheet.move_priority(id, -1)
+		sheet.manual_priority = true
 
 
 func _apply_world() -> void:
@@ -76,6 +83,12 @@ func _aimed_hazard_id() -> StringName:
 		var target = _capture_ray.get_collider()
 		if target.get_meta("variant", -1) != run.variant: return &""
 	return id
+
+
+func _set_camera_hands(equipped: bool) -> void:
+	super(equipped)
+	_controls.inspection_enabled = not equipped
+	_controls.inspect_button.visible = not equipped
 
 
 func _take_photo() -> void:
@@ -140,7 +153,7 @@ func _finish_transition() -> void:
 		for event in run.events:
 			if event.has("decision"): choices.append(event.decision)
 		var feedback := "Work held for qualified review." if choices[-1] != "Proceed" else "Unresolved inspection concerns remain. Review the records before authorizing work."
-		_dialog("complete", "Local practice complete", "%s\n%s\nMissed: %s" % [" ? ".join(choices), feedback, ", ".join(missed) if missed.size() else "None"], ["Retry", "New practice", "Modules"])
+		_dialog("complete", "Local practice complete", "%s\n%s\nMissed: %s" % [" / ".join(choices), feedback, ", ".join(missed) if missed.size() else "None"], ["Retry", "New practice", "Modules"])
 
 
 func _snapshot() -> void:
@@ -153,7 +166,7 @@ func _snapshot() -> void:
 func _persist(value: Dictionary) -> bool:
 	if repository != null and not repository.save(value):
 		pending = value
-		_dialog("error", "Save failed", "Progress is still in memory. Free storage and try again.", ["Retry save"])
+		_dialog("error", "Save failed", "Progress is still in memory. Free storage and try again.", ["Retry save","Discard unsaved"])
 		return false
 	run = value
 	pending = {}
@@ -199,6 +212,9 @@ func _action(index: int) -> void:
 				_decide(index)
 				return
 		"error":
+			if index == 1:
+				leave.emit("modules", run)
+				return
 			var changed: bool = pending.state != run.state
 			if not _persist(pending): return
 			if changed:

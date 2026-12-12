@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="feedback"]
 
+[ext_resource type="PackedScene" path="res://ui/modules/catalog.tscn" id="catalog"]
+
 [node name="StudentPages" type="VBoxContainer"]
 theme_override_constants/separation = 14
 
@@ -58,8 +60,11 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
-text = "Learning modules are not available in this build."
+text = "Practice on this device. Practice does not earn class credit."
 autowrap_mode = 3
+
+[node name="Catalog" parent="Modules" instance=ExtResource("catalog")]
+layout_mode = 2
 
 [node name="Feedback" parent="Modules" instance=ExtResource("feedback")]
 layout_mode = 2
