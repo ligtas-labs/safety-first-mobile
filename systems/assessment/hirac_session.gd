@@ -7,6 +7,7 @@ var _drafts: Dictionary
 var _identified_hazards: Array[StringName]
 var _selected_hazard: StringName
 var manual_priority := false
+var read_only := false
 var general_selected := false
 var _priority: Array[StringName] = []
 var _risk_matrix: Array
@@ -21,7 +22,7 @@ func _init(case_data: Dictionary) -> void:
 
 ## A repeated capture selects the existing draft and preserves its answers.
 func identify_hazard(hazard_id: StringName) -> Dictionary:
-	if not is_configured_hazard(hazard_id):
+	if read_only or not is_configured_hazard(hazard_id):
 		return {}
 	if not _drafts.has(hazard_id):
 		_identified_hazards.append(hazard_id)
@@ -63,7 +64,7 @@ func select_hazard(hazard_id: StringName) -> Dictionary:
 
 func update_draft(draft: Dictionary) -> void:
 	var hazard_id: StringName = draft.get("hazard_id", &"")
-	if _drafts.has(hazard_id):
+	if not read_only and _drafts.has(hazard_id):
 		_drafts[hazard_id] = draft.duplicate(true)
 		_refresh_priority()
 
@@ -109,6 +110,7 @@ func _refresh_priority() -> void:
 
 
 func move_priority(hazard_id: StringName, direction: int) -> void:
+	if read_only: return
 	_refresh_priority()
 	var index := _priority.find(hazard_id)
 	var destination := index + direction
@@ -120,6 +122,7 @@ func move_priority(hazard_id: StringName, direction: int) -> void:
 
 
 func use_rating_order() -> void:
+	if read_only: return
 	manual_priority = false
 	_refresh_priority()
 

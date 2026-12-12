@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hazard_camera_hud.tscn" id="11"]
 
+[ext_resource type="PackedScene" path="res://content/cases/hot_work/walkway_box.tscn" id="12"]
+
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/assessment_panel.tscn" id="13"]
+
 [sub_resource type="Environment" id="WorkshopEnvironment"]
 background_mode = 1
 background_color = Color(0.115, 0.15, 0.19, 1)
@@ -318,3 +322,7 @@ layer = 2
 
 [node name="HiracWorksheet" parent="WorksheetLayer" unique_id=976580646 instance=ExtResource("2")]
 layout_mode = 3
+
+[node name="WalkwayBox" parent="Workshop" instance=ExtResource("12")]
+
+[node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]

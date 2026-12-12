@@ -124,3 +124,17 @@ const DATA := {
 		["Low", "Medium", "High", "Very High", "Extreme"],
 	],
 }
+
+static func reassessment_data() -> Dictionary:
+	var data: Dictionary = DATA.duplicate(true)
+	data.fixture_version = "hot_work_reassessment_v2"
+	var cable: Dictionary = data.hazards[1]
+	cable.hazard = "A box narrows the walkway beside the trailing cable."
+	cable.existing_control = "Floor markings remain, but the box reduces the clear route."
+	cable.hazard_options[0].label = "Cable beside a narrowed walkway"
+	cable.control_options[0].label = "Clear the route and reroute the cable"
+	cable.control_options[0].reasons[0].label = "Clearing the box and moving the cable restores a clear walking route."
+	# Same hazard identity, with a photo illustrating its changed conditions.
+	cable.photos = [preload("res://content/cases/hot_work/changed-walkway.svg")]
+	data.hazards = [cable]
+	return data

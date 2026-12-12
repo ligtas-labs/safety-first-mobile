@@ -2,7 +2,12 @@ extends CanvasLayer
 
 signal capture_requested
 signal worksheet_requested(opener: Button)
+signal reassessment_requested(opener: Button)
+signal submit_requested(opener: Button)
 signal camera_selected(equipped: bool)
+
+const ACTIVE_WORKSHEET_ICON = preload("res://ui/shared/hirac/worksheet_active_1011288.png")
+const SUBMITTED_WORKSHEET_ICON = preload("res://ui/shared/hirac/worksheet_submitted_9208045.png")
 
 @export var ready_shutter_style: StyleBox
 @export var ready_aim_color := Color(0.3, 0.9, 0.45, 1)
@@ -13,12 +18,16 @@ var _hazard_in_frame := false
 var _neutral_shutter_style: StyleBox
 
 @onready var capture_button: Button = $TakePhoto
-@onready var _worksheet_button: Button = $OpenWorksheet
+@onready var _worksheet_button: Button = $ItemSelector/OpenWorksheet
+@onready var _reassessment_button: Button = $ItemSelector/OpenReassessment
+@onready var _submit_button: Button = $SubmitAssessment
 @onready var _empty_slot: Button = $ItemSelector/EmptyHands
 @onready var _camera_slot: Button = $ItemSelector/Camera
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_position_items)
+	_position_items()
 	$CapturePreview.hide()
 	$CapturePreview/Flash.color = Color.WHITE
 	_neutral_shutter_style = capture_button.get_theme_stylebox("normal")
@@ -29,12 +38,31 @@ func _ready() -> void:
 			capture_requested.emit()
 	)
 	_worksheet_button.pressed.connect(func() -> void: worksheet_requested.emit(_worksheet_button))
+	_reassessment_button.pressed.connect(func() -> void: reassessment_requested.emit(_reassessment_button))
+	_submit_button.pressed.connect(func() -> void: submit_requested.emit(_submit_button))
 	_select_camera(false)
 	_empty_slot.grab_focus()
 
 
+func _position_items() -> void:
+	if not is_inside_tree(): return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var half_width := 124.0 if _reassessment_button.visible else 92.0
+	$ItemSelector.offset_left = -half_width
+	$ItemSelector.offset_right = half_width
+	var vertical_offset := 96.0 if viewport_size.x < viewport_size.y else 0.0
+	$ItemSelector.offset_top = -104.0 - vertical_offset
+	$ItemSelector.offset_bottom = -48.0 - vertical_offset
+
+
+func set_reassessment_available(available: bool) -> void:
+	_reassessment_button.visible = available
+	_worksheet_button.get_node("Icon").texture = SUBMITTED_WORKSHEET_ICON if available else ACTIVE_WORKSHEET_ICON
+	_position_items()
+
+
 func reserved_controls() -> Array[Control]:
-	return [capture_button, _worksheet_button, _empty_slot, _camera_slot, $CapturePreview]
+	return [capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot, $CapturePreview]
 
 
 ## Animate the case's authored photo; never read pixels from the game viewport.
@@ -42,8 +70,9 @@ func play_capture(photo: Texture2D) -> void:
 	var preview: Control = $CapturePreview
 	var frame: Control = $CapturePreview/PhotoFrame
 	var flash: ColorRect = $CapturePreview/Flash
+	var submit_was_disabled := _submit_button.disabled
 	$CapturePreview/PhotoFrame/Photo.texture = photo
-	for button: Button in [capture_button, _worksheet_button, _empty_slot, _camera_slot]:
+	for button: Button in [capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot]:
 		button.disabled = true
 	frame.pivot_offset = frame.size / 2.0
 	frame.scale = Vector2(1.08, 1.08)
@@ -58,8 +87,9 @@ func play_capture(photo: Texture2D) -> void:
 	tween.tween_property(frame, "modulate:a", 0.0, 0.15)
 	await tween.finished
 	preview.hide()
-	for button: Button in [capture_button, _worksheet_button, _empty_slot, _camera_slot]:
+	for button: Button in [capture_button, _worksheet_button, _reassessment_button, _empty_slot, _camera_slot]:
 		button.disabled = false
+	_submit_button.disabled = submit_was_disabled
 
 
 func show_message(message: String) -> void:

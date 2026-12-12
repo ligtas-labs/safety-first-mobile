@@ -65,7 +65,7 @@ func _check_scene(path: String, size: Vector2i) -> void:
 		_check(not hands.visible and shutter.is_visible_in_tree() and camera_slot.button_pressed, "Camera selection hides hands and shows capture")
 		for slot in [camera_slot, empty_slot]:
 			_check(Rect2(Vector2.ZERO, Vector2(size)).encloses(slot.get_global_rect()), "Equipment slot fits the screen")
-			_check(not slot.get_global_rect().intersects(controls.base.get_global_rect()), "Equipment slots do not overlap the joystick")
+			_check(not slot.get_global_rect().intersects(controls.base.get_global_rect()), "Equipment slots do not overlap the joystick at %s: %s / %s" % [size, slot.get_global_rect(), controls.base.get_global_rect()])
 		player.camera.look_at(scene.get_node("Workshop/SparksTarget").global_position)
 		_touch(viewport, 2, shutter.get_global_rect().get_center(), true)
 		_check(controls.look_finger == -1, "The shutter does not acquire a look finger")
@@ -98,7 +98,7 @@ func _check_scene(path: String, size: Vector2i) -> void:
 		_check(camera_slot.button_pressed and not hands.visible, "Camera selection persists after the worksheet closes")
 		empty_slot.pressed.emit()
 		_check(hands.visible and not shutter.is_visible_in_tree() and not scene.get_node("CameraLayer/Reticle").visible, "Switching back restores hands and hides camera UI")
-		scene.get_node("CameraLayer/OpenWorksheet").pressed.emit()
+		scene.get_node("CameraLayer/ItemSelector/OpenWorksheet").pressed.emit()
 		_check(worksheet.visible, "The worksheet remains accessible with empty hands")
 		worksheet.get_node("%Close").pressed.emit()
 		# Old finger events after closing cannot resume the previous gesture.
@@ -166,4 +166,3 @@ func _check(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 		push_error(message)
-

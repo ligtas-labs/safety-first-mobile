@@ -48,7 +48,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	if marker == null:
 		viewport.free()
 		return
-	var open_button := tutorial.get_node_or_null("CameraLayer/OpenWorksheet") as Button
+	var open_button := tutorial.get_node_or_null("CameraLayer/ItemSelector/OpenWorksheet") as Button
 	_check(open_button != null, "The HUD has a dedicated worksheet button")
 	if open_button == null:
 		viewport.free()

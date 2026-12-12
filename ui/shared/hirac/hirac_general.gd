@@ -8,6 +8,7 @@ const Row = preload("res://ui/shared/hirac/priority_row.tscn")
 const Risk = preload("res://systems/assessment/risk_assessment.gd")
 var state: Dictionary = {}
 var case_data: Dictionary
+var read_only := false
 
 func _ready() -> void:
 	$Content/Reset.pressed.connect(func() -> void: rating_order_requested.emit())
@@ -17,6 +18,7 @@ func configure(data: Dictionary, presentation: Dictionary) -> void:
 	state = presentation.duplicate(true)
 
 func refresh() -> void:
+	$Content/Reset.disabled = read_only
 	for child in $Content/ListScroll/Rows.get_children():
 		$Content/ListScroll/Rows.remove_child(child)
 		child.queue_free()
@@ -62,8 +64,8 @@ func refresh() -> void:
 		up.visible = rank >= 0
 		down.visible = rank >= 0
 		enter.visible = rank < 0
-		up.disabled = rank <= 0
-		down.disabled = rank == order.size() - 1
+		up.disabled = read_only or rank <= 0
+		down.disabled = read_only or rank == order.size() - 1
 		up.get_node("Chevron").modulate.a = 0.35 if up.disabled else 1.0
 		down.get_node("Chevron").modulate.a = 0.35 if down.disabled else 1.0
 		up.tooltip_text = "Move %s up" % title
@@ -71,6 +73,11 @@ func refresh() -> void:
 		up.pressed.connect(_move.bind(id, -1))
 		down.pressed.connect(_move.bind(id, 1))
 		enter.pressed.connect(func() -> void: ratings_requested.emit(id))
+
+func set_read_only(value: bool) -> void:
+	read_only = value
+	if is_node_ready():
+		refresh()
 
 func _move(id: StringName, direction: int) -> void:
 	move_requested.emit(id, direction)

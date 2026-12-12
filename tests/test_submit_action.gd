@@ -1,0 +1,66 @@
+extends SceneTree
+const Case = preload("res://content/cases/hot_work/hot_work_case.gd")
+const Fixture = preload("res://tests/test_hirac_reassessment.gd")
+func _initialize() -> void: _run.call_deferred()
+func _run() -> void:
+	var scene = load("res://content/cases/hot_work/hirac_tutorial.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	var hud = scene._camera_layer
+	var panel = scene._assessment
+	var submit: Button = hud.get_node("SubmitAssessment")
+	var initial: Button = hud.get_node("ItemSelector/OpenWorksheet")
+	var reassess: Button = hud.get_node("ItemSelector/OpenReassessment")
+	assert(initial.get_node("Icon").texture == hud.ACTIVE_WORKSHEET_ICON)
+	assert(not reassess.visible)
+	initial.pressed.emit()
+	assert(scene._worksheet.visible and not panel.visible)
+	scene._close_worksheet()
+	submit.pressed.emit()
+	assert(panel.visible and panel.mode == "notice" and not scene._worksheet.visible)
+	assert(not panel.get_node("%InitialBlock").visible and not panel.get_node("%ReassessmentBlock").visible)
+	await capture("incomplete", scene)
+	panel.get_node("%Resume").pressed.emit()
+	scene._session.identify_hazard(Case.CABLE_HAZARD_ID)
+	submit.pressed.emit()
+	assert(panel.mode == "notice" and not scene._worksheet.visible)
+	assert(panel.get_node("%Message").text.contains("Hazard 1"))
+	panel.get_node("%Resume").pressed.emit()
+	Fixture.fill(scene._session, Case.DATA, Case.CABLE_HAZARD_ID)
+	submit.pressed.emit()
+	assert(panel.mode == "confirmation" and not scene._worksheet.visible)
+	await capture("confirm", scene)
+	panel.get_node("%Cancel").pressed.emit()
+	assert(not panel.visible and scene._attempt.stage == "initial")
+	submit.pressed.emit()
+	panel.get_node("%Confirm").pressed.emit()
+	assert(scene._attempt.stage == "reassessment" and reassess.visible)
+	assert(initial.get_node("Icon").texture == hud.SUBMITTED_WORKSHEET_ICON)
+	assert(reassess.get_node("Icon").texture == hud.ACTIVE_WORKSHEET_ICON)
+	panel.get_node("%Resume").pressed.emit()
+	initial.pressed.emit()
+	assert(scene._worksheet.visible and scene._worksheet.read_only and not panel.visible)
+	scene._close_worksheet()
+	reassess.pressed.emit()
+	assert(scene._worksheet.visible and not scene._worksheet.read_only and not panel.visible)
+	scene._close_worksheet()
+	submit.pressed.emit()
+	assert(panel.mode == "notice" and not scene._worksheet.visible)
+	panel.get_node("%Resume").pressed.emit()
+	Fixture.fill(scene._session, scene._attempt.changed_data, Case.CABLE_HAZARD_ID)
+	submit.pressed.emit()
+	panel.get_node("%Confirm").pressed.emit()
+	assert(scene._attempt.stage == "complete" and panel.mode == "notice")
+	assert(submit.disabled)
+	panel.get_node("%Resume").pressed.emit()
+	print("Separate submit, validation, confirmation and worksheet buttons: passed")
+	scene.queue_free()
+	await process_frame
+	quit()
+func capture(label: String, scene) -> void:
+	if "--screenshots" not in OS.get_cmdline_user_args(): return
+	for dimensions in [Vector2i(844,390), Vector2i(568,320)]:
+		root.content_scale_size = dimensions
+		root.size = dimensions
+		for i in range(6): await process_frame
+		root.get_texture().get_image().save_png("res://.godot/submit-%s-%dx%d.png" % [label, dimensions.x, dimensions.y])

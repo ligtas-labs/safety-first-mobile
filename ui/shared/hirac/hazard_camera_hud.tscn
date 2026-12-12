@@ -3,13 +3,18 @@
 [ext_resource type="Script" path="res://ui/shared/hirac/hazard_camera_hud.gd" id="10"]
 
 [ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="3"]
-[ext_resource type="Texture2D" path="res://content/cases/hot_work/survey_10266430.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/worksheet_active_1011288.png" id="4"]
 [ext_resource type="Texture2D" path="res://content/cases/hot_work/camera.svg" id="5"]
 [ext_resource type="Texture2D" path="res://content/cases/hot_work/empty-hands.svg" id="8"]
 [ext_resource type="Texture2D" path="res://content/cases/hot_work/camera-slot.svg" id="9"]
 
 
 
+
+[sub_resource type="Shader" id="IconShader"]
+code = "shader_type canvas_item; void fragment() { vec4 tex = texture(TEXTURE, UV); COLOR = vec4(1.0, 0.85, 0.55, tex.a); }"
+[sub_resource type="ShaderMaterial" id="IconMaterial"]
+shader = SubResource("IconShader")
 
 [sub_resource type="ButtonGroup" id="EquipmentGroup"]
 
@@ -251,31 +256,27 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="OpenWorksheet" type="Button" parent="."]
-anchors_preset = 1
+[node name="SubmitAssessment" type="Button" parent="."]
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -67.0
+offset_left = -136.0
 offset_top = 12.0
 offset_right = -12.0
-offset_bottom = 67.0
-grow_horizontal = 0
+offset_bottom = 60.0
 theme = ExtResource("3")
 theme_type_variation = &"WorksheetAction"
-tooltip_text = "Open worksheet"
-accessibility_name = "Open worksheet"
-icon = ExtResource("4")
-expand_icon = true
-icon_alignment = 1
+text = "Submit"
+tooltip_text = "Submit assessment"
+accessibility_name = "Submit assessment"
 
 [node name="ItemSelector" type="HBoxContainer" parent="."]
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -60.0
+offset_left = -92.0
 offset_top = -104.0
-offset_right = 60.0
+offset_right = 92.0
 offset_bottom = -48.0
 theme = ExtResource("3")
 theme_override_constants/separation = 8
@@ -311,6 +312,57 @@ theme_override_styles/focus = SubResource("SlotFocus")
 accessibility_name = "Camera"
 icon = ExtResource("9")
 icon_alignment = 1
+
+[node name="OpenWorksheet" type="Button" parent="ItemSelector"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+theme_override_styles/normal = SubResource("ItemSlot")
+theme_override_styles/hover = SubResource("ItemSlot")
+theme_override_styles/pressed = SubResource("SelectedSlot")
+theme_override_styles/focus = SubResource("SlotFocus")
+tooltip_text = "Open worksheets"
+accessibility_name = "Open worksheets"
+
+[node name="Icon" type="TextureRect" parent="ItemSelector/OpenWorksheet"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+material = SubResource("IconMaterial")
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="OpenReassessment" type="Button" parent="ItemSelector"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+visible = false
+theme_override_styles/normal = SubResource("ItemSlot")
+theme_override_styles/hover = SubResource("ItemSlot")
+theme_override_styles/pressed = SubResource("SelectedSlot")
+theme_override_styles/focus = SubResource("SlotFocus")
+tooltip_text = "Open reassessment worksheet"
+accessibility_name = "Open reassessment worksheet"
+
+[node name="Icon" type="TextureRect" parent="ItemSelector/OpenReassessment"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+material = SubResource("IconMaterial")
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
 
 [node name="CapturePreview" type="Control" parent="."]
 anchors_preset = 15

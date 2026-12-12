@@ -6,6 +6,7 @@ signal general_requested
 signal priority_move_requested(hazard_id: StringName, direction: int)
 signal rating_order_requested
 signal close_requested
+var read_only := false
 
 const RiskAssessment := preload("res://systems/assessment/risk_assessment.gd")
 const HazardTab := preload("res://ui/shared/hirac/hazard_tab.tscn")
@@ -23,6 +24,7 @@ var _photos: Array[Texture2D]
 var _photo_index := 0
 var _section := 0
 var _compact := false
+var _outdated_photo_ids: Array[StringName] = []
 
 
 @onready var _scroll: ScrollContainer = %Scroll
@@ -52,7 +54,6 @@ func _ready() -> void:
 	]:
 		control.hide()
 	_close.pressed.connect(func() -> void: close_requested.emit())
-	%BackToDemo.pressed.connect(func() -> void: close_requested.emit())
 	_hazard_option.item_selected.connect(_option_selected.bind(_hazard_option, "hazard_option_id"))
 	_harm_option.item_selected.connect(_option_selected.bind(_harm_option, "possible_harm_option_id"))
 	_existing.item_selected.connect(_option_selected.bind(_existing, "existing_control_option_id"))
@@ -74,8 +75,9 @@ func _ready() -> void:
 
 
 ## The level supplies local case data and owns the drafts. Hazard IDs must be unique in the case.
-func open(case_data: Dictionary, draft: Dictionary, identified_hazards: Array[StringName], priority_state: Dictionary = {}) -> void:
+func open(case_data: Dictionary, draft: Dictionary, identified_hazards: Array[StringName], priority_state: Dictionary = {}, outdated_photo_ids: Array[StringName] = []) -> void:
 	_case_data = case_data
+	_outdated_photo_ids = outdated_photo_ids.duplicate()
 	update_general(priority_state)
 	_hazards.clear()
 	_hazard_tabs.clear()
@@ -135,6 +137,7 @@ func show_hazard(draft: Dictionary) -> void:
 	_show_reasons()
 	_update_result()
 	_show_section(0)
+	_apply_read_only()
 
 
 func _set_photos(hazard: Dictionary) -> void:
@@ -147,6 +150,7 @@ func _set_photos(hazard: Dictionary) -> void:
 	_photo_index = 0
 	%PhotoGallery.visible = not _photos.is_empty()
 	%HazardPhoto.visible = not _photos.is_empty()
+	%OutdatedPhoto.visible = not _photos.is_empty() and hazard.get("hazard_id", &"") in _outdated_photo_ids
 	%PhotoNavigation.visible = _photos.size() > 1
 	_update_photo()
 
@@ -302,7 +306,8 @@ func _clear_buttons(container: Container) -> void:
 
 
 func _emit_draft() -> void:
-	draft_changed.emit(_draft.duplicate(true))
+	if not read_only:
+		draft_changed.emit(_draft.duplicate(true))
 
 
 func _update_result() -> void:
@@ -340,7 +345,6 @@ func _update_section_labels() -> void:
 	if _section > 0:
 		%Previous.text = "← " + titles[_section - 1]
 	%Next.visible = _section < _pages.size() - 1
-	%BackToDemo.visible = _section == _pages.size() - 1
 	if _section < _pages.size() - 1:
 		%Next.text = titles[_section + 1] + " →"
 
@@ -398,6 +402,7 @@ func _update_layout() -> void:
 func update_general(presentation: Dictionary) -> void:
 	%GeneralSheet.configure(_case_data, presentation)
 	%GeneralSheet.refresh()
+	_apply_read_only()
 
 func show_general() -> void:
 	%GeneralSheet.show()
@@ -414,3 +419,24 @@ func show_general() -> void:
 func _general_ratings_requested(id: StringName) -> void:
 	hazard_requested.emit(id)
 	_show_section(1)
+
+func configure_stage(stage: String, reviewing: bool) -> void:
+	read_only = reviewing or stage == "complete"
+	%Title.text = "Initial assessment · Submitted" if reviewing else ("Reassessment · Submitted" if stage == "complete" else ("HIRAC worksheet" if stage == "initial" else "Reassessment"))
+	_apply_read_only()
+
+## Navigate to an incomplete answer without adding a global message row.
+func show_completion_gap(field: String) -> void:
+	var fields := {"hazard_option_id": _hazard_option, "possible_harm_option_id": _harm_option, "existing_control_option_id": _existing, "likelihood_id": _likelihood, "severity_id": _severity, "control_option_id": _measure}
+	_show_section(1 if field in ["likelihood_id", "severity_id", "existing_control_option_id"] else (2 if field in ["control_option_id", "control_reason_id"] else 0))
+	var target: Control = fields.get(field, _exposed_choices.get_child(0) if field == "exposed_group_ids" and _exposed_choices.get_child_count() > 0 else _reason_choices.get_child(0) if _reason_choices.get_child_count() > 0 else _close)
+	target.grab_focus()
+
+func _apply_read_only() -> void:
+	for option in [_hazard_option, _harm_option, _existing, _control_existing, _likelihood, _severity, _measure]:
+		if is_instance_valid(option): option.disabled = read_only
+	for container in [_exposed_choices, _reason_choices]:
+		if is_instance_valid(container):
+			for choice in container.get_children():
+				if choice is BaseButton: choice.disabled = read_only
+	%GeneralSheet.set_read_only(read_only)
