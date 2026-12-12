@@ -29,10 +29,11 @@ Install [Godot 4.7](https://godotengine.org/download/), [Node.js 24](https://nod
 git clone https://github.com/ligtas-labs/safety-first-mobile.git
 cd safety-first-mobile
 pnpm install --frozen-lockfile
+python scripts/install_godot_addons.py
 godot --editor --path .
 ```
 
-Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Use the lower-left joystick to walk around the workshop and drag the view to look. Center a hazard in the aiming brackets, then tap **Take photo** on the middle right. Photograph the workbench and the trailing cable to add their tabs to the worksheet. Movement stops while the worksheet is open. Close it to resume walking and aiming, or use the worksheet icon in the bottom-center control group to reopen your draft. The workbench has two supplied photos to browse. The cable has one.
+Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Equip the camera from the bottom-center slots. Use the lower-left joystick to walk around the workshop and drag the view to look. Center a hazard in the aiming brackets, then tap **Take photo** on the middle right. Photograph the workbench and the trailing cable to add their tabs to the worksheet. Movement stops while the worksheet is open. Close it to resume walking and aiming, or use the worksheet icon in the bottom-center control group to reopen your draft. The workbench has two supplied photos to browse. The cable has one.
 
 In the landscape worksheet, select the hazard and possible harm and check any exposed groups under **Identification**. Select the existing control in **Analysis** or **Control**. The selected protective measure determines the available reasons in **Control**. Fields can stay unanswered. Switching hazards or reopening the sheet during the demo restores each hazard's draft.
 
@@ -107,7 +108,23 @@ adb install -r "$env:TEMP/safety-first-auth-debug.apk"
 
 The Android package is dev.ligtas.safetyfirst.authdebug. Serve the corresponding package and approved signing certificate fingerprint as a Digital Asset Links statement at /.well-known/assetlinks.json on the configured web origin. Use apksigner verify --print-certs to read the fingerprint of the APK to be tested. Confirm the domain reports verified with adb shell pm get-app-links dev.ligtas.safetyfirst.authdebug.
 
+### Add-ons and regression tests
+
+Install Python 3, then run the pinned add-on installer from the repository root before importing the project or exporting Android. The installer verifies SHA-256 checksums. Run it again on a fresh checkout.
+
+```powershell
+python scripts/install_godot_addons.py
+godot --headless --path . --import
+godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/gdunit --ignoreHeadlessMode
+```
+
+The gdUnit4 suites cover bottom navigation and SQLite persistence using synthetic data. To use the gdUnit4 panel, enable it under **Project Settings > Plugins** after installing it. Test code and gdUnit4 are excluded from exports. Godot-SQLite ships as a native GDExtension and automatically registers after import. Writable database files belong under `user://`. After a successful online student sign-in, SQLite caches the verified profile and organization. Opening My Classes online also caches active enrollments, request statuses and archived classes from the API. The cache is scoped to the verified student and app environment. Android keeps the refresh token in encrypted storage.
+
+To smoke-test the fallback, sign in and open My Classes while online. Close the app, disable connectivity and reopen it. After the connection check, the app shows the cached profile and classes with an offline indicator. Restore connectivity and choose **Reconnect** from the avatar menu to revalidate the session and refresh the records. Signing out clears the account cache. Offline viewing starts after the first successful sync. Name edits and enrollment requests require a connection.
+
 Run the handoff state test with godot --headless --path . --script tests/browser_handoff_test.gd. On device, test browser cancellation, sign-in, return to the app, restart, and sign-out. A fresh offline install stays at sign-in. Previously verified students see their offline account state when the network is unavailable. Playable downloaded cases and attempt sync require the gameplay and sync features.
+
+Students can enter a teacher's join code from **My classes**. Enrollment requests show their status separately from approved classes. Approved students can expand class details to see the instructor, course and stub codes, and dates. Archived classes remain read-only. Teachers manage courses, classes, and approval on Web.
 
 Run `godot --headless --path . --script tests/student_account_test.gd` for the fresh launch, onboarding, rejected profile, offline and expired session, eligible student, and sign-out gates. It uses synthetic API responses. Verify the browser handoff and provider email separately with an exported build and a synthetic mailbox.
 
