@@ -51,7 +51,7 @@ func _ready() -> void:
 	if run.state == "reassessment":
 		_dialog("change", "Resume reassessment", "Site conditions changed. Repeat checks and photograph the changed condition. Records remaining: %d" % (3 - run.records.size()), ["Continue"])
 		return
-	_dialog("brief", "Work at height  /  Practice", "Inspect the office log on the left and both upper deck records via the stairs on the right. Photograph hazards with the camera. Complete HIRAC, then use Submit to decide whether work can start.", ["Continue"])
+	_dialog("brief", "Work at height  /  Practice", "Inspect the office log on the left and both upper deck records via the stairs on the right. The west stairs continue to floor 2. Photograph hazards with the camera. Complete HIRAC, then use Submit to decide whether work can start.", ["Continue"])
 
 
 func _restore_sheet(sheet, saved: Dictionary) -> void:

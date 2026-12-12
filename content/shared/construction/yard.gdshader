@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_back;
+uniform sampler2D slab : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D soil : source_color, repeat_enable, filter_linear_mipmap;
 varying vec2 yard;
 
 void vertex() {
@@ -21,6 +23,10 @@ void fragment() {
 	float lane = 1.0 - smoothstep(0.045, 0.06, abs(abs(yard.x - 8.0) - 1.12));
 	float limit = 1.0 - smoothstep(0.06, 0.08, abs(yard.y));
 	float paint = max(lane * step(4.0, yard.y), limit * step(abs(yard.x), 3.4));
-	ALBEDO = mix(vec3(concrete, concrete * 0.97, concrete * 0.91), vec3(0.97,0.68,0.13), paint * smoothstep(0.05, 0.32, grain));
+	vec3 paving = texture(slab, yard * 0.21).rgb * concrete * 1.95;
+	vec3 dust = texture(soil, yard * 0.145).rgb;
+	float wear = smoothstep(0.21,0.63,dust.r + abs(yard.x) * 0.028);
+	vec3 ground = mix(paving, mix(dust, vec3(0.55,0.43,0.30), 0.27), 0.18 + wear * 0.56);
+	ALBEDO = mix(ground, vec3(0.97,0.68,0.13), paint * smoothstep(0.05, 0.32, grain));
 	ROUGHNESS = 0.92;
 }

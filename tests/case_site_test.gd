@@ -25,6 +25,17 @@ func walk() -> void:
 	game._controls.move_input = Vector2.ZERO
 	print("Landing ", game._player.position)
 	check(game._player.position.y > 4 and game._player.position.z < -4, "cannot ascend")
+	await travel(game, Vector2.UP, 2, -5.65)
+	await travel(game, Vector2.LEFT, 0, -10.0)
+	await travel(game, Vector2.UP, 2, -16.65)
+	check(game._player.position.y > 7.3, "cannot reach upper floor")
+	await travel(game, Vector2.RIGHT, 0, 1.0)
+	print("Upper floor ", game._player.position)
+	await travel(game, Vector2.LEFT, 0, -10.0)
+	await travel(game, Vector2.DOWN, 2, -5.6)
+	await travel(game, Vector2.RIGHT, 0, 8.0)
+	await travel(game, Vector2.DOWN, 2, 5.0)
+	check(game._player.position.y < 1.2, "cannot return to yard")
 	var targets := {
 		"Plate": Vector3(3,4.2,-5.5), "Permit": Vector3(-3,4.2,-5.5),
 		"Platform": Vector3(0,4.2,-5), "Access": Vector3(4,1,6),
@@ -59,3 +70,16 @@ func walk() -> void:
 	game.free()
 	print("Site failed: ", failed)
 	quit(int(failed))
+
+
+func travel(game, direction: Vector2, axis: int, goal: float) -> void:
+	game._controls.move_input = direction
+	for frame in 530:
+		await physics_frame
+		if absf(game._player.position[axis] - goal) < 0.04:
+			game._controls.move_input = Vector2.ZERO
+			return
+	game._controls.move_input = Vector2.ZERO
+	for i in game._player.get_slide_collision_count():
+		print(game._player.get_slide_collision(i).get_collider().name)
+	check(false, "Route blocked at %s toward %s" % [game._player.position, goal])

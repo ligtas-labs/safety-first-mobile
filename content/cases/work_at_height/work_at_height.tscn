@@ -19,8 +19,13 @@
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Skyline.glb" id="Skyline"]
 
 [ext_resource type="Shader" path="res://content/shared/construction/yard.gdshader" id="yard"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Barangay.glb" id="barangay"]
+[ext_resource type="Texture2D" path="res://content/shared/construction/brown_mud_dry.jpg" id="soil"]
+[ext_resource type="Texture2D" path="res://content/shared/construction/concrete_floor_02.jpg" id="slab"]
 [sub_resource type="ShaderMaterial" id="paving"]
 shader = ExtResource("yard")
+shader_parameter/soil = ExtResource("soil")
+shader_parameter/slab = ExtResource("slab")
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.17,0.41,0.68,1)
 sky_horizon_color = Color(0.84,0.87,0.9,1)
@@ -30,12 +35,15 @@ sky_material = SubResource("sky_mat")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
-ambient_light_color = Color(0.84,0.88,1,1)
-ambient_light_energy = 0.43
+ambient_light_color = Color(0.92,0.88,0.84,1)
+ambient_light_energy = 0.56
 fog_enabled = true
-fog_density = 0.004
+fog_light_color = Color(0.81,0.82,0.8,1)
+fog_density = 0.005
 [sub_resource type="StandardMaterial3D" id="concrete"]
-albedo_color = Color(0.52,0.50,0.46,1)
+albedo_texture = ExtResource("slab")
+uv1_triplanar = true
+uv1_scale = Vector3(0.18,0.18,0.18)
 roughness = 0.93
 [sub_resource type="BoxShape3D" id="Ground"]
 size = Vector3(26, 0.3, 26)
@@ -43,14 +51,14 @@ size = Vector3(26, 0.3, 26)
 size = Vector3(26, 0.3, 26)
 material = SubResource("paving")
 [sub_resource type="BoxShape3D" id="Facade"]
-size = Vector3(25, 15, 4)
+size = Vector3(20, 6.2, 6.9)
 [sub_resource type="BoxShape3D" id="UpperDeck"]
 size = Vector3(24, 0.4, 4.2)
 [sub_resource type="BoxMesh" id="mUpperDeck"]
 size = Vector3(24, 0.4, 4.2)
 material = SubResource("concrete")
 [sub_resource type="BoxShape3D" id="Stairs"]
-size = Vector3(2.4, 0.12, 8.62)
+size = Vector3(2.4, 0.12, 8.95)
 [sub_resource type="BoxShape3D" id="Side0"]
 size = Vector3(0.3, 5, 26)
 [sub_resource type="BoxMesh" id="mSide0"]
@@ -87,15 +95,36 @@ size = Vector3(25, 5, 0.25)
 size = Vector3(25, 5, 0.25)
 material = SubResource("concrete")
 
+[sub_resource type="BoxShape3D" id="WestLanding"]
+size = Vector3(4,0.3,1.9)
+[sub_resource type="BoxMesh" id="mWestLanding"]
+size = Vector3(4,0.3,1.9)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="UpperFloor"]
+size = Vector3(20,0.3,7.2)
+[sub_resource type="BoxShape3D" id="BackWall"]
+size = Vector3(24,3,0.2)
+[sub_resource type="BoxShape3D" id="UpperColumn0"]
+size = Vector3(0.42,2.9,0.45)
+[sub_resource type="BoxShape3D" id="UpperColumn1"]
+size = Vector3(0.42,2.9,0.45)
+[sub_resource type="BoxShape3D" id="UpperColumn2"]
+size = Vector3(0.42,2.9,0.45)
+[sub_resource type="BoxShape3D" id="UpperColumn3"]
+size = Vector3(0.42,2.9,0.45)
+[sub_resource type="BoxShape3D" id="UpperColumn4"]
+size = Vector3(0.42,2.9,0.45)
 [node name="WorkAtHeight" type="Node3D"]
 script = ExtResource("level")
 [node name="Sky" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-47,-35,0)
-light_energy = 0.72
+light_color = Color(1,0.907,0.754,1)
+light_energy = 0.82
 shadow_enabled = true
 directional_shadow_max_distance = 36.0
+[node name="Neighborhood" parent="." instance=ExtResource("barangay")]
 [node name="Site" type="Node3D" parent="."]
 
 [node name="Ground" type="StaticBody3D" parent="Site"]
@@ -111,7 +140,7 @@ position = Vector3(0, 0, -12.6)
 rotation_degrees = Vector3(0, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="Site/Facade"]
 shape = SubResource("Facade")
-position = Vector3(0,7.5,0)
+position = Vector3(2,3.1,-1.5)
 [node name="Model" parent="Site/Facade" instance=ExtResource("Facade")]
 
 [node name="Platform" parent="Site" instance=ExtResource("Cradle")]
@@ -133,6 +162,7 @@ position = Vector3(8, 1.6, 0)
 rotation_degrees = Vector3(21.8, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="Site/Stairs"]
 shape = SubResource("Stairs")
+position = Vector3(0,-0.03,0)
 [node name="Model" parent="Site/Stairs" instance=ExtResource("Stair")]
 position = Vector3(0,0,0)
 rotation_degrees = Vector3(-21.8,0,0)
@@ -199,9 +229,6 @@ shape = SubResource("Column1")
 [node name="Mesh" type="MeshInstance3D" parent="Site/Column1"]
 mesh = SubResource("mColumn1")
 
-[node name="Outer0" parent="Site" instance=ExtResource("Rail")]
-position = Vector3(-11, 3.2, -8.12)
-rotation_degrees = Vector3(0, 0, 0)
 
 
 [node name="Inner0" parent="Site" instance=ExtResource("Rail")]
@@ -209,9 +236,6 @@ position = Vector3(-11, 3.2, -4.04)
 rotation_degrees = Vector3(0, 0, 0)
 
 
-[node name="Outer1" parent="Site" instance=ExtResource("Rail")]
-position = Vector3(-9, 3.2, -8.12)
-rotation_degrees = Vector3(0, 0, 0)
 
 
 [node name="Inner1" parent="Site" instance=ExtResource("Rail")]
@@ -479,6 +503,127 @@ position = Vector3(0, 0, 30)
 rotation_degrees = Vector3(0, 180, 0)
 [node name="Model" parent="Site/City3" instance=ExtResource("Skyline")]
 
+[node name="Landing0" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(6.4,3.2,-4.04)
+scale = Vector3(0.4,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="Landing1" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(9.6,3.2,-4.04)
+scale = Vector3(0.4,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="Wing0" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(-11.6,3.2,-8.12)
+scale = Vector3(0.4,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="Wing1" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(-8.4,3.2,-8.12)
+scale = Vector3(0.4,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="WestLanding" type="StaticBody3D" parent="Site"]
+position = Vector3(-10,6.25,-16.85)
+[node name="Collision" type="CollisionShape3D" parent="Site/WestLanding"]
+shape = SubResource("WestLanding")
+[node name="Mesh" type="MeshInstance3D" parent="Site/WestLanding"]
+mesh = SubResource("mWestLanding")
+[node name="UpperFloor" type="StaticBody3D" parent="Site"]
+position = Vector3(2,6.25,-14.2)
+[node name="Collision" type="CollisionShape3D" parent="Site/UpperFloor"]
+shape = SubResource("UpperFloor")
+[node name="BackWall" type="StaticBody3D" parent="Site"]
+position = Vector3(0,7.85,-17.7)
+[node name="Collision" type="CollisionShape3D" parent="Site/BackWall"]
+shape = SubResource("BackWall")
+[node name="FrontGuard" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(2,6.4,-10.65)
+scale = Vector3(10.0,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="EastGuard" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(11.93,6.4,-14.2)
+scale = Vector3(3.6,1,1)
+rotation_degrees = Vector3(0,90,0)
+[node name="WestGuard" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(-11.9,6.4,-16.85)
+scale = Vector3(1.0,1,1)
+rotation_degrees = Vector3(0,90,0)
+[node name="LandingLeft" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(-11.6,6.4,-15.94)
+scale = Vector3(0.4,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="LandingRight" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(-8.4,6.4,-15.94)
+scale = Vector3(0.4,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="WellGuard" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(-7.96,6.4,-13.25)
+scale = Vector3(2.6,1,1)
+rotation_degrees = Vector3(0,90,0)
+[node name="UpperColumn0" type="StaticBody3D" parent="Site"]
+position = Vector3(-6,7.8,-10.85)
+[node name="Collision" type="CollisionShape3D" parent="Site/UpperColumn0"]
+shape = SubResource("UpperColumn0")
+[node name="UpperColumn1" type="StaticBody3D" parent="Site"]
+position = Vector3(-2,7.8,-10.85)
+[node name="Collision" type="CollisionShape3D" parent="Site/UpperColumn1"]
+shape = SubResource("UpperColumn1")
+[node name="UpperColumn2" type="StaticBody3D" parent="Site"]
+position = Vector3(2,7.8,-10.85)
+[node name="Collision" type="CollisionShape3D" parent="Site/UpperColumn2"]
+shape = SubResource("UpperColumn2")
+[node name="UpperColumn3" type="StaticBody3D" parent="Site"]
+position = Vector3(6,7.8,-10.85)
+[node name="Collision" type="CollisionShape3D" parent="Site/UpperColumn3"]
+shape = SubResource("UpperColumn3")
+[node name="UpperColumn4" type="StaticBody3D" parent="Site"]
+position = Vector3(10,7.8,-10.85)
+[node name="Collision" type="CollisionShape3D" parent="Site/UpperColumn4"]
+shape = SubResource("UpperColumn4")
+[node name="WestSide0" type="StaticBody3D" parent="Site"]
+position = Vector3(-11.2,4.8,-12)
+rotation_degrees = Vector3(21.8,0,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/WestSide0"]
+shape = SubResource("StairSide0")
+[node name="WestSide1" type="StaticBody3D" parent="Site"]
+position = Vector3(-8.8,4.8,-12)
+rotation_degrees = Vector3(21.8,0,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/WestSide1"]
+shape = SubResource("StairSide0")
+
+[node name="WestFlight" type="StaticBody3D" parent="Site"]
+position = Vector3(-10,4.8,-12)
+rotation_degrees = Vector3(21.8,0,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/WestFlight"]
+shape = SubResource("Stairs")
+position = Vector3(0,-0.03,0)
+[node name="Steps" parent="Site/WestFlight" instance=ExtResource("Stair")]
+rotation_degrees = Vector3(-21.8,0,0)
+[node name="Sign0" type="Label3D" parent="Site"]
+position = Vector3(8,3,-3.79)
+text = "01    INSPECTION DECK"
+font_size = 48
+pixel_size = 0.003
+outline_size = 13
+modulate = Color(1,0.85,0.27,1)
+[node name="Sign1" type="Label3D" parent="Site"]
+position = Vector3(-10,6.15,-15.72)
+text = "02    UPPER FLOOR"
+font_size = 48
+pixel_size = 0.003
+outline_size = 13
+modulate = Color(1,0.85,0.27,1)
+[node name="Sign2" type="Label3D" parent="Site"]
+position = Vector3(-8,2.52,3.55)
+text = "OPISINA  /  SITE OFFICE"
+font_size = 48
+pixel_size = 0.003
+outline_size = 13
+modulate = Color(1,0.85,0.27,1)
+[node name="Sign3" type="Label3D" parent="Site"]
+position = Vector3(0,3,-3.82)
+text = "MAG-INGAT   /   MAY GINAGAWANG GUSALI"
+font_size = 48
+pixel_size = 0.003
+outline_size = 13
+modulate = Color(1,0.85,0.27,1)
 [node name="Player" parent="." instance=ExtResource("6")]
 position = Vector3(0,1.02,8)
 [node name="HUD" parent="." instance=ExtResource("7")]
