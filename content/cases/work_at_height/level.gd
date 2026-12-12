@@ -32,6 +32,7 @@ func _ready() -> void:
 		_attempt.complete()
 		_restore_sheet(_attempt.active, run.get("reassessment", {}))
 	_session = _attempt.active
+	_capture_ray.target_position = Vector3(0, 0, -10)
 	super()
 	_player.position = run.get("position", _player.position)
 	_player.rotation.y = run.get("yaw", 0.0)

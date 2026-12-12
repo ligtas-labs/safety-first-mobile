@@ -146,9 +146,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.01, 4.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.01, 4.2)
 inspection_enabled = false
 
-[node name="CaptureRay" type="RayCast3D" parent="Player/Camera3D"]
-target_position = Vector3(0, 0, -16)
-collision_mask = 3
 
 [node name="HUD" parent="." unique_id=1247150431 instance=ExtResource("7")]
 
