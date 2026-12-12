@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="WorksheetOption" type="OptionButton"]
+size_flags_horizontal = 3
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
+fit_to_longest_item = false
+autowrap_mode = 3
+text_overrun_behavior = 3

@@ -22,15 +22,15 @@ func refresh() -> void:
 	for child in $Content/ListScroll/Rows.get_children():
 		$Content/ListScroll/Rows.remove_child(child)
 		child.queue_free()
-	if state.is_empty():
-		$Content/Mode.text = "RATING ORDER · AUTOMATIC"
-		$Content/Empty.show()
-		$Content/Reset.hide()
+	var identified: Array = state.get("identified", [])
+	var empty := identified.is_empty()
+	for control in [$Content/Heading, $Content/Help, $Content/Mode, $Content/ListScroll]:
+		control.visible = not empty
+	$Content/Empty.visible = empty
+	$Content/Reset.visible = not empty and state.manual
+	if empty:
 		return
 	var order: Array = state.order
-	var identified: Array = state.identified
-	$Content/Empty.visible = identified.is_empty()
-	$Content/Reset.visible = state.manual
 	$Content/Mode.text = "YOUR ORDER · MANUAL" if state.manual else "RATING ORDER · AUTOMATIC"
 	var display: Array = order.duplicate()
 	for id in identified:
@@ -56,8 +56,7 @@ func refresh() -> void:
 			label.text = str(value) if value else "?"
 			label.theme_type_variation = &"GeneralCaption" if value else &"GeneralRisk"
 		row.get_node("Fields/Rank").theme_type_variation = &"GeneralRank" if rank >= 0 else &"GeneralPending"
-		row.get_node("Fields/Risk").theme_type_variation = &"GeneralCaption" if risk.is_empty() else &"GeneralRisk"
-		row.get_node("Fields/Risk").text = "Incomplete ratings" if risk.is_empty() else "%d · %s risk" % [risk.score, risk.label]
+		row.get_node("Fields/Risk").show_result(risk)
 		var up: Button = row.get_node("Fields/Actions/Up")
 		var down: Button = row.get_node("Fields/Actions/Down")
 		var enter: Button = row.get_node("Fields/Actions/EnterRatings")

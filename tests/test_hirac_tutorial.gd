@@ -147,7 +147,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	if size.x > size.y:
 		_check(absf(tab_rect.end.x - panel_rect.position.x) <= 2.0, "Landscape hazard tabs join the worksheet edge")
 	_check(hazard_tab.text == "Hazard 1" and hazard_tab.get_theme_stylebox("pressed") != hazard_tab.get_theme_stylebox("normal"), "Attached hazard tabs use numbered labels and distinct selected backgrounds")
-	_check(hazard_tab.get_theme_color("font_pressed_color") == Color(1, 0.77, 0.35), "Selection highlights the tab text")
+	_check(_pressed_contrast(hazard_tab) >= 4.5, "Selected tab text contrasts with the paper")
 	_check(_selected(likelihood) == 0 and _selected(severity) == 0, "Ratings start unanswered")
 	_check(score.text.is_empty(), "Unanswered result stays blank")
 
@@ -281,7 +281,7 @@ func _check_case_reuse() -> void:
 	var result: Label = worksheet.get_node("%RiskResult")
 	var hazard_name: Label = worksheet.get_node("%LegacyHazard")
 	var hazard_option: OptionButton = worksheet.get_node("%Hazard")
-	var groups: VBoxContainer = worksheet.get_node("%ExposedChoices")
+	var groups: HFlowContainer = worksheet.get_node("%ExposedChoices")
 	var reasons: VBoxContainer = worksheet.get_node("%ReasonChoices")
 	var hazard_photo: TextureRect = worksheet.get_node("%HazardPhoto")
 	_select(likelihood, 1)
@@ -376,7 +376,7 @@ func _check_phase_two(size: Vector2i) -> void:
 	var harm := worksheet.get_node_or_null("%PossibleHarm") as OptionButton
 	var existing := worksheet.get_node_or_null("%ExistingControl") as OptionButton
 	var control_existing := worksheet.get_node_or_null("%ControlExisting") as OptionButton
-	var groups := worksheet.get_node_or_null("%ExposedChoices") as VBoxContainer
+	var groups := worksheet.get_node_or_null("%ExposedChoices") as HFlowContainer
 	var reasons := worksheet.get_node_or_null("%ReasonChoices") as VBoxContainer
 	if not (hazard and harm and existing and control_existing and groups and reasons):
 		_check(false, "Phase 2 provides all dropdowns and choice groups at %s" % size)
@@ -391,10 +391,7 @@ func _check_phase_two(size: Vector2i) -> void:
 	var screen := Rect2(Vector2.ZERO, Vector2(size))
 	_check(screen.encloses(close.get_global_rect()) and screen.encloses(footer.get_global_rect()), "Landscape navigation stays on screen")
 	_check(tabs.get_global_rect().end.x <= scroll.get_global_rect().position.x, "Hazard tabs stay beside the landscape form")
-	if size.x >= 680:
-		_check(hazard.get_global_rect().position.x < groups.get_global_rect().position.x, "Identification choices sit beside exposed groups")
-	else:
-		_check(hazard.get_global_rect().position.y < groups.get_global_rect().position.y, "Small landscape screens stack answer groups within the form")
+	_check(harm.get_global_rect().end.y <= groups.get_global_rect().position.y, "Exposure choices follow the paper fields")
 	_check(hazard.item_count == 4 and harm.item_count == 4, "The fixture supplies the Identification options")
 	_check(_selected(hazard) == null and _selected(harm) == null and _selected(existing) == null, "Phase 2 dropdowns start unanswered")
 	_check(groups.get_child_count() == 3 and reasons.get_child_count() == 0, "The fixture provides groups and waits for a measure before showing reasons")
@@ -426,7 +423,7 @@ func _check_phase_two(size: Vector2i) -> void:
 		viewport.free()
 		return
 	var wrong_reason := reasons.get_child(2) as CheckBox
-	_check(wrong_reason.get_theme_color("font_pressed_color").r > 0.9, "Selected reasons retain light text on the dark background")
+	_check(_pressed_contrast(wrong_reason) >= 4.5, "Selected reasons remain legible")
 	await process_frame
 	scroll.ensure_control_visible(wrong_reason)
 	await process_frame
@@ -524,3 +521,9 @@ func _check(passed: bool, detail: String) -> void:
 	if not passed:
 		failures += 1
 		push_error(detail)
+
+
+func _pressed_contrast(button: Button) -> float:
+	var background := button.get_theme_stylebox("pressed") as StyleBoxFlat
+	var ink := button.get_theme_color("font_pressed_color")
+	return (background.bg_color.srgb_to_linear().get_luminance() + 0.05) / (ink.srgb_to_linear().get_luminance() + 0.05)

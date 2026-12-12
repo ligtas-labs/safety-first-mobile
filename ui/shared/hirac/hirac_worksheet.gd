@@ -14,7 +14,19 @@ const WorksheetChoice := preload("res://ui/shared/hirac/worksheet_choice.tscn")
 const SECTION_TITLES := ["Hazard Identification", "Risk Analysis", "Risk Control"]
 const SHORT_SECTION_TITLES := ["Identify", "Analysis", "Control"]
 const TAB_TITLES := ["1 Identification", "2 Analysis", "3 Control"]
-const LANDSCAPE_DESIGN_HEIGHT := 390.0
+
+@export_group("Responsive layout")
+@export var landscape_design_height: float
+@export var compact_width: float
+@export var content_size: Vector2
+@export var minimum_margins: Vector2i
+@export var max_vertical_margin: int
+@export var context_width_ratio: float
+@export var context_width_limits: Vector2
+@export var photo_height_ratio: float
+@export var photo_height_limits: Vector2
+@export var choice_padding: float
+@export var max_choice_width: float
 
 var _hazards: Dictionary
 var _hazard_tabs: Dictionary
@@ -38,9 +50,8 @@ var _outdated_photo_ids: Array[StringName] = []
 @onready var _measure: OptionButton = %Measure
 @onready var _result: Label = %RiskResult
 @onready var _pages: Array[Control] = [%Identification, %Analysis, %Control]
-@onready var _heading_parents: Array[Container] = [%IdentifyOptions, %Form, %ControlFields]
 @onready var _tabs: Array[Button] = [%IdentifyTab, %AnalysisTab, %ControlTab]
-@onready var _exposed_choices: VBoxContainer = %ExposedChoices
+@onready var _exposed_choices: HFlowContainer = %ExposedChoices
 @onready var _reason_choices: VBoxContainer = %ReasonChoices
 
 
@@ -226,6 +237,9 @@ func _show_exposed_groups(options: Array) -> void:
 	for option: Dictionary in options:
 		var id: StringName = option["id"]
 		var button := _add_choice(_exposed_choices, option)
+		var font := button.get_theme_font("font")
+		var width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+		button.custom_minimum_size.x = clampf(width + choice_padding, button.custom_minimum_size.x, max_choice_width)
 		button.set_pressed_no_signal(id in selected)
 		button.toggled.connect(_exposed_toggled.bind(id))
 	_update_exposed_status()
@@ -314,8 +328,7 @@ func _update_result() -> void:
 	var likelihood: int = _draft["likelihood_id"]
 	var severity: int = _draft["severity_id"]
 	var result := RiskAssessment.evaluate(likelihood, severity, _case_data["risk_matrix"])
-	%RiskTag.visible = not result.is_empty()
-	%RiskTag.text = "" if result.is_empty() else "%s risk" % result["label"]
+	%RiskTag.show_result(result)
 	_result.text = "" if result.is_empty() else "%d × %d = %d" % [likelihood, severity, result["score"]]
 
 
@@ -329,11 +342,7 @@ func _show_section(index: int) -> void:
 	for i in _pages.size():
 		_pages[i].visible = i == index
 		_tabs[i].set_pressed_no_signal(i == index)
-	var heading: Label = %SectionTitle
-	var heading_parent := _heading_parents[index]
-	if heading.get_parent() != heading_parent:
-		heading.reparent(heading_parent, false)
-		heading_parent.move_child(heading, 0)
+		_tabs[i].theme_type_variation = &"ActiveStep" if i == index else &"WorksheetButton"
 	_update_section_labels()
 	_scroll.scroll_vertical = 0
 
@@ -355,14 +364,14 @@ func _update_layout() -> void:
 	# The portrait canvas expands in landscape. Size this overlay in landscape
 	# design units so the game's canvas stretch doesn't shrink its touch targets.
 	var viewport_scale := get_viewport().get_final_transform().get_scale().y
-	var frame_scale := 1.0 if narrow else maxf(size.y / LANDSCAPE_DESIGN_HEIGHT, 1.0 / viewport_scale)
+	var frame_scale := 1.0 if narrow else maxf(size.y / landscape_design_height, 1.0 / viewport_scale)
 	var layout_size := size / frame_scale
 	frame.scale = Vector2.ONE * frame_scale
 	frame.offset_right = layout_size.x - size.x
 	frame.offset_bottom = layout_size.y - size.y
-	_compact = layout_size.x < 720.0
-	var horizontal_margin := maxi(10, roundi((layout_size.x - 1100.0) * 0.5))
-	var vertical_margin := clampi(roundi((layout_size.y - 600.0) * 0.5), 8, 38)
+	_compact = layout_size.x < compact_width
+	var horizontal_margin := maxi(minimum_margins.x, roundi((layout_size.x - content_size.x) * 0.5))
+	var vertical_margin := clampi(roundi((layout_size.y - content_size.y) * 0.5), minimum_margins.y, max_vertical_margin)
 	frame.add_theme_constant_override("margin_left", horizontal_margin)
 	frame.add_theme_constant_override("margin_right", horizontal_margin)
 	frame.add_theme_constant_override("margin_top", vertical_margin)
@@ -372,28 +381,24 @@ func _update_layout() -> void:
 	if dock.get_parent() != dock_parent:
 		dock.reparent(dock_parent, false)
 		dock_parent.move_child(dock, 0)
-	dock.custom_minimum_size = Vector2(0, 44) if narrow else Vector2(102, 0)
+	dock.custom_minimum_size = Vector2(0, %GeneralTab.custom_minimum_size.y) if narrow else Vector2(%GeneralTab.custom_minimum_size.x, 0)
 	%SideTabs.visible = not narrow
-	dock.size_flags_vertical = Control.SIZE_FILL
 	dock.clip_contents = narrow
 	dock.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if narrow else ScrollContainer.SCROLL_MODE_DISABLED
 	dock.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if narrow else ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	%DockContents.vertical = not narrow
-	%GeneralTab.theme_type_variation = &"HazardTabTop" if narrow else &"HazardTabSide"
 	%GeneralTab.get_node("Join").visible = %GeneralTab.button_pressed and not narrow
 	%Hazards.vertical = not narrow
 	for tab: Button in _hazard_tabs.values():
-		tab.theme_type_variation = &"HazardTabTop" if narrow else &"HazardTabSide"
 		tab.get_node("Join").visible = tab.button_pressed and not narrow
-	%Hazards.alignment = BoxContainer.ALIGNMENT_BEGIN
 	%Body.vertical = narrow
-	%Context.custom_minimum_size.x = 0.0 if narrow else clampf(layout_size.x * 0.17, 90.0, 170.0)
+	%Context.custom_minimum_size.x = 0.0 if narrow else clampf(layout_size.x * context_width_ratio, context_width_limits.x, context_width_limits.y)
 	%Context.size_flags_horizontal = Control.SIZE_EXPAND_FILL if narrow else Control.SIZE_FILL
-	%HazardPhoto.custom_minimum_size.y = clampf(layout_size.y * 0.19, 60.0, 120.0)
-	var stacked_fields := narrow or layout_size.x < 680.0
-	%Identification.vertical = stacked_fields
-	%Control.vertical = stacked_fields
-	%Title.add_theme_font_size_override("font_size", 18 if _compact else 22)
+	%HazardPhoto.custom_minimum_size.y = clampf(layout_size.y * photo_height_ratio, photo_height_limits.x, photo_height_limits.y)
+	for field in [%HazardFieldPanel, %PossibleHarmFieldPanel, %ExistingControlFieldPanel,
+			%LikelihoodFieldPanel, %SeverityFieldPanel, %ControlExistingFieldPanel, %MeasureFieldPanel]:
+		field.set_stacked(narrow or _compact)
+	%Title.theme_type_variation = &"CompactWorksheetTitle" if _compact else &"WorksheetTitle"
 	for i in _tabs.size():
 		_tabs[i].text = SHORT_SECTION_TITLES[i] if _compact else TAB_TITLES[i]
 	_update_section_labels()
