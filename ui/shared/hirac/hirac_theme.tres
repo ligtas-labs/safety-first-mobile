@@ -1,10 +1,10 @@
 [gd_resource type="Theme" format=3 uid="uid://bn0coe4h3xtn7"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
+content_margin_left = 9.0
+content_margin_top = 7.0
+content_margin_right = 9.0
+content_margin_bottom = 7.0
 bg_color = Color(0.063, 0.141, 0.192, 1)
 border_width_left = 1
 border_width_top = 1
@@ -119,6 +119,18 @@ corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="HazardTabSide"]
 content_margin_left = 12.0
 content_margin_right = 12.0
+bg_color = Color(0.137, 0.247, 0.322, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.47, 0.56, 1)
+corner_radius_top_left = 9
+corner_radius_bottom_left = 9
+
+
+[sub_resource type="StyleBoxFlat" id="HazardTabSideSelected"]
+content_margin_left = 12.0
+content_margin_right = 12.0
 bg_color = Color(0.063, 0.141, 0.192, 1)
 border_width_left = 1
 border_width_top = 1
@@ -128,6 +140,18 @@ corner_radius_top_left = 9
 corner_radius_bottom_left = 9
 
 [sub_resource type="StyleBoxFlat" id="HazardTabTop"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.137, 0.247, 0.322, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.33, 0.47, 0.56, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+
+
+[sub_resource type="StyleBoxFlat" id="HazardTabTopSelected"]
 content_margin_left = 12.0
 content_margin_right = 12.0
 bg_color = Color(0.063, 0.141, 0.192, 1)
@@ -154,23 +178,61 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="ChoiceSelected"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.216, 0.224, 0.176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.56, 0.29, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="RiskTag"]
+content_margin_left = 9.0
+content_margin_top = 5.0
+content_margin_right = 9.0
+content_margin_bottom = 5.0
+bg_color = Color(0.25, 0.21, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.66, 0.49, 0.23, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="SystemFont" id="WorksheetFont"]
+font_names = PackedStringArray("Arial")
+multichannel_signed_distance_field = true
+
 [resource]
+default_font = SubResource("WorksheetFont")
 default_font_size = 20
-AssessmentFields/base_type = &"BoxContainer"
 AssessmentPanel/base_type = &"PanelContainer"
 AssessmentPanel/styles/panel = SubResource("Panel")
 AssessmentRow/base_type = &"PanelContainer"
 AssessmentRow/styles/panel = SubResource("Row")
 Button/colors/font_color = Color(0.94, 0.96, 0.98, 1)
+Button/colors/font_hover_color = Color(0.94, 0.96, 0.98, 1)
+Button/colors/font_hover_pressed_color = Color(0.11, 0.075, 0.02, 1)
 Button/colors/font_pressed_color = Color(0.11, 0.075, 0.02, 1)
 Button/styles/focus = SubResource("Focus")
-Button/styles/hover = SubResource("ControlHover")
-Button/styles/hover_pressed = SubResource("HazardMarkerHover")
+Button/styles/hover = SubResource("Control")
+Button/styles/hover_pressed = SubResource("HazardMarker")
 Button/styles/normal = SubResource("Control")
 Button/styles/pressed = SubResource("HazardMarker")
 FieldCaption/base_type = &"Label"
 FieldCaption/colors/font_color = Color(0.7, 0.77, 0.83, 1)
-FieldCaption/font_sizes/font_size = 19
+FieldCaption/font_sizes/font_size = 12
 HBoxContainer/constants/separation = 20
 HazardMarker/base_type = &"Button"
 HazardMarker/colors/font_color = Color(0.064, 0.086, 0.111, 1)
@@ -178,7 +240,7 @@ HazardMarker/colors/font_focus_color = Color(0.064, 0.086, 0.111, 1)
 HazardMarker/colors/font_hover_color = Color(0.064, 0.086, 0.111, 1)
 HazardMarker/colors/font_pressed_color = Color(0.064, 0.086, 0.111, 1)
 HazardMarker/styles/focus = SubResource("Focus")
-HazardMarker/styles/hover = SubResource("HazardMarkerHover")
+HazardMarker/styles/hover = SubResource("HazardMarker")
 HazardMarker/styles/normal = SubResource("HazardMarker")
 HazardMarker/styles/pressed = SubResource("HazardMarkerHover")
 HazardTab/base_type = &"Button"
@@ -189,23 +251,27 @@ HazardTab/colors/font_hover_pressed_color = Color(1, 0.77, 0.35, 1)
 HazardTab/colors/font_pressed_color = Color(1, 0.77, 0.35, 1)
 HazardTab/styles/focus = SubResource("HazardTabFocus")
 HazardTabSide/base_type = &"HazardTab"
+HazardTabSide/font_sizes/font_size = 13
 HazardTabSide/styles/hover = SubResource("HazardTabSide")
-HazardTabSide/styles/hover_pressed = SubResource("HazardTabSide")
+HazardTabSide/styles/hover_pressed = SubResource("HazardTabSideSelected")
 HazardTabSide/styles/normal = SubResource("HazardTabSide")
-HazardTabSide/styles/pressed = SubResource("HazardTabSide")
+HazardTabSide/styles/pressed = SubResource("HazardTabSideSelected")
 HazardTabTop/base_type = &"HazardTab"
 HazardTabTop/styles/hover = SubResource("HazardTabTop")
-HazardTabTop/styles/hover_pressed = SubResource("HazardTabTop")
+HazardTabTop/styles/hover_pressed = SubResource("HazardTabTopSelected")
 HazardTabTop/styles/normal = SubResource("HazardTabTop")
-HazardTabTop/styles/pressed = SubResource("HazardTabTop")
+HazardTabTop/styles/pressed = SubResource("HazardTabTopSelected")
 Label/colors/font_color = Color(0.94, 0.96, 0.98, 1)
 MarginContainer/constants/margin_bottom = 22
 MarginContainer/constants/margin_left = 36
 MarginContainer/constants/margin_right = 36
 MarginContainer/constants/margin_top = 22
 OptionButton/colors/font_color = Color(0.94, 0.96, 0.98, 1)
+OptionButton/colors/font_hover_color = Color(0.94, 0.96, 0.98, 1)
+OptionButton/colors/font_pressed_color = Color(0.94, 0.96, 0.98, 1)
+OptionButton/colors/font_hover_pressed_color = Color(0.94, 0.96, 0.98, 1)
 OptionButton/styles/focus = SubResource("Focus")
-OptionButton/styles/hover = SubResource("ControlHover")
+OptionButton/styles/hover = SubResource("Control")
 OptionButton/styles/normal = SubResource("Control")
 OptionButton/styles/pressed = SubResource("ControlHover")
 PopupMenu/colors/font_color = Color(0.94, 0.96, 0.98, 1)
@@ -213,15 +279,43 @@ PopupMenu/constants/v_separation = 16
 PopupMenu/styles/panel = SubResource("Popup")
 RiskResult/base_type = &"Label"
 RiskResult/colors/font_color = Color(1, 0.77, 0.35, 1)
-RiskResult/font_sizes/font_size = 23
+RiskResult/font_sizes/font_size = 14
+RiskTag/base_type = &"Label"
+RiskTag/colors/font_color = Color(1, 0.83, 0.5, 1)
+RiskTag/font_sizes/font_size = 13
+RiskTag/styles/normal = SubResource("RiskTag")
 SectionHeading/base_type = &"Label"
-SectionHeading/font_sizes/font_size = 29
+SectionHeading/font_sizes/font_size = 17
 VBoxContainer/constants/separation = 18
-WorksheetAction/base_type = &"Button"
+WorksheetAction/base_type = &"WorksheetButton"
 WorksheetAction/colors/font_color = Color(0.11, 0.075, 0.02, 1)
 WorksheetAction/colors/font_focus_color = Color(0.11, 0.075, 0.02, 1)
 WorksheetAction/colors/font_hover_color = Color(0.11, 0.075, 0.02, 1)
-WorksheetAction/styles/hover = SubResource("HazardMarkerHover")
+WorksheetAction/styles/hover = SubResource("HazardMarker")
 WorksheetAction/styles/normal = SubResource("HazardMarker")
+WorksheetButton/base_type = &"Button"
+WorksheetButton/font_sizes/font_size = 13
+WorksheetChoice/base_type = &"CheckBox"
+WorksheetChoice/colors/font_color = Color(0.94, 0.96, 0.98, 1)
+WorksheetChoice/colors/font_pressed_color = Color(0.94, 0.96, 0.98, 1)
+WorksheetChoice/colors/font_hover_pressed_color = Color(0.94, 0.96, 0.98, 1)
+WorksheetChoice/colors/font_hover_color = Color(0.94, 0.96, 0.98, 1)
+WorksheetChoice/colors/font_focus_color = Color(1, 1, 1, 1)
+WorksheetChoice/font_sizes/font_size = 13
+WorksheetChoice/styles/focus = SubResource("Focus")
+WorksheetChoice/styles/hover = SubResource("Row")
+WorksheetChoice/styles/hover_pressed = SubResource("ChoiceSelected")
+WorksheetChoice/styles/normal = SubResource("Row")
+WorksheetChoice/styles/pressed = SubResource("ChoiceSelected")
+WorksheetHazardTab/base_type = &"HazardTab"
+WorksheetHazardTab/font_sizes/font_size = 13
+WorksheetHazardTab/styles/hover = SubResource("Control")
+WorksheetHazardTab/styles/hover_pressed = SubResource("ChoiceSelected")
+WorksheetHazardTab/styles/normal = SubResource("Control")
+WorksheetHazardTab/styles/pressed = SubResource("ChoiceSelected")
+WorksheetOption/base_type = &"OptionButton"
+WorksheetOption/font_sizes/font_size = 13
+WorksheetText/base_type = &"Label"
+WorksheetText/font_sizes/font_size = 13
 WorksheetTitle/base_type = &"Label"
 WorksheetTitle/font_sizes/font_size = 36

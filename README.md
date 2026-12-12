@@ -29,12 +29,19 @@ Install [Godot 4.7](https://godotengine.org/download/), [Node.js 24](https://nod
 git clone https://github.com/ligtas-labs/safety-first-mobile.git
 cd safety-first-mobile
 pnpm install --frozen-lockfile
+python scripts/install_godot_addons.py
 godot --editor --path .
 ```
 
-Install the [pinned add-ons](#add-ons-and-regression-tests) before importing or exporting. Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Select the worksheet icon in the upper-right corner and switch between the spark and cable hazards. **Assess spark hazard** at the workbench opens the spark hazard directly.
+Import `project.godot` from the Godot Project Manager if using the GUI. To run the tutorial, open `content/cases/hot_work/hirac_tutorial.tscn` and press F6. Equip the camera from the bottom-center slots. Use the lower-left joystick to walk around the workshop and drag the view to look. Center a hazard in the aiming brackets, then tap **Take photo** on the middle right. Photograph the workbench and the trailing cable to add their tabs to the worksheet. Movement stops while the worksheet is open. Close it to resume walking and aiming, or use the worksheet icon in the bottom-center control group to reopen your draft. The workbench has two supplied photos to browse. The cable has one.
 
-The worksheet icon is [Survey by Dewi Sari on Flaticon](https://www.flaticon.com/free-icon/survey_10266430).
+In the landscape worksheet, select the hazard and possible harm and check any exposed groups under **Identification**. Select the existing control in **Analysis** or **Control**. The selected protective measure determines the available reasons in **Control**. Fields can stay unanswered. Switching hazards or reopening the sheet during the demo restores each hazard's draft.
+
+The bottom-center slots switch between empty hands and the camera. The demo starts with empty hands, with both hands visible. Select the camera slot to show the aim brackets and shutter and hide the hands. The worksheet button remains available in either mode.
+
+Edit `ui/shared/hirac/hazard_camera_hud.tscn` to change the camera HUD and item selector layout, icons, and button styles. The hot-work tutorial instances this scene as `CameraLayer`. Its script handles selection and UI signals, while the tutorial coordinates the player and worksheet.
+
+Worksheet icons: [File by Magnific](https://www.flaticon.com/free-icon/file_1011288) and [Document by Magnific](https://www.flaticon.com/free-icon/document_9208045), via Flaticon. Attribution is required under the Flaticon license.
 
 ## Configuration
 
@@ -45,9 +52,13 @@ The foundation needs no environment file or API URL. For Android export, install
 ```sh
 godot --headless --path . --import
 godot --headless --path . --script res://tests/test_hirac_tutorial.gd
+godot --headless --path . --script res://tests/test_hirac_movement.gd
+godot --headless --path . --script res://tests/test_hirac_priority.gd
 ```
 
-The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The worksheet checks for LIG-76 and LIG-78 use the synthetic `hot_work_v2` and `alternate_hirac_v1` fixtures. They cover risk mapping, protective measure selection, navigation with unanswered fields, draft restoration, isolation across hazards and cases, and landscape and portrait layouts. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
+The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks use the synthetic `hot_work_v5` and `alternate_hirac_v2` fixtures. They cover camera shots, photo order, risk mapping, draft restoration, Phase 2 dropdowns, exposed groups, and measure-dependent reasons. Landscape checks at 844 × 390, 640 × 360, and 568 × 320 exercise the new controls and scrolling. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
+
+The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `content/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
 
 ## Repository layout
 
@@ -58,8 +69,8 @@ The import command matches the current CI check. Existing headless tests cover b
 | `ui/account/`, `ui/shared/` | Student account, auth flow, shared theme and branding |
 | `systems/account/` | Browser handoff state |
 | `addons/android_auth/` | Native Android auth plugin |
-| `content/cases/hot_work/` | Tutorial scene, case data and HUD icon |
-| `ui/shared/hirac/` | Reusable worksheet scene, script and theme |
+| `content/cases/hot_work/` | Tutorial scene, case data and photos |
+| `ui/shared/hirac/` | Reusable worksheet, camera HUD, icons and theme |
 | `systems/assessment/` | Risk calculation and per-hazard drafts |
 | `tests/` | Headless browser handoff, student account and tutorial acceptance checks |
 | `.github/workflows/godot.yml` | Headless import check |
@@ -130,3 +141,27 @@ The **Publish Android build to Drive** workflow copies a completed APK artifact 
 3. Once the publish workflow is on the default branch, dispatch it with the completed build run ID and artifact name. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
 
 The publisher copies the build artifact. Configure an appropriate signing key in the build workflow if testers need to install over an existing APK or use verified Android App Links.
+
+The General tab above the hazard tabs compares identified hazards. Rated hazards default to descending likelihood × severity score; equal scores keep discovery order. Chevron buttons select a manual order, and Use rating order restores automatic sorting. Incomplete hazards remain visible with Enter ratings. Ranking is held by the current session independently of hazard discovery order. New eligible hazards append in manual mode; changes to complete ratings preserve the chosen manual order.
+
+### Initial submission and reassessment (LIG-80)
+
+In the hot-work tutorial, the document buttons in the centered bottom controls open the initial and reassessment worksheets directly. The reassessment button appears after the conditions change; the initial worksheet then opens read-only. The top-right **Submit** button starts validation and confirmation for the current assessment. camera captures still open the photographed hazard directly. Submission and original-answer review live in this panel, leaving the worksheet header and field area free of extra action rows. **Submit assessment** checks the recorded hazards for applicable answers, including exposed groups and a measure-dependent reason. A missing answer identifies the hazard and field without losing drafts; the student can open the worksheet to correct it. Unidentified configured hazards are recorded as omissions rather than completion gaps.
+
+After validation, the panel asks for confirmation before locking answers; **Keep editing** cancels without submitting. Confirming locks the initial worksheet and activates the box in the walkway. A changed-conditions notice stays in the panel until **Continue activity** returns to gameplay. The box changes the existing walkway hazard rather than creating another hazard. Reassessment starts empty, even if the cable was identified initially: close the sheet, equip the camera, and photograph the changed walkway again. The box must be in the center of the photo; it opens the same hazard ID with fresh answers and a synthetic changed-condition illustration. A photo aimed at the unchanged cable alone does not start reassessment. If a case supplies no updated hazard photo, the original hazard photo is used as a fallback. Repeat photos reuse its draft and tab. Initial missed identifications remain recorded. A future level can show its changed conditions in a cutscene before this fresh-photo step. The first document button opens the submitted worksheet with answer and priority controls disabled; navigation and photo browsing remain available. The top-right **Submit** action also locks the second worksheet after confirmation. Closing either worksheet returns to gameplay. Resume remains reachable while the panel’s content scrolls on small screens.
+
+`systems/assessment/hirac_attempt.gd` owns the in-memory attempt ID and detached evidence snapshots. The tutorial's `attempt_evidence()` returns both submissions, fixture versions, identified and missed hazard IDs, drafts, priority order, and ranking mode. LIG-85 still owns durable saving and its integration agreement; LIG-133 owns correctness scoring.
+
+```sh
+godot --headless --path . --script res://tests/test_hirac_reassessment.gd
+godot --headless --path . --script res://tests/test_hirac_missed_cable.gd
+godot --headless --path . --script res://tests/test_submit_action.gd
+# Render the scene and capture verification screenshots under .godot/:
+godot --path . --script res://tests/test_submit_action.gd -- --screenshots
+```
+
+The synthetic `hot_work_v5` / `hot_work_reassessment_v3` check covers empty and incomplete submissions, every required field, initial omissions, fresh photography required for previously identified hazards, locked original answers, actual camera capture of the changed walkway, repeat-photo deduplication, original-photo preservation, and both worksheets under one attempt. Godot 4.7 desktop screenshots were inspected at 844 × 390, 568 × 320, and 400 × 700. Android touch and the full networking-disabled acceptance walkthrough remain pending.
+
+The submission check covers empty and incomplete notices, confirmation cancellation, locking only after confirmation, the transition, and the separate worksheet buttons. Current submission validation is unchanged; optional-field policy remains a separate product decision.
+
+The missed-cable end-to-end check uses `hot_work_v5` and `hot_work_reassessment_v3`: the camera identifies only the workbench initially, records the cable as missed, photographs the changed box in reassessment, submits new cable answers, and reviews the locked original answers and both original photos. It verifies both snapshots share one in-memory attempt. It does not verify durable saving or an Android device.

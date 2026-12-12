@@ -2,12 +2,17 @@
 
 [ext_resource type="Script" path="res://ui/shared/hirac/hirac_worksheet.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/reason_skeleton.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_general.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hazard_tab.tscn" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="OutdatedBadge"]
+bg_color = Color(0.12, 0.1, 0.06, 0.88)
 
 [node name="HiracWorksheet" type="Control"]
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+offset_right = 844.0
+offset_bottom = 390.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2")
@@ -33,396 +38,597 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Layout" type="BoxContainer" parent="Frame"]
+[node name="Layout" type="VBoxContainer" parent="Frame"]
 layout_mode = 2
+theme_override_constants/separation = 7
 unique_name_in_owner = true
 mouse_filter = 2
+
+[node name="WorksheetRow" type="HBoxContainer" parent="Frame/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = -1
 
-[node name="HazardDock" type="MarginContainer" parent="Frame/Layout"]
-layout_mode = 2
+[node name="SideTabs" type="MarginContainer" parent="Frame/Layout/WorksheetRow"]
 unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/margin_left = 0
+layout_mode = 2
 theme_override_constants/margin_top = 58
+theme_override_constants/margin_left = 0
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 
-[node name="HazardRail" type="ScrollContainer" parent="Frame/Layout/HazardDock"]
+[node name="HazardDock" type="ScrollContainer" parent="Frame/Layout/WorksheetRow/SideTabs"]
 layout_mode = 2
 unique_name_in_owner = true
-z_index = 1
+follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
-follow_focus = true
+custom_minimum_size = Vector2(90, 0)
 
-[node name="Hazards" type="BoxContainer" parent="Frame/Layout/HazardDock/HazardRail"]
-layout_mode = 2
+[node name="DockContents" type="BoxContainer" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock"]
 unique_name_in_owner = true
+layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
 vertical = true
 theme_override_constants/separation = 6
 
-[node name="Panel" type="PanelContainer" parent="Frame/Layout"]
+[node name="GeneralTab" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock/DockContents" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "General"
+
+[node name="Hazards" type="BoxContainer" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock/DockContents"]
+layout_mode = 2
+theme_override_constants/separation = 6
+unique_name_in_owner = true
+size_flags_horizontal = 3
+vertical = true
+alignment = 0
+
+[node name="Panel" type="PanelContainer" parent="Frame/Layout/WorksheetRow"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_type_variation = &"AssessmentPanel"
 
-[node name="Pages" type="VBoxContainer" parent="Frame/Layout/Panel"]
+[node name="Pages" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 7
 
-[node name="Header" type="HBoxContainer" parent="Frame/Layout/Panel/Pages"]
+[node name="Header" type="HBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
+unique_name_in_owner = true
 
-[node name="Title" type="Label" parent="Frame/Layout/Panel/Pages/Header"]
+[node name="Title" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Header"]
 layout_mode = 2
+autowrap_mode = 3
+text = "HIRAC worksheet"
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"WorksheetTitle"
-autowrap_mode = 3
-text = "HAZARD ASSESSMENT"
+vertical_alignment = 1
 
-[node name="Close" type="Button" parent="Frame/Layout/Panel/Pages/Header"]
+[node name="Close" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Header"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 48)
-size_flags_vertical = 4
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(74, 44)
 text = "Close ×"
 
-[node name="Steps" type="HBoxContainer" parent="Frame/Layout/Panel/Pages"]
-layout_mode = 2
+[node name="GeneralSheet" parent="Frame/Layout/WorksheetRow/Panel/Pages" instance=ExtResource("4")]
 unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Steps" type="HBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
+layout_mode = 2
 theme_override_constants/separation = 6
+unique_name_in_owner = true
 
-[node name="IdentifyTab" type="Button" parent="Frame/Layout/Panel/Pages/Steps"]
+[node name="IdentifyTab" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Steps"]
 layout_mode = 2
 unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 48)
-toggle_mode = true
-text_overrun_behavior = 3
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(44, 44)
 text = "1 Identification"
-
-[node name="AnalysisTab" type="Button" parent="Frame/Layout/Panel/Pages/Steps"]
-layout_mode = 2
-unique_name_in_owner = true
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 48)
 toggle_mode = true
 text_overrun_behavior = 3
+
+[node name="AnalysisTab" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Steps"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(44, 44)
 text = "2 Analysis"
-
-[node name="ControlTab" type="Button" parent="Frame/Layout/Panel/Pages/Steps"]
-layout_mode = 2
-unique_name_in_owner = true
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 48)
 toggle_mode = true
 text_overrun_behavior = 3
-text = "3 Control"
 
-[node name="Scroll" type="ScrollContainer" parent="Frame/Layout/Panel/Pages"]
+[node name="ControlTab" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Steps"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(44, 44)
+text = "3 Control"
+size_flags_horizontal = 3
+toggle_mode = true
+text_overrun_behavior = 3
+
+[node name="EmptyState" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 6
+unique_name_in_owner = true
+size_flags_vertical = 3
+alignment = 1
+
+[node name="Heading" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/EmptyState"]
+layout_mode = 2
+autowrap_mode = 3
+text = "No hazards identified"
+theme_type_variation = &"SectionHeading"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/EmptyState"]
+layout_mode = 2
+autowrap_mode = 3
+text = "Aim the camera at a hazard and take a photo to add it here."
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Body" type="VBoxContainer" parent="Frame/Layout/Panel/Pages/Scroll"]
+[node name="Body" type="BoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll"]
 layout_mode = 2
+theme_override_constants/separation = 12
+unique_name_in_owner = true
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
 
-[node name="Context" type="HBoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body"]
+[node name="Context" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 0)
+size_flags_vertical = 0
 
-[node name="HazardPhoto" type="TextureRect" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context"]
+[node name="PhotoGallery" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context"]
+layout_mode = 2
+theme_override_constants/separation = 4
+unique_name_in_owner = true
+
+[node name="HazardPhoto" type="TextureRect" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/PhotoGallery"]
 layout_mode = 2
 unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(148, 78)
+custom_minimum_size = Vector2(0, 80)
 expand_mode = 1
 stretch_mode = 6
+mouse_filter = 2
 
-[node name="SectionTitle" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Context"]
+[node name="OutdatedPhoto" type="PanelContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/PhotoGallery/HazardPhoto"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_bottom = 24.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("OutdatedBadge")
+[node name="Label" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/PhotoGallery/HazardPhoto/OutdatedPhoto"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.85, 0.56, 1)
+text = "OUTDATED"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="PhotoNavigation" type="HBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/PhotoGallery"]
+layout_mode = 2
+theme_override_constants/separation = 3
+unique_name_in_owner = true
+
+[node name="PreviousPhoto" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/PhotoGallery/PhotoNavigation"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(44, 44)
+text = "‹"
+tooltip_text = "Previous photo"
+accessibility_name = "Previous photo"
+
+[node name="PhotoPosition" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/PhotoGallery/PhotoNavigation"]
+layout_mode = 2
+autowrap_mode = 0
 unique_name_in_owner = true
 size_flags_horizontal = 3
-theme_type_variation = &"SectionHeading"
-autowrap_mode = 3
+theme_type_variation = &"FieldCaption"
+horizontal_alignment = 1
 vertical_alignment = 1
-text = "Hazard Identification"
 
-[node name="Identification" type="VBoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body"]
+[node name="NextPhoto" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/PhotoGallery/PhotoNavigation"]
 layout_mode = 2
 unique_name_in_owner = true
-theme_override_constants/separation = 8
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(44, 44)
+text = "›"
+tooltip_text = "Next photo"
+accessibility_name = "Next photo"
 
-[node name="Activity" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification"]
+[node name="Activity" type="PanelContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context"]
 layout_mode = 2
 theme_type_variation = &"AssessmentRow"
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/Activity"]
+[node name="Fields" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/Activity"]
 layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
+theme_override_constants/separation = 2
 
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/Activity/Fields"]
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/Activity/Fields"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
-vertical_alignment = 1
 text = "Work activity"
 
-[node name="WorkActivity" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/Activity/Fields"]
+[node name="WorkActivity" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/Activity/Fields"]
+layout_mode = 2
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_type_variation = &"WorksheetText"
+
+[node name="Form" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body"]
 layout_mode = 2
 unique_name_in_owner = true
+theme_override_constants/separation = 7
 size_flags_horizontal = 3
+
+[node name="SectionTitle" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form"]
+layout_mode = 2
 autowrap_mode = 3
+text = "Hazard Identification"
+unique_name_in_owner = true
+theme_type_variation = &"SectionHeading"
 
-[node name="HazardRow" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification"]
+[node name="Identification" type="BoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form"]
 layout_mode = 2
-theme_type_variation = &"AssessmentRow"
+theme_override_constants/separation = 12
+unique_name_in_owner = true
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/HazardRow"]
+[node name="IdentifyOptions" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification"]
 layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.86
 
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/HazardRow/Fields"]
+[node name="HazardField" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/HazardField"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
-vertical_alignment = 1
 text = "Hazard"
 
-[node name="Hazard" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/HazardRow/Fields"]
+[node name="Hazard" type="OptionButton" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/HazardField"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
+fit_to_longest_item = false
 autowrap_mode = 3
+text_overrun_behavior = 3
+accessibility_name = "Hazard"
 
-[node name="Harm" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification"]
+[node name="LegacyHazard" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/HazardField"]
 layout_mode = 2
-theme_type_variation = &"AssessmentRow"
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_type_variation = &"WorksheetText"
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/Harm"]
+[node name="PossibleHarmField" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions"]
 layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
+theme_override_constants/separation = 3
 
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/Harm/Fields"]
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/PossibleHarmField"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
-vertical_alignment = 1
 text = "Possible harm"
 
-[node name="PossibleHarm" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Identification/Harm/Fields"]
+[node name="PossibleHarm" type="OptionButton" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/PossibleHarmField"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
+fit_to_longest_item = false
 autowrap_mode = 3
+text_overrun_behavior = 3
+accessibility_name = "Possible harm"
 
-[node name="Analysis" type="VBoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body"]
+[node name="LegacyPossibleHarm" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/PossibleHarmField"]
 layout_mode = 2
+autowrap_mode = 3
 unique_name_in_owner = true
-visible = false
-theme_override_constants/separation = 8
+theme_type_variation = &"WorksheetText"
 
-[node name="Existing" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis"]
+[node name="Exposure" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification"]
 layout_mode = 2
-theme_type_variation = &"AssessmentRow"
+theme_override_constants/separation = 4
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.14
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Existing"]
+[node name="ExposureHeading" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/Exposure"]
 layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
+autowrap_mode = 3
+text = "Who could be exposed?"
+theme_type_variation = &"WorksheetText"
 
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Existing/Fields"]
+[node name="ExposureHint" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/Exposure"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
+text = "Choose any, or leave blank."
+
+[node name="ExposedChoices" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/Exposure"]
+layout_mode = 2
+theme_override_constants/separation = 4
+unique_name_in_owner = true
+
+[node name="ExposureFooter" type="HBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/Exposure"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ExposedStatus" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/Exposure/ExposureFooter"]
+layout_mode = 2
+theme_type_variation = &"FieldCaption"
+autowrap_mode = 3
+text = "Unanswered"
+unique_name_in_owner = true
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
 vertical_alignment = 1
+
+[node name="Analysis" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+unique_name_in_owner = true
+
+[node name="ExistingControlField" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/ExistingControlField"]
+layout_mode = 2
+theme_type_variation = &"FieldCaption"
+autowrap_mode = 3
 text = "Existing control"
 
-[node name="ExistingControl" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Existing/Fields"]
+[node name="ExistingControl" type="OptionButton" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/ExistingControlField"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
+fit_to_longest_item = false
 autowrap_mode = 3
+text_overrun_behavior = 3
+accessibility_name = "Existing control"
 
-[node name="Ratings" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis"]
+[node name="LegacyExistingControl" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/ExistingControlField"]
 layout_mode = 2
+autowrap_mode = 3
 unique_name_in_owner = true
-theme_override_constants/separation = 8
+theme_type_variation = &"WorksheetText"
 
-[node name="LikelihoodRow" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings"]
+[node name="Ratings" type="BoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis"]
+layout_mode = 2
+theme_override_constants/separation = 8
+unique_name_in_owner = true
+
+[node name="LikelihoodField" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Ratings"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"AssessmentRow"
+theme_override_constants/separation = 3
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings/LikelihoodRow"]
-layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
-
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings/LikelihoodRow/Fields"]
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Ratings/LikelihoodField"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
-vertical_alignment = 1
 text = "Likelihood"
 
-[node name="Likelihood" type="OptionButton" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings/LikelihoodRow/Fields"]
+[node name="Likelihood" type="OptionButton" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Ratings/LikelihoodField"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 46)
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
 fit_to_longest_item = false
+autowrap_mode = 3
 text_overrun_behavior = 3
+accessibility_name = "Likelihood"
 
-[node name="SeverityRow" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings"]
+[node name="SeverityField" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Ratings"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"AssessmentRow"
+theme_override_constants/separation = 3
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings/SeverityRow"]
-layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
-
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings/SeverityRow/Fields"]
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Ratings/SeverityField"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
-vertical_alignment = 1
 text = "Severity"
 
-[node name="Severity" type="OptionButton" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Ratings/SeverityRow/Fields"]
+[node name="Severity" type="OptionButton" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Ratings/SeverityField"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 46)
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
 fit_to_longest_item = false
+autowrap_mode = 3
 text_overrun_behavior = 3
+accessibility_name = "Severity"
 
-[node name="Control" type="VBoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body"]
-layout_mode = 2
-unique_name_in_owner = true
-visible = false
-theme_override_constants/separation = 8
-
-[node name="Result" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis"]
+[node name="Result" type="PanelContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis"]
 layout_mode = 2
 theme_type_variation = &"AssessmentRow"
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Result"]
+[node name="ResultFields" type="HFlowContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Result"]
 layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
 
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Result/Fields"]
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Result/ResultFields"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
-autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
+autowrap_mode = 0
+text = "Risk level"
 vertical_alignment = 1
-text = "Risk result"
+size_flags_vertical = 4
 
-[node name="RiskResult" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Analysis/Result/Fields"]
+[node name="RiskResult" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Result/ResultFields"]
 layout_mode = 2
+autowrap_mode = 0
 unique_name_in_owner = true
-size_flags_horizontal = 3
-autowrap_mode = 3
+size_flags_vertical = 4
 theme_type_variation = &"RiskResult"
-custom_minimum_size = Vector2(0, 30)
 
-[node name="Existing" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control"]
+[node name="RiskTag" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/Result/ResultFields"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"AssessmentRow"
+size_flags_vertical = 4
+theme_type_variation = &"RiskTag"
+text = "Very High risk"
+vertical_alignment = 1
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control/Existing"]
+[node name="Control" type="BoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form"]
 layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
+theme_override_constants/separation = 12
+unique_name_in_owner = true
 
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control/Existing/Fields"]
+[node name="ControlFields" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.86
+
+[node name="ControlExistingField" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields/ControlExistingField"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
-vertical_alignment = 1
 text = "Existing control"
 
-[node name="ControlExisting" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control/Existing/Fields"]
+[node name="ControlExisting" type="OptionButton" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields/ControlExistingField"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
+fit_to_longest_item = false
 autowrap_mode = 3
+text_overrun_behavior = 3
+accessibility_name = "Existing control"
 
-[node name="MeasureRow" type="PanelContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control"]
+[node name="LegacyControlExisting" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields/ControlExistingField"]
 layout_mode = 2
-theme_type_variation = &"AssessmentRow"
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_type_variation = &"WorksheetText"
 
-[node name="Fields" type="BoxContainer" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control/MeasureRow"]
+[node name="MeasureField" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields"]
 layout_mode = 2
-theme_override_constants/separation = 8
-theme_type_variation = &"AssessmentFields"
+theme_override_constants/separation = 3
 
-[node name="Caption" type="Label" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control/MeasureRow/Fields"]
+[node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields/MeasureField"]
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
-vertical_alignment = 1
-text = "Recommended control measure"
+text = "Protective measure"
 
-[node name="Measure" type="OptionButton" parent="Frame/Layout/Panel/Pages/Scroll/Body/Control/MeasureRow/Fields"]
+[node name="Measure" type="OptionButton" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields/MeasureField"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 46)
+theme_type_variation = &"WorksheetOption"
+custom_minimum_size = Vector2(44, 44)
 fit_to_longest_item = false
+autowrap_mode = 3
 text_overrun_behavior = 3
+accessibility_name = "Protective measure"
 
-[node name="Footer" type="HBoxContainer" parent="Frame/Layout/Panel/Pages"]
+[node name="Rationale" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control"]
+layout_mode = 2
+theme_override_constants/separation = 4
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.14
+
+[node name="ReasonHeading" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale"]
+layout_mode = 2
+autowrap_mode = 3
+text = "Why does this measure help?"
+theme_type_variation = &"WorksheetText"
+
+[node name="ReasonHint" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale"]
+layout_mode = 2
+theme_type_variation = &"FieldCaption"
+autowrap_mode = 3
+text = "Choose a protective measure to see its reasons."
+unique_name_in_owner = true
+
+[node name="ReasonPlaceholder" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="FirstReason" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale/ReasonPlaceholder" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="SecondReason" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale/ReasonPlaceholder" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="ThirdReason" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale/ReasonPlaceholder" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="ReasonChoices" type="VBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale"]
+layout_mode = 2
+theme_override_constants/separation = 4
+unique_name_in_owner = true
+
+[node name="Footer" type="HBoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
 layout_mode = 2
 theme_override_constants/separation = 8
+unique_name_in_owner = true
 
-[node name="Previous" type="Button" parent="Frame/Layout/Panel/Pages/Footer"]
+[node name="Previous" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Footer"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(44, 44)
 
-[node name="Spacer" type="Control" parent="Frame/Layout/Panel/Pages/Footer"]
+[node name="Spacer" type="Control" parent="Frame/Layout/WorksheetRow/Panel/Pages/Footer"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Next" type="Button" parent="Frame/Layout/Panel/Pages/Footer"]
+[node name="Next" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages/Footer"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"WorksheetAction"
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(44, 44)

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[node name="ReasonSkeleton" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 44)
+mouse_filter = 2
+theme_type_variation = &"AssessmentRow"
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Indicator" type="ColorRect" parent="Content"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.31, 0.43, 0.49, 1)
+
+[node name="Lines" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="LongLine" type="ColorRect" parent="Content/Lines"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.26, 0.38, 0.44, 1)
+
+[node name="ShortLine" type="ColorRect" parent="Content/Lines"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+color = Color(0.22, 0.33, 0.39, 1)

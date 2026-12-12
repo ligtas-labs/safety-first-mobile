@@ -1,0 +1,48 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Script" path="res://ui/shared/hirac/hirac_general.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/shared/hirac/hirac_general_theme.tres" id="2"]
+[node name="GeneralSheet" type="MarginContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("1")
+theme = ExtResource("2")
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_bottom = 0
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+[node name="Heading" type="Label" parent="Content"]
+layout_mode = 2
+text = "Compare & prioritize"
+theme_type_variation = &"GeneralHeading"
+[node name="Help" type="Label" parent="Content"]
+layout_mode = 2
+text = "Rated hazards sort by score. Use the arrows to choose your own order."
+autowrap_mode = 3
+theme_type_variation = &"GeneralBody"
+[node name="Mode" type="Label" parent="Content"]
+layout_mode = 2
+text = "RATING ORDER · AUTOMATIC"
+theme_type_variation = &"GeneralCaption"
+[node name="ListScroll" type="ScrollContainer" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+[node name="Rows" type="VBoxContainer" parent="Content/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+[node name="Empty" type="Label" parent="Content"]
+layout_mode = 2
+text = "Photograph hazards to compare and prioritize them."
+autowrap_mode = 3
+theme_type_variation = &"WorksheetText"
+[node name="Reset" type="Button" parent="Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 44)
+size_flags_horizontal = 0
+text = "Use rating order"
+theme_type_variation = &"GeneralButton"
