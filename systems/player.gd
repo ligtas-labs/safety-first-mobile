@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal inspected(target: Node)
+
 @export var walk_speed := 3.0
 @export var look_sensitivity := 0.003
 @export_node_path("Control") var controls_path := NodePath("../HUD/MobileControls")
@@ -55,7 +57,10 @@ func _inspect() -> void:
 		if hand_animation.current_animation != "push_R":
 			hand_animation.play("push_R", 0.08)
 			hand_animation.queue("relax")
-		controls.show_feedback(target.name.capitalize()) #replace w actual ui
+		if inspected.has_connections():
+			inspected.emit(target)
+		else:
+			controls.show_feedback(target.name.capitalize())
 	else:
 		controls.show_feedback("Aim at a nearby object to inspect it.")
 
