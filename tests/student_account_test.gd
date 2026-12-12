@@ -137,6 +137,27 @@ func verify_account_gate() -> void:
 		success = success and tab.size.x >= 44 and tab.size.y >= 44 and tab.size.y <= 56
 	screen.open_student_destination("Modules")
 	success = success and shows(screen.panel, "Modules")
+	var catalog = screen.student_pages.get_node("Modules/Catalog")
+	var fixture = catalog.Repository.new()
+	fixture.path = "user://module-test-%s.sqlite" % Time.get_ticks_usec()
+	success = success and fixture.open("fixture-student")
+	catalog.store = fixture
+	catalog._refresh()
+	catalog.get_node("%Play").pressed.emit()
+	await process_frame
+	success = success and not screen.visible and catalog.scene != null
+	if catalog.scene:
+		var attempt_id = catalog.scene.run.id
+		catalog.scene._action(0)
+		catalog.scene.pause_game()
+		catalog.scene._action(1)
+		catalog.scene._action(0)
+		await process_frame
+		success = success and screen.visible and catalog.current.get("id") == attempt_id
+		success = success and catalog.get_node("%Play").text == "Resume practice"
+	fixture.db.close_db()
+	fixture.db = null
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture.path))
 	screen.student_pages.get_node("Modules/Manual").pressed.emit()
 	success = success and shows(screen.panel, "Training manual")
 	screen.open_student_destination("Assignments")
