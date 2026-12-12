@@ -13,7 +13,7 @@ const TRIP_REASON := {
 }
 
 const DATA := {
-	"fixture_version": "hot_work_v4",
+	"fixture_version": "hot_work_v5",
 	"hazards": [
 		{
 			"hazard_id": SPARK_HAZARD_ID,
@@ -50,7 +50,7 @@ const DATA := {
 				{
 					"id": &"move_cardboard", "label": "Move cardboard away",
 					"reasons": [
-						{"id": &"distance", "label": "Moving the offcuts puts the cardboard beyond the path of the sparks."},
+						{"id": &"distance", "label": "Moving cardboard out of the spark path makes it less likely to ignite and burn nearby workers."},
 						IGNITION_REASON,
 						{"id": &"visibility", "label": "It gives the operator a clearer view of the grinding wheel."},
 					],
@@ -58,7 +58,7 @@ const DATA := {
 				{
 					"id": &"replace_storage", "label": "Use noncombustible storage",
 					"reasons": [
-						{"id": &"containment", "label": "Noncombustible storage shields the cardboard offcuts from direct sparks."},
+						{"id": &"containment", "label": "Noncombustible storage shields cardboard from sparks, reducing the risk of burns from a fire."},
 						IGNITION_REASON,
 						{"id": &"visibility", "label": "It gives the operator a clearer view of the grinding wheel."},
 					],
@@ -97,7 +97,7 @@ const DATA := {
 				{
 					"id": &"reroute_cable", "label": "Reroute the cable",
 					"reasons": [
-						{"id": &"route", "label": "Moving the cable off the walkway removes the obstruction from the work route."},
+						{"id": &"route", "label": "Routing the cable off the walkway keeps feet from catching on it and causing a fall."},
 						TRIP_REASON,
 						{"id": &"storage", "label": "It makes the storage rack easier to see from the bench."},
 					],
@@ -105,7 +105,7 @@ const DATA := {
 				{
 					"id": &"fit_cable_cover", "label": "Fit a cable cover",
 					"reasons": [
-						{"id": &"cover", "label": "A cover secures the cable and makes the crossing easier to walk over."},
+						{"id": &"cover", "label": "A cover holds the cable in place so walkers are less likely to catch a foot and fall."},
 						TRIP_REASON,
 						{"id": &"storage", "label": "It makes the storage rack easier to see from the bench."},
 					],
@@ -127,13 +127,22 @@ const DATA := {
 
 static func reassessment_data() -> Dictionary:
 	var data: Dictionary = DATA.duplicate(true)
-	data.fixture_version = "hot_work_reassessment_v2"
+	data.fixture_version = "hot_work_reassessment_v3"
+	data.transition_message = "A box now narrows the walkway beside the cable. Return to the activity, photograph the changed walkway again, and reassess it."
+	data.capture_prompt = "Photograph the changed walkway again to begin reassessment."
 	var cable: Dictionary = data.hazards[1]
 	cable.hazard = "A box narrows the walkway beside the trailing cable."
 	cable.existing_control = "Floor markings remain, but the box reduces the clear route."
 	cable.hazard_options[0].label = "Cable beside a narrowed walkway"
 	cable.control_options[0].label = "Clear the route and reroute the cable"
-	cable.control_options[0].reasons[0].label = "Clearing the box and moving the cable restores a clear walking route."
+	cable.control_options[0].reasons[0] = {
+		"id": &"clear_and_reroute",
+		"label": "Removing the box restores space to walk. Rerouting the cable removes a trip hazard that could cause a fall.",
+	}
+	cable.control_options[1].reasons[0] = {
+		"id": &"cover_narrow_crossing",
+		"label": "A cover secures the cable where the box leaves little room to step around it, reducing the risk of a fall.",
+	}
 	# Same hazard identity, with a photo illustrating its changed conditions.
 	cable.photos = [preload("res://content/cases/hot_work/changed-walkway.svg")]
 	data.hazards = [cable]

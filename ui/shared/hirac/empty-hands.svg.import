@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfeh8g7e5bj0f"
-path="res://.godot/imported/camera.svg-66c5cb664515b5374de36ff68d983c58.ctex"
+uid="uid://6l1c12f0njjh"
+path="res://.godot/imported/empty-hands.svg-b9d4b758cae59ae5d71ef9f11c8bb5f2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://content/cases/hot_work/camera.svg"
-dest_files=["res://.godot/imported/camera.svg-66c5cb664515b5374de36ff68d983c58.ctex"]
+source_file="res://ui/shared/hirac/empty-hands.svg"
+dest_files=["res://.godot/imported/empty-hands.svg-b9d4b758cae59ae5d71ef9f11c8bb5f2.ctex"]
 
 [params]
 

@@ -18,6 +18,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	await _check_explanations()
 	var scene := load(SCENE_PATH) as PackedScene
 	if scene == null:
 		push_error("LIG-76 tutorial scene is missing or invalid.")
@@ -323,6 +324,36 @@ func _check_case_reuse() -> void:
 	viewport.free()
 
 
+func _check_explanations() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(568, 320)
+	root.add_child(viewport)
+	for data in [HotWorkCase.DATA, HotWorkCase.reassessment_data()]:
+		var session := HiracSession.new(data)
+		var sheet := WORKSHEET.instantiate()
+		viewport.add_child(sheet)
+		sheet.draft_changed.connect(session.update_draft)
+		for hazard in data.hazards:
+			var draft := session.identify_hazard(hazard.hazard_id)
+			sheet.open(data, draft, session.identified_hazard_ids())
+			sheet.get_node("%ControlTab").pressed.emit()
+			for measure in hazard.control_options:
+				_select(sheet.get_node("%Measure"), measure.id)
+				var reason: CheckBox = sheet.get_node("%ReasonChoices").get_child(0)
+				var scroll: ScrollContainer = sheet.get_node("%Scroll")
+				await process_frame
+				await process_frame
+				scroll.ensure_control_visible(reason)
+				await process_frame
+				_check(scroll.get_global_rect().encloses(reason.get_global_rect()), "Reach explanation for %s" % measure.id)
+				_check(reason.text == measure.reasons[0].label, "Render the case explanation for %s" % measure.id)
+				reason.button_pressed = true
+				var recorded := session.current_draft()
+				_check(recorded.control_option_id == measure.id and recorded.control_reason_id == measure.reasons[0].id, "Record measure and reason separately")
+		sheet.free()
+	viewport.free()
+
+
 func _check_phase_two(size: Vector2i) -> void:
 	var viewport := SubViewport.new()
 	viewport.size = size
@@ -433,6 +464,8 @@ func _check_phase_two(size: Vector2i) -> void:
 	_check(session.current_draft()["exposed_group_ids"].is_empty() and session.current_draft()["control_reason_id"] == null, "Groups and rationale can be cleared")
 	(tabs.get_child(1) as Button).pressed.emit()
 	_check(_selected(hazard) == &"cable_crossing" and _selected(harm) == null, "The second hazard retains its partial draft")
+	(tabs.get_child(0) as Button).pressed.emit()
+	_check(session.current_draft().control_reason_id == null, "An unanswered reason stays blank across tabs")
 	print("Phase 2 worksheet checked at %s" % size)
 	viewport.free()
 

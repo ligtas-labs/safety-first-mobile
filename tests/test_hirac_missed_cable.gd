@@ -33,8 +33,10 @@ func _run() -> void:
 	camera.pressed.emit()
 	tutorial._camera.look_at(tutorial.get_node("Workshop/SparksTarget").global_position)
 	await physics_frame
-	assert(tutorial._aimed_hazard_id() == Case.SPARK_HAZARD_ID)
-	await tutorial._take_photo()
+	tutorial.get_node("CameraLayer/TakePhoto").pressed.emit()
+	await tutorial.get_node("CameraLayer/CapturePreview").hidden
+	await process_frame
+	assert(tutorial._worksheet.visible)
 	assert(sheet.visible and tutorial.identified_hazard_ids() == [Case.SPARK_HAZARD_ID])
 	assert(sheet._photos[0] == Case.DATA.hazards[0].photos[0])
 	answer(sheet)
@@ -53,8 +55,10 @@ func _run() -> void:
 	panel.get_node("%Resume").pressed.emit()
 	tutorial._camera.look_at(tutorial.get_node("Workshop/WalkwayBox").global_position)
 	await physics_frame
-	assert(tutorial._aimed_hazard_id() == Case.CABLE_HAZARD_ID)
-	await tutorial._take_photo()
+	tutorial.get_node("CameraLayer/TakePhoto").pressed.emit()
+	await tutorial.get_node("CameraLayer/CapturePreview").hidden
+	await process_frame
+	assert(tutorial._worksheet.visible)
 	assert(sheet.visible and tutorial.identified_hazard_ids() == [Case.CABLE_HAZARD_ID])
 	assert(sheet._photos[0] == tutorial._attempt.changed_data.hazards[0].photos[0])
 	assert(tutorial._session.current_draft().likelihood_id == 0)
@@ -68,14 +72,29 @@ func _run() -> void:
 	assert(tutorial._attempt.stage == "complete")
 	var evidence: Dictionary = tutorial.attempt_evidence()
 	assert(not evidence.attempt_id.is_empty())
-	assert(evidence.initial.fixture_version == "hot_work_v4")
-	assert(evidence.reassessment.fixture_version == "hot_work_reassessment_v2")
+	assert(evidence.initial.fixture_version == "hot_work_v5")
+	assert(evidence.reassessment.fixture_version == "hot_work_reassessment_v3")
 	assert(evidence.initial.missed == [Case.CABLE_HAZARD_ID])
 	assert(evidence.reassessment.identified == [Case.CABLE_HAZARD_ID])
 	assert(evidence.reassessment.missed.is_empty())
 	assert(evidence.initial.drafts[Case.SPARK_HAZARD_ID] == initial_answers)
 	assert(evidence.reassessment.drafts[Case.CABLE_HAZARD_ID] == reassessment_answers)
 	panel.get_node("%Resume").pressed.emit()
+	await physics_frame
+	await process_frame
+	var shutter: Button = hud.get_node("TakePhoto")
+	assert(shutter.disabled and submit.disabled)
+	hud.get_node("ItemSelector/EmptyHands").pressed.emit()
+	camera.pressed.emit()
+	await physics_frame
+	await process_frame
+	assert(shutter.disabled and hud.get_node("Reticle").get_child(0).color == hud.neutral_aim_color)
+	shutter.pressed.emit()
+	assert(not hud.get_node("CameraMessage").text.contains("No hazard"))
+	assert(tutorial.attempt_evidence() == evidence)
+	hud.get_node("ItemSelector/OpenReassessment").pressed.emit()
+	assert(sheet.visible and sheet.read_only and sheet._draft == reassessment_answers)
+	sheet.get_node("%Close").pressed.emit()
 	original_button.pressed.emit()
 	assert(sheet.visible and sheet.read_only)
 	assert(sheet._draft == initial_answers)

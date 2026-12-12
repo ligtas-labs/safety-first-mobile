@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr264xwrkftmq"
-path="res://.godot/imported/camera-slot.svg-e6784eaa53ce5905a32a26a5bf46850c.ctex"
+path="res://.godot/imported/camera-slot.svg-9c641aaf92c91ef24ff91974c2e655ce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://content/cases/hot_work/camera-slot.svg"
-dest_files=["res://.godot/imported/camera-slot.svg-e6784eaa53ce5905a32a26a5bf46850c.ctex"]
+source_file="res://ui/shared/hirac/camera-slot.svg"
+dest_files=["res://.godot/imported/camera-slot.svg-9c641aaf92c91ef24ff91974c2e655ce.ctex"]
 
 [params]
 

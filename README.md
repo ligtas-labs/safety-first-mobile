@@ -56,7 +56,7 @@ godot --headless --path . --script res://tests/test_hirac_movement.gd
 godot --headless --path . --script res://tests/test_hirac_priority.gd
 ```
 
-The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks use the synthetic `hot_work_v4` and `alternate_hirac_v2` fixtures. They cover camera shots, photo order, risk mapping, draft restoration, Phase 2 dropdowns, exposed groups, and measure-dependent reasons. Landscape checks at 844 × 390, 640 × 360, and 568 × 320 exercise the new controls and scrolling. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
+The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks use the synthetic `hot_work_v5` and `alternate_hirac_v2` fixtures. They cover camera shots, photo order, risk mapping, draft restoration, Phase 2 dropdowns, exposed groups, and measure-dependent reasons. Landscape checks at 844 × 390, 640 × 360, and 568 × 320 exercise the new controls and scrolling. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
 The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `content/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
 
@@ -69,8 +69,8 @@ The movement integration test exercises walking, collision blocking, multi-touch
 | `ui/account/`, `ui/shared/` | Student account, auth flow, shared theme and branding |
 | `systems/account/` | Browser handoff state |
 | `addons/android_auth/` | Native Android auth plugin |
-| `content/cases/hot_work/` | Tutorial scene, case data and HUD icon |
-| `ui/shared/hirac/` | Reusable worksheet scene, script and theme |
+| `content/cases/hot_work/` | Tutorial scene, case data and photos |
+| `ui/shared/hirac/` | Reusable worksheet, camera HUD, icons and theme |
 | `systems/assessment/` | Risk calculation and per-hazard drafts |
 | `tests/` | Headless browser handoff, student account and tutorial acceptance checks |
 | `.github/workflows/godot.yml` | Headless import check |
@@ -160,8 +160,8 @@ godot --headless --path . --script res://tests/test_submit_action.gd
 godot --path . --script res://tests/test_submit_action.gd -- --screenshots
 ```
 
-The synthetic `hot_work_v4` / `hot_work_reassessment_v2` check covers empty and incomplete submissions, every required field, initial omissions, fresh photography required for previously identified hazards, locked original answers, actual camera capture of the changed walkway, repeat-photo deduplication, original-photo preservation, and both worksheets under one attempt. Godot 4.7 desktop screenshots were inspected at 844 × 390, 568 × 320, and 400 × 700. Android touch and the full networking-disabled acceptance walkthrough remain pending.
+The synthetic `hot_work_v5` / `hot_work_reassessment_v3` check covers empty and incomplete submissions, every required field, initial omissions, fresh photography required for previously identified hazards, locked original answers, actual camera capture of the changed walkway, repeat-photo deduplication, original-photo preservation, and both worksheets under one attempt. Godot 4.7 desktop screenshots were inspected at 844 × 390, 568 × 320, and 400 × 700. Android touch and the full networking-disabled acceptance walkthrough remain pending.
 
 The submission check covers empty and incomplete notices, confirmation cancellation, locking only after confirmation, the transition, and the separate worksheet buttons. Current submission validation is unchanged; optional-field policy remains a separate product decision.
 
-The missed-cable end-to-end check uses `hot_work_v4` and `hot_work_reassessment_v2`: the camera identifies only the workbench initially, records the cable as missed, photographs the changed box in reassessment, submits new cable answers, and reviews the locked original answers and both original photos. It verifies both snapshots share one in-memory attempt. It does not verify durable saving or an Android device.
+The missed-cable end-to-end check uses `hot_work_v5` and `hot_work_reassessment_v3`: the camera identifies only the workbench initially, records the cable as missed, photographs the changed box in reassessment, submits new cable answers, and reviews the locked original answers and both original photos. It verifies both snapshots share one in-memory attempt. It does not verify durable saving or an Android device.

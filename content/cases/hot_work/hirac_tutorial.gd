@@ -73,6 +73,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _aimed_hazard_id() -> StringName:
+	if _attempt.stage == "complete":
+		return &""
 	_capture_ray.force_raycast_update()
 	var target := _capture_ray.get_collider() as Node
 	# During reassessment the changed box, not the unchanged cable alone,
@@ -86,6 +88,8 @@ func _aimed_hazard_id() -> StringName:
 
 
 func _take_photo() -> void:
+	if _attempt.stage == "complete":
+		return
 	if not _camera_layer.camera_equipped or _worksheet.visible or _assessment.visible or _capture_in_progress:
 		return
 	var hazard_id := _aimed_hazard_id()
@@ -140,10 +144,7 @@ func _close_worksheet() -> void:
 	_camera_layer.show()
 	_camera_layer.set_hazard_in_frame(not _aimed_hazard_id().is_empty())
 	_camera_layer.reset_message()
-	if is_instance_valid(_worksheet_opener) and _worksheet_opener.is_visible_in_tree():
-		_worksheet_opener.grab_focus()
-	else:
-		_camera_layer.get_node("ItemSelector/OpenWorksheet").grab_focus()
+	_camera_layer.restore_focus(_worksheet_opener)
 
 
 func _set_camera_hands(equipped: bool) -> void:
@@ -193,7 +194,7 @@ func _open_assessment(opener: Button) -> void:
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
-	var guidance := "Photograph the changed walkway again to begin reassessment." if _attempt.stage == "reassessment" and _session.identified_hazard_ids().is_empty() else ""
+	var guidance: String = _attempt.changed_data.capture_prompt if _attempt.stage == "reassessment" and _session.identified_hazard_ids().is_empty() else ""
 	_assessment.open(_attempt.stage, guidance)
 
 func _submit_from_hud(opener: Button) -> void:
@@ -226,12 +227,12 @@ func _submit_stage() -> void:
 		_request_submission()
 		return
 	_session = _attempt.active
-	_camera_layer.get_node("SubmitAssessment").disabled = _attempt.stage == "complete"
+	_camera_layer.set_assessment_available(_attempt.stage != "complete")
 	if was_initial:
 		_camera_layer.set_reassessment_available(true)
 		$Workshop/WalkwayBox.show()
 		$Workshop/WalkwayBox/Collision.set_deferred("disabled", false)
-		_assessment.show_transition()
+		_assessment.show_transition(_attempt.changed_data.transition_message)
 	else:
 		_assessment.show_notice("Reassessment submitted", "Both assessments are submitted and available for review.")
 

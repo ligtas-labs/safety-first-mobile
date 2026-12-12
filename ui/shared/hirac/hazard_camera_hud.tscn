@@ -4,9 +4,9 @@
 
 [ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="3"]
 [ext_resource type="Texture2D" path="res://ui/shared/hirac/worksheet_active_1011288.png" id="4"]
-[ext_resource type="Texture2D" path="res://content/cases/hot_work/camera.svg" id="5"]
-[ext_resource type="Texture2D" path="res://content/cases/hot_work/empty-hands.svg" id="8"]
-[ext_resource type="Texture2D" path="res://content/cases/hot_work/camera-slot.svg" id="9"]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/camera.svg" id="5"]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/empty-hands.svg" id="8"]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/camera-slot.svg" id="9"]
 
 
 
@@ -100,6 +100,7 @@ corner_radius_bottom_right = 34
 
 [node name="HazardCameraHUD" type="CanvasLayer"]
 script = ExtResource("10")
+portrait_lift = 96.0
 ready_shutter_style = SubResource("ReadyShutter")
 layer = 1
 
@@ -274,9 +275,8 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -92.0
+grow_horizontal = 2
 offset_top = -104.0
-offset_right = 92.0
 offset_bottom = -48.0
 theme = ExtResource("3")
 theme_override_constants/separation = 8

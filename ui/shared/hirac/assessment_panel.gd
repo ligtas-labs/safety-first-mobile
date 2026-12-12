@@ -53,11 +53,11 @@ func show_confirmation() -> void:
 	%Cancel.grab_focus()
 	_layout.call_deferred()
 
-func show_transition() -> void:
+func show_transition(instructions: String) -> void:
 	open("reassessment")
 	mode = "transition"
 	%Heading.text = "Conditions have changed"
-	%Message.text = "A box now narrows the walkway beside the cable. Return to the activity, photograph the changed walkway again, and reassess it."
+	%Message.text = instructions
 	%Message.show()
 	for control in [%InitialBlock, %ReassessmentBlock, %Submit]: control.hide()
 	%Resume.text = "Continue activity"

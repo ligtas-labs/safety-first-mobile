@@ -8,7 +8,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	for size in [Vector2i(844, 390), Vector2i(1512, 648), Vector2i(400, 700)]:
+	for size in [Vector2i(844, 390), Vector2i(568, 320), Vector2i(1512, 648), Vector2i(400, 700)]:
 		await _check_scene("res://content/cases/hot_work/hirac_tutorial.tscn", size)
 	await _check_scene("res://content/controls_test.tscn", Vector2i(844, 390))
 	print("Movement integration: %d failures" % failures)
@@ -63,10 +63,23 @@ func _check_scene(path: String, size: Vector2i) -> void:
 		_touch(viewport, 1, camera_slot.get_global_rect().get_center(), false)
 		_check(controls.look_finger == -1 and player.camera.transform.is_equal_approx(aim_before_slot), "Equipment taps do not acquire look input")
 		_check(not hands.visible and shutter.is_visible_in_tree() and camera_slot.button_pressed, "Camera selection hides hands and shows capture")
-		for slot in [camera_slot, empty_slot]:
-			_check(Rect2(Vector2.ZERO, Vector2(size)).encloses(slot.get_global_rect()), "Equipment slot fits the screen")
-			_check(not slot.get_global_rect().intersects(controls.base.get_global_rect()), "Equipment slots do not overlap the joystick at %s: %s / %s" % [size, slot.get_global_rect(), controls.base.get_global_rect()])
+		var hud = scene.get_node("CameraLayer")
+		for available in [true, false]:
+			hud.set_reassessment_available(available)
+			await process_frame
+			await process_frame
+			var selector: Control = hud.get_node("ItemSelector")
+			_check(is_equal_approx(selector.get_global_rect().get_center().x, size.x / 2.0), "Item selector stays centered")
+			var occupied := [controls.base.get_global_rect(), shutter.get_global_rect()]
+			for slot: Button in selector.get_children():
+				if not slot.visible: continue
+				var bounds := slot.get_global_rect()
+				_check(Rect2(Vector2.ZERO, Vector2(size)).encloses(bounds), "Slot fits at %s" % size)
+				for other: Rect2 in occupied:
+					_check(not other.intersects(bounds), "Slot overlaps another control at %s" % size)
+				occupied.append(bounds)
 		player.camera.look_at(scene.get_node("Workshop/SparksTarget").global_position)
+		empty_slot.disabled = true
 		_touch(viewport, 2, shutter.get_global_rect().get_center(), true)
 		_check(controls.look_finger == -1, "The shutter does not acquire a look finger")
 		_touch(viewport, 2, shutter.get_global_rect().get_center(), false)
@@ -82,6 +95,8 @@ func _check_scene(path: String, size: Vector2i) -> void:
 		var deadline := Time.get_ticks_msec() + 2000
 		while not worksheet.visible and Time.get_ticks_msec() < deadline:
 			await process_frame
+		_check(empty_slot.disabled and not camera_slot.disabled, "Preview restores prior button states")
+		empty_slot.disabled = false
 		_check(worksheet.visible, "Capture opens the worksheet while joystick is held")
 		_check(controls.move_input == Vector2.ZERO and player.velocity == Vector3.ZERO, "Opening the worksheet clears movement")
 		var stopped: Transform3D = player.transform
