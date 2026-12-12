@@ -99,7 +99,23 @@ func _ready() -> void:
 	else:
 		await resume_session()
 
+# Temporary debug entry while browser authorization is unavailable.
+# No student session, account cache or class navigation is created.
+func open_debug_practice() -> void:
+	if not OS.is_debug_build() or not welcome.visible or busy or client.has_saved_session():
+		return
+	var modules := student_pages.get_node("Modules") as Control
+	modules.get_node("Guest").show()
+	modules.get_node("Manual").hide()
+	modules.get_node("Catalog").prepare(self, "debug-guest-v1")
+	page(modules, false)
+
+
 func connect_screen_actions() -> void:
+	if OS.is_debug_build():
+		welcome.get_node("Layout/Practice").show()
+		welcome.get_node("Layout/Practice").pressed.connect(open_debug_practice)
+		student_pages.get_node("Modules/Guest/Back").pressed.connect(show_welcome)
 	welcome.get_node("Layout/GetStarted").pressed.connect(launch_browser)
 	welcome.get_node("Layout/SignIn").pressed.connect(show_login.bind(""))
 	auth_flow.get_node("%Login/Authenticate").pressed.connect(launch_browser)
@@ -410,6 +426,8 @@ func open_student_destination(destination: String, from_session := false) -> voi
 		update_student_tabs()
 		return
 	if destination == "Modules":
+		student_pages.get_node("Modules/Guest").hide()
+		student_pages.get_node("Modules/Manual").show()
 		student_pages.get_node("Modules/Catalog").prepare(self, client.cache_scope())
 	student_destination = "Modules" if destination == "Manual" else destination
 	update_student_tabs()
