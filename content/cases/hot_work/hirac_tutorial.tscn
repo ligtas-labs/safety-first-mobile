@@ -1,9 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cwpqj4tlb2ufw"]
 
-[ext_resource type="Script" path="res://content/cases/hot_work/hirac_tutorial.gd" id="1"]
+[ext_resource type="Script" uid="uid://l4mkmdp27yys" path="res://content/cases/hot_work/hirac_tutorial.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
-[ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="3"]
-[ext_resource type="Texture2D" path="res://content/cases/hot_work/survey_10266430.png" id="4"]
+[ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/hazard_camera_hud.tscn" id="11"]
+
+[ext_resource type="PackedScene" path="res://content/cases/hot_work/walkway_box.tscn" id="12"]
+
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/assessment_panel.tscn" id="13"]
 
 [sub_resource type="Environment" id="WorkshopEnvironment"]
 background_mode = 1
@@ -13,158 +18,311 @@ ambient_light_color = Color(0.83, 0.89, 1, 1)
 ambient_light_energy = 0.65
 
 [sub_resource type="StandardMaterial3D" id="MaterialFloor"]
-albedo_color = Color(0.29, 0.34, 0.40, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialWall"]
-albedo_color = Color(0.37, 0.43, 0.49, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialBench"]
-albedo_color = Color(0.26, 0.37, 0.43, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialBracket"]
-albedo_color = Color(0.58, 0.67, 0.71, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialCardboard"]
-albedo_color = Color(0.64, 0.39, 0.19, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialScreen"]
-albedo_color = Color(0.16, 0.30, 0.41, 1)
-
-[sub_resource type="StandardMaterial3D" id="MaterialGrinder"]
-albedo_color = Color(0.82, 0.37, 0.13, 1)
+albedo_color = Color(0.29, 0.34, 0.4, 1)
 
 [sub_resource type="BoxMesh" id="MeshFloor"]
 material = SubResource("MaterialFloor")
 size = Vector3(14, 0.25, 12)
 
+[sub_resource type="BoxShape3D" id="ShapeFloor"]
+size = Vector3(14, 0.25, 12)
+
+[sub_resource type="StandardMaterial3D" id="MaterialWall"]
+albedo_color = Color(0.37, 0.43, 0.49, 1)
+
 [sub_resource type="BoxMesh" id="MeshBackWall"]
 material = SubResource("MaterialWall")
 size = Vector3(14, 4, 0.25)
+
+[sub_resource type="BoxShape3D" id="ShapeWall"]
+size = Vector3(14, 4, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="MaterialBench"]
+albedo_color = Color(0.26, 0.37, 0.43, 1)
 
 [sub_resource type="BoxMesh" id="MeshBenchTop"]
 material = SubResource("MaterialBench")
 size = Vector3(3.8, 0.18, 1.7)
 
-[sub_resource type="BoxMesh" id="MeshLeg"]
-material = SubResource("MaterialBench")
-size = Vector3(0.2, 1.1, 0.2)
+[sub_resource type="BoxShape3D" id="ShapeBench"]
+size = Vector3(3.8, 0.18, 1.7)
+
+[sub_resource type="StandardMaterial3D" id="MaterialScreen"]
+albedo_color = Color(0.16, 0.3, 0.41, 1)
 
 [sub_resource type="BoxMesh" id="MeshSparkScreen"]
 material = SubResource("MaterialScreen")
-size = Vector3(3.75, 1.1, 0.10)
+size = Vector3(3.75, 1.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="ShapeScreen"]
+size = Vector3(3.75, 1.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="MaterialBracket"]
+albedo_color = Color(0.58, 0.67, 0.71, 1)
 
 [sub_resource type="BoxMesh" id="MeshSteelBracket"]
 material = SubResource("MaterialBracket")
-size = Vector3(0.52, 0.10, 0.5)
+size = Vector3(0.52, 0.1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="MaterialGrinder"]
+albedo_color = Color(0.82, 0.37, 0.13, 1)
 
 [sub_resource type="BoxMesh" id="MeshGrinder"]
 material = SubResource("MaterialGrinder")
 size = Vector3(0.48, 0.16, 0.23)
 
+[sub_resource type="StandardMaterial3D" id="MaterialSpark"]
+shading_mode = 0
+albedo_color = Color(1, 0.7, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="MeshSpark"]
+material = SubResource("MaterialSpark")
+size = Vector3(0.082, 0.014, 0.014)
+
+[sub_resource type="StandardMaterial3D" id="MaterialCardboard"]
+albedo_color = Color(0.64, 0.39, 0.19, 1)
+
 [sub_resource type="BoxMesh" id="MeshCardboard"]
 material = SubResource("MaterialCardboard")
-size = Vector3(0.80, 0.08, 0.62)
+size = Vector3(0.8, 0.08, 0.62)
 
-[node name="HiracTutorial" type="Node3D"]
+[sub_resource type="BoxMesh" id="MeshLeg"]
+material = SubResource("MaterialBench")
+size = Vector3(0.2, 1.1, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShapeLeg"]
+size = Vector3(0.2, 1.1, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShapeSparks"]
+size = Vector3(2.4, 0.28, 0.62)
+
+[sub_resource type="StandardMaterial3D" id="MaterialCable"]
+albedo_color = Color(0.96, 0.53, 0.09, 1)
+
+[sub_resource type="CylinderMesh" id="MeshCable"]
+material = SubResource("MaterialCable")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 2.85
+
+[sub_resource type="BoxShape3D" id="ShapeCable"]
+size = Vector3(2.85, 0.1, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="MaterialRoute"]
+albedo_color = Color(0.73, 0.63, 0.26, 1)
+
+[sub_resource type="BoxMesh" id="MeshRoute"]
+material = SubResource("MaterialRoute")
+size = Vector3(0.08, 0.004, 4.8)
+
+[sub_resource type="BoxMesh" id="MeshCabinet"]
+material = SubResource("MaterialBench")
+size = Vector3(1.25, 2.3, 0.75)
+
+[sub_resource type="BoxShape3D" id="ShapeCabinet"]
+size = Vector3(1.25, 2.3, 0.75)
+
+[sub_resource type="BoxMesh" id="MeshSide"]
+material = SubResource("MaterialWall")
+size = Vector3(0.25, 4, 12)
+
+[sub_resource type="BoxShape3D" id="ShapeSide"]
+size = Vector3(0.25, 4, 12)
+
+[node name="HiracTutorial" type="Node3D" unique_id=5361410]
 script = ExtResource("1")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1254274310]
 environment = SubResource("WorkshopEnvironment")
 
-[node name="KeyLight" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-60, -30, 0)
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=1804835139]
+transform = Transform3D(0.8660254, 0.43301272, -0.24999999, 0, 0.49999997, 0.86602545, 0.5, -0.75, 0.43301266, 0, 0, 0)
 shadow_enabled = true
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(4.7, 3.4, 6.5)
-current = true
-fov = 44.0
+[node name="Spawn" type="Marker3D" parent="." unique_id=540533982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.01, 4.2)
 
-[node name="Workshop" type="Node3D" parent="."]
+[node name="Player" parent="." unique_id=1106496201 instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.01, 4.2)
+inspection_enabled = false
 
-[node name="Floor" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(0, -0.125, 0)
+[node name="CaptureRay" type="RayCast3D" parent="Player/Camera3D"]
+target_position = Vector3(0, 0, -16)
+collision_mask = 3
+
+[node name="HUD" parent="." unique_id=1247150431 instance=ExtResource("7")]
+
+[node name="Workshop" type="Node3D" parent="." unique_id=1349414500]
+
+[node name="Floor" type="MeshInstance3D" parent="Workshop" unique_id=1958987325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
 mesh = SubResource("MeshFloor")
 
-[node name="BackWall" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(0, 2, -5.5)
+[node name="GroundBody" type="StaticBody3D" parent="Workshop/Floor" unique_id=1763480957]
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/Floor/GroundBody" unique_id=927179402]
+shape = SubResource("ShapeFloor")
+
+[node name="BackWall" type="MeshInstance3D" parent="Workshop" unique_id=74122127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -5.5)
 mesh = SubResource("MeshBackWall")
 
-[node name="BenchTop" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(0, 1.18, 0)
+[node name="WallBody" type="StaticBody3D" parent="Workshop/BackWall" unique_id=1949152207]
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/BackWall/WallBody" unique_id=1413268179]
+shape = SubResource("ShapeWall")
+
+[node name="BenchTop" type="MeshInstance3D" parent="Workshop" unique_id=249503218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
 mesh = SubResource("MeshBenchTop")
 
-[node name="SparkScreen" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(0, 1.81, -0.80)
+[node name="BenchBlocker" type="StaticBody3D" parent="Workshop/BenchTop" unique_id=1032812975]
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/BenchTop/BenchBlocker" unique_id=1816883498]
+shape = SubResource("ShapeBench")
+
+[node name="SparkScreen" type="MeshInstance3D" parent="Workshop" unique_id=576122516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.81, -0.8)
 mesh = SubResource("MeshSparkScreen")
 
-[node name="SteelBracket" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(-0.35, 1.32, 0.20)
+[node name="ScreenBlocker" type="StaticBody3D" parent="Workshop/SparkScreen" unique_id=846944652]
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/SparkScreen/ScreenBlocker" unique_id=61003655]
+shape = SubResource("ShapeScreen")
+
+[node name="SteelBracket" type="MeshInstance3D" parent="Workshop" unique_id=1855743957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.32, 0.2)
 mesh = SubResource("MeshSteelBracket")
 
-[node name="Grinder" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(-0.87, 1.35, 0.37)
+[node name="Grinder" type="MeshInstance3D" parent="Workshop" unique_id=909439342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 1.35, 0.37)
 mesh = SubResource("MeshGrinder")
 
-[node name="Cardboard" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(0.95, 1.31, 0.32)
+[node name="GrindingSparks" type="CPUParticles3D" parent="Workshop" unique_id=14957292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 1.43, 0.39)
+amount = 24
+lifetime = 0.37
+mesh = SubResource("MeshSpark")
+direction = Vector3(1, 0.33, 0)
+spread = 13.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+
+[node name="Cardboard" type="MeshInstance3D" parent="Workshop" unique_id=1149506232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.31, 0.32)
 mesh = SubResource("MeshCardboard")
 
-[node name="FrontLeftLeg" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(-1.68, 0.55, 0.68)
+[node name="FrontLeftLeg" type="MeshInstance3D" parent="Workshop" unique_id=1459561226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.68, 0.55, 0.68)
 mesh = SubResource("MeshLeg")
 
-[node name="FrontRightLeg" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(1.68, 0.55, 0.68)
+[node name="Solid" type="StaticBody3D" parent="Workshop/FrontLeftLeg" unique_id=1249909479]
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/FrontLeftLeg/Solid" unique_id=1604944223]
+shape = SubResource("ShapeLeg")
+
+[node name="FrontRightLeg" type="MeshInstance3D" parent="Workshop" unique_id=1118983235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.68, 0.55, 0.68)
 mesh = SubResource("MeshLeg")
 
-[node name="BackLeftLeg" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(-1.68, 0.55, -0.68)
+[node name="Solid" type="StaticBody3D" parent="Workshop/FrontRightLeg" unique_id=630922855]
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/FrontRightLeg/Solid" unique_id=1309716214]
+shape = SubResource("ShapeLeg")
+
+[node name="BackLeftLeg" type="MeshInstance3D" parent="Workshop" unique_id=197017899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.68, 0.55, -0.68)
 mesh = SubResource("MeshLeg")
 
-[node name="BackRightLeg" type="MeshInstance3D" parent="Workshop"]
-position = Vector3(1.68, 0.55, -0.68)
+[node name="Solid" type="StaticBody3D" parent="Workshop/BackLeftLeg" unique_id=540441000]
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/BackLeftLeg/Solid" unique_id=1630273184]
+shape = SubResource("ShapeLeg")
+
+[node name="BackRightLeg" type="MeshInstance3D" parent="Workshop" unique_id=1688859135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.68, 0.55, -0.68)
 mesh = SubResource("MeshLeg")
 
-[node name="HazardAnchor" type="Marker3D" parent="."]
-position = Vector3(0.58, 1.97, 0.40)
+[node name="Solid" type="StaticBody3D" parent="Workshop/BackRightLeg" unique_id=1357482850]
 
-[node name="MarkerLayer" type="CanvasLayer" parent="."]
+[node name="Collision" type="CollisionShape3D" parent="Workshop/BackRightLeg/Solid" unique_id=1264530797]
+shape = SubResource("ShapeLeg")
 
-[node name="Title" type="Label" parent="MarkerLayer"]
-offset_left = 36.0
-offset_top = 22.0
-theme = ExtResource("3")
-theme_type_variation = &"WorksheetTitle"
-mouse_filter = 2
-text = "Hot-work tutorial"
+[node name="SparksTarget" type="StaticBody3D" parent="Workshop" unique_id=854731730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 1.42, 0.36)
+collision_layer = 2
+collision_mask = 0
+metadata/hazard_id = &"hot_work_grinding_sparks"
 
-[node name="HazardMarker" type="Button" parent="MarkerLayer"]
-custom_minimum_size = Vector2(240, 56)
-offset_right = 240.0
-offset_bottom = 56.0
-theme = ExtResource("3")
-theme_type_variation = &"HazardMarker"
-text = "Assess spark hazard"
+[node name="Collision" type="CollisionShape3D" parent="Workshop/SparksTarget" unique_id=1532103762]
+shape = SubResource("ShapeSparks")
 
-[node name="OpenWorksheet" type="Button" parent="MarkerLayer"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -96.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = 96.0
-grow_horizontal = 0
-theme = ExtResource("3")
-theme_type_variation = &"WorksheetAction"
-tooltip_text = "Open worksheet"
-accessibility_name = "Open worksheet"
-icon = ExtResource("4")
-expand_icon = true
-icon_alignment = 1
+[node name="CableTarget" type="StaticBody3D" parent="Workshop" unique_id=1741867562]
+transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, 2.23, 0.05, 2.72)
+collision_layer = 2
+collision_mask = 0
+metadata/hazard_id = &"hot_work_trailing_cable"
 
-[node name="WorksheetLayer" type="CanvasLayer" parent="."]
+[node name="Cable" type="MeshInstance3D" parent="Workshop/CableTarget" unique_id=846436378]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("MeshCable")
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/CableTarget" unique_id=404256738]
+shape = SubResource("ShapeCable")
+
+[node name="RouteLeft" type="MeshInstance3D" parent="Workshop" unique_id=1368389539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.33, 0.005, 2.62)
+mesh = SubResource("MeshRoute")
+
+[node name="RouteRight" type="MeshInstance3D" parent="Workshop" unique_id=1905443884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.24, 0.005, 2.62)
+mesh = SubResource("MeshRoute")
+
+[node name="Cabinet" type="StaticBody3D" parent="Workshop" unique_id=1177968566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.48, 1.15, 1.51)
+
+[node name="CabinetMesh" type="MeshInstance3D" parent="Workshop/Cabinet" unique_id=233789836]
+mesh = SubResource("MeshCabinet")
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/Cabinet" unique_id=136460779]
+shape = SubResource("ShapeCabinet")
+
+[node name="LeftWall" type="StaticBody3D" parent="Workshop" unique_id=1609947536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Workshop/LeftWall" unique_id=827420913]
+mesh = SubResource("MeshSide")
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/LeftWall" unique_id=1239526926]
+shape = SubResource("ShapeSide")
+
+[node name="RightWall" type="StaticBody3D" parent="Workshop" unique_id=1515815739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Workshop/RightWall" unique_id=2119087171]
+mesh = SubResource("MeshSide")
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/RightWall" unique_id=1544061633]
+shape = SubResource("ShapeSide")
+
+[node name="FrontWall" type="StaticBody3D" parent="Workshop" unique_id=1487210103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Workshop/FrontWall" unique_id=691462329]
+mesh = SubResource("MeshBackWall")
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop/FrontWall" unique_id=1424706489]
+shape = SubResource("ShapeWall")
+
+[node name="CameraLayer" parent="." unique_id=802973986 instance=ExtResource("11")]
+
+[node name="WorksheetLayer" type="CanvasLayer" parent="." unique_id=874381681]
 layer = 2
 
-[node name="HiracWorksheet" parent="WorksheetLayer" instance=ExtResource("2")]
+[node name="HiracWorksheet" parent="WorksheetLayer" unique_id=976580646 instance=ExtResource("2")]
+layout_mode = 3
+
+[node name="WalkwayBox" parent="Workshop" instance=ExtResource("12")]
+
+[node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]
