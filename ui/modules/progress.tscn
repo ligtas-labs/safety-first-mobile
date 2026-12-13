@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
 [sub_resource type="StyleBoxFlat" id="ring"]
 bg_color = Color(0.04,0.13,0.23,1)
 corner_radius_top_left = 32
@@ -18,6 +19,8 @@ corner_radius_top_right = 5
 corner_radius_bottom_left = 5
 corner_radius_bottom_right = 5
 [node name="Progress" type="HBoxContainer"]
+offset_right = 300.0
+theme = ExtResource("app")
 theme_override_constants/separation = 12
 
 [node name="Circle" type="PanelContainer" parent="."]
@@ -39,6 +42,7 @@ size_flags_vertical = 4
 theme_override_constants/separation = 6
 
 [node name="Caption" type="Label" parent="Meter"]
+custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountFieldLabel"
 theme_override_font_sizes/font_size = 14
 text = "Hazards photographed"
