@@ -3,6 +3,10 @@ extends Control
 signal look_dragged(amount: Vector2)
 signal inspect_pressed
 
+@export var inspection_enabled := true
+var reserved_controls: Array[Control] = []
+var _input_enabled := true
+
 var move_input := Vector2.ZERO
 var move_finger := -1
 var look_finger := -1
@@ -19,6 +23,11 @@ var last_look_position := Vector2.ZERO
 var book_is_open := false
 
 func _ready() -> void:
+	inspect_button.visible = inspection_enabled
+	# Touch ownership is handled here, while actual buttons retain GUI input.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in find_children("*", "Control", true, false):
+		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for texture_rect in [base, knob, inspect_button]:
 		texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -37,6 +46,7 @@ func _ready() -> void:
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	resized.connect(_layout_controls)
+	visibility_changed.connect(_reset_touches)
 	_layout_controls()
 	
 	open_book_button.pressed.connect(_open_hazard_book)
@@ -61,16 +71,16 @@ func _layout_controls() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if book_is_open:
+	if not _input_enabled or not is_visible_in_tree():
 		return
-		
 	if event is InputEventScreenTouch:
 		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 
 		if event.pressed and not event.canceled:
-			if open_book_button.get_rect().has_point(point):
-				return
-			if Rect2(inspect_button.position, inspect_button.size).has_point(point):
+			for control in reserved_controls:
+				if control.is_visible_in_tree() and control.get_global_rect().has_point(event.position):
+					return
+			if inspection_enabled and inspect_button.is_visible_in_tree() and Rect2(inspect_button.position, inspect_button.size).has_point(point):
 				inspect_pressed.emit()
 			elif move_finger == -1 and Rect2(base.position, base.size).has_point(point):
 				move_finger = event.index
@@ -126,16 +136,8 @@ func _notification(what: int) -> void:
 
 func show_feedback(message: String) -> void:
 	feedback.text = message
-	
-func _open_hazard_book() -> void:
-	book_is_open = true
-	_reset_touches()
-	hide()
-	hazard_book.open_book()
 
 
-func _close_hazard_book() -> void:
-	book_is_open = false
+func set_input_enabled(enabled: bool) -> void:
+	_input_enabled = enabled
 	_reset_touches()
-	show()
-	open_book_button.grab_focus()
