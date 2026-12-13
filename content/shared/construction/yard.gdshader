@@ -31,5 +31,5 @@ void fragment() {
 	ALBEDO = mix(ground, vec3(0.97,0.68,0.13), paint * smoothstep(0.05, 0.32, grain));
 	float wet = rain * smoothstep(0.15,0.55,dust.g + paving.r * 0.5);
 	ALBEDO *= 1.0 - 0.36 * wet;
-	ROUGHNESS = mix(0.92,0.26,wet);
+	ROUGHNESS = mix(0.92,0.54,wet);
 }

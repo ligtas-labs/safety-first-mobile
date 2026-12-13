@@ -47,6 +47,7 @@ func test() -> void:
 		var id = game.run.id
 		root.add_child(game)
 		game._action(0)
+		game._choose_weather("evening")
 		game.nearby = "Equip PPE"
 		game._interact()
 		game._action(0)
@@ -68,6 +69,7 @@ func test() -> void:
 		var restored = store.history(Level.level_id)[0]
 		check(restored.state == "reassessment" and restored.id == id, "atomic transition")
 		game = Map.instantiate()
+		check(restored.get("weather") == "evening", "saved conditions")
 		game.run = restored
 		game.repository = store
 		root.add_child(game)

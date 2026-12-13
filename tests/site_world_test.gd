@@ -28,22 +28,36 @@ func verify() -> void:
 	for i in range(-24,36):
 		var start := Vector3(i * 0.5,2,-19.4)
 		check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(start,start + Vector3.FORWARD)).is_empty(), "Rear boundary")
+	for i in range(-24,25):
+		var front := Vector3(i * 0.5,1.5,19)
+		check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(front,front + Vector3.FORWARD)).is_empty(), "Visitor boundary")
+		var gate := Vector3(i * 0.5,1.5,12.85)
+		check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(gate,gate + Vector3.FORWARD)).is_empty(), "Closed gate")
+	for i in range(25,37):
+		var bay := Vector3(i * 0.5,1.5,-7.65)
+		check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(bay,bay + Vector3.FORWARD)).is_empty(), "Crane return")
 	check(site.get_node("Power").position.distance_to(Vector3(10.7,0,5)) > 1.5,"Electrical sign clearance")
 	for id in ["FloorPatrol","YardPatrol"]:
 		var actor = site.get_node(id)
 		check(actor is CharacterBody3D and actor.has_node("Collision"),"Solid walking crew")
 	if not failed:
 		for key in ["morning","rainy","evening","afternoon"]:
-			game._set_weather(key)
+			game._choose_weather(key)
 			check(game.run.weather == key, "Weather selection")
 			check(game.get_node("Atmosphere/Rain").emitting == (key == "rainy"), "Rain state")
 			check(game.get_node("Atmosphere/Lights").visible == (key in ["rainy","evening"]), "Lights")
+		var model = site.get_node("Stairs").find_children("*","MeshInstance3D",true,false)[0]
+		check(model.get_active_material(0).resource_path.ends_with("tread.tres"), "Tread material")
 		var worker = site.get_node("YardPatrol")
 		var old = worker.position
 		for i in 40: await physics_frame
 		check(worker.position.distance_to(old) > 0.35,"Crew walking")
 		var hit = space.intersect_ray(PhysicsRayQueryParameters3D.create(worker.position + Vector3(0,1,1),worker.position + Vector3(0,1,-1)))
 		check(hit.get("collider") == worker, "Moving collision follows walker")
+		game._player.position = worker.position + Vector3(1.4,1,0)
+		for i in 50: await physics_frame
+		check(not worker.forward, "Worker should turn when blocked")
+		check(worker.position.x < game._player.position.x - 0.65, "Crew overlaps player")
 	game.free()
 	print("World failures: ", failed)
 	quit(int(failed))

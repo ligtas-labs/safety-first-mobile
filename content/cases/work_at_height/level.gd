@@ -47,7 +47,7 @@ func _ready() -> void:
 	for option in $Practice/Shade/Card/Body/Weather/Options.get_children():
 		option.pressed.connect(_choose_weather.bind(str(option.name).to_lower()))
 	# Each attempt owns the mutable sky and paving materials.
-	$Sky.environment = $Sky.environment.duplicate(true)
+	$Sky.environment = $Sky.environment.duplicate()
 	$Site/Ground/Mesh.material_override = $Site/Ground/Mesh.mesh.material.duplicate()
 	$Site/Outside/Model.material_override = $Site/Ground/Mesh.material_override
 	_set_weather(run.get("weather","afternoon"))
@@ -96,7 +96,7 @@ func _ready() -> void:
 	if run.state == "reassessment":
 		_dialog("change", "Resume reassessment", "Site conditions changed. Repeat checks and photograph the changed condition. Records remaining: %d" % (3 - run.records.size()), ["Continue"])
 		return
-	_dialog("brief", "Work at height  /  Practice", "Inspect the office log on the left and both upper deck records via the stairs on the right. The west stairs continue to floor 2. Photograph hazards with the camera. Complete HIRAC, then use Submit to decide whether work can start.", ["Continue"])
+	_dialog("brief", "Work at height  /  Practice", "Check the office log and two deck records via the right stairs. The west stairs reach floor 2. Photograph hazards, complete HIRAC and submit your decision.", ["Continue"])
 
 
 func _restore_sheet(sheet, saved: Dictionary) -> void:
@@ -500,10 +500,10 @@ func _end_climb(cancel: bool) -> void:
 	_save()
 
 const CONDITIONS := {
-	"morning": {"angle":Vector3(-29,61,0), "sun":Color("ffd49a"), "energy":0.78, "sky":Vector3(1.0,0.86,0.73), "fog":0.009},
-	"afternoon": {"angle":Vector3(-47,-35,0), "sun":Color("fff3d9"), "energy":0.68, "sky":Vector3.ONE, "fog":0.005},
-	"rainy": {"angle":Vector3(-68,12,0), "sun":Color("cee1f2"), "energy":0.22, "sky":Vector3(0.65,0.76,0.88), "fog":0.028},
-	"evening": {"angle":Vector3(-12,-65,0), "sun":Color("ff995c"), "energy":0.28, "sky":Vector3(0.34,0.24,0.41), "fog":0.013}
+	"morning": {"angle":Vector3(-29,61,0), "sun":Color("ffd49a"), "energy":0.78, "sky":0.85, "fog":0.009},
+	"afternoon": {"angle":Vector3(-47,-35,0), "sun":Color("fff3d9"), "energy":0.68, "sky":1.0, "fog":0.005},
+	"rainy": {"angle":Vector3(-68,12,0), "sun":Color("cee1f2"), "energy":0.22, "sky":0.42, "fog":0.015},
+	"evening": {"angle":Vector3(-12,-65,0), "sun":Color("ff995c"), "energy":0.28, "sky":0.22, "fog":0.013}
 }
 
 
@@ -527,8 +527,9 @@ func _set_weather(key: String) -> void:
 	env.fog_density = preset.fog
 	env.fog_light_color = Color("635779") if key == "evening" else Color("c5d1d9")
 	env.ambient_light_energy = 0.29 if key == "evening" else 0.46
-	env.sky.sky_material.set_shader_parameter("sky_tint",preset.sky)
-	env.sky.sky_material.set_shader_parameter("overcast",0.92 if rain else 0.0)
+	env.background_energy_multiplier = preset.sky
+	env.fog_sky_affect = 0.75 if rain else (0.31 if key == "evening" else 0.0)
 	$Site/Ground/Mesh.material_override.set_shader_parameter("rain",1.0 if rain else 0.0)
+	$Atmosphere/Rain.visible = rain
 	$Atmosphere/Rain.emitting = rain
 	$Atmosphere/Lights.visible = rain or key == "evening"
