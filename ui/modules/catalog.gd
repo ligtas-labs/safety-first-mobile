@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends PanelContainer
 
 const Repository = preload("res://systems/attempts/attempt_repository.gd")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
@@ -6,18 +6,6 @@ const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
 const MAP = "res://content/cases/work_at_height/work_at_height.tscn"
 const DEMO = "res://content/cases/hot_work/hirac_tutorial.tscn"
 
-const HEIGHT_TASKS := [
-	"Equip PPE at the entrance locker.",
-	"Read the register, unit plate and permit.",
-	"Photograph six hazards.",
-	"Complete HIRAC and submit a decision.",
-	"Check the records again and reassess the changed condition."
-]
-const HOT_TASKS := [
-	"Photograph hazards in the workshop.",
-	"Complete the HIRAC worksheet and submit.",
-	"Inspect the changed work area and reassess."
-]
 var guest := false
 var list_scroll := 0
 var host
@@ -31,12 +19,13 @@ var back_default: bool
 func _ready() -> void:
 	%OpenHeight.pressed.connect(_details.bind(false))
 	%OpenTutorialCard.pressed.connect(_details.bind(true))
-	$Details/Back.pressed.connect(_list)
-	%Play.pressed.connect(_play)
-	%History.pressed.connect(_history)
-	%Restart.pressed.connect(func(): $Confirm.popup_centered())
+	$Details/Body/Back.pressed.connect(_list)
+	$Workshop/Body/Back.pressed.connect(_list)
+	$Details/%Play.pressed.connect(_play)
+	$Details/%History.pressed.connect(_history)
+	$Details/%Restart.pressed.connect(func(): $Confirm.popup_centered())
 	$Confirm.confirmed.connect(_restart)
-	%Tutorial.pressed.connect(_launch.bind(DEMO, {}))
+	$Workshop/%Tutorial.pressed.connect(_launch.bind(DEMO, {}))
 
 
 func prepare(account, owner: String) -> void:
@@ -54,6 +43,7 @@ func prepare(account, owner: String) -> void:
 func _list() -> void:
 	$List.show()
 	$Details.hide()
+	$Workshop.hide()
 	var page := get_parent()
 	page.get_node("Title").show()
 	page.get_node("Description").show()
@@ -67,17 +57,8 @@ func _details(tutorial: bool) -> void:
 	for name in ["Title","Description","Manual","Guest"]:
 		get_parent().get_node(name).hide()
 	$List.hide()
-	$Details.show()
-	var source := $List/TutorialCard/Body if tutorial else $List/Height/Body
-	$Details/Badge/Type.text = source.get_node("Row/Badge/Type").text
-	$Details/Title.text = source.get_node("Title").text
-	$Details/Frame/Image.texture = source.get_node("Frame/Image").texture
-	$Details/Practice.visible = not tutorial
-	%Tutorial.visible = tutorial
-	var tasks := HOT_TASKS if tutorial else HEIGHT_TASKS
-	for row in $Details/Checklist/Rows.get_children():
-		row.visible = row.get_index() < tasks.size()
-		if row.visible: row.get_node("Task").text = tasks[row.get_index()]
+	$Details.visible = not tutorial
+	$Workshop.visible = tutorial
 	host.scroll.set_deferred("scroll_vertical", 0)
 
 
@@ -90,7 +71,7 @@ func _progress() -> void:
 		for key in current.photos:
 			if key.begins_with(current.state + "/"): count += 1
 	$List/Height/Body/Row/State.text = "In progress" if current else "Practice"
-	for meter in [$List/Height/Body/Progress, $Details/Practice/Body/Progress]:
+	for meter in [$List/Height/Body/Progress, $Details/Body/Practice/Body/Progress]:
 		meter.get_node("Circle/Count").text = "%d / %d" % [count,total]
 		meter.get_node("Meter/Caption").text = "Change photographed" if changed else "Hazards photographed"
 		meter.get_node("Meter/Bar").max_value = total
@@ -100,15 +81,15 @@ func _progress() -> void:
 func _error() -> void:
 	current = {}
 	_progress()
-	%Status.text = "Practice storage unavailable. Reopen Modules to retry."
-	%Play.disabled = true
-	%History.hide()
-	%Restart.hide()
+	$Details/%Status.text = "Practice storage unavailable. Reopen Modules to retry."
+	$Details/%Play.disabled = true
+	$Details/%History.hide()
+	$Details/%Restart.hide()
 
 
 func _refresh() -> void:
-	%Past.hide()
-	%History.text = "History"
+	$Details/%Past.hide()
+	$Details/%History.text = "History"
 	history = store.history(Level.level_id)
 	if history.has(null):
 		_error()
@@ -116,18 +97,18 @@ func _refresh() -> void:
 	current = {}
 	if history and history[0].state in ["initial","reassessment"]:
 		current = history[0]
-	%Play.disabled = false
-	%History.visible = not history.is_empty()
-	%Restart.visible = not current.is_empty()
-	%Play.text = "Start practice" if current.is_empty() else "Resume practice"
-	%Status.text = "Local practice"
+	$Details/%Play.disabled = false
+	$Details/%History.visible = not history.is_empty()
+	$Details/%Restart.visible = not current.is_empty()
+	$Details/%Play.text = "Start practice" if current.is_empty() else "Resume practice"
+	$Details/%Status.text = "Local practice"
 	if current:
-		%Status.text = "%s   /   %d of 3 records read" % [current.state.capitalize(), current.records.size()]
+		$Details/%Status.text = "%s   /   %d of 3 records read" % [current.state.capitalize(), current.records.size()]
 		if current.revision != Level.revision:
-			%Status.text = "Earlier layout archived. Start a new practice."
+			$Details/%Status.text = "Earlier layout archived. Start a new practice."
 			current = {}
-			%Play.text = "Start practice"
-			%Restart.hide()
+			$Details/%Play.text = "Start practice"
+			$Details/%Restart.hide()
 
 	_progress()
 
@@ -139,9 +120,9 @@ func _history() -> void:
 		for event in item.events:
 			if event.has("decision"): summary += " / " + event.decision
 		rows.append(item.started.replace("T"," ") + " UTC / " + summary)
-	%Past.text = "\n".join(rows)
-	%Past.visible = not %Past.visible
-	%History.text = "Hide history" if %Past.visible else "History"
+	$Details/%Past.text = "\n".join(rows)
+	$Details/%Past.visible = not $Details/%Past.visible
+	$Details/%History.text = "Hide history" if $Details/%Past.visible else "History"
 
 
 func _restart() -> void:
@@ -157,11 +138,11 @@ func _play() -> void:
 func _launch(path: String, attempt: Dictionary) -> void:
 	if scene or not host: return
 	if path == MAP and attempt.is_empty():
-		%Status.text = "No compatible set of hazards for this module."
+		$Details/%Status.text = "No compatible set of hazards for this module."
 		return
 	var packed = load(path)
 	if not packed:
-		%Status.text = "Level unavailable. Your progress is preserved."
+		$Details/%Status.text = "Level unavailable. Your progress is preserved."
 		return
 	scene = packed.instantiate()
 	back_default = get_tree().quit_on_go_back
@@ -186,5 +167,5 @@ func _return(action: String, previous: Dictionary) -> void:
 	host.show()
 	host.configure_scale()
 	if store and store.db: _refresh()
-	if action in ["new","retry"] and not %Play.disabled:
+	if action in ["new","retry"] and not $Details/%Play.disabled:
 		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}))

@@ -143,11 +143,11 @@ text = "You're offline"
 
 [node name="Welcome" parent="WorkspaceLayout" instance=ExtResource("welcome")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="WorkspaceLayout" unique_id=1696789478]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true

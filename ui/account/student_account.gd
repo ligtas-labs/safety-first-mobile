@@ -65,8 +65,8 @@ var next_check := 0
 @onready var enrollment_status: Label = workspace.get_node("%Classes/EnrollmentStatus")
 @onready var classes_screen: VBoxContainer = workspace.get_node("%Classes")
 @onready var profile_name: LineEdit = workspace.get_node("%AccountSettings/DisplayName/Input")
-@onready var onboarding_name: LineEdit = workspace.get_node("%Organization/DisplayName/Input")
-@onready var org_picker: OptionButton = workspace.get_node("%Organization/Picker/Input")
+@onready var onboarding_name: LineEdit = workspace.get_node("%Organization/NameStep/Body/DisplayName/Input")
+@onready var org_picker: OptionButton = workspace.get_node("%Organization/SchoolStep/Body/Picker/Input")
 
 func _ready() -> void:
 	if OS.has_feature("android"):
@@ -138,15 +138,15 @@ func connect_screen_actions() -> void:
 	class_code.text_submitted.connect(func(_text): request_enrollment())
 	workspace.get_node("%AccountSettings/Save").pressed.connect(save_profile)
 	var setup := workspace.get_node("%Organization")
-	setup.get_node("Continue").pressed.connect(continue_setup)
+	setup.get_node("NameStep/Body/Continue").pressed.connect(continue_setup)
 	onboarding_name.text_submitted.connect(func(_text): continue_setup())
-	setup.get_node("Back").pressed.connect(func(): show_setup_step(false))
-	setup.get_node("Reload").pressed.connect(func():
+	setup.get_node("SchoolStep/Body/Back").pressed.connect(func(): show_setup_step(false))
+	setup.get_node("SchoolStep/Body/Reload").pressed.connect(func():
 		if busy: return
 		busy = true
 		await choose_org()
 		busy = false)
-	workspace.get_node("%Organization/Join").pressed.connect(join_organization)
+	workspace.get_node("%Organization/SchoolStep/Body/Join").pressed.connect(join_organization)
 	workspace.get_node("%Organization/SignOut").pressed.connect(request_sign_out)
 	workspace.get_node("%Offline/Reconnect").pressed.connect(resume_session)
 	workspace.get_node("%SignOutRetry/Retry").pressed.connect(request_sign_out)
@@ -843,8 +843,8 @@ func choose_org() -> void:
 	for org in organizations:
 		var org_name := str(org.name)
 		org_picker.add_item(org_name if org_name.length() <= 36 else org_name.left(35) + "…")
-	workspace.get_node("%Organization/SelectedOrganization").hide()
-	workspace.get_node("%Organization/Join").disabled = organizations.is_empty()
+	workspace.get_node("%Organization/SchoolStep/Body/SelectedOrganization").hide()
+	workspace.get_node("%Organization/SchoolStep/Body/Join").disabled = organizations.is_empty()
 	page(workspace.get_node("%Organization"))
 	show_setup_step(organizations.is_empty())
 	if organizations.is_empty():
@@ -862,24 +862,21 @@ func continue_setup() -> void:
 
 func show_setup_step(choosing: bool) -> void:
 	var setup := workspace.get_node("%Organization")
-	setup.get_node("Progress").text = "Step 2 of 2" if choosing else "Step 1 of 2"
-	setup.get_node("Title").text = "Choose your organization" if choosing else "What should we call you?"
-	setup.get_node("Description").visible = choosing
-	setup.get_node("DisplayName").visible = not choosing
-	setup.get_node("Continue").visible = not choosing
-	setup.get_node("Picker").visible = choosing and not organizations.is_empty()
-	setup.get_node("SelectedOrganization").visible = choosing and org_picker.selected > 0
-	setup.get_node("Join").visible = choosing and not organizations.is_empty()
-	setup.get_node("Back").visible = choosing and not organizations.is_empty()
-	setup.get_node("Reload").visible = organizations.is_empty()
+	setup.get_node("NameStep").visible = not choosing
+	setup.get_node("SchoolStep").visible = choosing
+	setup.get_node("SchoolStep/Body/Picker").visible = choosing and not organizations.is_empty()
+	setup.get_node("SchoolStep/Body/SelectedOrganization").visible = choosing and org_picker.selected > 0
+	setup.get_node("SchoolStep/Body/Join").visible = choosing and not organizations.is_empty()
+	setup.get_node("SchoolStep/Body/Back").visible = choosing and not organizations.is_empty()
+	setup.get_node("SchoolStep/Body/Reload").visible = organizations.is_empty()
 	if not choosing:
-		setup.get_node("Continue").grab_focus()
+		setup.get_node("NameStep/Body/Continue").grab_focus()
 
 func select_organization(index: int) -> void:
 	set_field_error(org_picker, "")
 	var selected: Dictionary = organizations[index - 1]
-	workspace.get_node("%Organization/SelectedOrganization").text = str(selected.name) + "\n" + str(selected.description)
-	workspace.get_node("%Organization/SelectedOrganization").show()
+	workspace.get_node("%Organization/SchoolStep/Body/SelectedOrganization").text = str(selected.name) + "\n" + str(selected.description)
+	workspace.get_node("%Organization/SchoolStep/Body/SelectedOrganization").show()
 
 func join_organization() -> void:
 	if busy: return
@@ -898,16 +895,16 @@ func join_organization() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
 	var setup := workspace.get_node("%Organization")
-	setup.get_node("Join").disabled = true
-	setup.get_node("Join").text = "Joining..."
-	setup.get_node("Back").disabled = true
+	setup.get_node("SchoolStep/Body/Join").disabled = true
+	setup.get_node("SchoolStep/Body/Join").text = "Joining..."
+	setup.get_node("SchoolStep/Body/Back").disabled = true
 	org_picker.disabled = true
 	notice("Joining your organization…")
 	var org: Dictionary = organizations[org_picker.selected - 1]
 	var reply := await client.api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
-	setup.get_node("Join").disabled = false
-	setup.get_node("Join").text = "Join organization"
-	setup.get_node("Back").disabled = false
+	setup.get_node("SchoolStep/Body/Join").disabled = false
+	setup.get_node("SchoolStep/Body/Join").text = "Join organization"
+	setup.get_node("SchoolStep/Body/Back").disabled = false
 	org_picker.disabled = false
 	if reply.status == 200:
 		await profile()

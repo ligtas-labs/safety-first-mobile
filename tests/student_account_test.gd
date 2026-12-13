@@ -54,6 +54,14 @@ func _initialize() -> void:
 	call_deferred("verify_account_gate")
 
 func verify_account_gate() -> void:
+	for path in ["account/welcome", "account/display_name_step", "account/organization_step",
+			"modules/catalog", "modules/height_details", "modules/hot_work_details", "modules/progress"]:
+		var preview = load("res://ui/" + path + ".tscn").instantiate()
+		if preview.theme == null or preview.size.x < 300:
+			push_error("Missing standalone theme or preview width in " + path)
+			quit(1)
+			return
+		preview.free()
 	var screen = load("res://ui/account/student_account.tscn").instantiate()
 	screen.client.free()
 	screen.client = AccountFixture.new()
@@ -99,17 +107,17 @@ func verify_account_gate() -> void:
 	await screen.profile()
 	success = success and shows(screen.panel, "What should we call you?")
 	var onboarding := screen.workspace.get_node("%Organization") as Control
-	onboarding.get_node("Continue").pressed.emit()
+	onboarding.get_node("NameStep/Body/Continue").pressed.emit()
 	success = success and shows(screen.panel, "Enter your display name.")
 	screen.onboarding_name.text = "Synthetic Student"
-	onboarding.get_node("Continue").pressed.emit()
+	onboarding.get_node("NameStep/Body/Continue").pressed.emit()
 	success = success and shows(screen.panel, "Choose your organization")
 	screen.org_picker.select(1)
 	screen.org_picker.item_selected.emit(1)
-	onboarding.get_node("Back").pressed.emit()
+	onboarding.get_node("SchoolStep/Body/Back").pressed.emit()
 	success = success and shows(screen.panel, "What should we call you?")
 	success = success and screen.onboarding_name.text == "Synthetic Student"
-	onboarding.get_node("Continue").pressed.emit()
+	onboarding.get_node("NameStep/Body/Continue").pressed.emit()
 	success = success and screen.org_picker.selected == 1
 	screen.client.profile_status = 500
 	screen.client.session = {"access_token": "fixture", "refresh_token": "fixture"}
@@ -153,14 +161,14 @@ func verify_account_gate() -> void:
 	catalog.current = {"state":"initial","photos":{"initial/a":true,"initial/b":true,"initial/c":true}}
 	catalog._progress()
 	success = success and catalog.get_node("List/Height/Body/Progress/Meter/Bar").value == 3
-	success = success and catalog.get_node("Details/Practice/Body/Progress/Circle/Count").text == "3 / 6"
+	success = success and catalog.get_node("Details/Body/Practice/Body/Progress/Circle/Count").text == "3 / 6"
 	catalog._refresh()
 	catalog.get_node("%OpenTutorialCard").pressed.emit()
-	success = success and catalog.get_node("%Tutorial").is_visible_in_tree()
-	catalog.get_node("Details/Back").pressed.emit()
+	success = success and catalog.get_node("Workshop/%Tutorial").is_visible_in_tree()
+	catalog.get_node("Workshop/Body/Back").pressed.emit()
 	catalog.get_node("%OpenHeight").pressed.emit()
-	success = success and catalog.get_node("%Play").is_visible_in_tree() and not catalog.get_node("List").visible
-	catalog.get_node("%Play").pressed.emit()
+	success = success and catalog.get_node("Details/%Play").is_visible_in_tree() and not catalog.get_node("List").visible
+	catalog.get_node("Details/%Play").pressed.emit()
 	await process_frame
 	success = success and not screen.visible and catalog.scene != null
 	if catalog.scene:
@@ -171,11 +179,11 @@ func verify_account_gate() -> void:
 		catalog.scene._action(0)
 		await process_frame
 		success = success and screen.visible and catalog.current.get("id") == attempt_id
-		success = success and catalog.get_node("%Play").text == "Resume practice"
+		success = success and catalog.get_node("Details/%Play").text == "Resume practice"
 	fixture.db.close_db()
 	fixture.db = null
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture.path))
-	catalog.get_node("Details/Back").pressed.emit()
+	catalog.get_node("Details/Body/Back").pressed.emit()
 	screen.student_pages.get_node("Modules/Manual").pressed.emit()
 	success = success and shows(screen.panel, "Training manual")
 	screen.open_student_destination("Assignments")

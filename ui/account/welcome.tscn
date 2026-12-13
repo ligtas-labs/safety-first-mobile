@@ -3,11 +3,18 @@
 [ext_resource type="Texture2D" uid="uid://dabyatgqsafwt" path="res://ui/shared/branding/safety-first-symbol-transparent.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://dp6ov1yr1cja3" path="res://ui/shared/branding/safety-first-name-transparent.png" id="2"]
 
-[node name="Welcome" type="MarginContainer" unique_id=1578493519]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.976,0.98,0.988,1)
+content_margin_left = 16
+content_margin_right = 16
+content_margin_bottom = 18
+[node name="Welcome" type="PanelContainer" unique_id=1578493519]
+offset_right = 360.0
+offset_bottom = 640.0
 size_flags_vertical = 3
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 18
+theme = ExtResource("app")
+theme_override_styles/panel = SubResource("paper")
 
 [node name="Layout" type="VBoxContainer" parent="." unique_id=1217594278]
 layout_mode = 2

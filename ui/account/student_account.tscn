@@ -17,10 +17,12 @@ script = ExtResource("1")
 
 [node name="LandscapeLayout" parent="." unique_id=1648733507 instance=ExtResource("17")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="PortraitLayout" parent="." unique_id=1285597307 instance=ExtResource("16")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="Workspace" parent="." unique_id=1089414096 instance=ExtResource("18")]
