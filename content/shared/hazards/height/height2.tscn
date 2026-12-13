@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/height/height2.glb" id="model"]
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1.7,3,1.05)
+[node name="height2" type="StaticBody3D"]
+metadata/hazard_id = "height"
+[node name="Art" parent="." instance=ExtResource("model")]
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,1.5,0)
+shape = SubResource("hit")

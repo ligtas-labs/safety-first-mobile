@@ -9,10 +9,43 @@
 [ext_resource type="Texture2D" path="res://content/cases/work_at_height/Replacement.jpg" id="Replacement"]
 [ext_resource type="Texture2D" path="res://content/cases/work_at_height/Delivery.jpg" id="Delivery"]
 [ext_resource type="Texture2D" path="res://content/cases/work_at_height/NewCrew.jpg" id="NewCrew"]
+[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe0.tres" id="ppe0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe1.tres" id="ppe1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe2.tres" id="ppe2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/height/height0.tres" id="height0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/height/height1.tres" id="height1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/height/height2.tres" id="height2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold0.tres" id="scaffold0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold1.tres" id="scaffold1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold2.tres" id="scaffold2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/access/access0.tres" id="access0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/access/access1.tres" id="access1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/access/access2.tres" id="access2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical0.tres" id="electrical0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical1.tres" id="electrical1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical2.tres" id="electrical2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire0.tres" id="fire0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire1.tres" id="fire1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire2.tres" id="fire2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects0.tres" id="objects0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects1.tres" id="objects1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects2.tres" id="objects2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic0.tres" id="traffic0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic1.tres" id="traffic1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic2.tres" id="traffic2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping0.tres" id="housekeeping0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping1.tres" id="housekeeping1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping2.tres" id="housekeeping2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather0.tres" id="weather0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather1.tres" id="weather1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather2.tres" id="weather2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure0.tres" id="exposure0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure1.tres" id="exposure1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure2.tres" id="exposure2"]
 [resource]
 script = ExtResource("1")
 level_id = "work_at_height"
-revision = "practice_v1"
+revision = "practice_v2"
 hazards = {
   "equipment": {
     "photos": [ExtResource("Plate")],
@@ -1112,3 +1145,53 @@ changes = Array[Dictionary]([
     }
   }
 ])
+hazard_count = 6
+required_hazards = Array[String](["equipment","platform","activity"])
+required_ppe = Array[String](["Helmet","Boots","Vest"])
+hazard_pool = Array[Dictionary]([
+{"id":"ppe","position":Vector3(-3,0,6),"variants":["ppe0", "ppe1", "ppe2"]},
+{"id":"height","position":Vector3(5,0,-2),"variants":["height0", "height1", "height2"]},
+{"id":"scaffold","position":Vector3(-10,0,7),"variants":["scaffold0", "scaffold1", "scaffold2"]},
+{"id":"access","position":Vector3(4,0,3),"variants":["access0", "access1", "access2"]},
+{"id":"electrical","position":Vector3(10.7,0,5),"variants":["electrical0", "electrical1", "electrical2"]},
+{"id":"fire","position":Vector3(-5,0,-1),"variants":["fire0", "fire1", "fire2"]},
+{"id":"objects","position":Vector3(2,0,-3),"variants":["objects0", "objects1", "objects2"]},
+{"id":"traffic","position":Vector3(10,0,8),"variants":["traffic0", "traffic1", "traffic2"]},
+{"id":"housekeeping","position":Vector3(-7,0,7),"variants":["housekeeping0", "housekeeping1", "housekeeping2"]},
+{"id":"weather","position":Vector3(1,0,8),"variants":["weather0", "weather1", "weather2"]},
+{"id":"exposure","position":Vector3(-1,0,3),"variants":["exposure0", "exposure1", "exposure2"]}])
+variants = {
+  "ppe0": ExtResource("ppe0"),
+  "ppe1": ExtResource("ppe1"),
+  "ppe2": ExtResource("ppe2"),
+  "height0": ExtResource("height0"),
+  "height1": ExtResource("height1"),
+  "height2": ExtResource("height2"),
+  "scaffold0": ExtResource("scaffold0"),
+  "scaffold1": ExtResource("scaffold1"),
+  "scaffold2": ExtResource("scaffold2"),
+  "access0": ExtResource("access0"),
+  "access1": ExtResource("access1"),
+  "access2": ExtResource("access2"),
+  "electrical0": ExtResource("electrical0"),
+  "electrical1": ExtResource("electrical1"),
+  "electrical2": ExtResource("electrical2"),
+  "fire0": ExtResource("fire0"),
+  "fire1": ExtResource("fire1"),
+  "fire2": ExtResource("fire2"),
+  "objects0": ExtResource("objects0"),
+  "objects1": ExtResource("objects1"),
+  "objects2": ExtResource("objects2"),
+  "traffic0": ExtResource("traffic0"),
+  "traffic1": ExtResource("traffic1"),
+  "traffic2": ExtResource("traffic2"),
+  "housekeeping0": ExtResource("housekeeping0"),
+  "housekeeping1": ExtResource("housekeeping1"),
+  "housekeeping2": ExtResource("housekeeping2"),
+  "weather0": ExtResource("weather0"),
+  "weather1": ExtResource("weather1"),
+  "weather2": ExtResource("weather2"),
+  "exposure0": ExtResource("exposure0"),
+  "exposure1": ExtResource("exposure1"),
+  "exposure2": ExtResource("exposure2"),
+}
