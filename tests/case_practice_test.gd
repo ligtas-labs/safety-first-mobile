@@ -30,6 +30,13 @@ func answer(game, id) -> void:
 
 
 func test() -> void:
+	var seen := {}
+	for i in 1000:
+		var selection = Gen.select_hazards(Level,i%3,i)
+		check(selection.size() == 6 and selection.has_all(Level.required_hazards), "six compatible hazards")
+		check(selection.has(Level.changes[i%3].affected), "missing change target")
+		for item in selection.values(): seen[item.id] = true
+	check(seen.size() == 36, "variant coverage")
 	var store = Store.new()
 	store.path = "user://case-test-%s.sqlite" % Time.get_ticks_usec()
 	check(store.open("student_a"), "open")
@@ -40,6 +47,15 @@ func test() -> void:
 		var id = game.run.id
 		root.add_child(game)
 		game._action(0)
+		game.nearby = "Equip PPE"
+		game._interact()
+		game._action(0)
+		check(not game.run.entered and game.mode == "locker", "incomplete PPE")
+		for id_required in Level.required_ppe:
+			game.body.get_node("Gear").get_node(id_required).button_pressed = true
+		game._action(0)
+		game._action(0)
+		check(game.run.entered and not game.get_node("Site/Gate").visible, "entry")
 		check(game.run.variant == variant, "rotation")
 		for name in ["Plate","Permit","Register"]:
 			game._inspect_record(game.get_node("Site/"+name))
@@ -57,7 +73,7 @@ func test() -> void:
 		root.add_child(game)
 		game._action(0)
 		check(game._attempt.initial.read_only and game.identified_hazard_ids().is_empty(), "fresh evidence required")
-		check(game.run.events.size() == 5, "one change")
+		check(game.run.events.size() == 7 and game.run.entered, "one change")
 		for name in ["Plate","Permit","Register"]:
 			game._inspect_record(game.get_node("Site/"+name))
 			game._action(0)
@@ -65,7 +81,7 @@ func test() -> void:
 		game._decide(1)
 		check(game.mode == "complete", "debrief")
 		var retry = Gen.start(Level, [], game.run)
-		check(retry.id != id and retry.parent == id and retry.variant == variant, "retry")
+		check(retry.selection == game.run.selection and not retry.entered and retry.id != id and retry.parent == id and retry.variant == variant, "retry")
 		game.free()
 	var original = Gen.start(Level, [])
 	check(store.save(original), "start before restart")

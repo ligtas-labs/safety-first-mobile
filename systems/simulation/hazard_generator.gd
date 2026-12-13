@@ -6,7 +6,19 @@ static func start(level: Resource, history: Array, parent := {}) -> Dictionary:
 		if previous.parent == "":
 			variant = (previous.variant + 1) % level.changes.size()
 			break
+	var seed_value := randi()
+	var selection: Dictionary = parent.get("selection", {})
+	if parent.is_empty():
+		selection = select_hazards(level, variant, seed_value)
+		if history and selection == history[0].get("selection", {}):
+			seed_value += 1
+			selection = select_hazards(level, variant, seed_value)
+	if selection.size() != level.hazard_count:
+		push_error("Incomplete hazard pool")
+		return {}
 	return {
+		"selection": selection.duplicate(true), "seed": parent.get("seed", seed_value),
+		"ppe": [], "entered": false,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(),
 		"level": level.level_id, "revision": level.revision, "version": 1,
 		"parent": parent.get("id", ""), "variant": parent.get("variant", variant),
@@ -15,17 +27,45 @@ static func start(level: Resource, history: Array, parent := {}) -> Dictionary:
 	}
 
 
-static func worksheet(level: Resource, variant: int, changed: bool, matrix: Array) -> Dictionary:
-	var change: Dictionary = level.changes[variant]
+static func select_hazards(level: Resource, variant: int, seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var required: Array = level.required_hazards.duplicate()
+	var affected: String = level.changes[variant].affected
+	if not required.has(affected): required.append(affected)
+	var pool := {}
+	for group in level.hazard_pool:
+		pool[group.id] = group
+	var selected := {}
+	for id in required:
+		if level.hazards.has(id) and not pool.has(id):
+			selected[id] = {"id": id}
+		elif not pool.has(id):
+			return {}
+	while selected.size() < level.hazard_count and not pool.is_empty():
+		var id: String = affected if pool.has(affected) else pool.keys()[rng.randi_range(0, pool.size()-1)]
+		for required_id in required:
+			if pool.has(required_id): id = required_id
+		var group: Dictionary = pool[id]
+		pool.erase(id)
+		if group.variants.is_empty(): return {}
+		selected[id] = {"id": group.variants[rng.randi_range(0,group.variants.size()-1)], "position": group.position}
+	for id in required:
+		if not selected.has(id): return {}
+	return selected if selected.size() == level.hazard_count else {}
+
+
+static func worksheet(level: Resource, run: Dictionary, changed: bool, matrix: Array) -> Dictionary:
+	var change: Dictionary = level.changes[run.variant]
 	var data := {"fixture_version": level.revision, "risk_matrix": matrix,
 		"rating_options": [1,2,3,4,5], "hazards": [],
 		"capture_prompt": "Photograph the changed condition before reassessing."}
-	for id in level.hazards:
-		if changed and id != change.affected:
-			continue
-		var entry: Dictionary = level.hazards[id].duplicate(true)
-		if changed:
-			entry.merge(change.replacement, true)
+	for id in run.selection:
+		if changed and id != change.affected: continue
+		var asset = level.variants.get(run.selection[id].id)
+		var entry: Dictionary = asset.fields.duplicate(true) if asset else level.hazards[id].duplicate(true)
+		if asset and asset.photo: entry.photos = [asset.photo]
+		if changed: entry.merge(change.replacement, true)
 		entry.hazard_id = StringName(id)
 		data.hazards.append(entry)
 	return data
