@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/shared/hirac/risk_tag.gd" id="1"]
+
+[node name="RiskTag" type="Label"]
+script = ExtResource("1")
+size_flags_vertical = 4
+theme_type_variation = &"RiskTag"
+text = "Incomplete ratings"
+vertical_alignment = 1
