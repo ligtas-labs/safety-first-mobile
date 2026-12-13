@@ -35,6 +35,7 @@
 [ext_resource type="Texture2D" path="res://content/shared/signage/Assembly.png" id="Assembly"]
 
 [ext_resource type="PackedScene" path="res://content/shared/construction/atmosphere.tscn" id="weather"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
 [ext_resource type="Shader" path="res://content/shared/construction/day.gdshader" id="daylight"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/Shophouses.glb" id="street"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/patrol.tscn" id="patrol"]
@@ -54,6 +55,7 @@ material = SubResource("land")
 [sub_resource type="ShaderMaterial" id="fence"]
 shader = ExtResource("cloth")
 shader_parameter/fence = true
+shader_parameter/patina = ExtResource("soil")
 [sub_resource type="ShaderMaterial" id="net"]
 shader = ExtResource("cloth")
 [sub_resource type="QuadMesh" id="clothMesh"]
@@ -76,6 +78,8 @@ noise = SubResource("cumulus")
 shader = ExtResource("daylight")
 shader_parameter/clouds = SubResource("skyNoise")
 [sub_resource type="Sky" id="sky"]
+radiance_size = 2
+process_mode = 1
 sky_material = SubResource("sky_mat")
 [sub_resource type="Environment" id="env"]
 background_mode = 2
@@ -121,7 +125,7 @@ material = SubResource("concrete")
 size = Vector3(0.65, 3, 0.65)
 [sub_resource type="BoxMesh" id="mColumn0"]
 size = Vector3(0.65, 3, 0.65)
-material = SubResource("concrete")
+material = ExtResource("column")
 [sub_resource type="BoxShape3D" id="Side1"]
 size = Vector3(0.3,5,21)
 [sub_resource type="BoxMesh" id="mSide1"]
@@ -136,7 +140,7 @@ material = SubResource("concrete")
 size = Vector3(0.65, 3, 0.65)
 [sub_resource type="BoxMesh" id="mColumn1"]
 size = Vector3(0.65, 3, 0.65)
-material = SubResource("concrete")
+material = ExtResource("column")
 [sub_resource type="BoxShape3D" id="Back"]
 size = Vector3(25, 5, 0.25)
 [sub_resource type="BoxMesh" id="mBack"]

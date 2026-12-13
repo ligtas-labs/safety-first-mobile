@@ -39,7 +39,20 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"374852": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://content/shared/construction/finishes/steel.tres",
+"use_external/path": "res://content/shared/construction/finishes/steel.tres"
+},
+"f5b627": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://content/shared/construction/finishes/yellow.tres",
+"use_external/path": "res://content/shared/construction/finishes/yellow.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1
