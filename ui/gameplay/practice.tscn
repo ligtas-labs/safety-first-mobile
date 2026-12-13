@@ -1,4 +1,13 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/shared/construction/fitting.tscn" id="preview"]
+[sub_resource type="StyleBoxFlat" id="selected"]
+bg_color = Color(0.03,0.41,0.35,1)
+border_width_left = 5
+border_color = Color(0.46,1,0.79,1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
 [sub_resource type="StyleBoxFlat" id="card"]
 bg_color = Color(0.04,0.09,0.14,0.97)
 content_margin_left = 20.0
@@ -20,8 +29,9 @@ text = "II   Pause"
 [node name="Objective" type="Label" parent="."]
 offset_left = 16.0
 offset_top = 64.0
-offset_right = 238.0
-offset_bottom = 106.0
+offset_right = 286.0
+offset_bottom = 154.0
+vertical_alignment = 0
 theme_override_colors/font_outline_color = Color(0,0,0,1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 14
@@ -44,7 +54,7 @@ offset_bottom = 126.0
 grow_vertical = 2
 theme_override_styles/panel = SubResource("card")
 [node name="Body" type="VBoxContainer" parent="Shade/Card"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 7
 [node name="Title" type="Label" parent="Shade/Card/Body"]
 theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(1,0.77,0.23,1)
@@ -70,36 +80,63 @@ offset_left = -95
 offset_right = 95
 offset_top = 53
 offset_bottom = 99
-[node name="Gear" type="GridContainer" parent="Shade/Card/Body" index="2"]
-visible = false
-columns = 3
-[node name="Helmet" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Hard hat"
-custom_minimum_size = Vector2(165,42)
-[node name="Boots" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Safety boots"
-custom_minimum_size = Vector2(165,42)
-[node name="Vest" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Hi-vis vest"
-custom_minimum_size = Vector2(165,42)
-[node name="Gloves" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Gloves"
-custom_minimum_size = Vector2(165,42)
-[node name="Glasses" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Safety glasses"
-custom_minimum_size = Vector2(165,42)
-[node name="Earplugs" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Ear protection"
-custom_minimum_size = Vector2(165,42)
-[node name="Mask" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Respirator"
-custom_minimum_size = Vector2(165,42)
-[node name="Harness" type="CheckButton" parent="Shade/Card/Body/Gear"]
-text = "Harness"
-custom_minimum_size = Vector2(165,42)
-
 [node name="Sign" type="TextureRect" parent="Shade/Card/Body" index="2"]
 visible = false
-custom_minimum_size = Vector2(300,226)
+custom_minimum_size = Vector2(300,218)
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Fitting" type="HBoxContainer" parent="Shade/Card/Body" index="2"]
+visible = false
+theme_override_constants/separation = 14
+[node name="Preview" parent="Shade/Card/Body/Fitting" instance=ExtResource("preview")]
+[node name="Gear" type="GridContainer" parent="Shade/Card/Body/Fitting"]
+columns = 2
+[node name="Helmet" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Hard hat"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")
+[node name="Boots" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Safety boots"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")
+[node name="Vest" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Hi-vis vest"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")
+[node name="Gloves" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Gloves"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")
+[node name="Glasses" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Safety glasses"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")
+[node name="Earplugs" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Ear protection"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")
+[node name="Mask" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Respirator"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")
+[node name="Harness" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
+text = "Harness"
+custom_minimum_size = Vector2(170,48)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("selected")

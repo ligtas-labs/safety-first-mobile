@@ -6,11 +6,14 @@ const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Changes = preload("res://systems/simulation/changing_hazards.gd")
 const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.risk_matrix
-const RECORDS = {
-	"log": "Site office  /  Facade work order\nProposed platform P-17. Register entry P-17 only. Compare against the unit plate and permit on the upper deck.",
-	"plate": "Unit plate  /  P-19\nAssigned to the facade crew. Compare with the register at the site office.",
-	"permit": "Pre-work inspection  /  P-19\nInspector signature: pending. No release recorded for this shift."
-}
+const LADDER := preload("res://content/cases/work_at_height/ladder.jpg")
+const GLOVES := preload("res://content/shared/construction/grip.tres")
+const PLATE := preload("res://content/cases/work_at_height/plate.png")
+const REPLACEMENT := preload("res://content/cases/work_at_height/replacement.png")
+
+@onready var gear := $Practice/Shade/Card/Body/Fitting/Gear
+@onready var fitting := $Practice/Shade/Card/Body/Fitting/Preview/Stage
+var climb_up := false
 
 var repository
 var run: Dictionary
@@ -39,6 +42,8 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	if run.is_empty():
 		run = Generator.start(LEVEL, [])
+	for option in gear.get_children():
+		option.toggled.connect(_dress.bind(option.name))
 	_place_hazards()
 	if OS.has_feature("android"):
 		for branch in [$Neighborhood, $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1]:
@@ -79,7 +84,7 @@ func _ready() -> void:
 	_apply_world()
 	if not _save(): return
 	if not run.entered:
-		_dialog("brief","Visitor check-in","Start at the blue locker on the left. Equip the required PPE to open the gate. Inspect the work area and photograph six hazards.",["Continue"])
+		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left. Read three teal-framed records, photograph six hazards and complete HIRAC. Reassess after one site change.",["Continue"])
 		return
 	if run.state == "reassessment":
 		_dialog("change", "Resume reassessment", "Site conditions changed. Repeat checks and photograph the changed condition. Records remaining: %d" % (3 - run.records.size()), ["Continue"])
@@ -103,6 +108,8 @@ func _restore_sheet(sheet, saved: Dictionary) -> void:
 func _apply_world() -> void:
 	$CameraLayer/SubmitAssessment.visible = run.entered
 	$CameraLayer/ItemSelector.visible = run.entered
+	for hand in $Player/Camera3D/Hands.find_children("*", "MeshInstance3D", true, false):
+		hand.material_override = GLOVES if "Gloves" in run.ppe else null
 	$Site/Gate.visible = not run.entered
 	$Site/Gate/Collision.disabled = run.entered
 	var changed: bool = run.state == "reassessment"
@@ -112,7 +119,33 @@ func _apply_world() -> void:
 			item.visible = enabled
 			item.get_node("Collision").disabled = not enabled
 	_camera_layer.set_reassessment_available(changed)
-	$Practice/Objective.text = ("Repeat checks" if changed else "Inspect site") + "  /  %d of 3 records" % run.records.size()
+	$Site/Plate/Paper.texture = REPLACEMENT if changed and run.variant == 0 else PLATE
+	_refresh_tasks()
+
+
+func _refresh_tasks() -> void:
+	if not run.entered:
+		$Practice/Objective.text = "1   Choose PPE at the blue locker"
+		return
+	var changed: bool = run.state == "reassessment"
+	var count := 0
+	for key in run.photos:
+		if key.begins_with(run.state + "/"): count += 1
+	var tasks := PackedStringArray()
+	for record in [$Site/Register, $Site/Plate, $Site/Permit]:
+		var read: bool = run.records.has(record.get_meta("record"))
+		record.get_node("Highlight").visible = not read
+		tasks.append(("[x]  " if read else "[  ]  ") + str(record.name))
+	var total: int = 1 if changed else run.selection.size()
+	var next_task := "Office log + two deck records"
+	if run.records.size() == 3:
+		next_task = "Complete HIRAC and submit"
+		if count < total:
+			next_task = "Photograph the change" if changed else "Find remaining hazards"
+	elif changed:
+		next_task = "Repeat the three checks"
+	$Practice/Objective.text = "%s  /  Photos %d of %d\n%s\n%s" % [
+		"Recheck" if changed else "Inspect", count, total, "   ".join(tasks), next_task]
 
 
 func _aimed_hazard_id() -> StringName:
@@ -137,6 +170,7 @@ func _take_photo() -> void:
 		run.events.append({"photo": id, "stage": run.state})
 		run.photos[run.state + "/" + str(id)] = true
 	await super()
+	_refresh_tasks()
 	_save()
 
 
@@ -148,10 +182,8 @@ func _inspect_record(target: Node) -> void:
 		run.events.append({"record": id, "stage": run.state})
 	_apply_world()
 	if not _save(): return
-	var message: String = RECORDS[id]
-	if run.state == "reassessment" and run.variant == 0 and id == "plate":
-		message = "Replacement unit P-22 delivered. No corresponding entry in the office register."
-	_dialog("record", "Inspection record", message, ["Close"])
+	$Practice/Shade/Card/Body/Sign.texture = target.get_node("Paper").texture
+	_dialog("record", target.get_node("Sign").text, "", ["Close"])
 
 
 func _submit_stage() -> void:
@@ -230,7 +262,6 @@ func _process(delta: float) -> void:
 		$Practice/Objective.hide()
 		return
 	_update_prompt()
-	if not run.entered: $Practice/Objective.text = "Equip PPE at the gate"
 	$Practice/Pause.visible = _camera_layer.visible and not _capture_in_progress
 	$Practice/Objective.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped
 	if not $Practice/Pause.visible: return
@@ -243,9 +274,10 @@ func _process(delta: float) -> void:
 func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	mode = kind
 	$Practice/Interact.hide()
-	body.get_node("Gear").visible = kind == "locker"
-	body.get_node("Sign").visible = kind == "sign"
-	body.get_node("Message").visible = kind != "sign"
+	body.get_node("Fitting").visible = kind in ["locker","outfit"]
+	var picture := kind in ["sign","ladder"] or (kind == "record" and text.is_empty())
+	body.get_node("Sign").visible = picture
+	body.get_node("Message").visible = not picture
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
@@ -259,6 +291,13 @@ func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 
 func _action(index: int) -> void:
 	match mode:
+		"ladder":
+			if index == 0:
+				mode = ""
+				$Practice/Shade.hide()
+				$Practice/Interact.show()
+				_begin_climb(climb_up)
+				return
 		"locker":
 			if index == 0:
 				_equip()
@@ -280,6 +319,9 @@ func _action(index: int) -> void:
 				_finish_transition()
 				return
 		"pause":
+			if index == 2 and run.entered:
+				_open_locker()
+				return
 			if index == 1:
 				_dialog("exit", "Save and leave?", "Resume this attempt from Modules.", ["Save and exit","Cancel"])
 				return
@@ -296,7 +338,10 @@ func pause_game() -> void:
 	if climbing: _end_climb(true)
 	if _capture_in_progress or mode in ["error","complete"]: return
 	if _worksheet.visible or _assessment.visible: _close_worksheet()
-	if _save(): _dialog("pause", "Practice paused", "Your inspection progress is saved locally.", ["Resume","Save and exit"])
+	if _save():
+		var actions := ["Resume","Save and exit"]
+		if run.entered: actions.append("View gear")
+		_dialog("pause", "Practice paused", "Your inspection progress is saved locally.", actions)
 
 
 func _notification(what: int) -> void:
@@ -307,7 +352,7 @@ func _notification(what: int) -> void:
 			else: pause_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if climbing: _end_climb(true)
-		elif mode in ["locker","sign"]: _action(1)
+		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
 		elif mode == "complete": leave.emit("modules", run)
 		elif mode == "pause": _action(0)
 		elif mode == "exit": _action(1)
@@ -334,10 +379,18 @@ func _place_hazards() -> void:
 
 func _update_prompt() -> void:
 	nearby = ""
-	$Practice/Interact.hide()
-	if mode != "" or climbing or not _camera_layer.visible or _camera_layer.camera_equipped: return
+	if mode != "" or climbing or not _camera_layer.visible or _camera_layer.camera_equipped:
+		$Practice/Interact.hide()
+		return
 	var pos: Vector3 = _player.position
-	if not run.entered and pos.distance_to(Vector3(-2.75,1,13.55)) < 2.8:
+	var focused_record = _player.inspect_ray.get_collider() as Node
+	var sign := _facing_sign()
+	if run.entered and focused_record and focused_record.has_meta("record"):
+		nearby = "Inspect " + str(focused_record.name).to_lower()
+	elif sign:
+		nearby = "Read sign"
+		$Practice/Shade/Card/Body/Sign.texture = sign.get_node("Face").texture
+	elif not run.entered and pos.distance_to(Vector3(-2.75,1,13.55)) < 2.8:
 		nearby = "Equip PPE"
 	elif not run.entered and pos.distance_to(Vector3(0,1,12.4)) < 2.4:
 		nearby = "Find locker"
@@ -345,36 +398,63 @@ func _update_prompt() -> void:
 		nearby = "Climb ladder"
 	elif pos.distance_to(Vector3(5,7.4,-6)) < 1.05:
 		nearby = "Descend ladder"
-	else:
-		for board in signs:
-			if pos.distance_to(board.position + Vector3.UP) < 2.3:
-				nearby = "Read sign"
-				$Practice/Shade/Card/Body/Sign.texture = board.get_node("Face").texture
-				break
-	if nearby != "":
-		$Practice/Interact.text = nearby
-		$Practice/Interact.show()
+	$Practice/Interact.visible = nearby != ""
+	if nearby != "": $Practice/Interact.text = nearby
+
+
+func _facing_sign() -> Node3D:
+	var best: Node3D
+	var alignment := 0.79
+	for board in signs:
+		var to_face: Vector3 = board.get_node("Face").global_position - _camera.global_position
+		if to_face.length_squared() > 9.0 or to_face.dot(board.global_basis.z) >= 0: continue
+		var score := -_camera.global_basis.z.dot(to_face.normalized())
+		if score > alignment:
+			best = board
+			alignment = score
+	return best
+
+
+func _dress(enabled: bool, piece: StringName) -> void:
+	fitting.get_node("Visitor").get_node(NodePath(piece)).visible = enabled
+	fitting.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _interact() -> void:
+	if nearby.begins_with("Inspect "):
+		_player._inspect()
+		return
 	match nearby:
 		"Read sign": _dialog("sign","Site notice","",["Close"])
 		"Find locker": _dialog("record","Gate closed","Use the blue PPE locker left of the entrance.",["Close"])
 		"Equip PPE":
-			for option in body.get_node("Gear").get_children():
-				option.button_pressed = run.ppe.has(str(option.name))
-			_dialog("locker","Visitor PPE","Choose your gear for this inspection.",["Equip","Cancel"])
+			_open_locker()
 		"Climb ladder", "Descend ladder":
-			_begin_climb(nearby == "Climb ladder")
+			climb_up = nearby == "Climb ladder"
+			$Practice/Shade/Card/Body/Sign.texture = LADDER
+			var destination := "Inspection walkway" if climb_up else "Return to deck"
+			_dialog("ladder", destination + "  /  Keep off cradle", "", [nearby, "Cancel"])
+
+
+func _open_locker() -> void:
+	for option in gear.get_children():
+		option.mouse_filter = Control.MOUSE_FILTER_IGNORE if run.entered else Control.MOUSE_FILTER_STOP
+		option.focus_mode = Control.FOCUS_NONE if run.entered else Control.FOCUS_ALL
+		option.button_pressed = run.ppe.has(str(option.name))
+	if run.entered:
+		_dialog("outfit","Equipped PPE","Your gear for this visit.",["Close"])
+	else:
+		_dialog("locker","PPE locker","Select inspection gear. Green items are worn.",["Equip and check","Cancel"])
+	fitting.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _equip() -> void:
 	var chosen := []
-	for option in body.get_node("Gear").get_children():
+	for option in gear.get_children():
 		if option.button_pressed: chosen.append(str(option.name))
 	var missing := PackedStringArray()
 	for id in LEVEL.required_ppe:
-		if not chosen.has(id): missing.append(body.get_node("Gear").get_node(id).text)
+		if not chosen.has(id): missing.append(gear.get_node(id).text)
 	run.ppe = chosen
 	run.events.append({"ppe":chosen,"missing":Array(missing)})
 	run.entered = missing.is_empty()

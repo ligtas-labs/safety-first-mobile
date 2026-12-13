@@ -26,7 +26,7 @@ text = "Work at height"
 [node name="Description" type="Label" parent="Height/Body"]
 theme_type_variation = &"AccountDescription"
 autowrap_mode = 3
-text = "Inspect the suspended platform, compare records and reassess a change on site."
+text = "Equip PPE  /  Read 3 records  /  Find 6 hazards\nComplete HIRAC and reassess one change"
 [node name="Status" type="Label" parent="Height/Body"]
 theme_type_variation = &"AccountFieldLabel"
 autowrap_mode = 3
@@ -74,7 +74,7 @@ text = "Hot work"
 [node name="Description" type="Label" parent="TutorialCard/Body"]
 theme_type_variation = &"AccountDescription"
 autowrap_mode = 3
-text = "Try the camera and hazard worksheet before your first inspection."
+text = "1  Photograph hazards     2  Complete HIRAC     3  Reassess"
 [node name="Tutorial" type="Button" parent="TutorialCard/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,44)
@@ -98,7 +98,7 @@ text = "Temporary works"
 [node name="Description" type="Label" parent="Future/Body"]
 theme_type_variation = &"AccountDescription"
 autowrap_mode = 3
-text = "Review concrete pour preparations and the planned work sequence."
+text = "1  Inspect pour preparations     2  Review the work sequence"
 [node name="Confirm" type="ConfirmationDialog" parent="."]
 title = "Restart practice?"
 dialog_text = "Keep the old attempt as abandoned and restart with the same conditions?"

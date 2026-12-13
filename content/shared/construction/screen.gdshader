@@ -19,7 +19,7 @@ void fragment() {
 		vec2 weave = cos(thread * TAU) * detail;
 		float seam = smoothstep(0.93,1.0,cos(UV.y * TAU * 3.0));
 		float folds = sin(UV.x * 39.0 + UV.y * 3.0) * 0.095;
-		ALBEDO = vec3(0.017,0.21,0.135) * (0.91 + folds + 0.12*(weave.x+weave.y) - 0.38*seam);
+		ALBEDO = vec3(0.007,0.29,0.169) * (0.91 + folds + 0.12*(weave.x+weave.y) - 0.38*seam);
 	}
 	ROUGHNESS = 0.81;
 }
