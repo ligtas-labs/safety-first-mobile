@@ -118,6 +118,7 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 
 [node name="Title" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Header"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "HIRAC worksheet"
@@ -181,6 +182,7 @@ size_flags_vertical = 3
 alignment = 1
 
 [node name="Heading" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/EmptyState"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "No hazards identified"
@@ -188,6 +190,7 @@ theme_type_variation = &"SectionHeading"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/EmptyState"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "Aim the camera at a hazard and take a photo to add it here."
@@ -283,6 +286,7 @@ tooltip_text = "Next photo"
 accessibility_name = "Next photo"
 
 [node name="SectionTitle" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "Hazard Identification"
@@ -298,12 +302,14 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/Activity/Fields"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
 text = "Work activity"
 
 [node name="WorkActivity" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/Activity/Fields"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 unique_name_in_owner = true
@@ -339,6 +345,7 @@ layout_mode = 2
 accessibility_name = "Hazard"
 
 [node name="LegacyHazard" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/HazardFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -358,6 +365,7 @@ layout_mode = 2
 accessibility_name = "Possible harm"
 
 [node name="LegacyPossibleHarm" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/PossibleHarmFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -419,6 +427,7 @@ layout_mode = 2
 accessibility_name = "Existing control"
 
 [node name="LegacyExistingControl" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/ExistingControlFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -513,6 +522,7 @@ layout_mode = 2
 accessibility_name = "Existing control"
 
 [node name="LegacyControlExisting" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields/ControlExistingFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -543,12 +553,14 @@ theme_override_constants/separation = 4
 size_flags_horizontal = 3
 
 [node name="ReasonHeading" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale/RationaleContents"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "Why does this measure help?"
 theme_type_variation = &"FieldName"
 
 [node name="ReasonHint" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale/RationaleContents"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3

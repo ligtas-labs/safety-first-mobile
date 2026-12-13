@@ -18,6 +18,7 @@ layout_mode = 2
 text = "Compare & prioritize"
 theme_type_variation = &"GeneralHeading"
 [node name="Help" type="Label" parent="Content"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 text = "Rated hazards sort by score. Use the arrows to choose your own order."
 autowrap_mode = 3
@@ -36,6 +37,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 [node name="Empty" type="Label" parent="Content"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_alignment = 1

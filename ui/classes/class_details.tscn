@@ -14,6 +14,7 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 autowrap_mode = 3
@@ -63,6 +64,7 @@ theme_type_variation = &"AccountFieldLabel"
 text = "Instructor"
 
 [node name="Instructor" type="Label" parent="Metadata/Fields"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 
@@ -72,6 +74,7 @@ theme_type_variation = &"AccountFieldLabel"
 text = "Schedule"
 
 [node name="Schedule" type="Label" parent="Metadata/Fields"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 

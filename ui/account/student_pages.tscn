@@ -56,6 +56,7 @@ custom_minimum_size = Vector2(0,44)
 theme_type_variation = &"AccountLink"
 text = "Back to sign in"
 [node name="Note" type="Label" parent="Modules/Guest"]
+custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountFieldLabel"
 autowrap_mode = 3
 text = "Guest practice only. Anyone using this device can resume these attempts."

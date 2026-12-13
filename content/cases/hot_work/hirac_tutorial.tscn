@@ -321,6 +321,8 @@ layer = 2
 layout_mode = 3
 
 [node name="WalkwayBox" parent="Workshop" instance=ExtResource("12")]
+visible = false
+position = Vector3(2.65, 0.35, 2.2)
 
 [node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]
 
