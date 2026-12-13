@@ -1,104 +1,426 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://ui/modules/catalog.gd" id="1"]
 [ext_resource type="Texture2D" path="res://content/cases/work_at_height/overview.jpg" id="2"]
+[ext_resource type="PackedScene" path="res://ui/modules/progress.tscn" id="progress"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/overview.jpg" id="hot"]
+[sub_resource type="StyleBoxFlat" id="circle"]
+bg_color = Color(0.9,0.94,1,1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+[sub_resource type="StyleBoxEmpty" id="clear"]
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.08,0.29,0.45,0.06)
 [node name="Catalog" type="VBoxContainer"]
 script = ExtResource("1")
-theme_override_constants/separation = 10
-[node name="Height" type="PanelContainer" parent="."]
+
+[node name="List" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 16
+
+[node name="Height" type="PanelContainer" parent="List"]
 theme_type_variation = &"StudentClassCard"
-[node name="Body" type="VBoxContainer" parent="Height"]
-theme_override_constants/separation = 8
-[node name="Image" type="TextureRect" parent="Height/Body"]
+
+[node name="Body" type="VBoxContainer" parent="List/Height"]
+theme_override_constants/separation = 10
+
+[node name="Frame" type="VBoxContainer" parent="List/Height/Body"]
+
+
+[node name="Image" type="TextureRect" parent="List/Height/Body/Frame"]
 texture = ExtResource("2")
-expand_mode = 1
-stretch_mode = 6
-custom_minimum_size = Vector2(0,136)
-[node name="Kicker" type="Label" parent="Height/Body"]
+texture_filter = 3
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Row" type="HBoxContainer" parent="List/Height/Body"]
+
+
+[node name="Badge" type="PanelContainer" parent="List/Height/Body/Row"]
+theme_type_variation = &"StudentBadge"
+size_flags_horizontal = 0
+
+[node name="Type" type="Label" parent="List/Height/Body/Row/Badge"]
 theme_type_variation = &"AccountFieldLabel"
-autowrap_mode = 3
-text = "CASE  01     /     PRACTICE"
 theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.18,0.36,0.55,1)
-[node name="Title" type="Label" parent="Height/Body"]
-theme_type_variation = &"AccountSectionHeading"
+text = "CASE 01"
+autowrap_mode = 0
+theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
+
+[node name="State" type="Label" parent="List/Height/Body/Row"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 13
+text = "Practice"
 autowrap_mode = 3
+horizontal_alignment = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="List/Height/Body"]
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 23
 text = "Work at height"
-[node name="Description" type="Label" parent="Height/Body"]
-theme_type_variation = &"AccountDescription"
 autowrap_mode = 3
-text = "Equip PPE  /  Read 3 records  /  Find 6 hazards\nComplete HIRAC and reassess one change"
-[node name="Status" type="Label" parent="Height/Body"]
+
+
+[node name="Summary" type="Label" parent="List/Height/Body"]
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = "Inspect the suspended platform and reassess a change on site."
+autowrap_mode = 3
+
+
+[node name="Progress" parent="List/Height/Body" instance=ExtResource("progress")]
+
+[node name="Open" type="Label" parent="List/Height/Body"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 15
+text = "View details  →"
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.05,0.32,0.59,1)
+
+[node name="OpenHeight" type="Button" parent="List/Height"]
+unique_name_in_owner = true
+flat = true
+tooltip_text = "View Work at height details"
+theme_override_styles/normal = SubResource("clear")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+
+[node name="TutorialCard" type="PanelContainer" parent="List"]
+theme_type_variation = &"StudentClassCard"
+
+[node name="Body" type="VBoxContainer" parent="List/TutorialCard"]
+theme_override_constants/separation = 10
+
+[node name="Frame" type="VBoxContainer" parent="List/TutorialCard/Body"]
+
+
+[node name="Image" type="TextureRect" parent="List/TutorialCard/Body/Frame"]
+texture = ExtResource("hot")
+texture_filter = 3
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Row" type="HBoxContainer" parent="List/TutorialCard/Body"]
+
+
+[node name="Badge" type="PanelContainer" parent="List/TutorialCard/Body/Row"]
+theme_type_variation = &"StudentBadge"
+size_flags_horizontal = 0
+
+[node name="Type" type="Label" parent="List/TutorialCard/Body/Row/Badge"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 12
+text = "TUTORIAL"
+autowrap_mode = 0
+theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
+
+[node name="State" type="Label" parent="List/TutorialCard/Body/Row"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 13
+text = "Preview"
+autowrap_mode = 3
+horizontal_alignment = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="List/TutorialCard/Body"]
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 23
+text = "Hot work"
+autowrap_mode = 3
+
+
+[node name="Summary" type="Label" parent="List/TutorialCard/Body"]
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = "Practice using the camera and HIRAC worksheet."
+autowrap_mode = 3
+
+
+[node name="Open" type="Label" parent="List/TutorialCard/Body"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 15
+text = "View details  →"
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.05,0.32,0.59,1)
+
+[node name="OpenTutorialCard" type="Button" parent="List/TutorialCard"]
+unique_name_in_owner = true
+flat = true
+tooltip_text = "View Hot work details"
+theme_override_styles/normal = SubResource("clear")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+
+[node name="Future" type="PanelContainer" parent="List"]
+theme_type_variation = &"StudentClassCard"
+
+[node name="Body" type="VBoxContainer" parent="List/Future"]
+theme_override_constants/separation = 10
+
+[node name="Row" type="HBoxContainer" parent="List/Future/Body"]
+
+
+[node name="Badge" type="PanelContainer" parent="List/Future/Body/Row"]
+theme_type_variation = &"StudentBadge"
+size_flags_horizontal = 0
+
+[node name="Type" type="Label" parent="List/Future/Body/Row/Badge"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 12
+text = "CASE 02"
+autowrap_mode = 0
+theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
+
+[node name="State" type="Label" parent="List/Future/Body/Row"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 13
+text = "Coming soon"
+autowrap_mode = 3
+horizontal_alignment = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="List/Future/Body"]
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 23
+text = "Temporary works"
+autowrap_mode = 3
+
+
+[node name="Summary" type="Label" parent="List/Future/Body"]
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = "Review preparations for a concrete pour."
+autowrap_mode = 3
+
+
+[node name="Details" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 14
+visible = false
+
+[node name="Back" type="Button" parent="Details"]
+text = "←  Modules"
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(0,44)
+theme_type_variation = &"AccountSecondaryAction"
+
+[node name="Badge" type="PanelContainer" parent="Details"]
+theme_type_variation = &"StudentBadge"
+size_flags_horizontal = 0
+
+[node name="Type" type="Label" parent="Details/Badge"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 12
+text = "CASE 01"
+autowrap_mode = 0
+theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
+
+[node name="Title" type="Label" parent="Details"]
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 30
+text = "Work at height"
+autowrap_mode = 3
+
+
+[node name="Frame" type="VBoxContainer" parent="Details"]
+
+
+[node name="Image" type="TextureRect" parent="Details/Frame"]
+texture = ExtResource("2")
+texture_filter = 3
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Practice" type="PanelContainer" parent="Details"]
+theme_type_variation = &"StudentClassCard"
+
+[node name="Body" type="VBoxContainer" parent="Details/Practice"]
+theme_override_constants/separation = 10
+
+[node name="Progress" parent="Details/Practice/Body" instance=ExtResource("progress")]
+[node name="Status" type="Label" parent="Details/Practice/Body"]
 theme_type_variation = &"AccountFieldLabel"
 autowrap_mode = 3
 text = ""
 unique_name_in_owner = true
-[node name="Play" type="Button" parent="Height/Body"]
+[node name="Play" type="Button" parent="Details/Practice/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,44)
 size_flags_horizontal = 3
 text = "Start practice"
-[node name="Actions" type="HBoxContainer" parent="Height/Body"]
+[node name="Actions" type="HBoxContainer" parent="Details/Practice/Body"]
 theme_override_constants/separation = 6
-[node name="Restart" type="Button" parent="Height/Body/Actions"]
+[node name="Restart" type="Button" parent="Details/Practice/Body/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,44)
 size_flags_horizontal = 3
 text = "Restart"
 theme_type_variation = &"AccountSecondaryAction"
-[node name="History" type="Button" parent="Height/Body/Actions"]
+[node name="History" type="Button" parent="Details/Practice/Body/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,44)
 size_flags_horizontal = 3
 text = "History"
 theme_type_variation = &"AccountSecondaryAction"
-[node name="Past" type="Label" parent="Height/Body"]
+[node name="Past" type="Label" parent="Details/Practice/Body"]
 theme_type_variation = &"AccountDescription"
 autowrap_mode = 3
 text = ""
 unique_name_in_owner = true
 visible = false
-[node name="TutorialCard" type="PanelContainer" parent="."]
-theme_type_variation = &"StudentClassCard"
-[node name="Body" type="VBoxContainer" parent="TutorialCard"]
-theme_override_constants/separation = 8
-[node name="Kicker" type="Label" parent="TutorialCard/Body"]
-theme_type_variation = &"AccountFieldLabel"
-autowrap_mode = 3
-text = "TUTORIAL     /     PREVIEW"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.18,0.36,0.55,1)
-[node name="Title" type="Label" parent="TutorialCard/Body"]
-theme_type_variation = &"AccountSectionHeading"
-autowrap_mode = 3
-text = "Hot work"
-[node name="Description" type="Label" parent="TutorialCard/Body"]
-theme_type_variation = &"AccountDescription"
-autowrap_mode = 3
-text = "1  Photograph hazards     2  Complete HIRAC     3  Reassess"
-[node name="Tutorial" type="Button" parent="TutorialCard/Body"]
+[node name="Tutorial" type="Button" parent="Details"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,44)
 size_flags_horizontal = 3
 text = "Open tutorial"
 theme_type_variation = &"AccountSecondaryAction"
-[node name="Future" type="PanelContainer" parent="."]
+
+[node name="Tasks" type="Label" parent="Details"]
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 21
+text = "Tasks"
+autowrap_mode = 3
+
+
+[node name="Checklist" type="PanelContainer" parent="Details"]
 theme_type_variation = &"StudentClassCard"
-[node name="Body" type="VBoxContainer" parent="Future"]
-theme_override_constants/separation = 8
-[node name="Kicker" type="Label" parent="Future/Body"]
+
+[node name="Rows" type="VBoxContainer" parent="Details/Checklist"]
+theme_override_constants/separation = 14
+
+[node name="0" type="HBoxContainer" parent="Details/Checklist/Rows"]
+theme_override_constants/separation = 10
+
+[node name="Number" type="PanelContainer" parent="Details/Checklist/Rows/0"]
+custom_minimum_size = Vector2(30,30)
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("circle")
+
+[node name="Index" type="Label" parent="Details/Checklist/Rows/0/Number"]
 theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "1"
 autowrap_mode = 3
-text = "CASE  02     /     COMING SOON"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.18,0.36,0.55,1)
-[node name="Title" type="Label" parent="Future/Body"]
-theme_type_variation = &"AccountSectionHeading"
-autowrap_mode = 3
-text = "Temporary works"
-[node name="Description" type="Label" parent="Future/Body"]
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Task" type="Label" parent="Details/Checklist/Rows/0"]
 theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = ""
 autowrap_mode = 3
-text = "1  Inspect pour preparations     2  Review the work sequence"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="1" type="HBoxContainer" parent="Details/Checklist/Rows"]
+theme_override_constants/separation = 10
+
+[node name="Number" type="PanelContainer" parent="Details/Checklist/Rows/1"]
+custom_minimum_size = Vector2(30,30)
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("circle")
+
+[node name="Index" type="Label" parent="Details/Checklist/Rows/1/Number"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "2"
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Task" type="Label" parent="Details/Checklist/Rows/1"]
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="2" type="HBoxContainer" parent="Details/Checklist/Rows"]
+theme_override_constants/separation = 10
+
+[node name="Number" type="PanelContainer" parent="Details/Checklist/Rows/2"]
+custom_minimum_size = Vector2(30,30)
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("circle")
+
+[node name="Index" type="Label" parent="Details/Checklist/Rows/2/Number"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "3"
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Task" type="Label" parent="Details/Checklist/Rows/2"]
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="3" type="HBoxContainer" parent="Details/Checklist/Rows"]
+theme_override_constants/separation = 10
+
+[node name="Number" type="PanelContainer" parent="Details/Checklist/Rows/3"]
+custom_minimum_size = Vector2(30,30)
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("circle")
+
+[node name="Index" type="Label" parent="Details/Checklist/Rows/3/Number"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "4"
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Task" type="Label" parent="Details/Checklist/Rows/3"]
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="4" type="HBoxContainer" parent="Details/Checklist/Rows"]
+theme_override_constants/separation = 10
+
+[node name="Number" type="PanelContainer" parent="Details/Checklist/Rows/4"]
+custom_minimum_size = Vector2(30,30)
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("circle")
+
+[node name="Index" type="Label" parent="Details/Checklist/Rows/4/Number"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "5"
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Task" type="Label" parent="Details/Checklist/Rows/4"]
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Rubric" type="Label" parent="Details"]
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 21
+text = "Rubric"
+autowrap_mode = 3
+
+
+[node name="Criteria" type="PanelContainer" parent="Details"]
+theme_type_variation = &"StudentClassCard"
+custom_minimum_size = Vector2(0,80)
 [node name="Confirm" type="ConfirmationDialog" parent="."]
 title = "Restart practice?"
 dialog_text = "Keep the old attempt as abandoned and restart with the same conditions?"

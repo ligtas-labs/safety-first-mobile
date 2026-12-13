@@ -6,6 +6,20 @@ const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
 const MAP = "res://content/cases/work_at_height/work_at_height.tscn"
 const DEMO = "res://content/cases/hot_work/hirac_tutorial.tscn"
 
+const HEIGHT_TASKS := [
+	"Equip PPE at the entrance locker.",
+	"Read the register, unit plate and permit.",
+	"Photograph six hazards.",
+	"Complete HIRAC and submit a decision.",
+	"Check the records again and reassess the changed condition."
+]
+const HOT_TASKS := [
+	"Photograph hazards in the workshop.",
+	"Complete the HIRAC worksheet and submit.",
+	"Inspect the changed work area and reassess."
+]
+var guest := false
+var list_scroll := 0
 var host
 var store
 var history: Array
@@ -15,6 +29,9 @@ var back_default: bool
 
 
 func _ready() -> void:
+	%OpenHeight.pressed.connect(_details.bind(false))
+	%OpenTutorialCard.pressed.connect(_details.bind(true))
+	$Details/Back.pressed.connect(_list)
 	%Play.pressed.connect(_play)
 	%History.pressed.connect(_history)
 	%Restart.pressed.connect(func(): $Confirm.popup_centered())
@@ -24,6 +41,9 @@ func _ready() -> void:
 
 func prepare(account, owner: String) -> void:
 	host = account
+	guest = get_parent().get_node("Guest").visible
+	list_scroll = 0
+	_list()
 	store = Repository.new()
 	if not store.open(owner):
 		_error()
@@ -31,7 +51,55 @@ func prepare(account, owner: String) -> void:
 	_refresh()
 
 
+func _list() -> void:
+	$List.show()
+	$Details.hide()
+	var page := get_parent()
+	page.get_node("Title").show()
+	page.get_node("Description").show()
+	page.get_node("Guest").visible = guest
+	page.get_node("Manual").visible = not guest
+	host.scroll.set_deferred("scroll_vertical", list_scroll)
+
+
+func _details(tutorial: bool) -> void:
+	list_scroll = host.scroll.scroll_vertical
+	for name in ["Title","Description","Manual","Guest"]:
+		get_parent().get_node(name).hide()
+	$List.hide()
+	$Details.show()
+	var source := $List/TutorialCard/Body if tutorial else $List/Height/Body
+	$Details/Badge/Type.text = source.get_node("Row/Badge/Type").text
+	$Details/Title.text = source.get_node("Title").text
+	$Details/Frame/Image.texture = source.get_node("Frame/Image").texture
+	$Details/Practice.visible = not tutorial
+	%Tutorial.visible = tutorial
+	var tasks := HOT_TASKS if tutorial else HEIGHT_TASKS
+	for row in $Details/Checklist/Rows.get_children():
+		row.visible = row.get_index() < tasks.size()
+		if row.visible: row.get_node("Task").text = tasks[row.get_index()]
+	host.scroll.set_deferred("scroll_vertical", 0)
+
+
+func _progress() -> void:
+	var count := 0
+	var total: int = Level.hazard_count
+	var changed: bool = current.get("state", "") == "reassessment"
+	if changed: total = 1
+	if current:
+		for key in current.photos:
+			if key.begins_with(current.state + "/"): count += 1
+	$List/Height/Body/Row/State.text = "In progress" if current else "Practice"
+	for meter in [$List/Height/Body/Progress, $Details/Practice/Body/Progress]:
+		meter.get_node("Circle/Count").text = "%d / %d" % [count,total]
+		meter.get_node("Meter/Caption").text = "Change photographed" if changed else "Hazards photographed"
+		meter.get_node("Meter/Bar").max_value = total
+		meter.get_node("Meter/Bar").value = count
+
+
 func _error() -> void:
+	current = {}
+	_progress()
 	%Status.text = "Practice storage unavailable. Reopen Modules to retry."
 	%Play.disabled = true
 	%History.hide()
@@ -52,14 +120,16 @@ func _refresh() -> void:
 	%History.visible = not history.is_empty()
 	%Restart.visible = not current.is_empty()
 	%Play.text = "Start practice" if current.is_empty() else "Resume practice"
-	%Status.text = "3 records   /   2 assessment stages"
+	%Status.text = "Local practice"
 	if current:
-		%Status.text = "Saved   /   %s   /   %d of 3 records" % [current.state.capitalize(), current.records.size()]
+		%Status.text = "%s   /   %d of 3 records read" % [current.state.capitalize(), current.records.size()]
 		if current.revision != Level.revision:
 			%Status.text = "Earlier layout archived. Start a new practice."
 			current = {}
 			%Play.text = "Start practice"
 			%Restart.hide()
+
+	_progress()
 
 
 func _history() -> void:

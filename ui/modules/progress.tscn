@@ -1,0 +1,53 @@
+[gd_scene format=3]
+[sub_resource type="StyleBoxFlat" id="ring"]
+bg_color = Color(0.04,0.13,0.23,1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_left = 32
+corner_radius_bottom_right = 32
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.86,0.9,0.94,1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(1,0.69,0.04,1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+[node name="Progress" type="HBoxContainer"]
+theme_override_constants/separation = 12
+
+[node name="Circle" type="PanelContainer" parent="."]
+theme_override_styles/panel = SubResource("ring")
+custom_minimum_size = Vector2(56,56)
+
+[node name="Count" type="Label" parent="Circle"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "0 / 6"
+autowrap_mode = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1,1,1,1)
+
+[node name="Meter" type="VBoxContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="Caption" type="Label" parent="Meter"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "Hazards photographed"
+autowrap_mode = 3
+
+
+[node name="Bar" type="ProgressBar" parent="Meter"]
+custom_minimum_size = Vector2(0,9)
+show_percentage = false
+max_value = 6.0
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("fill")
