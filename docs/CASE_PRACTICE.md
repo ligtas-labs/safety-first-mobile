@@ -29,4 +29,15 @@ The yard shader blends two Poly Haven CC0 diffuse textures at 1K resolution. The
 
 Use the Android Auth Debug preset and the existing main scene. Open Modules in the student account and choose Work at height. Practice history is scoped to that account. The older standalone fixture uses a separate Android sandbox and has no matching student identity.
 
-From spawn, take the right stairs up to the inspection deck. Cross to the opposite end and turn toward the building to reach the second flight. Turn right on the landing to explore floor 2. The second floor is optional. Return to the deck for the unit plate and permit.
+Use the PPE locker left of the gate. Select hard hat, boots and vest. After entering, take the right stairs up to the inspection deck. Cross to the opposite end and turn toward the building to reach the second flight. Turn right on the landing to explore floor 2. The second floor is optional. At the first landing turn left to the ladder and tap Climb ladder. Descend at the same end of the scaffold. The suspended platform remains inspection-only. Return to the deck for the unit plate and permit.
+
+
+## Variant library
+
+The practice_v2 layout retains earlier history and starts fresh when the saved revision is incompatible. It has six simultaneous hazards. Equipment, platform and activity are fixed. The remaining three come from distinct groups under `content/shared/hazards`. An access change reserves one of those slots. PPE entry is a separate activity.
+
+Each group has three Blender GLBs with editable scene, evidence image and worksheet resource. Use the group ID as collider metadata, add the resource to the level variants dictionary and list its key under hazard_pool. Assign a unique unobstructed group position. Set hazard_count, required_hazards and required_ppe on the level. The saved selection stores resolved keys and positions. Linked retries reuse these values while starting outside without equipment.
+
+The scaffold, ladder, gate notices, crane and hazard meshes were made for this project. Notices use original artwork informed by [Department Order 13, Section 9](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/43886). These illustrative boards and simulated equipment requirements are pending subject-matter review. They do not certify site compliance.
+
+Run tests/hazard_visibility_test.gd alongside the case tests. It verifies each variant in isolation against the site camera. The seed test checks selection coverage, not every possible combination of geometry.

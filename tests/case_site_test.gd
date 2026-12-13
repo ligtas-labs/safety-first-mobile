@@ -15,9 +15,23 @@ func check(ok: bool, label: String) -> void:
 
 func walk() -> void:
 	var game = Map.instantiate()
+	game.run = game.Generator.start(game.LEVEL, [])
+	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
 	root.add_child(game)
 	game._action(0)
-	game._player.position = Vector3(8,1.05,5)
+	await travel(game, Vector2.LEFT, 0, -2.6)
+	await travel(game, Vector2.UP, 2, 15.1)
+	game._update_prompt()
+	check(game.nearby == "Equip PPE", "locker prompt")
+	game._interact()
+	for id in game.LEVEL.required_ppe:
+		game.body.get_node("Gear").get_node(id).button_pressed = true
+	game._action(0)
+	game._action(0)
+	await travel(game, Vector2.RIGHT, 0, 0)
+	await travel(game, Vector2.UP, 2, 9.0)
+	await travel(game, Vector2.RIGHT, 0, 8)
+	await travel(game, Vector2.UP, 2, 5)
 	await physics_frame
 	game._controls.move_input = Vector2.UP
 	for frame in 220:
@@ -25,6 +39,17 @@ func walk() -> void:
 	game._controls.move_input = Vector2.ZERO
 	print("Landing ", game._player.position)
 	check(game._player.position.y > 4 and game._player.position.z < -4, "cannot ascend")
+	await travel(game, Vector2.LEFT, 0, 5)
+	game._update_prompt()
+	check(game.nearby == "Climb ladder", "ladder prompt")
+	game._interact()
+	for tick in 160: await physics_frame
+	check(game._player.position.y > 7, "walkway")
+	game._update_prompt()
+	game._interact()
+	for tick in 160: await physics_frame
+	check(game._player.position.y < 4.4, "ladder descent")
+	await travel(game, Vector2.LEFT, 0, 4)
 	await travel(game, Vector2.UP, 2, -5.65)
 	await travel(game, Vector2.LEFT, 0, -10.0)
 	await travel(game, Vector2.UP, 2, -16.65)
@@ -33,12 +58,14 @@ func walk() -> void:
 	print("Upper floor ", game._player.position)
 	await travel(game, Vector2.LEFT, 0, -10.0)
 	await travel(game, Vector2.DOWN, 2, -5.6)
+	await travel(game, Vector2.RIGHT, 0, 4)
+	await travel(game, Vector2.DOWN, 2, -4.7)
 	await travel(game, Vector2.RIGHT, 0, 8.0)
 	await travel(game, Vector2.DOWN, 2, 5.0)
 	check(game._player.position.y < 1.2, "cannot return to yard")
 	var targets := {
 		"Plate": Vector3(3,4.2,-5.5), "Permit": Vector3(-3,4.2,-5.5),
-		"Platform": Vector3(0,4.2,-5), "Access": Vector3(4,1,6),
+		"Platform": Vector3(0,4.2,-5),
 		"Crew": Vector3(0,1,1), "Perimeter": Vector3(-2,1,3),
 		"Register": Vector3(-5,1,6)
 	}

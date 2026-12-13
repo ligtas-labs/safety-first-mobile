@@ -17,11 +17,34 @@
 [ext_resource type="PackedScene" path="res://content/shared/construction/barricade.tscn" id="Barricade"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/case.tscn" id="Case"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Skyline.glb" id="Skyline"]
-
 [ext_resource type="Shader" path="res://content/shared/construction/yard.gdshader" id="yard"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Barangay.glb" id="barangay"]
 [ext_resource type="Texture2D" path="res://content/shared/construction/brown_mud_dry.jpg" id="soil"]
 [ext_resource type="Texture2D" path="res://content/shared/construction/concrete_floor_02.jpg" id="slab"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/SiteSteel.glb" id="SiteSteel"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/Locker.glb" id="Locker"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/Notice.glb" id="Notice"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/Ladder.glb" id="Ladder"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/Entrance.png" id="Entrance"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/PPE.png" id="PPE"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/Height.png" id="Height"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/Power.png" id="Power"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/Traffic.png" id="Traffic"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/Fire.png" id="Fire"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/Drop.png" id="Drop"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/Assembly.png" id="Assembly"]
+
+[ext_resource type="Shader" path="res://content/shared/construction/screen.gdshader" id="cloth"]
+[sub_resource type="ShaderMaterial" id="fence"]
+shader = ExtResource("cloth")
+shader_parameter/fence = true
+[sub_resource type="ShaderMaterial" id="net"]
+shader = ExtResource("cloth")
+[sub_resource type="QuadMesh" id="clothMesh"]
+size = Vector2(5.7,4)
+subdivide_width = 18
+subdivide_depth = 5
+material = SubResource("net")
 [sub_resource type="ShaderMaterial" id="paving"]
 shader = ExtResource("yard")
 shader_parameter/soil = ExtResource("soil")
@@ -63,7 +86,7 @@ size = Vector3(2.4, 0.12, 8.95)
 size = Vector3(0.3, 5, 26)
 [sub_resource type="BoxMesh" id="mSide0"]
 size = Vector3(0.3, 5, 26)
-material = SubResource("concrete")
+material = SubResource("fence")
 [sub_resource type="BoxShape3D" id="StairSide0"]
 size = Vector3(0.12, 2.16, 8.65)
 [sub_resource type="BoxMesh" id="mStairSide0"]
@@ -78,7 +101,7 @@ material = SubResource("concrete")
 size = Vector3(0.3, 5, 26)
 [sub_resource type="BoxMesh" id="mSide1"]
 size = Vector3(0.3, 5, 26)
-material = SubResource("concrete")
+material = SubResource("fence")
 [sub_resource type="BoxShape3D" id="StairSide1"]
 size = Vector3(0.12, 2.16, 8.65)
 [sub_resource type="BoxMesh" id="mStairSide1"]
@@ -93,7 +116,7 @@ material = SubResource("concrete")
 size = Vector3(25, 5, 0.25)
 [sub_resource type="BoxMesh" id="mBack"]
 size = Vector3(25, 5, 0.25)
-material = SubResource("concrete")
+material = SubResource("fence")
 
 [sub_resource type="BoxShape3D" id="WestLanding"]
 size = Vector3(4,0.3,1.9)
@@ -114,6 +137,70 @@ size = Vector3(0.42,2.9,0.45)
 size = Vector3(0.42,2.9,0.45)
 [sub_resource type="BoxShape3D" id="UpperColumn4"]
 size = Vector3(0.42,2.9,0.45)
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.075,0.31,0.46,1)
+metallic = 0.4
+[sub_resource type="StandardMaterial3D" id="yellow"]
+albedo_color = Color(1,0.65,0.04,1)
+[sub_resource type="BoxShape3D" id="Outside"]
+size = Vector3(25, 0.3, 5.6)
+[sub_resource type="BoxMesh" id="mOutside"]
+size = Vector3(25, 0.3, 5.6)
+material = SubResource("paving")
+[sub_resource type="BoxShape3D" id="Return0"]
+size = Vector3(0.3, 3.5, 6)
+[sub_resource type="BoxMesh" id="mReturn0"]
+size = Vector3(0.3, 3.5, 6)
+material = SubResource("blue")
+[sub_resource type="BoxShape3D" id="Hoarding0"]
+size = Vector3(11, 2.8, 0.2)
+[sub_resource type="BoxMesh" id="mHoarding0"]
+size = Vector3(11, 2.8, 0.2)
+material = SubResource("blue")
+[sub_resource type="BoxShape3D" id="Return1"]
+size = Vector3(0.3, 3.5, 6)
+[sub_resource type="BoxMesh" id="mReturn1"]
+size = Vector3(0.3, 3.5, 6)
+material = SubResource("blue")
+[sub_resource type="BoxShape3D" id="Hoarding1"]
+size = Vector3(11, 2.8, 0.2)
+[sub_resource type="BoxMesh" id="mHoarding1"]
+size = Vector3(11, 2.8, 0.2)
+material = SubResource("blue")
+[sub_resource type="BoxShape3D" id="Gate"]
+size = Vector3(3, 2.8, 0.22)
+[sub_resource type="BoxMesh" id="mGate"]
+size = Vector3(3, 0.31, 0.22)
+material = SubResource("yellow")
+[sub_resource type="BoxShape3D" id="Locker"]
+size = Vector3(2.2, 2, 0.95)
+[sub_resource type="BoxShape3D" id="Ladder"]
+size = Vector3(1, 3.25, 0.18)
+[sub_resource type="BoxShape3D" id="Walkway"]
+size = Vector3(6.6, 0.2, 2.36)
+[sub_resource type="BoxMesh" id="mWalkway"]
+size = Vector3(6.6, 0.2, 2.36)
+material = SubResource("concrete")
+[sub_resource type="BoxShape3D" id="Support3489"]
+size = Vector3(0.085, 3.1, 0.085)
+[sub_resource type="BoxMesh" id="mSupport3489"]
+size = Vector3(0.085, 3.1, 0.085)
+material = SubResource("yellow")
+[sub_resource type="BoxShape3D" id="Support3826"]
+size = Vector3(0.085, 3.1, 0.085)
+[sub_resource type="BoxMesh" id="mSupport3826"]
+size = Vector3(0.085, 3.1, 0.085)
+material = SubResource("yellow")
+[sub_resource type="BoxShape3D" id="Support4163"]
+size = Vector3(0.085, 3.1, 0.085)
+[sub_resource type="BoxMesh" id="mSupport4163"]
+size = Vector3(0.085, 3.1, 0.085)
+material = SubResource("yellow")
+[sub_resource type="BoxShape3D" id="Support4499"]
+size = Vector3(0.085, 3.1, 0.085)
+[sub_resource type="BoxMesh" id="mSupport4499"]
+size = Vector3(0.085, 3.1, 0.085)
+material = SubResource("yellow")
 [node name="WorkAtHeight" type="Node3D"]
 script = ExtResource("level")
 [node name="Sky" type="WorldEnvironment" parent="."]
@@ -334,7 +421,7 @@ rotation_degrees = Vector3(0, 0, 0)
 
 
 [node name="Back" type="StaticBody3D" parent="Site"]
-position = Vector3(0, 2, 12.5)
+position = Vector3(0, 2, 18.5)
 rotation_degrees = Vector3(0, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="Site/Back"]
 shape = SubResource("Back")
@@ -372,7 +459,7 @@ text = "02   /   UNIT ID"
 [node name="Permit" parent="Site" instance=ExtResource("Board") groups=["inspectable"]]
 position = Vector3(-3, 3.2, -7.25)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/hazard_id = "permit"
+
 metadata/record = "permit"
 
 [node name="Sign" type="Label3D" parent="Site/Permit"]
@@ -380,12 +467,6 @@ position = Vector3(0,1.91,0.09)
 font_size = 44
 pixel_size = 0.0024
 text = "03   /   PERMIT"
-
-[node name="Access" parent="Site" instance=ExtResource("Timber")]
-position = Vector3(4, 0, 3)
-rotation_degrees = Vector3(0, 0, 0)
-metadata/hazard_id = "access"
-
 
 [node name="Crew" parent="Site" instance=ExtResource("Worker")]
 position = Vector3(0, 0, -2)
@@ -396,7 +477,7 @@ metadata/hazard_id = "activity"
 [node name="Perimeter" parent="Site" instance=ExtResource("Barricade")]
 position = Vector3(-2, 0, 0)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/hazard_id = "boundary"
+
 
 
 [node name="Replacement" parent="Site" instance=ExtResource("Case")]
@@ -596,36 +677,162 @@ shape = SubResource("Stairs")
 position = Vector3(0,-0.03,0)
 [node name="Steps" parent="Site/WestFlight" instance=ExtResource("Stair")]
 rotation_degrees = Vector3(-21.8,0,0)
-[node name="Sign0" type="Label3D" parent="Site"]
-position = Vector3(8,3,-3.79)
-text = "01    INSPECTION DECK"
-font_size = 48
-pixel_size = 0.003
-outline_size = 13
-modulate = Color(1,0.85,0.27,1)
-[node name="Sign1" type="Label3D" parent="Site"]
-position = Vector3(-10,6.15,-15.72)
-text = "02    UPPER FLOOR"
-font_size = 48
-pixel_size = 0.003
-outline_size = 13
-modulate = Color(1,0.85,0.27,1)
-[node name="Sign2" type="Label3D" parent="Site"]
-position = Vector3(-8,2.52,3.55)
-text = "OPISINA  /  SITE OFFICE"
-font_size = 48
-pixel_size = 0.003
-outline_size = 13
-modulate = Color(1,0.85,0.27,1)
-[node name="Sign3" type="Label3D" parent="Site"]
-position = Vector3(0,3,-3.82)
-text = "MAG-INGAT   /   MAY GINAGAWANG GUSALI"
-font_size = 48
-pixel_size = 0.003
-outline_size = 13
-modulate = Color(1,0.85,0.27,1)
+[node name="Steel" parent="Site" instance=ExtResource("SiteSteel")]
+[node name="Outside" type="StaticBody3D" parent="Site"]
+position = Vector3(0, -0.15, 15.7)
+[node name="Collision" type="CollisionShape3D" parent="Site/Outside"]
+shape = SubResource("Outside")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Outside"]
+mesh = SubResource("mOutside")
+[node name="Return0" type="StaticBody3D" parent="Site"]
+position = Vector3(-12.5, 1.75, 15.7)
+[node name="Collision" type="CollisionShape3D" parent="Site/Return0"]
+shape = SubResource("Return0")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Return0"]
+mesh = SubResource("mReturn0")
+[node name="Hoarding0" type="StaticBody3D" parent="Site"]
+position = Vector3(-7, 1.4, 12.4)
+[node name="Collision" type="CollisionShape3D" parent="Site/Hoarding0"]
+shape = SubResource("Hoarding0")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Hoarding0"]
+mesh = SubResource("mHoarding0")
+[node name="Return1" type="StaticBody3D" parent="Site"]
+position = Vector3(12.5, 1.75, 15.7)
+[node name="Collision" type="CollisionShape3D" parent="Site/Return1"]
+shape = SubResource("Return1")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Return1"]
+mesh = SubResource("mReturn1")
+[node name="Hoarding1" type="StaticBody3D" parent="Site"]
+position = Vector3(7, 1.4, 12.4)
+[node name="Collision" type="CollisionShape3D" parent="Site/Hoarding1"]
+shape = SubResource("Hoarding1")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Hoarding1"]
+mesh = SubResource("mHoarding1")
+[node name="Gate" type="StaticBody3D" parent="Site"]
+position = Vector3(0, 1.4, 12.4)
+[node name="Collision" type="CollisionShape3D" parent="Site/Gate"]
+shape = SubResource("Gate")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Gate"]
+mesh = SubResource("mGate")
+[node name="Locker" type="StaticBody3D" parent="Site"]
+position = Vector3(-2.75, 0, 13.55)
+[node name="Collision" type="CollisionShape3D" parent="Site/Locker"]
+shape = SubResource("Locker")
+position = Vector3(0,1,0)
+[node name="Model" parent="Site/Locker" instance=ExtResource("Locker")]
+[node name="Ladder" type="StaticBody3D" parent="Site"]
+position = Vector3(5, 3.2, -5.28)
+[node name="Collision" type="CollisionShape3D" parent="Site/Ladder"]
+shape = SubResource("Ladder")
+position = Vector3(0,1.625,0)
+[node name="Model" parent="Site/Ladder" instance=ExtResource("Ladder")]
+[node name="Walkway" type="StaticBody3D" parent="Site"]
+position = Vector3(2.5, 6.3, -6.55)
+[node name="Collision" type="CollisionShape3D" parent="Site/Walkway"]
+shape = SubResource("Walkway")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Walkway"]
+mesh = SubResource("mWalkway")
+[node name="DeckRail0" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(1.8,6.4,-5.4)
+scale = Vector3(2.55,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="DeckRail1" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(-0.75,6.4,-6.55)
+scale = Vector3(1.15,1,1)
+rotation_degrees = Vector3(0,90,0)
+[node name="DeckRail2" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(5.75,6.4,-6.55)
+scale = Vector3(1.15,1,1)
+rotation_degrees = Vector3(0,90,0)
+[node name="DeckRail3" parent="Site" instance=ExtResource("Rail")]
+position = Vector3(2.5,6.4,-7.69)
+scale = Vector3(3.3,1,1)
+rotation_degrees = Vector3(0,0,0)
+[node name="Support3489" type="StaticBody3D" parent="Site"]
+position = Vector3(-0.65, 4.75, -7.25)
+[node name="Collision" type="CollisionShape3D" parent="Site/Support3489"]
+shape = SubResource("Support3489")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Support3489"]
+mesh = SubResource("mSupport3489")
+[node name="Support3826" type="StaticBody3D" parent="Site"]
+position = Vector3(-0.65, 4.75, -7.65)
+[node name="Collision" type="CollisionShape3D" parent="Site/Support3826"]
+shape = SubResource("Support3826")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Support3826"]
+mesh = SubResource("mSupport3826")
+[node name="Support4163" type="StaticBody3D" parent="Site"]
+position = Vector3(5.65, 4.75, -7.25)
+[node name="Collision" type="CollisionShape3D" parent="Site/Support4163"]
+shape = SubResource("Support4163")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Support4163"]
+mesh = SubResource("mSupport4163")
+[node name="Support4499" type="StaticBody3D" parent="Site"]
+position = Vector3(5.65, 4.75, -7.65)
+[node name="Collision" type="CollisionShape3D" parent="Site/Support4499"]
+shape = SubResource("Support4499")
+position = Vector3(0,0,0)
+[node name="Model" type="MeshInstance3D" parent="Site/Support4499"]
+mesh = SubResource("mSupport4499")
+[node name="Entrance" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(2.5,0,13)
+[node name="Face" type="Sprite3D" parent="Site/Entrance"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("Entrance")
+[node name="PPE" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(-2.75,0.02,14.03)
+[node name="Face" type="Sprite3D" parent="Site/PPE"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("PPE")
+[node name="Height" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(6.32,3.2,-7.73)
+[node name="Face" type="Sprite3D" parent="Site/Height"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("Height")
+[node name="Power" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(11.53,0,4)
+[node name="Face" type="Sprite3D" parent="Site/Power"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("Power")
+[node name="Traffic" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(9.5,0,9.6)
+[node name="Face" type="Sprite3D" parent="Site/Traffic"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("Traffic")
+[node name="Fire" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(-6.74,0,3.76)
+[node name="Face" type="Sprite3D" parent="Site/Fire"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("Fire")
+[node name="Drop" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(-3.2,0,-1.6)
+[node name="Face" type="Sprite3D" parent="Site/Drop"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("Drop")
+[node name="Assembly" parent="Site" instance=ExtResource("Notice")]
+position = Vector3(-9.3,0,10)
+[node name="Face" type="Sprite3D" parent="Site/Assembly"]
+position = Vector3(0,1.55,0.052)
+pixel_size = 0.00188
+texture = ExtResource("Assembly")
 [node name="Player" parent="." instance=ExtResource("6")]
-position = Vector3(0,1.02,8)
+position = Vector3(0,1.02,16.6)
 [node name="HUD" parent="." instance=ExtResource("7")]
 [node name="CameraLayer" parent="." unique_id=802973986 instance=ExtResource("11")]
 
@@ -640,3 +847,19 @@ layout_mode = 3
 [node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]
 
 [node name="Practice" parent="." instance=ExtResource("ui")]
+[node name="MeshScreen0" type="MeshInstance3D" parent="Site"]
+mesh = SubResource("clothMesh")
+position = Vector3(-8.5,8,-8.45)
+[node name="MeshScreen1" type="MeshInstance3D" parent="Site"]
+mesh = SubResource("clothMesh")
+position = Vector3(8.5,8,-8.45)
+[node name="GatePost0" type="MeshInstance3D" parent="Site/Gate"]
+mesh = SubResource("mGate")
+position = Vector3(-1.39,0,0)
+rotation_degrees = Vector3(0,0,90)
+scale = Vector3(0.94,0.45,1)
+[node name="GatePost1" type="MeshInstance3D" parent="Site/Gate"]
+mesh = SubResource("mGate")
+position = Vector3(1.39,0,0)
+rotation_degrees = Vector3(0,0,90)
+scale = Vector3(0.94,0.45,1)

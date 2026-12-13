@@ -56,8 +56,9 @@ func _refresh() -> void:
 	if current:
 		%Status.text = "Saved   /   %s   /   %d of 3 records" % [current.state.capitalize(), current.records.size()]
 		if current.revision != Level.revision:
-			%Status.text = "Saved practice requires an earlier content version."
-			%Play.disabled = true
+			%Status.text = "Earlier layout archived. Start a new practice."
+			current = {}
+			%Play.text = "Start practice"
 			%Restart.hide()
 
 
@@ -85,6 +86,9 @@ func _play() -> void:
 
 func _launch(path: String, attempt: Dictionary) -> void:
 	if scene or not host: return
+	if path == MAP and attempt.is_empty():
+		%Status.text = "No compatible set of hazards for this module."
+		return
 	var packed = load(path)
 	if not packed:
 		%Status.text = "Level unavailable. Your progress is preserved."
