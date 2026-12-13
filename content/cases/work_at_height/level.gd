@@ -44,6 +44,13 @@ func _ready() -> void:
 		run = Generator.start(LEVEL, [])
 	for option in gear.get_children():
 		option.toggled.connect(_dress.bind(option.name))
+	for option in $Practice/Shade/Card/Body/Weather/Options.get_children():
+		option.pressed.connect(_choose_weather.bind(str(option.name).to_lower()))
+	# Each attempt owns the mutable sky and paving materials.
+	$Sky.environment = $Sky.environment.duplicate(true)
+	$Site/Ground/Mesh.material_override = $Site/Ground/Mesh.mesh.material.duplicate()
+	$Site/Outside/Model.material_override = $Site/Ground/Mesh.material_override
+	_set_weather(run.get("weather","afternoon"))
 	_place_hazards()
 	if OS.has_feature("android"):
 		for branch in [$Neighborhood, $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1]:
@@ -274,6 +281,7 @@ func _process(delta: float) -> void:
 func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	mode = kind
 	$Practice/Interact.hide()
+	body.get_node("Weather").visible = kind in ["brief","pause"]
 	body.get_node("Fitting").visible = kind in ["locker","outfit"]
 	var picture := kind in ["sign","ladder"] or (kind == "record" and text.is_empty())
 	body.get_node("Sign").visible = picture
@@ -490,3 +498,37 @@ func _end_climb(cancel: bool) -> void:
 	climbing = null
 	_close_worksheet()
 	_save()
+
+const CONDITIONS := {
+	"morning": {"angle":Vector3(-29,61,0), "sun":Color("ffd49a"), "energy":0.78, "sky":Vector3(1.0,0.86,0.73), "fog":0.009},
+	"afternoon": {"angle":Vector3(-47,-35,0), "sun":Color("fff3d9"), "energy":0.68, "sky":Vector3.ONE, "fog":0.005},
+	"rainy": {"angle":Vector3(-68,12,0), "sun":Color("cee1f2"), "energy":0.22, "sky":Vector3(0.65,0.76,0.88), "fog":0.028},
+	"evening": {"angle":Vector3(-12,-65,0), "sun":Color("ff995c"), "energy":0.28, "sky":Vector3(0.34,0.24,0.41), "fog":0.013}
+}
+
+
+func _choose_weather(key: String) -> void:
+	_set_weather(key)
+	_save()
+
+
+func _set_weather(key: String) -> void:
+	if not CONDITIONS.has(key): key = "afternoon"
+	var preset: Dictionary = CONDITIONS[key]
+	run.weather = key
+	var rain := key == "rainy"
+	for option in $Practice/Shade/Card/Body/Weather/Options.get_children():
+		option.set_pressed_no_signal(str(option.name).to_lower() == key)
+	$Sun.rotation_degrees = preset.angle
+	$Sun.light_color = preset.sun
+	$Sun.light_energy = preset.energy
+	$Sun.shadow_enabled = not rain
+	var env: Environment = $Sky.environment
+	env.fog_density = preset.fog
+	env.fog_light_color = Color("635779") if key == "evening" else Color("c5d1d9")
+	env.ambient_light_energy = 0.29 if key == "evening" else 0.46
+	env.sky.sky_material.set_shader_parameter("sky_tint",preset.sky)
+	env.sky.sky_material.set_shader_parameter("overcast",0.92 if rain else 0.0)
+	$Site/Ground/Mesh.material_override.set_shader_parameter("rain",1.0 if rain else 0.0)
+	$Atmosphere/Rain.emitting = rain
+	$Atmosphere/Lights.visible = rain or key == "evening"

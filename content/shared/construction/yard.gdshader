@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_back;
 uniform sampler2D slab : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D soil : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float rain = 0.0;
 varying vec2 yard;
 
 void vertex() {
@@ -28,5 +29,7 @@ void fragment() {
 	float wear = smoothstep(0.21,0.63,dust.r + abs(yard.x) * 0.028);
 	vec3 ground = mix(paving, mix(dust, vec3(0.55,0.43,0.30), 0.27), 0.18 + wear * 0.56);
 	ALBEDO = mix(ground, vec3(0.97,0.68,0.13), paint * smoothstep(0.05, 0.32, grain));
-	ROUGHNESS = 0.92;
+	float wet = rain * smoothstep(0.15,0.55,dust.g + paving.r * 0.5);
+	ALBEDO *= 1.0 - 0.36 * wet;
+	ROUGHNESS = mix(0.92,0.26,wet);
 }
