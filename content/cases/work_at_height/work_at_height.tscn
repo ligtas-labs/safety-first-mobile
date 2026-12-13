@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Rail.glb" id="RailMesh"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="7"]
@@ -274,6 +275,22 @@ size = Vector3(2.22,1.25,0.2)
 size = Vector3(2.22,1.25,0.2)
 [sub_resource type="BoxShape3D" id="Blockwork2"]
 size = Vector3(2.22,1.25,0.2)
+[sub_resource type="BoxShape3D" id="Rail_4"]
+size = Vector3(4,1.1,0.1)
+[sub_resource type="BoxShape3D" id="Rail_0_4"]
+size = Vector3(0.8,1.1,0.1)
+[sub_resource type="BoxShape3D" id="Rail_10_0"]
+size = Vector3(20.0,1.1,0.1)
+[sub_resource type="BoxShape3D" id="Rail_3_6"]
+size = Vector3(7.2,1.1,0.1)
+[sub_resource type="BoxShape3D" id="Rail_2_6"]
+size = Vector3(5.2,1.1,0.1)
+[sub_resource type="BoxShape3D" id="Rail_2_55"]
+size = Vector3(5.1,1.1,0.1)
+[sub_resource type="BoxShape3D" id="Rail_1_15"]
+size = Vector3(2.3,1.1,0.1)
+[sub_resource type="BoxShape3D" id="Rail_3_3"]
+size = Vector3(6.6,1.1,0.1)
 [node name="WorkAtHeight" type="Node3D"]
 script = ExtResource("level")
 [node name="Sky" type="WorldEnvironment" parent="."]
@@ -345,10 +362,14 @@ shape = SubResource("StairSide0")
 mesh = SubResource("mStairSide0")
 visible = false
 
-[node name="DeckEnd0" parent="Site" instance=ExtResource("Rail")]
+[node name="DeckEnd0" type="StaticBody3D" parent="Site"]
 position = Vector3(-11.95, 3.2, -6)
 rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(2,1,1)
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckEnd0"]
+position = Vector3(0,0.55,0)
+shape = SubResource("Rail_4")
+[node name="Model" parent="Site/DeckEnd0" instance=ExtResource("RailMesh")]
+scale = Vector3(2, 1, 1)
 
 
 [node name="Column0" type="StaticBody3D" parent="Site"]
@@ -376,10 +397,14 @@ shape = SubResource("StairSide1")
 mesh = SubResource("mStairSide1")
 visible = false
 
-[node name="DeckEnd1" parent="Site" instance=ExtResource("Rail")]
+[node name="DeckEnd1" type="StaticBody3D" parent="Site"]
 position = Vector3(11.95, 3.2, -6)
 rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(2,1,1)
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckEnd1"]
+position = Vector3(0,0.55,0)
+shape = SubResource("Rail_4")
+[node name="Model" parent="Site/DeckEnd1" instance=ExtResource("RailMesh")]
+scale = Vector3(2, 1, 1)
 
 
 [node name="Column1" type="StaticBody3D" parent="Site"]
@@ -656,42 +681,58 @@ position = Vector3(11.5, 0, 10)
 rotation_degrees = Vector3(0, 0, 0)
 
 
-[node name="City0" type="StaticBody3D" parent="Site"]
+[node name="City0" type="Node3D" parent="Site"]
 position = Vector3(0, 0, -56)
 rotation_degrees = Vector3(0, 0, 0)
 [node name="Model" parent="Site/City0" instance=ExtResource("Skyline")]
 
-[node name="City1" type="StaticBody3D" parent="Site"]
+[node name="City1" type="Node3D" parent="Site"]
 position = Vector3(52, 0, 0)
 rotation_degrees = Vector3(0, -90, 0)
 [node name="Model" parent="Site/City1" instance=ExtResource("Skyline")]
 
-[node name="City2" type="StaticBody3D" parent="Site"]
+[node name="City2" type="Node3D" parent="Site"]
 position = Vector3(-52, 0, 0)
 rotation_degrees = Vector3(0, 90, 0)
 [node name="Model" parent="Site/City2" instance=ExtResource("Skyline")]
 
-[node name="City3" type="StaticBody3D" parent="Site"]
+[node name="City3" type="Node3D" parent="Site"]
 position = Vector3(0, 0, 56)
 rotation_degrees = Vector3(0, 180, 0)
 [node name="Model" parent="Site/City3" instance=ExtResource("Skyline")]
 
-[node name="Landing0" parent="Site" instance=ExtResource("Rail")]
+[node name="Landing0" type="StaticBody3D" parent="Site"]
 position = Vector3(6.4,3.2,-4.04)
-scale = Vector3(0.4,1,1)
 rotation_degrees = Vector3(0,0,0)
-[node name="Landing1" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/Landing0"]
+shape = SubResource("Rail_0_4")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/Landing0" instance=ExtResource("RailMesh")]
+scale = Vector3(0.4,1,1)
+[node name="Landing1" type="StaticBody3D" parent="Site"]
 position = Vector3(9.6,3.2,-4.04)
-scale = Vector3(0.4,1,1)
 rotation_degrees = Vector3(0,0,0)
-[node name="Wing0" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/Landing1"]
+shape = SubResource("Rail_0_4")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/Landing1" instance=ExtResource("RailMesh")]
+scale = Vector3(0.4,1,1)
+[node name="Wing0" type="StaticBody3D" parent="Site"]
 position = Vector3(-11.6,3.2,-8.12)
-scale = Vector3(0.4,1,1)
 rotation_degrees = Vector3(0,0,0)
-[node name="Wing1" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/Wing0"]
+shape = SubResource("Rail_0_4")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/Wing0" instance=ExtResource("RailMesh")]
+scale = Vector3(0.4,1,1)
+[node name="Wing1" type="StaticBody3D" parent="Site"]
 position = Vector3(-8.4,3.2,-8.12)
-scale = Vector3(0.4,1,1)
 rotation_degrees = Vector3(0,0,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/Wing1"]
+shape = SubResource("Rail_0_4")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/Wing1" instance=ExtResource("RailMesh")]
+scale = Vector3(0.4,1,1)
 [node name="WestLanding" type="StaticBody3D" parent="Site"]
 position = Vector3(-10,6.25,-16.85)
 [node name="Collision" type="CollisionShape3D" parent="Site/WestLanding"]
@@ -706,30 +747,50 @@ shape = SubResource("UpperFloor")
 position = Vector3(0,7.85,-17.9)
 [node name="Collision" type="CollisionShape3D" parent="Site/BackWall"]
 shape = SubResource("BackWall")
-[node name="FrontGuard" parent="Site" instance=ExtResource("Rail")]
+[node name="FrontGuard" type="StaticBody3D" parent="Site"]
 position = Vector3(2,6.4,-10.65)
-scale = Vector3(10.0,1,1)
 rotation_degrees = Vector3(0,0,0)
-[node name="EastGuard" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/FrontGuard"]
+shape = SubResource("Rail_10_0")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/FrontGuard" instance=ExtResource("RailMesh")]
+scale = Vector3(10.0,1,1)
+[node name="EastGuard" type="StaticBody3D" parent="Site"]
 position = Vector3(11.93,6.4,-14.2)
-scale = Vector3(3.6,1,1)
 rotation_degrees = Vector3(0,90,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/EastGuard"]
+shape = SubResource("Rail_3_6")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/EastGuard" instance=ExtResource("RailMesh")]
+scale = Vector3(3.6,1,1)
 [node name="WestGuard" parent="Site" instance=ExtResource("Rail")]
 position = Vector3(-11.9,6.4,-16.85)
 scale = Vector3(1.0,1,1)
 rotation_degrees = Vector3(0,90,0)
-[node name="LandingLeft" parent="Site" instance=ExtResource("Rail")]
+[node name="LandingLeft" type="StaticBody3D" parent="Site"]
 position = Vector3(-11.6,6.4,-15.94)
-scale = Vector3(0.4,1,1)
 rotation_degrees = Vector3(0,0,0)
-[node name="LandingRight" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/LandingLeft"]
+shape = SubResource("Rail_0_4")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/LandingLeft" instance=ExtResource("RailMesh")]
+scale = Vector3(0.4,1,1)
+[node name="LandingRight" type="StaticBody3D" parent="Site"]
 position = Vector3(-8.4,6.4,-15.94)
-scale = Vector3(0.4,1,1)
 rotation_degrees = Vector3(0,0,0)
-[node name="WellGuard" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/LandingRight"]
+shape = SubResource("Rail_0_4")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/LandingRight" instance=ExtResource("RailMesh")]
+scale = Vector3(0.4,1,1)
+[node name="WellGuard" type="StaticBody3D" parent="Site"]
 position = Vector3(-7.96,6.4,-13.25)
-scale = Vector3(2.6,1,1)
 rotation_degrees = Vector3(0,90,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/WellGuard"]
+shape = SubResource("Rail_2_6")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/WellGuard" instance=ExtResource("RailMesh")]
+scale = Vector3(2.6,1,1)
 [node name="UpperColumn0" type="StaticBody3D" parent="Site"]
 position = Vector3(-6,7.8,-10.85)
 [node name="Collision" type="CollisionShape3D" parent="Site/UpperColumn0"]
@@ -832,22 +893,38 @@ shape = SubResource("Walkway")
 position = Vector3(0,0,0)
 [node name="Model" type="MeshInstance3D" parent="Site/Walkway"]
 mesh = SubResource("mWalkway")
-[node name="DeckRail0" parent="Site" instance=ExtResource("Rail")]
+[node name="DeckRail0" type="StaticBody3D" parent="Site"]
 position = Vector3(1.8,6.4,-5.4)
+rotation_degrees = Vector3(0,0,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckRail0"]
+shape = SubResource("Rail_2_55")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/DeckRail0" instance=ExtResource("RailMesh")]
 scale = Vector3(2.55,1,1)
-rotation_degrees = Vector3(0,0,0)
-[node name="DeckRail1" parent="Site" instance=ExtResource("Rail")]
+[node name="DeckRail1" type="StaticBody3D" parent="Site"]
 position = Vector3(-0.75,6.4,-6.55)
-scale = Vector3(1.15,1,1)
 rotation_degrees = Vector3(0,90,0)
-[node name="DeckRail2" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckRail1"]
+shape = SubResource("Rail_1_15")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/DeckRail1" instance=ExtResource("RailMesh")]
+scale = Vector3(1.15,1,1)
+[node name="DeckRail2" type="StaticBody3D" parent="Site"]
 position = Vector3(5.75,6.4,-6.55)
-scale = Vector3(1.15,1,1)
 rotation_degrees = Vector3(0,90,0)
-[node name="DeckRail3" parent="Site" instance=ExtResource("Rail")]
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckRail2"]
+shape = SubResource("Rail_1_15")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/DeckRail2" instance=ExtResource("RailMesh")]
+scale = Vector3(1.15,1,1)
+[node name="DeckRail3" type="StaticBody3D" parent="Site"]
 position = Vector3(2.5,6.4,-7.69)
-scale = Vector3(3.3,1,1)
 rotation_degrees = Vector3(0,0,0)
+[node name="Collision" type="CollisionShape3D" parent="Site/DeckRail3"]
+shape = SubResource("Rail_3_3")
+position = Vector3(0,0.55,0)
+[node name="Model" parent="Site/DeckRail3" instance=ExtResource("RailMesh")]
+scale = Vector3(3.3,1,1)
 [node name="Support3489" type="StaticBody3D" parent="Site"]
 position = Vector3(-0.65, 4.75, -7.25)
 [node name="Collision" type="CollisionShape3D" parent="Site/Support3489"]

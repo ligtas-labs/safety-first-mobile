@@ -7,8 +7,6 @@ size = Vector3(0.85, 0.7, 0.85)
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(0.85, 0.7, 0.85)
 [node name="WalkwayBox" type="StaticBody3D"]
-visible = false
-position = Vector3(2.65, 0.35, 2.2)
 collision_layer = 3
 collision_mask = 0
 metadata/hazard_id = &"hot_work_trailing_cable"
