@@ -140,3 +140,35 @@ custom_minimum_size = Vector2(170,48)
 toggle_mode = true
 theme_override_font_sizes/font_size = 16
 theme_override_styles/pressed = SubResource("selected")
+
+[node name="Weather" type="VBoxContainer" parent="Shade/Card/Body" index="2"]
+visible = false
+[node name="Label" type="Label" parent="Shade/Card/Body/Weather"]
+text = "Site conditions"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.67,0.82,0.93,1)
+[node name="Options" type="HBoxContainer" parent="Shade/Card/Body/Weather"]
+[node name="Morning" type="Button" parent="Shade/Card/Body/Weather/Options"]
+text = "Morning"
+toggle_mode = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
+theme_override_styles/pressed = SubResource("selected")
+[node name="Afternoon" type="Button" parent="Shade/Card/Body/Weather/Options"]
+text = "Afternoon"
+toggle_mode = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
+theme_override_styles/pressed = SubResource("selected")
+[node name="Rainy" type="Button" parent="Shade/Card/Body/Weather/Options"]
+text = "Rainy"
+toggle_mode = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
+theme_override_styles/pressed = SubResource("selected")
+[node name="Evening" type="Button" parent="Shade/Card/Body/Weather/Options"]
+text = "Evening"
+toggle_mode = true
+custom_minimum_size = Vector2(0,44)
+size_flags_horizontal = 3
+theme_override_styles/pressed = SubResource("selected")

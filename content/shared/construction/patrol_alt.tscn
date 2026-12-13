@@ -1,0 +1,18 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/shared/construction/WalkerAlt.glb" id="walker"]
+[ext_resource type="Script" path="res://content/shared/construction/patrol.gd" id="script"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+height = 1.8
+radius = 0.34
+[node name="Patrol" type="CharacterBody3D"]
+motion_mode = 1
+script = ExtResource("script")
+
+[node name="Walker" parent="." instance=ExtResource("walker")]
+rotation_degrees = Vector3(0,90,0)
+scale = Vector3(1.03,0.97,1.03)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("capsule")
+position = Vector3(0,0.9,0)
