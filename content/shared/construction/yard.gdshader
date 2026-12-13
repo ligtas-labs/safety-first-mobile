@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_back;
-uniform sampler2D slab : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D soil : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D slab : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D soil : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 varying vec2 yard;
 
 void vertex() {

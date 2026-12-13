@@ -18,6 +18,23 @@ func walk() -> void:
 	game.run = game.Generator.start(game.LEVEL, [])
 	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
 	root.add_child(game)
+	for flight in [game.get_node("Site/Stairs"), game.get_node("Site/WestFlight")]:
+		var steps = flight.find_children("*", "MeshInstance3D", true, false)[0]
+		var ramp = flight.get_node("Collision")
+		var tread_centres := {}
+		for vertex in steps.mesh.get_faces():
+			var point: Vector3 = steps.global_transform * vertex
+			var local: Vector3 = point - flight.global_position
+			if absf(absf(local.x) - 1.19) > 0.002: continue
+			var step := roundi(local.y / 0.2)
+			if absf(local.y - step * 0.2) > 0.002: continue
+			if step < 1 or step > 16: continue
+			var centre := Vector3(0, step * 0.2, 4.25 - step * 0.5)
+			if absf(absf(local.z - centre.z) - 0.25) > 0.002: continue
+			var offset: float = ramp.to_local(flight.to_global(centre)).y - ramp.shape.size.y / 2
+			check(absf(offset) < 0.05, "ramp out of alignment at tread %d" % step)
+			tread_centres[step] = true
+		check(tread_centres.size() == 16, "missing visible treads")
 	game._action(0)
 	await travel(game, Vector2.LEFT, 0, -2.6)
 	await travel(game, Vector2.UP, 2, 15.1)

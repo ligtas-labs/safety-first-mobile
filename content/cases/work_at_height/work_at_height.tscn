@@ -34,14 +34,24 @@
 [ext_resource type="Texture2D" path="res://content/shared/signage/Drop.png" id="Drop"]
 [ext_resource type="Texture2D" path="res://content/shared/signage/Assembly.png" id="Assembly"]
 
+[ext_resource type="Shader" path="res://content/shared/construction/day.gdshader" id="daylight"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/Shophouses.glb" id="street"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/patrol.tscn" id="patrol"]
 [ext_resource type="Shader" path="res://content/shared/construction/screen.gdshader" id="cloth"]
+[sub_resource type="StandardMaterial3D" id="land"]
+albedo_texture = ExtResource("soil")
+texture_filter = 5
+uv1_scale = Vector3(34,34,1)
+[sub_resource type="PlaneMesh" id="terrain"]
+size = Vector2(160,160)
+material = SubResource("land")
 [sub_resource type="ShaderMaterial" id="fence"]
 shader = ExtResource("cloth")
 shader_parameter/fence = true
 [sub_resource type="ShaderMaterial" id="net"]
 shader = ExtResource("cloth")
 [sub_resource type="QuadMesh" id="clothMesh"]
-size = Vector2(5.7,4)
+size = Vector2(7.14,6)
 subdivide_width = 18
 subdivide_depth = 5
 material = SubResource("net")
@@ -49,9 +59,16 @@ material = SubResource("net")
 shader = ExtResource("yard")
 shader_parameter/soil = ExtResource("soil")
 shader_parameter/slab = ExtResource("slab")
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.17,0.41,0.68,1)
-sky_horizon_color = Color(0.84,0.87,0.9,1)
+[sub_resource type="FastNoiseLite" id="cumulus"]
+noise_type = 3
+frequency = 0.009
+fractal_octaves = 5
+[sub_resource type="NoiseTexture2D" id="skyNoise"]
+seamless = true
+noise = SubResource("cumulus")
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("daylight")
+shader_parameter/clouds = SubResource("skyNoise")
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
 [sub_resource type="Environment" id="env"]
@@ -65,6 +82,7 @@ fog_light_color = Color(0.81,0.82,0.8,1)
 fog_density = 0.005
 [sub_resource type="StandardMaterial3D" id="concrete"]
 albedo_texture = ExtResource("slab")
+texture_filter = 5
 uv1_triplanar = true
 uv1_scale = Vector3(0.18,0.18,0.18)
 roughness = 0.93
@@ -81,7 +99,7 @@ size = Vector3(24, 0.4, 4.2)
 size = Vector3(24, 0.4, 4.2)
 material = SubResource("concrete")
 [sub_resource type="BoxShape3D" id="Stairs"]
-size = Vector3(2.4, 0.12, 8.95)
+size = Vector3(2.4, 0.12, 8.64)
 [sub_resource type="BoxShape3D" id="Side0"]
 size = Vector3(0.3, 5, 26)
 [sub_resource type="BoxMesh" id="mSide0"]
@@ -245,14 +263,15 @@ shape = SubResource("UpperDeck")
 mesh = SubResource("mUpperDeck")
 
 [node name="Stairs" type="StaticBody3D" parent="Site"]
-position = Vector3(8, 1.6, 0)
-rotation_degrees = Vector3(21.8, 0, 0)
+position = Vector3(8, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="Site/Stairs"]
 shape = SubResource("Stairs")
-position = Vector3(0,-0.03,0)
+position = Vector3(0,1.618,0)
+rotation_degrees = Vector3(21.8014,0,0)
 [node name="Model" parent="Site/Stairs" instance=ExtResource("Stair")]
 position = Vector3(0,0,0)
-rotation_degrees = Vector3(-21.8,0,0)
+
 
 [node name="Side0" type="StaticBody3D" parent="Site"]
 position = Vector3(-12.5, 2, 0)
@@ -670,13 +689,14 @@ rotation_degrees = Vector3(21.8,0,0)
 shape = SubResource("StairSide0")
 
 [node name="WestFlight" type="StaticBody3D" parent="Site"]
-position = Vector3(-10,4.8,-12)
-rotation_degrees = Vector3(21.8,0,0)
+position = Vector3(-10,3.2,-12)
+rotation_degrees = Vector3(0,0,0)
 [node name="Collision" type="CollisionShape3D" parent="Site/WestFlight"]
 shape = SubResource("Stairs")
-position = Vector3(0,-0.03,0)
+position = Vector3(0,1.618,0)
+rotation_degrees = Vector3(21.8014,0,0)
 [node name="Steps" parent="Site/WestFlight" instance=ExtResource("Stair")]
-rotation_degrees = Vector3(-21.8,0,0)
+
 [node name="Steel" parent="Site" instance=ExtResource("SiteSteel")]
 [node name="Outside" type="StaticBody3D" parent="Site"]
 position = Vector3(0, -0.15, 15.7)
@@ -784,51 +804,74 @@ position = Vector3(0,0,0)
 [node name="Model" type="MeshInstance3D" parent="Site/Support4499"]
 mesh = SubResource("mSupport4499")
 [node name="Entrance" parent="Site" instance=ExtResource("Notice")]
+rotation_degrees = Vector3(0,-28,0)
 position = Vector3(2.5,0,13)
 [node name="Face" type="Sprite3D" parent="Site/Entrance"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("Entrance")
 [node name="PPE" parent="Site" instance=ExtResource("Notice")]
-position = Vector3(-2.75,0.02,14.03)
+position = Vector3(-4.85,0,13.55)
 [node name="Face" type="Sprite3D" parent="Site/PPE"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("PPE")
 [node name="Height" parent="Site" instance=ExtResource("Notice")]
+rotation_degrees = Vector3(0,18,0)
 position = Vector3(6.32,3.2,-7.73)
 [node name="Face" type="Sprite3D" parent="Site/Height"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("Height")
 [node name="Power" parent="Site" instance=ExtResource("Notice")]
-position = Vector3(11.53,0,4)
+rotation_degrees = Vector3(0,-90,0)
+position = Vector3(11.75,0,4.78)
 [node name="Face" type="Sprite3D" parent="Site/Power"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("Power")
 [node name="Traffic" parent="Site" instance=ExtResource("Notice")]
-position = Vector3(9.5,0,9.6)
+rotation_degrees = Vector3(0,-115,0)
+position = Vector3(9.5,0,9.32)
 [node name="Face" type="Sprite3D" parent="Site/Traffic"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("Traffic")
 [node name="Fire" parent="Site" instance=ExtResource("Notice")]
+rotation_degrees = Vector3(0,38,0)
 position = Vector3(-6.74,0,3.76)
 [node name="Face" type="Sprite3D" parent="Site/Fire"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("Fire")
 [node name="Drop" parent="Site" instance=ExtResource("Notice")]
+rotation_degrees = Vector3(0,38,0)
 position = Vector3(-3.2,0,-1.6)
 [node name="Face" type="Sprite3D" parent="Site/Drop"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("Drop")
 [node name="Assembly" parent="Site" instance=ExtResource("Notice")]
+rotation_degrees = Vector3(0,114,0)
 position = Vector3(-9.3,0,10)
 [node name="Face" type="Sprite3D" parent="Site/Assembly"]
-position = Vector3(0,1.55,0.052)
+position = Vector3(0,1.55,0.061)
+double_sided = false
+texture_filter = 5
 pixel_size = 0.00188
 texture = ExtResource("Assembly")
 [node name="Player" parent="." instance=ExtResource("6")]
@@ -849,10 +892,10 @@ layout_mode = 3
 [node name="Practice" parent="." instance=ExtResource("ui")]
 [node name="MeshScreen0" type="MeshInstance3D" parent="Site"]
 mesh = SubResource("clothMesh")
-position = Vector3(-8.5,8,-8.45)
+position = Vector3(-4.38,9,-8.43)
 [node name="MeshScreen1" type="MeshInstance3D" parent="Site"]
 mesh = SubResource("clothMesh")
-position = Vector3(8.5,8,-8.45)
+position = Vector3(7.28,9,-8.43)
 [node name="GatePost0" type="MeshInstance3D" parent="Site/Gate"]
 mesh = SubResource("mGate")
 position = Vector3(-1.39,0,0)
@@ -863,3 +906,19 @@ mesh = SubResource("mGate")
 position = Vector3(1.39,0,0)
 rotation_degrees = Vector3(0,0,90)
 scale = Vector3(0.94,0.45,1)
+
+
+[node name="Terrain" type="MeshInstance3D" parent="Neighborhood"]
+position = Vector3(0,-0.24,0)
+mesh = SubResource("terrain")
+
+[node name="Street" parent="Neighborhood" instance=ExtResource("street")]
+
+[node name="YardPatrol" parent="Site" instance=ExtResource("patrol")]
+position = Vector3(-8,0,8.87)
+distance = 6.5
+
+[node name="FloorPatrol" parent="Site" instance=ExtResource("patrol")]
+position = Vector3(8,6.4,-13.5)
+rotation_degrees = Vector3(0,180,0)
+distance = 13.0
