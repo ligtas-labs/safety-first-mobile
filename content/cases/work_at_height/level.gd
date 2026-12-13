@@ -20,10 +20,34 @@ var pending: Dictionary
 @onready var body = $Practice/Shade/Card/Body
 
 
+var previous_scale_mode: Window.ContentScaleMode
+
+
+func _enter_tree() -> void:
+	previous_scale_mode = get_window().content_scale_mode
+	super()
+	if OS.has_feature("android"):
+		# Render once at the landscape design size on low-end phones.
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+
+
+func _exit_tree() -> void:
+	get_window().content_scale_mode = previous_scale_mode
+	super()
+
+
 func _ready() -> void:
 	if run.is_empty():
 		run = Generator.start(LEVEL, [])
 	_place_hazards()
+	if OS.has_feature("android"):
+		for branch in [$Neighborhood, $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1]:
+			for mesh in branch.find_children("*", "MeshInstance3D", true, false):
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if branch is MeshInstance3D:
+				branch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		$Sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		$Sun.directional_shadow_max_distance = 20.0
 	var first := Generator.worksheet(LEVEL, run, false, Matrix)
 	var second := Generator.worksheet(LEVEL, run, true, Matrix)
 	_attempt = Attempt.new(first, second)
