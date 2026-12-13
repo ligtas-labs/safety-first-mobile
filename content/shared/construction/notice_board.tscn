@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/Notice.glb" id="notice"]
+
+[sub_resource type="BoxShape3D" id="panel"]
+size = Vector3(1.49,1.15,0.09)
+[sub_resource type="BoxShape3D" id="post"]
+size = Vector3(0.07,1.0,0.08)
+
+[node name="Notice" type="StaticBody3D"]
+[node name="Model" parent="." instance=ExtResource("notice")]
+[node name="Panel" type="CollisionShape3D" parent="."]
+shape = SubResource("panel")
+position = Vector3(0,1.55,0)
+[node name="Left" type="CollisionShape3D" parent="."]
+shape = SubResource("post")
+position = Vector3(-0.51,0.5,0)
+[node name="Right" type="CollisionShape3D" parent="."]
+shape = SubResource("post")
+position = Vector3(0.51,0.5,0)

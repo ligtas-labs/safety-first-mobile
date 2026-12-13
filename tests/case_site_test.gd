@@ -36,14 +36,34 @@ func walk() -> void:
 			tread_centres[step] = true
 		check(tread_centres.size() == 16, "missing visible treads")
 	game._action(0)
+	game.pause_game()
+	check(not game.body.get_node("Actions/Action2").visible, "no locker shortcut from pause")
+	game._action(0)
+	var spawn = game._player.position
+	for board in game.signs:
+		var face = board.get_node("Face")
+		game._player.position = board.position + Vector3.UP + board.basis.z * 1.55
+		game._camera.look_at(face.global_position)
+		game._update_prompt()
+		check(game.nearby == "Read sign", "readable front of " + str(board.name))
+		game._interact()
+		check(game.mode == "sign" and game.body.get_node("Sign").texture == face.texture, "wrong picture")
+		game._action(0)
+	game._player.position = spawn
+	game._camera.rotation = Vector3.ZERO
 	await travel(game, Vector2.LEFT, 0, -2.6)
 	await travel(game, Vector2.UP, 2, 15.1)
 	game._update_prompt()
 	check(game.nearby == "Equip PPE", "locker prompt")
 	game._interact()
 	for id in game.LEVEL.required_ppe:
-		game.body.get_node("Gear").get_node(id).button_pressed = true
+		game.body.get_node("Fitting/Gear").get_node(id).button_pressed = true
+		check(game.fitting.get_node("Visitor").get_node(id).visible, "preview " + id)
 	game._action(0)
+	game._action(0)
+	game.pause_game()
+	game._action(2)
+	check(game.mode == "outfit" and game.gear.get_node("Helmet").button_pressed, "review worn items")
 	game._action(0)
 	await travel(game, Vector2.RIGHT, 0, 0)
 	await travel(game, Vector2.UP, 2, 9.0)
@@ -60,10 +80,14 @@ func walk() -> void:
 	game._update_prompt()
 	check(game.nearby == "Climb ladder", "ladder prompt")
 	game._interact()
+	check(game.mode == "ladder", "ladder route preview")
+	game._action(0)
 	for tick in 160: await physics_frame
 	check(game._player.position.y > 7, "walkway")
 	game._update_prompt()
 	game._interact()
+	check(game.mode == "ladder", "ladder route preview")
+	game._action(0)
 	for tick in 160: await physics_frame
 	check(game._player.position.y < 4.4, "ladder descent")
 	await travel(game, Vector2.LEFT, 0, 4)
@@ -95,7 +119,10 @@ func walk() -> void:
 		if target.has_meta("hazard_id"):
 			check(game._aimed_hazard_id() == target.get_meta("hazard_id"), "camera " + name)
 		if target.has_meta("record"):
+			check(target.get_node("Highlight").visible, "unread highlight")
 			game._player._inspect()
+			check(not target.get_node("Highlight").visible, "read highlight")
+			check(game.body.get_node("Sign").texture == target.get_node("Paper").texture, "wrong record")
 			check(game.mode == "record", "inspect " + name)
 			game._action(0)
 	# The same camera ray must reject original targets after each authored change.

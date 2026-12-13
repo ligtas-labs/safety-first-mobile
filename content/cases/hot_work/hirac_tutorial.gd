@@ -50,3 +50,17 @@ func _submit_stage() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		preview_closed.emit()
+
+
+func _process(_delta: float) -> void:
+	var label := $Preview/Goal
+	label.visible = _camera_layer.visible and not _camera_layer.camera_equipped
+	if not label.visible: return
+	var count: int = _session.identified_hazard_ids().size()
+	match _attempt.stage:
+		"initial":
+			label.text = "Photos %d / %d\nComplete HIRAC and submit" % [count, HotWorkCase.DATA.hazards.size()]
+		"reassessment":
+			label.text = "Changed condition  %d / 1\nReassess and submit" % count
+		"complete":
+			label.text = "Tutorial complete"

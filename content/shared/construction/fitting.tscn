@@ -1,0 +1,49 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorBase.glb" id="Base"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorHelmet.glb" id="Helmet"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorBoots.glb" id="Boots"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorVest.glb" id="Vest"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorGloves.glb" id="Gloves"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorGlasses.glb" id="Glasses"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorEarplugs.glb" id="Earplugs"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorMask.glb" id="Mask"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorHarness.glb" id="Harness"]
+
+[node name="Preview" type="SubViewportContainer"]
+custom_minimum_size = Vector2(152,210)
+stretch = true
+mouse_filter = 2
+[node name="Stage" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+size = Vector2i(152,210)
+render_target_update_mode = 0
+[node name="Camera" type="Camera3D" parent="Stage"]
+position = Vector3(0,0.9,3)
+projection = 1
+size = 1.98
+[node name="Key" type="DirectionalLight3D" parent="Stage"]
+rotation_degrees = Vector3(-32,30,0)
+light_energy = 1.2
+[node name="Fill" type="DirectionalLight3D" parent="Stage"]
+rotation_degrees = Vector3(10,-55,0)
+light_energy = 0.65
+[node name="Visitor" type="Node3D" parent="Stage"]
+rotation_degrees = Vector3(0,-22,0)
+[node name="Base" parent="Stage/Visitor" instance=ExtResource("Base")]
+[node name="Helmet" parent="Stage/Visitor" instance=ExtResource("Helmet")]
+visible = false
+[node name="Boots" parent="Stage/Visitor" instance=ExtResource("Boots")]
+visible = false
+[node name="Vest" parent="Stage/Visitor" instance=ExtResource("Vest")]
+visible = false
+[node name="Gloves" parent="Stage/Visitor" instance=ExtResource("Gloves")]
+visible = false
+[node name="Glasses" parent="Stage/Visitor" instance=ExtResource("Glasses")]
+visible = false
+[node name="Earplugs" parent="Stage/Visitor" instance=ExtResource("Earplugs")]
+visible = false
+[node name="Mask" parent="Stage/Visitor" instance=ExtResource("Mask")]
+visible = false
+[node name="Harness" parent="Stage/Visitor" instance=ExtResource("Harness")]
+visible = false

@@ -2,8 +2,37 @@
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Board.glb" id="Board"]
 [sub_resource type="BoxShape3D" id="Register"]
 size = Vector3(1.5, 2, 0.2)
+[sub_resource type="StandardMaterial3D" id="cyan"]
+shading_mode = 0
+albedo_color = Color(0.11,0.96,0.88,1)
+[sub_resource type="BoxMesh" id="edge"]
+size = Vector3(1.48,0.034,0.026)
+material = SubResource("cyan")
 [node name="Board" type="StaticBody3D"]
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("Register")
 position = Vector3(0,1.0,0)
 [node name="Model" parent="." instance=ExtResource("Board")]
+
+[node name="Highlight" type="Node3D" parent="."]
+position = Vector3(0,1.45,0.095)
+[node name="Edge0" type="MeshInstance3D" parent="Highlight"]
+position = Vector3(0,0.632,0)
+cast_shadow = 0
+mesh = SubResource("edge")
+[node name="Edge1" type="MeshInstance3D" parent="Highlight"]
+position = Vector3(0,-0.632,0)
+cast_shadow = 0
+mesh = SubResource("edge")
+[node name="Edge2" type="MeshInstance3D" parent="Highlight"]
+position = Vector3(-0.73,0,0)
+cast_shadow = 0
+mesh = SubResource("edge")
+rotation_degrees = Vector3(0,0,90)
+scale = Vector3(0.87,1,1)
+[node name="Edge3" type="MeshInstance3D" parent="Highlight"]
+position = Vector3(0.73,0,0)
+cast_shadow = 0
+mesh = SubResource("edge")
+rotation_degrees = Vector3(0,0,90)
+scale = Vector3(0.87,1,1)
