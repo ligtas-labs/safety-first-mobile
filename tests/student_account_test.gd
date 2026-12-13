@@ -150,6 +150,16 @@ func verify_account_gate() -> void:
 	success = success and fixture.open("fixture-student")
 	catalog.store = fixture
 	catalog._refresh()
+	catalog.current = {"state":"initial","photos":{"initial/a":true,"initial/b":true,"initial/c":true}}
+	catalog._progress()
+	success = success and catalog.get_node("List/Height/Body/Progress/Meter/Bar").value == 3
+	success = success and catalog.get_node("Details/Practice/Body/Progress/Circle/Count").text == "3 / 6"
+	catalog._refresh()
+	catalog.get_node("%OpenTutorialCard").pressed.emit()
+	success = success and catalog.get_node("%Tutorial").is_visible_in_tree()
+	catalog.get_node("Details/Back").pressed.emit()
+	catalog.get_node("%OpenHeight").pressed.emit()
+	success = success and catalog.get_node("%Play").is_visible_in_tree() and not catalog.get_node("List").visible
 	catalog.get_node("%Play").pressed.emit()
 	await process_frame
 	success = success and not screen.visible and catalog.scene != null
@@ -165,6 +175,7 @@ func verify_account_gate() -> void:
 	fixture.db.close_db()
 	fixture.db = null
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture.path))
+	catalog.get_node("Details/Back").pressed.emit()
 	screen.student_pages.get_node("Modules/Manual").pressed.emit()
 	success = success and shows(screen.panel, "Training manual")
 	screen.open_student_destination("Assignments")
