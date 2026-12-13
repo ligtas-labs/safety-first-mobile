@@ -23,8 +23,9 @@ var pending: Dictionary
 func _ready() -> void:
 	if run.is_empty():
 		run = Generator.start(LEVEL, [])
-	var first := Generator.worksheet(LEVEL, run.variant, false, Matrix)
-	var second := Generator.worksheet(LEVEL, run.variant, true, Matrix)
+	_place_hazards()
+	var first := Generator.worksheet(LEVEL, run, false, Matrix)
+	var second := Generator.worksheet(LEVEL, run, true, Matrix)
 	_attempt = Attempt.new(first, second)
 	_attempt.attempt_id = run.id
 	_restore_sheet(_attempt.initial, run.get("initial", {}))
@@ -40,6 +41,11 @@ func _ready() -> void:
 	_player.inspected.connect(_inspect_record)
 	_camera_layer.get_node("Title").position.x = 124
 	_controls.reserved_controls.append($Practice/Pause)
+	_controls.reserved_controls.append($Practice/Interact)
+	$Practice/Interact.pressed.connect(func():
+		if climbing: _end_climb(true)
+		else: _interact()
+	)
 	$Practice/Pause.pressed.connect(pause_game)
 	for button in body.get_node("Actions").get_children():
 		button.pressed.connect(_action.bind(button.get_index()))
@@ -48,6 +54,9 @@ func _ready() -> void:
 	_worksheet.draft_changed.connect(func(_draft): _save())
 	_apply_world()
 	if not _save(): return
+	if not run.entered:
+		_dialog("brief","Visitor check-in","Start at the blue locker on the left. Equip the required PPE to open the gate. Inspect the work area and photograph six hazards.",["Continue"])
+		return
 	if run.state == "reassessment":
 		_dialog("change", "Resume reassessment", "Site conditions changed. Repeat checks and photograph the changed condition. Records remaining: %d" % (3 - run.records.size()), ["Continue"])
 		return
@@ -68,6 +77,10 @@ func _restore_sheet(sheet, saved: Dictionary) -> void:
 
 
 func _apply_world() -> void:
+	$CameraLayer/SubmitAssessment.visible = run.entered
+	$CameraLayer/ItemSelector.visible = run.entered
+	$Site/Gate.visible = not run.entered
+	$Site/Gate/Collision.disabled = run.entered
 	var changed: bool = run.state == "reassessment"
 	for item in $Site.get_children():
 		if item.has_meta("variant"):
@@ -79,6 +92,7 @@ func _apply_world() -> void:
 
 
 func _aimed_hazard_id() -> StringName:
+	if not run.entered: return &""
 	var id := super()
 	if run.state == "reassessment" and id != &"":
 		var target = _capture_ray.get_collider()
@@ -103,6 +117,7 @@ func _take_photo() -> void:
 
 
 func _inspect_record(target: Node) -> void:
+	if not run.entered: return
 	var id: String = target.get_meta("record")
 	if not run.records.has(id):
 		run.records.append(id)
@@ -153,7 +168,8 @@ func _finish_transition() -> void:
 	else:
 		var missed := PackedStringArray()
 		for id in _attempt.evidence().initial.missed:
-			missed.append(LEVEL.hazards[id].hazard)
+			var asset = LEVEL.variants.get(run.selection[id].id)
+			missed.append(asset.fields.hazard if asset else LEVEL.hazards[id].hazard)
 		var choices := PackedStringArray()
 		for event in run.events:
 			if event.has("decision"): choices.append(event.decision)
@@ -179,12 +195,18 @@ func _persist(value: Dictionary) -> bool:
 
 
 func _save() -> bool:
-	if run.state == "complete" or not pending.is_empty(): return false
+	if run.state == "complete" or not pending.is_empty() or climbing: return false
 	_snapshot()
 	return _persist(run)
 
 
 func _process(delta: float) -> void:
+	if climbing:
+		$Practice/Pause.hide()
+		$Practice/Objective.hide()
+		return
+	_update_prompt()
+	if not run.entered: $Practice/Objective.text = "Equip PPE at the gate"
 	$Practice/Pause.visible = _camera_layer.visible and not _capture_in_progress
 	$Practice/Objective.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped
 	if not $Practice/Pause.visible: return
@@ -196,6 +218,10 @@ func _process(delta: float) -> void:
 
 func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	mode = kind
+	$Practice/Interact.hide()
+	body.get_node("Gear").visible = kind == "locker"
+	body.get_node("Sign").visible = kind == "sign"
+	body.get_node("Message").visible = kind != "sign"
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
@@ -209,6 +235,10 @@ func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 
 func _action(index: int) -> void:
 	match mode:
+		"locker":
+			if index == 0:
+				_equip()
+				return
 		"complete":
 			leave.emit(["retry","new","modules"][index], run)
 			return
@@ -239,6 +269,7 @@ func _action(index: int) -> void:
 
 
 func pause_game() -> void:
+	if climbing: _end_climb(true)
 	if _capture_in_progress or mode in ["error","complete"]: return
 	if _worksheet.visible or _assessment.visible: _close_worksheet()
 	if _save(): _dialog("pause", "Practice paused", "Your inspection progress is saved locally.", ["Resume","Save and exit"])
@@ -251,10 +282,107 @@ func _notification(what: int) -> void:
 			if _capture_in_progress: _save()
 			else: pause_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if mode == "complete": leave.emit("modules", run)
+		if climbing: _end_climb(true)
+		elif mode in ["locker","sign"]: _action(1)
+		elif mode == "complete": leave.emit("modules", run)
 		elif mode == "pause": _action(0)
 		elif mode == "exit": _action(1)
 		elif mode == "decision": _action(2)
 		elif mode in ["record", "brief", "change"]: _action(0)
 		elif _worksheet.visible or _assessment.visible: _close_worksheet()
 		else: pause_game()
+
+@onready var signs := $Site.get_children().filter(func(item): return item.has_node("Face"))
+var nearby := ""
+var climbing: Tween
+var climb_origin: Vector3
+
+
+func _place_hazards() -> void:
+	for id in run.selection:
+		var pick: Dictionary = run.selection[id]
+		if not LEVEL.variants.has(pick.id): continue
+		var item = LEVEL.variants[pick.id].scene.instantiate()
+		item.name = id
+		item.position = pick.position
+		$Site.add_child(item)
+
+
+func _update_prompt() -> void:
+	nearby = ""
+	$Practice/Interact.hide()
+	if mode != "" or climbing or not _camera_layer.visible or _camera_layer.camera_equipped: return
+	var pos: Vector3 = _player.position
+	if not run.entered and pos.distance_to(Vector3(-2.75,1,13.55)) < 2.8:
+		nearby = "Equip PPE"
+	elif not run.entered and pos.distance_to(Vector3(0,1,12.4)) < 2.4:
+		nearby = "Find locker"
+	elif pos.distance_to(Vector3(5,4.2,-4.8)) < 1.15:
+		nearby = "Climb ladder"
+	elif pos.distance_to(Vector3(5,7.4,-6)) < 1.05:
+		nearby = "Descend ladder"
+	else:
+		for board in signs:
+			if pos.distance_to(board.position + Vector3.UP) < 2.3:
+				nearby = "Read sign"
+				$Practice/Shade/Card/Body/Sign.texture = board.get_node("Face").texture
+				break
+	if nearby != "":
+		$Practice/Interact.text = nearby
+		$Practice/Interact.show()
+
+
+func _interact() -> void:
+	match nearby:
+		"Read sign": _dialog("sign","Site notice","",["Close"])
+		"Find locker": _dialog("record","Gate closed","Use the blue PPE locker left of the entrance.",["Close"])
+		"Equip PPE":
+			for option in body.get_node("Gear").get_children():
+				option.button_pressed = run.ppe.has(str(option.name))
+			_dialog("locker","Visitor PPE","Choose your gear for this inspection.",["Equip","Cancel"])
+		"Climb ladder", "Descend ladder":
+			_begin_climb(nearby == "Climb ladder")
+
+
+func _equip() -> void:
+	var chosen := []
+	for option in body.get_node("Gear").get_children():
+		if option.button_pressed: chosen.append(str(option.name))
+	var missing := PackedStringArray()
+	for id in LEVEL.required_ppe:
+		if not chosen.has(id): missing.append(body.get_node("Gear").get_node(id).text)
+	run.ppe = chosen
+	run.events.append({"ppe":chosen,"missing":Array(missing)})
+	run.entered = missing.is_empty()
+	if not _save(): return
+	_apply_world()
+	if not run.entered:
+		body.get_node("Message").text = "Still required: " + ", ".join(missing)
+		return
+	_dialog("record","Entry cleared","PPE equipped. Inspect the office log and both deck records. Photograph hazards before completing HIRAC.",["Enter"])
+
+
+func _begin_climb(up: bool) -> void:
+	if climbing or not run.entered: return
+	climb_origin = _player.position
+	_player.set_input_enabled(false)
+	$HUD.hide()
+	_camera_layer.hide()
+	$Practice/Interact.text = "Cancel climb"
+	var bottom := Vector3(5,4.21,-4.78)
+	var top := Vector3(5,7.41,-6.05)
+	var lip := Vector3(5,7.41,-4.78)
+	climbing = create_tween()
+	climbing.tween_property(_player,"position",bottom if up else lip,0.38)
+	climbing.tween_property(_player,"position",lip if up else bottom,1.65)
+	if up: climbing.tween_property(_player,"position",top,0.42)
+	climbing.tween_callback(_end_climb.bind(false))
+
+
+func _end_climb(cancel: bool) -> void:
+	if cancel:
+		climbing.kill()
+		_player.position = climb_origin
+	climbing = null
+	_close_worksheet()
+	_save()

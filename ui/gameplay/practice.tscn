@@ -61,3 +61,45 @@ size_flags_horizontal = 3
 [node name="Action2" type="Button" parent="Shade/Card/Body/Actions"]
 custom_minimum_size = Vector2(0,46)
 size_flags_horizontal = 3
+
+[node name="Interact" type="Button" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -95
+offset_right = 95
+offset_top = 53
+offset_bottom = 99
+[node name="Gear" type="GridContainer" parent="Shade/Card/Body" index="2"]
+visible = false
+columns = 3
+[node name="Helmet" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Hard hat"
+custom_minimum_size = Vector2(165,42)
+[node name="Boots" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Safety boots"
+custom_minimum_size = Vector2(165,42)
+[node name="Vest" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Hi-vis vest"
+custom_minimum_size = Vector2(165,42)
+[node name="Gloves" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Gloves"
+custom_minimum_size = Vector2(165,42)
+[node name="Glasses" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Safety glasses"
+custom_minimum_size = Vector2(165,42)
+[node name="Earplugs" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Ear protection"
+custom_minimum_size = Vector2(165,42)
+[node name="Mask" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Respirator"
+custom_minimum_size = Vector2(165,42)
+[node name="Harness" type="CheckButton" parent="Shade/Card/Body/Gear"]
+text = "Harness"
+custom_minimum_size = Vector2(165,42)
+
+[node name="Sign" type="TextureRect" parent="Shade/Card/Body" index="2"]
+visible = false
+custom_minimum_size = Vector2(300,226)
+expand_mode = 1
+stretch_mode = 5

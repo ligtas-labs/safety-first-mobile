@@ -1156,9 +1156,9 @@ hazard_pool = Array[Dictionary]([
 {"id":"electrical","position":Vector3(10.7,0,5),"variants":["electrical0", "electrical1", "electrical2"]},
 {"id":"fire","position":Vector3(-5,0,-1),"variants":["fire0", "fire1", "fire2"]},
 {"id":"objects","position":Vector3(2,0,-3),"variants":["objects0", "objects1", "objects2"]},
-{"id":"traffic","position":Vector3(10,0,8),"variants":["traffic0", "traffic1", "traffic2"]},
+{"id":"traffic","position":Vector3(10,0,7.5),"variants":["traffic0", "traffic1", "traffic2"]},
 {"id":"housekeeping","position":Vector3(-7,0,7),"variants":["housekeeping0", "housekeeping1", "housekeeping2"]},
-{"id":"weather","position":Vector3(1,0,8),"variants":["weather0", "weather1", "weather2"]},
+{"id":"weather","position":Vector3(2,0,8),"variants":["weather0", "weather1", "weather2"]},
 {"id":"exposure","position":Vector3(-1,0,3),"variants":["exposure0", "exposure1", "exposure2"]}])
 variants = {
   "ppe0": ExtResource("ppe0"),
