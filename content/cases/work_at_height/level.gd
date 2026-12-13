@@ -522,7 +522,8 @@ func _set_weather(key: String) -> void:
 	$Sun.rotation_degrees = preset.angle
 	$Sun.light_color = preset.sun
 	$Sun.light_energy = preset.energy
-	$Sun.shadow_enabled = not rain
+	# At dusk the floodlights carry the scene. Avoid another shadow pass on phones.
+	$Sun.shadow_enabled = not rain and not (key == "evening" and OS.has_feature("android"))
 	var env: Environment = $Sky.environment
 	env.fog_density = preset.fog
 	env.fog_light_color = Color("635779") if key == "evening" else Color("c5d1d9")
