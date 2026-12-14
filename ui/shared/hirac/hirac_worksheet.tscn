@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/worksheet_field.tscn" id="field"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/worksheet_option.tscn" id="option"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/risk_tag.tscn" id="tag"]
+[ext_resource type="Script" path="res://ui/shared/touch_scroll.gd" id="touch_scroll"]
 
 [sub_resource type="StyleBoxFlat" id="OutdatedBadge"]
 bg_color = Color(0.12, 0.1, 0.06, 0.88)
@@ -80,6 +81,7 @@ follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 custom_minimum_size = Vector2(90, 0)
+script = ExtResource("touch_scroll")
 
 [node name="DockContents" type="BoxContainer" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock"]
 unique_name_in_owner = true
@@ -202,6 +204,7 @@ unique_name_in_owner = true
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
+script = ExtResource("touch_scroll")
 
 [node name="Body" type="BoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll"]
 layout_mode = 2

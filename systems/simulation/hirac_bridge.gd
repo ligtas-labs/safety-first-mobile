@@ -95,15 +95,52 @@ func _take_photo() -> void:
 	_capture_in_progress = true
 	_player.set_input_enabled(false)
 	$HUD.hide()
-	var photo: Texture2D
-	for hazard: Dictionary in _worksheet_data().hazards:
-		if hazard.hazard_id == hazard_id:
-			var photos: Array = hazard.get("photos", [])
-			photo = photos[0] if not photos.is_empty() else hazard.get("photo")
-			break
+	var captured_image := await _capture_live_frame()
+	var photo: Texture2D = null
+	if captured_image != null and not captured_image.is_empty():
+		photo = ImageTexture.create_from_image(captured_image)
+		_apply_captured_photo(_worksheet_data(), hazard_id, photo)
+		_on_photo_captured(hazard_id, captured_image)
+	else:
+		for hazard: Dictionary in _worksheet_data().hazards:
+			if hazard.hazard_id == hazard_id:
+				var photos: Array = hazard.get("photos", [])
+				photo = photos[0] if not photos.is_empty() else hazard.get("photo")
+				break
 	await _camera_layer.play_capture(photo)
 	_capture_in_progress = false
 	_open_worksheet(_camera_layer.capture_button)
+
+
+func _capture_live_frame() -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	_set_capture_chrome_visible(false)
+	_camera_layer.hide()
+	await RenderingServer.frame_post_draw
+	var viewport_tex := get_viewport().get_texture()
+	var img: Image = viewport_tex.get_image() if viewport_tex != null else null
+	_camera_layer.show()
+	_set_capture_chrome_visible(true)
+	return img
+
+
+func _set_capture_chrome_visible(_visible_state: bool) -> void:
+	pass
+
+
+func _on_photo_captured(_hazard_id: StringName, _image: Image) -> void:
+	pass
+
+
+func _apply_captured_photo(target_data: Dictionary, hazard_id: StringName, photo: Texture2D) -> void:
+	if photo == null or target_data.is_empty():
+		return
+	for hazard: Dictionary in target_data.get("hazards", []):
+		if hazard.get("hazard_id") == hazard_id:
+			hazard["photos"] = [photo]
+			hazard["photo"] = photo
+			break
 
 
 func _open_worksheet(opener: Button) -> void:

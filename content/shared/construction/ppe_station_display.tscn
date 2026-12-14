@@ -39,6 +39,15 @@ size = Vector3(1.96, 0.032, 0.34)
 material = SubResource("MatHeader")
 size = Vector3(2.02, 0.15, 0.06)
 
+[sub_resource type="BoxShape3D" id="PickSmall"]
+size = Vector3(0.36, 0.28, 0.32)
+
+[sub_resource type="BoxShape3D" id="PickTall"]
+size = Vector3(0.46, 0.54, 0.32)
+
+[sub_resource type="BoxShape3D" id="PickBoots"]
+size = Vector3(0.56, 0.3, 0.36)
+
 [node name="PpeStationDisplay" type="Node3D"]
 
 [node name="Frame" type="Node3D" parent="."]
@@ -101,8 +110,15 @@ modulate = Color(1, 0.84, 0.34, 1)
 
 [node name="Items" type="Node3D" parent="."]
 
-[node name="Helmet" type="Node3D" parent="Items"]
+[node name="Helmet" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 1.42, 0.62)
+collision_mask = 0
+metadata/ppe_item = "Helmet"
+metadata/ppe_label = "Hard hat"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Helmet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+shape = SubResource("PickSmall")
 
 [node name="Model" parent="Items/Helmet" instance=ExtResource("Helmet")]
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, -1.755, -0.022)
@@ -114,8 +130,15 @@ text = "Hard hat"
 font_size = 24
 outline_size = 4
 
-[node name="Glasses" type="Node3D" parent="Items"]
+[node name="Glasses" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.43, 0.63)
+collision_mask = 0
+metadata/ppe_item = "Glasses"
+metadata/ppe_label = "Safety glasses"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Glasses"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+shape = SubResource("PickSmall")
 
 [node name="Model" parent="Items/Glasses" instance=ExtResource("Glasses")]
 transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, -2.16, -0.078)
@@ -127,8 +150,15 @@ text = "Safety glasses"
 font_size = 24
 outline_size = 4
 
-[node name="Earplugs" type="Node3D" parent="Items"]
+[node name="Earplugs" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.42, 0.62)
+collision_mask = 0
+metadata/ppe_item = "Earplugs"
+metadata/ppe_label = "Ear protection"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Earplugs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+shape = SubResource("PickSmall")
 
 [node name="Model" parent="Items/Earplugs" instance=ExtResource("Earplugs")]
 transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 0, -1.439, 0)
@@ -140,8 +170,15 @@ text = "Ear protection"
 font_size = 24
 outline_size = 4
 
-[node name="Mask" type="Node3D" parent="Items"]
+[node name="Mask" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.42, 0.63)
+collision_mask = 0
+metadata/ppe_item = "Mask"
+metadata/ppe_label = "Respirator"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Mask"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+shape = SubResource("PickSmall")
 
 [node name="Model" parent="Items/Mask" instance=ExtResource("Mask")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, -1.86, -0.141)
@@ -153,8 +190,15 @@ text = "Respirator"
 font_size = 24
 outline_size = 4
 
-[node name="Vest" type="Node3D" parent="Items"]
+[node name="Vest" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.78, 0.62)
+collision_mask = 0
+metadata/ppe_item = "Vest"
+metadata/ppe_label = "Hi-vis vest"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Vest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("PickTall")
 
 [node name="Model" parent="Items/Vest" instance=ExtResource("Vest")]
 transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, 0, -0.908, 0)
@@ -166,8 +210,15 @@ text = "Hi-vis vest"
 font_size = 24
 outline_size = 4
 
-[node name="Gloves" type="Node3D" parent="Items"]
+[node name="Gloves" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.64)
+collision_mask = 0
+metadata/ppe_item = "Gloves"
+metadata/ppe_label = "Gloves"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Gloves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("PickSmall")
 
 [node name="Model" parent="Items/Gloves" instance=ExtResource("Gloves")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0.154, 0)
@@ -179,8 +230,15 @@ text = "Gloves"
 font_size = 24
 outline_size = 4
 
-[node name="Harness" type="Node3D" parent="Items"]
+[node name="Harness" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.78, 0.62)
+collision_mask = 0
+metadata/ppe_item = "Harness"
+metadata/ppe_label = "Harness"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Harness"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+shape = SubResource("PickTall")
 
 [node name="Model" parent="Items/Harness" instance=ExtResource("Harness")]
 transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 0, -0.644, -0.104)
@@ -192,8 +250,15 @@ text = "Harness"
 font_size = 24
 outline_size = 4
 
-[node name="Boots" type="Node3D" parent="Items"]
+[node name="Boots" type="StaticBody3D" parent="Items" groups=["inspectable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.63)
+collision_mask = 0
+metadata/ppe_item = "Boots"
+metadata/ppe_label = "Safety boots"
+
+[node name="Collision" type="CollisionShape3D" parent="Items/Boots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("PickBoots")
 
 [node name="Model" parent="Items/Boots" instance=ExtResource("Boots")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, -0.006, -0.058)

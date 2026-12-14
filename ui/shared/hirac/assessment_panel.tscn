@@ -1,6 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://ui/shared/hirac/assessment_panel.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/shared/touch_scroll.gd" id="touch_scroll"]
 [node name="AssessmentPanel" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -33,6 +34,7 @@ size_flags_vertical = 3
 layout_mode = 2
 horizontal_scroll_mode = 0
 follow_focus = true
+script = ExtResource("touch_scroll")
 [node name="Content" type="VBoxContainer" parent="Card/Body/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2

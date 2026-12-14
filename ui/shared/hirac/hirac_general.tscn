@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 [ext_resource type="Script" path="res://ui/shared/hirac/hirac_general.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/shared/hirac/worksheet_paper.tres" id="2"]
+[ext_resource type="Script" path="res://ui/shared/touch_scroll.gd" id="touch_scroll"]
 [node name="GeneralSheet" type="MarginContainer"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -32,6 +33,7 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 follow_focus = true
+script = ExtResource("touch_scroll")
 [node name="Rows" type="VBoxContainer" parent="Content/ListScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
