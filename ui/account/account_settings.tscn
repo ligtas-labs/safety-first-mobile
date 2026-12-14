@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
 [ext_resource type="Theme" uid="uid://cum6kfnjqngcw" path="res://ui/account/account_theme.tres" id="account_theme"]
+[ext_resource type="PackedScene" path="res://ui/settings/controls_settings.tscn" id="controls_settings"]
 
 [node name="AccountSettings" type="VBoxContainer" unique_id=1630835913]
 offset_right = 360.0
@@ -124,3 +125,23 @@ custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
 autowrap_mode = 3
+
+[node name="GameplayDivider" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="GameplayHeading" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountSectionHeading"
+text = "Gameplay settings"
+autowrap_mode = 3
+
+[node name="GameplayHelp" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Saved locally on this device and applied immediately during inspections."
+autowrap_mode = 3
+
+[node name="ControlsSettings" parent="." instance=ExtResource("controls_settings")]
+layout_mode = 2

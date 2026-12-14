@@ -4,10 +4,12 @@ signal inspected(target: Node)
 
 @export var walk_speed := 3.0
 @export var look_sensitivity := 0.003
+@export var invert_y := false
 @export_node_path("Control") var controls_path := NodePath("../HUD/MobileControls")
 @export var inspection_enabled := true
 
 var _input_enabled := true
+var _gloves_equipped := false
 
 @onready var camera: Camera3D = $Camera3D
 @onready var inspect_ray: RayCast3D = $Camera3D/InspectRay
@@ -20,6 +22,53 @@ func _ready() -> void:
 	inspect_ray.add_exception(self)
 	controls.look_dragged.connect(_look_around)
 	controls.inspect_pressed.connect(_inspect)
+	_bind_settings()
+	set_gloves_equipped(_gloves_equipped)
+
+
+func _bind_settings() -> void:
+	var manager := get_tree().root.get_node_or_null("SettingsManager")
+	if manager == null:
+		return
+	if not manager.settings_changed.is_connected(_apply_settings):
+		manager.settings_changed.connect(_apply_settings)
+	_apply_settings()
+
+
+func _apply_settings() -> void:
+	var manager := get_tree().root.get_node_or_null("SettingsManager")
+	if manager == null:
+		return
+	look_sensitivity = manager.look_sensitivity
+	invert_y = manager.invert_y
+	apply_skin_tone(manager.skin_tone_color())
+
+
+func apply_skin_tone(tone: Color) -> void:
+	var arms_root := $Camera3D/Hands
+	for mesh_node in arms_root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null or mesh_instance.name == "GlovesMesh":
+			continue
+		for surface in mesh_instance.mesh.get_surface_count():
+			var source := mesh_instance.mesh.surface_get_material(surface) as StandardMaterial3D
+			if source == null:
+				continue
+			if source.resource_name in ["Skin", "Arms"]:
+				var mat := mesh_instance.get_surface_override_material(surface) as StandardMaterial3D
+				if mat == null:
+					mat = source.duplicate() as StandardMaterial3D
+					mesh_instance.set_surface_override_material(surface, mat)
+				mat.albedo_color = tone
+
+
+func set_gloves_equipped(equipped: bool) -> void:
+	_gloves_equipped = equipped
+	if not is_node_ready():
+		return
+	var gloves := $Camera3D/Hands.find_child("GlovesMesh", true, false) as MeshInstance3D
+	if gloves != null:
+		gloves.visible = equipped
 
 
 func _physics_process(delta: float) -> void:
@@ -40,9 +89,10 @@ func _physics_process(delta: float) -> void:
 func _look_around(amount: Vector2) -> void:
 	if not _input_enabled:
 		return
+	var vertical := -amount.y if invert_y else amount.y
 	rotate_y(-amount.x * look_sensitivity)
 	camera.rotation.x = clampf(
-		camera.rotation.x - amount.y * look_sensitivity,
+		camera.rotation.x - vertical * look_sensitivity,
 		deg_to_rad(-80),
 		deg_to_rad(80)
 	)
