@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://q5ctxkg85wjd"
-path="res://.godot/imported/PPE.png-d2886048a0ed88ee38ae55d9db13adcb.ctex"
+path.s3tc="res://.godot/imported/PPE.png-d2886048a0ed88ee38ae55d9db13adcb.s3tc.ctex"
+path.etc2="res://.godot/imported/PPE.png-d2886048a0ed88ee38ae55d9db13adcb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://content/shared/signage/PPE.png"
-dest_files=["res://.godot/imported/PPE.png-d2886048a0ed88ee38ae55d9db13adcb.ctex"]
+dest_files=["res://.godot/imported/PPE.png-d2886048a0ed88ee38ae55d9db13adcb.s3tc.ctex", "res://.godot/imported/PPE.png-d2886048a0ed88ee38ae55d9db13adcb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -37,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
