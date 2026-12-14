@@ -1,5 +1,11 @@
 extends StaticBody3D
 
+const CharacterVariation := preload("res://systems/characters/character_variation.gd")
+const CharacterAppearance := preload("res://systems/characters/character_appearance.gd")
+
+var profile: Resource
+
+
 func _ready() -> void:
 	apply_uniform()
 	var player := $Model.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -16,17 +22,9 @@ const ROLES := {
 }
 
 
-const TONES := ["bf8059", "884930", "a86547", "ce9069", "754231"]
-
-
 func apply_uniform(seed_value := 0) -> void:
-	if not ROLES.has(str(name)): return
-	var palette: Dictionary = ROLES[str(name)].duplicate()
-	palette.Skin = TONES[posmod(seed_value + ROLES.keys().find(str(name)), TONES.size())]
-	for model in $Model.find_children("*", "MeshInstance3D", true, false):
-		for index in model.mesh.get_surface_count():
-			var source = model.mesh.surface_get_material(index)
-			if source == null or not palette.has(source.resource_name): continue
-			var material := source.duplicate() as StandardMaterial3D
-			material.albedo_color = Color(palette[source.resource_name])
-			model.set_surface_override_material(index, material)
+	var role_name := str(name)
+	if not CharacterVariation.ROLE_PRESETS.has(role_name):
+		return
+	profile = CharacterVariation.generate(role_name, seed_value, role_name)
+	CharacterAppearance.apply_profile($Model, profile)
