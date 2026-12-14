@@ -1,5 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://ui/gameplay/site_menu.tscn" id="menu"]
+[ext_resource type="PackedScene" path="res://ui/debug/dev_debugger.tscn" id="debugger"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/fitting.tscn" id="preview"]
 [sub_resource type="StyleBoxFlat" id="selected"]
@@ -51,10 +52,11 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
-offset_right = 280.0
+offset_left = -308.0
+offset_right = 308.0
 offset_top = -126.0
 offset_bottom = 126.0
+grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("card")
 [node name="Body" type="VBoxContainer" parent="Shade/Card"]
@@ -93,58 +95,105 @@ stretch_mode = 5
 
 [node name="Fitting" type="HBoxContainer" parent="Shade/Card/Body" index="2"]
 visible = false
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 [node name="Preview" parent="Shade/Card/Body/Fitting" instance=ExtResource("preview")]
 [node name="Gear" type="GridContainer" parent="Shade/Card/Body/Fitting"]
 columns = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 [node name="Helmet" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Hard hat"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
 [node name="Boots" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Safety boots"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
 [node name="Vest" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Hi-vis vest"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
 [node name="Gloves" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Gloves"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
 [node name="Glasses" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Safety glasses"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
 [node name="Earplugs" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Ear protection"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
 [node name="Mask" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Respirator"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
 [node name="Harness" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
 text = "Harness"
-custom_minimum_size = Vector2(170,48)
+custom_minimum_size = Vector2(166,42)
+size_flags_horizontal = 3
 toggle_mode = true
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/pressed = SubResource("selected")
+
+[node name="InspectBar" type="VBoxContainer" parent="Shade/Card/Body" index="3"]
+visible = false
+theme_override_constants/separation = 5
+[node name="Caption" type="Label" parent="Shade/Card/Body/InspectBar"]
+custom_minimum_size = Vector2(1, 0)
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.81, 0.9, 0.95, 1)
+text = "Full avatar — Drag to rotate"
+[node name="Controls" type="HBoxContainer" parent="Shade/Card/Body/InspectBar"]
+theme_override_constants/separation = 6
+[node name="ModeToggle" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
+custom_minimum_size = Vector2(142, 34)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "Close-up view"
+[node name="PrevItem" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
+visible = false
+custom_minimum_size = Vector2(76, 34)
+theme_override_font_sizes/font_size = 14
+text = "< Prev"
+[node name="NextItem" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
+visible = false
+custom_minimum_size = Vector2(76, 34)
+theme_override_font_sizes/font_size = 14
+text = "Next >"
+[node name="ZoomOut" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
+custom_minimum_size = Vector2(40, 34)
+theme_override_font_sizes/font_size = 15
+text = "-"
+[node name="ZoomIn" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
+custom_minimum_size = Vector2(40, 34)
+theme_override_font_sizes/font_size = 15
+text = "+"
 
 [node name="Menu" parent="." instance=ExtResource("menu")]
 visible = false
+
+[node name="DevDebugger" parent="." instance=ExtResource("debugger")]

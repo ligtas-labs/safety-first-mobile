@@ -1,0 +1,177 @@
+extends SubViewportContainer
+
+signal inspected_changed(piece: StringName, closeup: bool)
+
+const ITEMS: Array[StringName] = [
+	&"Helmet",
+	&"Boots",
+	&"Vest",
+	&"Gloves",
+	&"Glasses",
+	&"Earplugs",
+	&"Mask",
+	&"Harness",
+]
+
+const LABELS := {
+	&"Helmet": "Hard hat",
+	&"Boots": "Safety boots",
+	&"Vest": "Hi-vis vest",
+	&"Gloves": "Gloves",
+	&"Glasses": "Safety glasses",
+	&"Earplugs": "Ear protection",
+	&"Mask": "Respirator",
+	&"Harness": "Harness",
+}
+
+const DESCRIPTIONS := {
+	&"Helmet": "Impact protection — check shell, brim, and suspension.",
+	&"Boots": "Toe & sole protection — check tread and ankle support.",
+	&"Vest": "High-visibility strips — keep fastened and visible.",
+	&"Gloves": "Grip & cut protection — inspect cuffs and coated palms.",
+	&"Glasses": "Clear eye shield — check wraparound lens and temples.",
+	&"Earplugs": "Hearing protection — check cups and headband seal.",
+	&"Mask": "Respiratory filter — inspect facepiece seal and straps.",
+	&"Harness": "Fall arrest straps — check D-ring, buckles, and webbing.",
+}
+
+const DEFAULT_VISITOR_YAW := -22.0
+const DEFAULT_CLOSEUP_YAW := -24.0
+const DEFAULT_CLOSEUP_PITCH := -12.0
+const DEFAULT_CLOSEUP_DISTANCE := 0.92
+const MIN_CLOSEUP_DISTANCE := 0.52
+const MAX_CLOSEUP_DISTANCE := 1.45
+const DEFAULT_FULL_SIZE := 1.98
+const MIN_FULL_SIZE := 1.15
+const MAX_FULL_SIZE := 2.35
+
+@onready var stage: SubViewport = $Stage
+@onready var camera: Camera3D = $Stage/Camera
+@onready var visitor: Node3D = $Stage/Visitor
+@onready var closeup_root: Node3D = $Stage/Closeup
+@onready var closeup_pivot: Node3D = $Stage/Closeup/Pivot
+
+var closeup_active := false
+var inspected_piece: StringName = &"Helmet"
+
+var _dragging := false
+var _visitor_yaw := DEFAULT_VISITOR_YAW
+var _closeup_yaw := DEFAULT_CLOSEUP_YAW
+var _closeup_pitch := DEFAULT_CLOSEUP_PITCH
+var _closeup_distance := DEFAULT_CLOSEUP_DISTANCE
+var _full_size := DEFAULT_FULL_SIZE
+
+
+func _ready() -> void:
+	_apply_view()
+
+
+func set_piece_equipped(piece: StringName, enabled: bool) -> void:
+	var node := visitor.get_node_or_null(NodePath(piece)) as Node3D
+	if node != null:
+		node.visible = enabled
+	_redraw()
+
+
+func set_inspected_piece(piece: StringName) -> void:
+	if not ITEMS.has(piece):
+		return
+	inspected_piece = piece
+	_closeup_yaw = DEFAULT_CLOSEUP_YAW
+	_closeup_pitch = DEFAULT_CLOSEUP_PITCH
+	_closeup_distance = DEFAULT_CLOSEUP_DISTANCE
+	_apply_view()
+	inspected_changed.emit(inspected_piece, closeup_active)
+
+
+func set_closeup_mode(enabled: bool) -> void:
+	closeup_active = enabled
+	if enabled:
+		_closeup_yaw = DEFAULT_CLOSEUP_YAW
+		_closeup_pitch = DEFAULT_CLOSEUP_PITCH
+		_closeup_distance = DEFAULT_CLOSEUP_DISTANCE
+	else:
+		_visitor_yaw = DEFAULT_VISITOR_YAW
+		_full_size = DEFAULT_FULL_SIZE
+	_apply_view()
+	inspected_changed.emit(inspected_piece, closeup_active)
+
+
+func step_item(delta: int) -> void:
+	var idx := ITEMS.find(inspected_piece)
+	if idx < 0:
+		idx = 0
+	var next_idx := posmod(idx + delta, ITEMS.size())
+	set_inspected_piece(ITEMS[next_idx])
+
+
+func adjust_zoom(delta: float) -> void:
+	if closeup_active:
+		_closeup_distance = clampf(_closeup_distance - delta * 0.14, MIN_CLOSEUP_DISTANCE, MAX_CLOSEUP_DISTANCE)
+	else:
+		_full_size = clampf(_full_size - delta * 0.22, MIN_FULL_SIZE, MAX_FULL_SIZE)
+	_apply_view()
+
+
+func caption_text() -> String:
+	if not closeup_active:
+		return "Full avatar — Drag to rotate  |  Selected: %s" % LABELS.get(inspected_piece, str(inspected_piece))
+	return "%s — %s" % [LABELS.get(inspected_piece, str(inspected_piece)), DESCRIPTIONS.get(inspected_piece, "Drag to rotate 360°.")]
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = mb.pressed
+			accept_event()
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			adjust_zoom(1.0)
+			accept_event()
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			adjust_zoom(-1.0)
+			accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		var mm := event as InputEventMouseMotion
+		_rotate_by(mm.relative)
+		accept_event()
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		_rotate_by(sd.relative)
+		accept_event()
+
+
+func _rotate_by(delta: Vector2) -> void:
+	if closeup_active:
+		_closeup_yaw = wrapf(_closeup_yaw + delta.x * 0.65, -180.0, 180.0)
+		_closeup_pitch = clampf(_closeup_pitch + delta.y * 0.55, -65.0, 65.0)
+	else:
+		_visitor_yaw = wrapf(_visitor_yaw + delta.x * 0.65, -180.0, 180.0)
+	_apply_view()
+
+
+func _apply_view() -> void:
+	if not is_node_ready():
+		return
+	visitor.visible = not closeup_active
+	closeup_root.visible = closeup_active
+	visitor.rotation_degrees = Vector3(0.0, _visitor_yaw, 0.0)
+	closeup_pivot.rotation_degrees = Vector3(_closeup_pitch, _closeup_yaw, 0.0)
+	for child in closeup_pivot.get_children():
+		child.visible = child.name == String(inspected_piece)
+	if closeup_active:
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		camera.fov = 34.0
+		camera.position = Vector3(0.0, 0.02, _closeup_distance)
+		camera.rotation_degrees = Vector3.ZERO
+	else:
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = _full_size
+		camera.position = Vector3(0.0, 0.9, 3.0)
+		camera.rotation_degrees = Vector3.ZERO
+	_redraw()
+
+
+func _redraw() -> void:
+	if stage != null:
+		stage.render_target_update_mode = SubViewport.UPDATE_ONCE

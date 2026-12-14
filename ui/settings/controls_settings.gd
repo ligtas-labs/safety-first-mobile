@@ -1,12 +1,17 @@
 extends VBoxContainer
 ## Reusable Controls & Appearance preferences panel shared by Account Settings and Pause Menu.
+## Supports showing all sections ("all") or a single folder tab ("controls" / "appearance").
 
-@onready var sensitivity_slider: HSlider = $SensitivityRow/Slider
-@onready var sensitivity_value: Label = $SensitivityRow/Value
-@onready var invert_toggle: CheckButton = $InvertY
-@onready var tone_row: HBoxContainer = $SkinToneRow/Swatches
-@onready var reset_button: Button = $ResetControls
+@onready var controls_section: VBoxContainer = $ControlsSection
+@onready var appearance_section: VBoxContainer = $AppearanceSection
+@onready var sensitivity_slider: HSlider = $ControlsSection/SensitivityRow/Slider
+@onready var sensitivity_value: Label = $ControlsSection/SensitivityRow/Value
+@onready var invert_toggle: CheckButton = $ControlsSection/InvertY
+@onready var tone_row: HBoxContainer = $AppearanceSection/SkinToneRow/Swatches
+@onready var selected_tone_label: Label = $AppearanceSection/SkinToneHeader/SelectedTone
+@onready var reset_button: Button = $ControlsSection/ResetControls
 
+var active_section := "all"
 var _syncing := false
 
 
@@ -21,7 +26,16 @@ func _ready() -> void:
 	var manager := _settings()
 	if manager != null:
 		manager.settings_changed.connect(refresh)
+	set_section(active_section)
 	refresh()
+
+
+func set_section(section: String) -> void:
+	active_section = section
+	if not is_node_ready():
+		return
+	controls_section.visible = section in ["all", "controls"]
+	appearance_section.visible = section in ["all", "appearance"]
 
 
 func refresh() -> void:
@@ -36,6 +50,9 @@ func refresh() -> void:
 	for button in tone_row.get_children():
 		if button is Button:
 			button.set_pressed_no_signal(button.get_index() == manager.skin_tone)
+	var tones: Array = manager.SKIN_TONES
+	if manager.skin_tone >= 0 and manager.skin_tone < tones.size():
+		selected_tone_label.text = str(tones[manager.skin_tone].label)
 	_syncing = false
 
 
