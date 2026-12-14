@@ -132,13 +132,22 @@ Run `godot --headless --path . --script tests/student_account_test.gd` for the f
 
 Auth, onboarding, Classes, and Account follow device rotation on Android. The hot-work tutorial uses sensor-based landscape orientation and restores sensor rotation when it leaves the scene tree. Re-entering the student account scene also restores sensor rotation.
 
+## Build an Android APK in GitHub Actions
+
+Open **Actions → Build Android APK → Run workflow** and select a trusted branch containing the workflow. The build uses the Android Auth Debug preset, restricted to ARM64 because the pinned SQLite library does not support ARM32.
+
+- For a packaging and Drive test, select **smoke_test**. The APK uses example endpoints and cannot sign in. Label it as a smoke test in the publisher's changes field.
+- For sign-in testing, leave **smoke_test** off. Set the four public repository variables under **Settings → Secrets and variables → Actions → Variables**. Use `SAFETY_FIRST_AUTH_URL`, `SAFETY_FIRST_CLIENT_ID`, `SAFETY_FIRST_API_ORIGIN` and `SAFETY_FIRST_WEB_ORIGIN` from the same environment described above. Never supply private credentials.
+
+Each run uses a temporary debug signing key. Use a clean test device or profile. Installing over another build may fail, and uninstalling deletes local saves. Verified App Links require an approved certificate. Pull requests into development changing the build workflow or native build script run a packaging check with example settings and skip artifact upload.
+
 ## Publish Android artifacts to Drive
 
 The **Publish Android build to Drive** workflow copies a completed APK artifact to the Safety First Mobile Builds folder. It writes `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` and `CHANGES.md`. The date comes from the source run in UTC. The notes include the source branch and commit and either the supplied tester summary or the commit message.
 
 1. In GitHub, configure the `mobile-builds` environment. Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9`. Add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`, authorized by an account that can add files to the folder. Keep the config out of Git and CI logs.
-2. From a trusted build workflow in this repository, upload exactly one APK using `actions/upload-artifact`. The current Godot import workflow only checks project import. It does not produce an APK.
-3. Once the publish workflow is on the default branch, dispatch it with the completed build run ID and artifact name. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
+2. Run **Build Android APK** as described above. After it succeeds, copy the numeric build run ID from its summary. The `android-debug-apk` artifact contains one signed APK and expires after 14 days.
+3. Run **Publish Android build to Drive** from development with that ID as `build_run_id` and `android-debug-apk` as `artifact_name`. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
 
 The publisher copies the build artifact. Configure an appropriate signing key in the build workflow if testers need to install over an existing APK or use verified Android App Links.
 

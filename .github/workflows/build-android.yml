@@ -1,0 +1,102 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      smoke_test:
+        description: Use example settings to test packaging and Drive upload only (no sign-in)
+        type: boolean
+        default: false
+  pull_request:
+    branches: [development]
+    paths:
+      - .github/workflows/build-android.yml
+      - addons/android_auth/native/build.ps1
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.1.0' 'ndk;29.0.14206865'
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Build native sign-in library
+        shell: pwsh
+        env:
+          SMOKE_TEST: ${{ github.event_name == 'pull_request' || inputs.smoke_test }}
+          SAFETY_FIRST_AUTH_URL: ${{ github.event_name == 'workflow_dispatch' && !inputs.smoke_test && vars.SAFETY_FIRST_AUTH_URL || '' }}
+          SAFETY_FIRST_CLIENT_ID: ${{ github.event_name == 'workflow_dispatch' && !inputs.smoke_test && vars.SAFETY_FIRST_CLIENT_ID || '' }}
+          SAFETY_FIRST_API_ORIGIN: ${{ github.event_name == 'workflow_dispatch' && !inputs.smoke_test && vars.SAFETY_FIRST_API_ORIGIN || '' }}
+          SAFETY_FIRST_WEB_ORIGIN: ${{ github.event_name == 'workflow_dispatch' && !inputs.smoke_test && vars.SAFETY_FIRST_WEB_ORIGIN || '' }}
+        run: |
+          if ($env:SMOKE_TEST -eq 'true') {
+            Copy-Item auth-client.example.json auth-client.local.json
+            'Smoke test only. Sign-in is disabled by the example endpoints.' >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            foreach ($key in 'AUTH_URL', 'CLIENT_ID', 'API_ORIGIN', 'WEB_ORIGIN') {
+              $name = "SAFETY_FIRST_$key"
+              $value = [Environment]::GetEnvironmentVariable($name)
+              if ([string]::IsNullOrWhiteSpace($value)) {
+                throw "Set repository variable $name or choose smoke_test for a packaging-only build."
+              }
+            }
+          }
+          ./addons/android_auth/native/build.ps1 -JavaHome $env:JAVA_HOME -AndroidJar "$env:ANDROID_HOME/platforms/android-36/android.jar"
+
+      - name: Configure Godot and export signed debug APK
+        run: |
+          set -euo pipefail
+          python3 scripts/install_godot_addons.py
+          mkdir -p "$HOME/.config/godot"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storetype JKS \
+            -alias androiddebugkey -storepass android -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          # The pinned SQLite extension ships ARM64 but no ARM32 library.
+          sed -i 's|^architectures/armeabi-v7a=true|architectures/armeabi-v7a=false|' export_presets.cfg
+          godot --headless --path . --import
+          godot --headless --path . --install-android-build-template \
+            --export-debug "Android Auth Debug" "$RUNNER_TEMP/Safety-First.apk"
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify "$RUNNER_TEMP/Safety-First.apk"
+
+          unzip -Z1 "$RUNNER_TEMP/Safety-First.apk" | grep -E '^lib/arm64-v8a/libgdsqlite.*\.so$'
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: android-debug-apk
+          path: ${{ runner.temp }}/Safety-First.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Show Drive publisher inputs
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "Publish Android build to Drive — build_run_id: $GITHUB_RUN_ID, artifact_name: android-debug-apk" >> "$GITHUB_STEP_SUMMARY"
