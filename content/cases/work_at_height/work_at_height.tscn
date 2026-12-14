@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" uid="uid://d0861o6s4is8x" path="res://content/shared/construction/Ladder.glb" id="Ladder"]
 [ext_resource type="Script" uid="uid://osc1ljkddy22" path="res://content/cases/work_at_height/level.gd" id="level"]
 [ext_resource type="PackedScene" uid="uid://jak7c4eo8wuw" path="res://content/shared/construction/Locker.glb" id="Locker"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="PpeDisplay"]
 [ext_resource type="Texture2D" uid="uid://ct7awoiw7l4ug" path="res://content/cases/work_at_height/log.png" id="log"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/notice_board.tscn" id="Notice"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/office.tscn" id="Office"]
@@ -967,6 +968,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("Locker")
 
 [node name="Model" parent="Site/Locker" unique_id=128182311 instance=ExtResource("Locker")]
+
+[node name="Display" parent="Site/Locker" instance=ExtResource("PpeDisplay")]
 
 [node name="Ladder" type="StaticBody3D" parent="Site" unique_id=335284429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.2, -5.28)

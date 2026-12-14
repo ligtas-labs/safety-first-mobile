@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorHelmet.glb" id="Helmet"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorBoots.glb" id="Boots"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorVest.glb" id="Vest"]
+[ext_resource type="PackedScene" path="res://content/shared/ppe/DisplayGloves.glb" id="Gloves"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorGlasses.glb" id="Glasses"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorEarplugs.glb" id="Earplugs"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorMask.glb" id="Mask"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorHarness.glb" id="Harness"]
+
+[sub_resource type="StandardMaterial3D" id="MatFrame"]
+albedo_color = Color(0.13, 0.17, 0.21, 1)
+metallic = 0.25
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="MatShelf"]
+albedo_color = Color(0.18, 0.34, 0.44, 1)
+metallic = 0.15
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="MatHeader"]
+albedo_color = Color(0.08, 0.26, 0.36, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="MeshPost"]
+material = SubResource("MatFrame")
+size = Vector3(0.045, 1.9, 0.045)
+
+[sub_resource type="BoxMesh" id="MeshBracket"]
+material = SubResource("MatFrame")
+size = Vector3(0.038, 0.038, 0.34)
+
+[sub_resource type="BoxMesh" id="MeshShelf"]
+material = SubResource("MatShelf")
+size = Vector3(1.96, 0.032, 0.34)
+
+[sub_resource type="BoxMesh" id="MeshHeader"]
+material = SubResource("MatHeader")
+size = Vector3(2.02, 0.15, 0.06)
+
+[node name="PpeStationDisplay" type="Node3D"]
+
+[node name="Frame" type="Node3D" parent="."]
+
+[node name="PostLeft" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.95, 0.77)
+mesh = SubResource("MeshPost")
+
+[node name="PostRight" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.95, 0.77)
+mesh = SubResource("MeshPost")
+
+[node name="BracketTopL" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 1.4, 0.62)
+mesh = SubResource("MeshBracket")
+
+[node name="BracketTopR" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 1.4, 0.62)
+mesh = SubResource("MeshBracket")
+
+[node name="BracketMidL" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.76, 0.62)
+mesh = SubResource("MeshBracket")
+
+[node name="BracketMidR" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.76, 0.62)
+mesh = SubResource("MeshBracket")
+
+[node name="BracketBotL" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.2, 0.62)
+mesh = SubResource("MeshBracket")
+
+[node name="BracketBotR" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.2, 0.62)
+mesh = SubResource("MeshBracket")
+
+[node name="ShelfTop" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.404, 0.62)
+mesh = SubResource("MeshShelf")
+
+[node name="ShelfMid" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.764, 0.62)
+mesh = SubResource("MeshShelf")
+
+[node name="ShelfBot" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.204, 0.62)
+mesh = SubResource("MeshShelf")
+
+[node name="HeaderBar" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0.76)
+mesh = SubResource("MeshHeader")
+
+[node name="HeaderText" type="Label3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0.795)
+pixel_size = 0.0022
+text = "PPE STATION"
+font_size = 38
+outline_size = 6
+modulate = Color(1, 0.84, 0.34, 1)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Helmet" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 1.42, 0.62)
+
+[node name="Model" parent="Items/Helmet" instance=ExtResource("Helmet")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, -1.755, -0.022)
+
+[node name="Tag" type="Label3D" parent="Items/Helmet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.175)
+pixel_size = 0.0014
+text = "Hard hat"
+font_size = 24
+outline_size = 4
+
+[node name="Glasses" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.43, 0.63)
+
+[node name="Model" parent="Items/Glasses" instance=ExtResource("Glasses")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, -2.16, -0.078)
+
+[node name="Tag" type="Label3D" parent="Items/Glasses"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0.165)
+pixel_size = 0.0014
+text = "Safety glasses"
+font_size = 24
+outline_size = 4
+
+[node name="Earplugs" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.42, 0.62)
+
+[node name="Model" parent="Items/Earplugs" instance=ExtResource("Earplugs")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 0, -1.439, 0)
+
+[node name="Tag" type="Label3D" parent="Items/Earplugs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.175)
+pixel_size = 0.0014
+text = "Ear protection"
+font_size = 24
+outline_size = 4
+
+[node name="Mask" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.42, 0.63)
+
+[node name="Model" parent="Items/Mask" instance=ExtResource("Mask")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, -1.86, -0.141)
+
+[node name="Tag" type="Label3D" parent="Items/Mask"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.165)
+pixel_size = 0.0014
+text = "Respirator"
+font_size = 24
+outline_size = 4
+
+[node name="Vest" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.78, 0.62)
+
+[node name="Model" parent="Items/Vest" instance=ExtResource("Vest")]
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, 0, -0.908, 0)
+
+[node name="Tag" type="Label3D" parent="Items/Vest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.175)
+pixel_size = 0.0014
+text = "Hi-vis vest"
+font_size = 24
+outline_size = 4
+
+[node name="Gloves" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.64)
+
+[node name="Model" parent="Items/Gloves" instance=ExtResource("Gloves")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0.154, 0)
+
+[node name="Tag" type="Label3D" parent="Items/Gloves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.155)
+pixel_size = 0.0014
+text = "Gloves"
+font_size = 24
+outline_size = 4
+
+[node name="Harness" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.78, 0.62)
+
+[node name="Model" parent="Items/Harness" instance=ExtResource("Harness")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 0, -0.644, -0.104)
+
+[node name="Tag" type="Label3D" parent="Items/Harness"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.175)
+pixel_size = 0.0014
+text = "Harness"
+font_size = 24
+outline_size = 4
+
+[node name="Boots" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.63)
+
+[node name="Model" parent="Items/Boots" instance=ExtResource("Boots")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, -0.006, -0.058)
+
+[node name="Tag" type="Label3D" parent="Items/Boots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.165)
+pixel_size = 0.0014
+text = "Safety boots"
+font_size = 24
+outline_size = 4

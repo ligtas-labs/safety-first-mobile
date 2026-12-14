@@ -12,7 +12,9 @@ const PLATE := preload("res://content/cases/work_at_height/plate.png")
 const REPLACEMENT := preload("res://content/cases/work_at_height/replacement.png")
 
 @onready var gear := $Practice/Shade/Card/Body/Fitting/Gear
+@onready var preview := $Practice/Shade/Card/Body/Fitting/Preview
 @onready var fitting := $Practice/Shade/Card/Body/Fitting/Preview/Stage
+@onready var inspect_bar := $Practice/Shade/Card/Body/InspectBar
 var climb_up := false
 
 var repository
@@ -26,9 +28,13 @@ var pending: Dictionary
 var previous_scale_mode: Window.ContentScaleMode
 
 
-@onready var menu := $Practice/Menu/Center/Card/Stack
-@onready var conditions := $Practice/Menu/Center/Card/Stack/Conditions
-@onready var settings_panel := $Practice/Menu/Center/Card/Stack/Settings
+@onready var folder_tabs := $Practice/Menu/Center/Shell/FolderTabs
+@onready var menu := $Practice/Menu/Center/Shell/Card/Stack
+@onready var conditions := $Practice/Menu/Center/Shell/Card/Stack/Conditions
+@onready var settings_panel := $Practice/Menu/Center/Shell/Card/Stack/Settings
+@onready var dev_debugger := $Practice/DevDebugger
+var development_mode: bool = OS.is_debug_build()
+var settings_tab := "controls"
 var drill := ""
 var inspection_pose: Transform3D
 var inspection_pitch: float
@@ -36,19 +42,112 @@ var crew_held := false
 
 
 func _bind_menu() -> void:
+	folder_tabs.get_node("PauseTab").pressed.connect(_show_pause)
+	folder_tabs.get_node("ControlsTab").pressed.connect(_show_settings.bind("controls"))
+	folder_tabs.get_node("AppearanceTab").pressed.connect(_show_settings.bind("appearance"))
+	folder_tabs.get_node("ConditionsTab").pressed.connect(_show_conditions)
 	menu.get_node("Main/Resume").pressed.connect(_action.bind(0))
 	menu.get_node("Main/Links/Exit").pressed.connect(_action.bind(1))
 	menu.get_node("Main/Links/Gear").pressed.connect(_action.bind(2))
-	menu.get_node("Main/Links/Settings").pressed.connect(_show_settings)
+	menu.get_node("Main/Links/Settings").pressed.connect(_show_settings.bind("controls"))
 	menu.get_node("Main/Links/Conditions").pressed.connect(_show_conditions)
 	conditions.get_node("Back").pressed.connect(_show_pause)
 	settings_panel.get_node("Back").pressed.connect(_show_pause)
 	conditions.get_node("Freeze").toggled.connect(func(held: bool):
 		crew_held = held
 		conditions.get_node("Freeze").text = "Crew paused   /   Tap to resume" if held else "Crew moving   /   Tap to pause"
+		dev_debugger.set_crew_frozen(held)
 	)
 	for button in conditions.get_node("Drills").get_children():
 		button.pressed.connect(_start_drill.bind(str(button.name)))
+	_bind_debugger()
+	set_development_mode(development_mode)
+
+
+func set_development_mode(enabled: bool) -> void:
+	development_mode = enabled
+	if not is_node_ready():
+		return
+	folder_tabs.get_node("ConditionsTab").visible = enabled
+	menu.get_node("Main/Links/Conditions").visible = enabled
+	menu.get_node("Main/Links/Gear").visible = enabled and run.get("entered", false)
+	dev_debugger.visible = enabled
+	if not enabled:
+		dev_debugger.set_popup_open(false)
+		if mode == "conditions":
+			_show_pause()
+
+
+func _sync_folder_tabs(active_name: String) -> void:
+	for tab in folder_tabs.get_children():
+		if tab is Button:
+			tab.set_pressed_no_signal(tab.name == active_name)
+
+
+func _bind_debugger() -> void:
+	dev_debugger.state_provider = _debug_snapshot
+	dev_debugger.popup_toggled.connect(_on_debugger_popup_toggled)
+	dev_debugger.action_requested.connect(_on_debugger_action)
+	dev_debugger.set_crew_frozen(crew_held)
+
+
+func _debug_snapshot() -> Dictionary:
+	var pos: Vector3 = _player.position if _player != null else Vector3.ZERO
+	var count := 0
+	for key in run.get("photos", {}):
+		if str(key).begins_with(str(run.get("state", "initial")) + "/"):
+			count += 1
+	var ppe_list: Array = run.get("ppe", [])
+	return {
+		"stage": run.get("state", "initial"),
+		"entered": run.get("entered", false),
+		"weather": run.get("weather", "afternoon"),
+		"records": "%d/3" % run.get("records", []).size(),
+		"photos": str(count),
+		"ppe": ", ".join(ppe_list) if not ppe_list.is_empty() else "None",
+		"pos": "(%.1f, %.1f, %.1f)" % [pos.x, pos.y, pos.z],
+		"crew_held": crew_held,
+	}
+
+
+func _on_debugger_popup_toggled(open: bool) -> void:
+	if _player == null:
+		return
+	if open:
+		if mode == "":
+			_player.set_input_enabled(false)
+	else:
+		if mode == "" and not _worksheet.visible and not _assessment.visible and not climbing:
+			_player.set_input_enabled(true)
+
+
+func _on_debugger_action(action: StringName) -> void:
+	if not development_mode:
+		return
+	match action:
+		&"conditions":
+			if mode == "":
+				pause_game()
+			_show_conditions()
+		&"ppe":
+			_open_locker()
+		&"equip_required":
+			var chosen: Array = run.ppe.duplicate()
+			for item in LEVEL.required_ppe:
+				if not chosen.has(item):
+					chosen.append(item)
+			run.ppe = chosen
+			run.entered = true
+			_apply_world()
+			_save()
+		&"toggle_freeze":
+			crew_held = not crew_held
+			conditions.get_node("Freeze").set_pressed_no_signal(crew_held)
+			conditions.get_node("Freeze").text = "Crew paused   /   Tap to resume" if crew_held else "Crew moving   /   Tap to pause"
+			dev_debugger.set_crew_frozen(crew_held)
+			_hold_crew(crew_held)
+		&"pause":
+			pause_game()
 
 
 func _hold_crew(held: bool) -> void:
@@ -63,28 +162,45 @@ func _show_pause() -> void:
 	_dialog("pause", "", "", [])
 	$Practice/Shade.hide()
 	$Practice/Menu.show()
+	_sync_folder_tabs("PauseTab")
 	menu.get_node("Heading").text = "Practice paused"
 	menu.get_node("Main").show()
-	menu.get_node("Main/Links/Gear").visible = run.entered
+	menu.get_node("Main/Links/Conditions").visible = development_mode
+	menu.get_node("Main/Links/Gear").visible = development_mode and run.entered
+	folder_tabs.get_node("ConditionsTab").visible = development_mode
 	menu.get_node("Main/Summary").text = "%s    /    %d of 3 records    /    %s" % [
 		("Inspection" if run.state == "initial" else "Reassessment") if run.entered else "Check-in", run.records.size(), run.weather.capitalize()]
 	conditions.hide()
 	settings_panel.hide()
 
 
-func _show_settings() -> void:
+func _show_settings(section: String = "controls") -> void:
+	if not section in ["controls", "appearance"]:
+		section = "controls"
+	settings_tab = section
 	mode = "settings"
-	menu.get_node("Heading").text = "Settings"
+	$Practice/Shade.hide()
+	$Practice/Menu.show()
+	_sync_folder_tabs("AppearanceTab" if section == "appearance" else "ControlsTab")
+	menu.get_node("Heading").text = "Appearance" if section == "appearance" else "Controls"
 	menu.get_node("Main").hide()
 	conditions.hide()
 	settings_panel.show()
-	settings_panel.get_node("Controls").refresh()
+	var panel = settings_panel.get_node("Controls")
+	panel.set_section(section)
+	panel.refresh()
 
 
 func _show_conditions() -> void:
+	if not development_mode:
+		return
 	mode = "conditions"
+	$Practice/Shade.hide()
+	$Practice/Menu.show()
+	_sync_folder_tabs("ConditionsTab")
 	menu.get_node("Heading").text = "Site conditions"
 	menu.get_node("Main").hide()
+	settings_panel.hide()
 	conditions.show()
 	conditions.get_node("Hint").text = "Practice from the yard, then return to your inspection." if run.entered else "Enter the site to unlock evacuation drills."
 	for button in conditions.get_node("Drills").get_children():
@@ -168,6 +284,7 @@ func _ready() -> void:
 	_bind_menu()
 	for option in gear.get_children():
 		option.toggled.connect(_dress.bind(option.name))
+	_bind_inspector()
 	for option in conditions.get_node("Options").get_children():
 		option.pressed.connect(_choose_weather.bind(str(option.name).to_lower()))
 	# Each attempt owns the mutable sky and paving materials.
@@ -205,6 +322,7 @@ func _ready() -> void:
 	_camera_layer.get_node("Title").position.x = 124
 	_controls.reserved_controls.append($Practice/Pause)
 	_controls.reserved_controls.append($Practice/Interact)
+	_controls.reserved_controls.append(dev_debugger.bar)
 	$Practice/Interact.pressed.connect(func():
 		if climbing: _end_climb(true)
 		else: _interact()
@@ -415,11 +533,14 @@ func _process(delta: float) -> void:
 
 
 func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
+	if dev_debugger != null and dev_debugger.popup_open:
+		dev_debugger.set_popup_open(false)
 	mode = kind
 	$Practice/Interact.hide()
 	$Practice/Menu.hide()
 	_hold_crew(crew_held or kind != "brief")
 	body.get_node("Fitting").visible = kind in ["locker","outfit"]
+	inspect_bar.visible = kind in ["locker","outfit"]
 	var picture := kind in ["sign","ladder"] or (kind == "record" and text.is_empty())
 	body.get_node("Sign").visible = picture
 	body.get_node("Message").visible = not picture
@@ -484,8 +605,9 @@ func _action(index: int) -> void:
 				_finish_transition()
 				return
 		"pause":
-			if index == 2 and run.entered:
-				_open_locker()
+			if index == 2:
+				if development_mode and run.entered:
+					_open_locker()
 				return
 			if index == 1:
 				_dialog("exit", "Save and leave?", "Resume this attempt from Modules.", ["Save and exit","Cancel"])
@@ -519,7 +641,8 @@ func _notification(what: int) -> void:
 			if _capture_in_progress: _save()
 			else: pause_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if climbing: _end_climb(true)
+		if dev_debugger.popup_open: dev_debugger.set_popup_open(false)
+		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
 		elif mode == "complete": leave.emit("modules", run)
 		elif mode == "conditions": _show_pause()
@@ -589,9 +712,30 @@ func _facing_sign() -> Node3D:
 	return best
 
 
+func _bind_inspector() -> void:
+	var controls_bar := inspect_bar.get_node("Controls")
+	controls_bar.get_node("ModeToggle").pressed.connect(func():
+		preview.set_closeup_mode(not preview.closeup_active)
+	)
+	controls_bar.get_node("PrevItem").pressed.connect(preview.step_item.bind(-1))
+	controls_bar.get_node("NextItem").pressed.connect(preview.step_item.bind(1))
+	controls_bar.get_node("ZoomOut").pressed.connect(preview.adjust_zoom.bind(-1.0))
+	controls_bar.get_node("ZoomIn").pressed.connect(preview.adjust_zoom.bind(1.0))
+	preview.inspected_changed.connect(_refresh_inspector)
+	_refresh_inspector(preview.inspected_piece, preview.closeup_active)
+
+
+func _refresh_inspector(_piece: StringName, closeup: bool) -> void:
+	var controls_bar := inspect_bar.get_node("Controls")
+	controls_bar.get_node("ModeToggle").text = "Full avatar" if closeup else "Close-up view"
+	controls_bar.get_node("PrevItem").visible = closeup
+	controls_bar.get_node("NextItem").visible = closeup
+	inspect_bar.get_node("Caption").text = preview.caption_text()
+
+
 func _dress(enabled: bool, piece: StringName) -> void:
-	fitting.get_node("Visitor").get_node(NodePath(piece)).visible = enabled
-	fitting.render_target_update_mode = SubViewport.UPDATE_ONCE
+	preview.set_piece_equipped(piece, enabled)
+	preview.set_inspected_piece(piece)
 
 
 func _interact() -> void:
@@ -615,10 +759,13 @@ func _open_locker() -> void:
 		option.mouse_filter = Control.MOUSE_FILTER_IGNORE if run.entered else Control.MOUSE_FILTER_STOP
 		option.focus_mode = Control.FOCUS_NONE if run.entered else Control.FOCUS_ALL
 		option.button_pressed = run.ppe.has(str(option.name))
+	preview.set_closeup_mode(false)
+	var first_item: StringName = StringName(run.ppe[0]) if not run.ppe.is_empty() else &"Helmet"
+	preview.set_inspected_piece(first_item)
 	if run.entered:
-		_dialog("outfit","Equipped PPE","Your gear for this visit.",["Close"])
+		_dialog("outfit","Equipped PPE","Your gear for this visit. Use Close-up view to inspect each PPE model.",["Close"])
 	else:
-		_dialog("locker","PPE locker","Select inspection gear. Green items are worn.",["Equip and check","Cancel"])
+		_dialog("locker","PPE station","Select inspection gear or open Close-up view to inspect each PPE model.",["Equip and check","Cancel"])
 	fitting.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
