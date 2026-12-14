@@ -22,6 +22,10 @@ boot_splash/stretch_mode=0
 boot_splash/image="res://ui/shared/branding/safety-first-boot-mark.png"
 config/icon="res://ui/shared/branding/safety-first-icon.png"
 
+[autoload]
+
+SettingsManager="*res://systems/settings/settings_manager.gd"
+
 [display]
 
 window/size/viewport_width=360

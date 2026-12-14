@@ -28,6 +28,7 @@ var previous_scale_mode: Window.ContentScaleMode
 
 @onready var menu := $Practice/Menu/Center/Card/Stack
 @onready var conditions := $Practice/Menu/Center/Card/Stack/Conditions
+@onready var settings_panel := $Practice/Menu/Center/Card/Stack/Settings
 var drill := ""
 var inspection_pose: Transform3D
 var inspection_pitch: float
@@ -38,8 +39,10 @@ func _bind_menu() -> void:
 	menu.get_node("Main/Resume").pressed.connect(_action.bind(0))
 	menu.get_node("Main/Links/Exit").pressed.connect(_action.bind(1))
 	menu.get_node("Main/Links/Gear").pressed.connect(_action.bind(2))
+	menu.get_node("Main/Links/Settings").pressed.connect(_show_settings)
 	menu.get_node("Main/Links/Conditions").pressed.connect(_show_conditions)
 	conditions.get_node("Back").pressed.connect(_show_pause)
+	settings_panel.get_node("Back").pressed.connect(_show_pause)
 	conditions.get_node("Freeze").toggled.connect(func(held: bool):
 		crew_held = held
 		conditions.get_node("Freeze").text = "Crew paused   /   Tap to resume" if held else "Crew moving   /   Tap to pause"
@@ -66,6 +69,16 @@ func _show_pause() -> void:
 	menu.get_node("Main/Summary").text = "%s    /    %d of 3 records    /    %s" % [
 		("Inspection" if run.state == "initial" else "Reassessment") if run.entered else "Check-in", run.records.size(), run.weather.capitalize()]
 	conditions.hide()
+	settings_panel.hide()
+
+
+func _show_settings() -> void:
+	mode = "settings"
+	menu.get_node("Heading").text = "Settings"
+	menu.get_node("Main").hide()
+	conditions.hide()
+	settings_panel.show()
+	settings_panel.get_node("Controls").refresh()
 
 
 func _show_conditions() -> void:
@@ -229,8 +242,7 @@ func _restore_sheet(sheet, saved: Dictionary) -> void:
 func _apply_world() -> void:
 	$CameraLayer/SubmitAssessment.visible = run.entered
 	$CameraLayer/ItemSelector.visible = run.entered
-	for hand in $Player/Camera3D/Hands.find_children("*", "MeshInstance3D", true, false):
-		hand.material_override = GLOVES if "Gloves" in run.ppe else null
+	_player.set_gloves_equipped("Gloves" in run.ppe)
 	$Site/Gate.visible = not run.entered
 	response.get_node("WestDoor").visible = not run.entered
 	response.get_node("WestDoor/Collision").disabled = run.entered
@@ -511,6 +523,7 @@ func _notification(what: int) -> void:
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
 		elif mode == "complete": leave.emit("modules", run)
 		elif mode == "conditions": _show_pause()
+		elif mode == "settings": _show_pause()
 		elif mode in ["response","clear"]:
 			_end_drill()
 			_show_pause()

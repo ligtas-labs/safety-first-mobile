@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://ui/settings/controls_settings.tscn" id="controls_settings"]
 
 [sub_resource type="StyleBoxFlat" id="paper"]
 bg_color = Color(0.97,0.98,1,1)
@@ -78,6 +79,13 @@ theme_override_font_sizes/font_size = 15
 
 [node name="Links" type="HBoxContainer" parent="Center/Card/Stack/Main"]
 theme_override_constants/separation = 8
+
+[node name="Settings" type="Button" parent="Center/Card/Stack/Main/Links"]
+text = "Settings"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
 
 [node name="Conditions" type="Button" parent="Center/Card/Stack/Main/Links"]
 text = "Site conditions"
@@ -185,6 +193,18 @@ theme_override_font_sizes/font_size = 15
 theme_type_variation = &"AccountSecondaryAction"
 
 [node name="Back" type="Button" parent="Center/Card/Stack/Conditions"]
+text = "Back to pause"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+
+[node name="Settings" type="VBoxContainer" parent="Center/Card/Stack"]
+visible = false
+theme_override_constants/separation = 10
+
+[node name="Controls" parent="Center/Card/Stack/Settings" instance=ExtResource("controls_settings")]
+
+[node name="Back" type="Button" parent="Center/Card/Stack/Settings"]
 text = "Back to pause"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0,46)
