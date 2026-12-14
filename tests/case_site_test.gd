@@ -38,6 +38,23 @@ func walk() -> void:
 	game._action(0)
 	game.pause_game()
 	check(not game.body.get_node("Actions/Action2").visible, "no locker shortcut from pause")
+	check(game.get_node("Practice/Menu").visible, "themed pause menu")
+	game._show_conditions()
+	check(game.mode == "conditions", "separate conditions panel")
+	game._choose_weather("rainy")
+	check(game.get_node("Atmosphere/Rain").visible, "weather preview")
+	game._choose_weather("afternoon")
+	game.conditions.get_node("Freeze").button_pressed = true
+	game._show_pause()
+	game._action(0)
+	var patrol = game.get_node("Site/YardPatrol")
+	var held_at = patrol.position
+	for tick in 8: await physics_frame
+	check(patrol.position == held_at, "inspection holds crew")
+	game.pause_game()
+	game._show_conditions()
+	game.conditions.get_node("Freeze").button_pressed = false
+	game._show_pause()
 	game._action(0)
 	var spawn = game._player.position
 	for board in game.signs:
@@ -61,6 +78,32 @@ func walk() -> void:
 		check(game.fitting.get_node("Visitor").get_node(id).visible, "preview " + id)
 	game._action(0)
 	game._action(0)
+	game.pause_game()
+	var before: Vector3 = game._player.position
+	game._start_drill("Earthquake")
+	check(game.mode == "response", "quake response")
+	game._action(1)
+	check(game.mode == "response", "wrong response stays in drill")
+	game._action(0)
+	game._action(0)
+	check(game.drill != "", "evacuation started")
+	game._player.rotation.y = 0
+	await travel(game, Vector2.DOWN, 2, 10.8)
+	await travel(game, Vector2.LEFT, 0, -7)
+	game._controls.move_input = Vector2.DOWN
+	for tick in 160:
+		await physics_frame
+		if game.mode == "muster": break
+	game._controls.move_input = Vector2.ZERO
+	check(game.mode == "muster", "assembly check")
+	game._action(0)
+	check(game._player.position == before and game.drill.is_empty(), "drill restores inspection")
+	game.pause_game()
+	game._start_drill("Fire")
+	game._action(1)
+	game.pause_game()
+	game._action(1)
+	check(game._player.position == before and game.drill.is_empty(), "cancel fire drill")
 	game.pause_game()
 	game._action(2)
 	check(game.mode == "outfit" and game.gear.get_node("Helmet").button_pressed, "review worn items")
