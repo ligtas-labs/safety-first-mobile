@@ -1,5 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://ui/gameplay/site_menu.tscn" id="menu"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/ppe_inspect_overlay.tscn" id="ppe_inspect"]
 [ext_resource type="PackedScene" path="res://ui/debug/dev_debugger.tscn" id="debugger"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/fitting.tscn" id="preview"]
@@ -170,10 +171,14 @@ text = "Full avatar — Drag to rotate"
 [node name="Controls" type="HBoxContainer" parent="Shade/Card/Body/InspectBar"]
 theme_override_constants/separation = 6
 [node name="ModeToggle" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
-custom_minimum_size = Vector2(142, 34)
+custom_minimum_size = Vector2(126, 34)
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 14
 text = "Close-up view"
+[node name="ArtifactInspect" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
+custom_minimum_size = Vector2(104, 34)
+theme_override_font_sizes/font_size = 14
+text = "Inspect 3D"
 [node name="PrevItem" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
 visible = false
 custom_minimum_size = Vector2(76, 34)
@@ -194,6 +199,9 @@ theme_override_font_sizes/font_size = 15
 text = "+"
 
 [node name="Menu" parent="." instance=ExtResource("menu")]
+visible = false
+
+[node name="PpeInspect" parent="." instance=ExtResource("ppe_inspect")]
 visible = false
 
 [node name="DevDebugger" parent="." instance=ExtResource("debugger")]

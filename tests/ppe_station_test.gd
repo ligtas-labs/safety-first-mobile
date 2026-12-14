@@ -103,6 +103,35 @@ func _run() -> void:
 	mode_btn.emit_signal("pressed")
 	check(not game.preview.closeup_active and game.fitting.get_node("Visitor").visible, "Returned to full avatar view")
 
+	# 4. Tomb Raider-style 3D Artifact Inspect Mode from locker "Inspect 3D" button.
+	game.inspect_bar.get_node("Controls/ArtifactInspect").emit_signal("pressed")
+	check(game.mode == "ppe_inspect" and game.ppe_inspect.visible, "Artifact Inspect Mode opened from locker")
+	game.ppe_inspect.close_inspect()
+	check(game.mode == "locker", "Closing Artifact Inspect Mode returns to locker")
+	game._action(1) # Close locker
+
+	# 5. Picking up an in-world PPE item from the rack via Inspect opens Artifact Inspect Mode directly.
+	var rack_gloves: Node = game.get_node("Site/Locker/Display/Items/Gloves")
+	check(rack_gloves.is_in_group("inspectable") and rack_gloves.get_meta("ppe_item") == "Gloves", "Rack Gloves is inspectable")
+	game._inspect_record(rack_gloves)
+	check(game.mode == "ppe_inspect" and game.ppe_inspect.visible, "In-world inspect opens Artifact Inspect Mode")
+	check(game.ppe_inspect.current_piece == &"Gloves", "Artifact Inspect Mode focuses picked-up Gloves")
+
+	# Rotate Gloves to face palm hotspot toward camera (+Z) -> discovers hidden safety detail!
+	check(game.ppe_inspect.discovered_count(&"Gloves") == 0, "Starts with 0 discovered details on Gloves")
+	game.ppe_inspect.set_orbit_degrees(180.0, -8.0)
+	check(game.ppe_inspect.discovered_count(&"Gloves") >= 1, "Rotating to hidden detail triggers discovery")
+	check(game.ppe_inspect.detail_title.text.begins_with("Detail inspected:"), "Commentary card reveals safety detail")
+
+	# Equip Gloves directly from Artifact Inspect Mode.
+	game.ppe_inspect.equip_button.button_pressed = true
+	check("Gloves" in game.run.ppe, "Equipping from Artifact Inspect Mode updates run.ppe")
+	check(gloves.visible, "First-person GlovesMesh shown when equipped from Inspect Mode")
+
+	# Closing returns to first-person gameplay.
+	game.ppe_inspect.close_inspect()
+	check(game.mode == "" and not game.ppe_inspect.visible, "Closing in-world Artifact Inspect Mode returns to gameplay")
+
 	game.free()
 	print("PPE station failed: ", failed)
 	quit(int(failed))

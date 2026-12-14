@@ -5,6 +5,7 @@ signal leave(action: String, previous: Dictionary)
 const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Changes = preload("res://systems/simulation/changing_hazards.gd")
+const PhotoStore = preload("res://systems/assessment/photo_store.gd")
 const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.risk_matrix
 const LADDER := preload("res://content/cases/work_at_height/ladder.jpg")
 const GLOVES := preload("res://content/shared/construction/grip.tres")
@@ -15,7 +16,9 @@ const REPLACEMENT := preload("res://content/cases/work_at_height/replacement.png
 @onready var preview := $Practice/Shade/Card/Body/Fitting/Preview
 @onready var fitting := $Practice/Shade/Card/Body/Fitting/Preview/Stage
 @onready var inspect_bar := $Practice/Shade/Card/Body/InspectBar
+@onready var ppe_inspect := $Practice/PpeInspect
 var climb_up := false
+var _inspect_return_mode := ""
 
 var repository
 var run: Dictionary
@@ -306,6 +309,8 @@ func _ready() -> void:
 		$Sun.directional_shadow_max_distance = 20.0
 	var first := Generator.worksheet(LEVEL, run, false, Matrix)
 	var second := Generator.worksheet(LEVEL, run, true, Matrix)
+	_restore_captured_photos(first, "initial")
+	_restore_captured_photos(second, "reassessment")
 	_attempt = Attempt.new(first, second)
 	_attempt.attempt_id = run.id
 	_restore_sheet(_attempt.initial, run.get("initial", {}))
@@ -421,14 +426,46 @@ func _take_photo() -> void:
 	var id := _aimed_hazard_id()
 	if id != &"" and _camera_layer.camera_equipped:
 		run.events.append({"photo": id, "stage": run.state})
-		run.photos[run.state + "/" + str(id)] = true
+		var key: String = str(run.state) + "/" + str(id)
+		if not run.photos.has(key):
+			run.photos[key] = true
 	await super()
 	_refresh_tasks()
 	_save()
 
 
+func _set_capture_chrome_visible(visible_state: bool) -> void:
+	$Practice/Pause.visible = visible_state
+	$Practice/Objective.visible = visible_state and not _camera_layer.camera_equipped
+	if dev_debugger != null:
+		dev_debugger.visible = visible_state and development_mode
+
+
+func _on_photo_captured(hazard_id: StringName, image: Image) -> void:
+	var saved_path := PhotoStore.save_photo(str(run.id), str(run.state), hazard_id, image)
+	if not saved_path.is_empty():
+		run.photos[str(run.state) + "/" + str(hazard_id)] = saved_path
+
+
+func _restore_captured_photos(target_data: Dictionary, stage: String) -> void:
+	var prefix := stage + "/"
+	for key in run.get("photos", {}):
+		var key_str := str(key)
+		if not key_str.begins_with(prefix):
+			continue
+		var entry = run.photos[key]
+		if entry is String and not entry.is_empty():
+			var tex := PhotoStore.load_photo(entry)
+			if tex != null:
+				_apply_captured_photo(target_data, StringName(key_str.substr(prefix.length())), tex)
+
+
 func _inspect_record(target: Node) -> void:
-	if not drill.is_empty() or not run.entered: return
+	if not drill.is_empty(): return
+	if target != null and target.has_meta("ppe_item"):
+		_open_ppe_inspect(StringName(str(target.get_meta("ppe_item"))), "")
+		return
+	if not run.entered: return
 	var id: String = target.get_meta("record")
 	if not run.records.has(id):
 		run.records.append(id)
@@ -642,6 +679,7 @@ func _notification(what: int) -> void:
 			else: pause_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if dev_debugger.popup_open: dev_debugger.set_popup_open(false)
+		elif mode == "ppe_inspect": ppe_inspect.close_inspect()
 		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
 		elif mode == "complete": leave.emit("modules", run)
@@ -684,6 +722,8 @@ func _update_prompt() -> void:
 	var sign := _facing_sign()
 	if run.entered and focused_record and focused_record.has_meta("record"):
 		nearby = "Inspect " + str(focused_record.name).to_lower()
+	elif run.entered and focused_record and focused_record.has_meta("ppe_item"):
+		nearby = "Inspect " + str(focused_record.get_meta("ppe_label", focused_record.get_meta("ppe_item")))
 	elif sign:
 		nearby = "Read sign"
 		$Practice/Shade/Card/Body/Sign.texture = sign.get_node("Face").texture
@@ -717,12 +757,64 @@ func _bind_inspector() -> void:
 	controls_bar.get_node("ModeToggle").pressed.connect(func():
 		preview.set_closeup_mode(not preview.closeup_active)
 	)
+	controls_bar.get_node("ArtifactInspect").pressed.connect(func():
+		_open_ppe_inspect(preview.inspected_piece, mode)
+	)
 	controls_bar.get_node("PrevItem").pressed.connect(preview.step_item.bind(-1))
 	controls_bar.get_node("NextItem").pressed.connect(preview.step_item.bind(1))
 	controls_bar.get_node("ZoomOut").pressed.connect(preview.adjust_zoom.bind(-1.0))
 	controls_bar.get_node("ZoomIn").pressed.connect(preview.adjust_zoom.bind(1.0))
 	preview.inspected_changed.connect(_refresh_inspector)
+	ppe_inspect.closed.connect(_close_ppe_inspect)
+	ppe_inspect.equip_toggled.connect(_on_ppe_inspect_equip_toggled)
 	_refresh_inspector(preview.inspected_piece, preview.closeup_active)
+
+
+func _open_ppe_inspect(piece: StringName, return_mode: String = "") -> void:
+	if dev_debugger != null and dev_debugger.popup_open:
+		dev_debugger.set_popup_open(false)
+	_inspect_return_mode = return_mode
+	mode = "ppe_inspect"
+	$Practice/Interact.hide()
+	$Practice/Shade.hide()
+	$Practice/Menu.hide()
+	_hold_crew(true)
+	_player.set_input_enabled(false)
+	$HUD.hide()
+	_camera_layer.hide()
+	var current_equipped: Array = []
+	if return_mode == "locker":
+		for option in gear.get_children():
+			if option.button_pressed:
+				current_equipped.append(str(option.name))
+	else:
+		current_equipped = run.ppe.duplicate()
+	ppe_inspect.open_item(piece, current_equipped, not run.entered)
+
+
+func _close_ppe_inspect() -> void:
+	var back := _inspect_return_mode
+	_inspect_return_mode = ""
+	if back in ["locker", "outfit"]:
+		_open_locker()
+		return
+	mode = ""
+	_hold_crew(crew_held)
+	_close_worksheet()
+
+
+func _on_ppe_inspect_equip_toggled(piece: StringName, equipped: bool) -> void:
+	if run.entered:
+		return
+	var piece_name := String(piece)
+	var btn := gear.get_node_or_null(piece_name) as Button
+	if btn != null:
+		btn.button_pressed = equipped
+	if equipped and not run.ppe.has(piece_name):
+		run.ppe.append(piece_name)
+	elif not equipped and run.ppe.has(piece_name):
+		run.ppe.erase(piece_name)
+	_player.set_gloves_equipped("Gloves" in run.ppe)
 
 
 func _refresh_inspector(_piece: StringName, closeup: bool) -> void:
