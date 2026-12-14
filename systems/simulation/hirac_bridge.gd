@@ -110,6 +110,7 @@ func _open_worksheet(opener: Button) -> void:
 	if _capture_in_progress:
 		return
 	_assessment.hide()
+	$WorksheetLayer.show()
 	_worksheet_opener = opener
 	_player.set_input_enabled(false)
 	$HUD.hide()
@@ -183,6 +184,7 @@ func _open_reassessment_worksheet(opener: Button) -> void:
 
 func _open_assessment(opener: Button) -> void:
 	if _capture_in_progress: return
+	$WorksheetLayer.show()
 	_worksheet_opener = opener
 	_reviewing = false
 	_session = _attempt.active
