@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hcrva5xvmrn2"
-path="res://.godot/imported/Facade_1.jpg-421ab8bf97b111e96ae11a5762b58a5d.ctex"
+path.s3tc="res://.godot/imported/Facade_1.jpg-421ab8bf97b111e96ae11a5762b58a5d.s3tc.ctex"
+path.etc2="res://.godot/imported/Facade_1.jpg-421ab8bf97b111e96ae11a5762b58a5d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a8761e876a0c7fe6bc912074ec34ddcb"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://content/cases/work_at_height/models/Facade_1.jpg"
-dest_files=["res://.godot/imported/Facade_1.jpg-421ab8bf97b111e96ae11a5762b58a5d.ctex"]
+dest_files=["res://.godot/imported/Facade_1.jpg-421ab8bf97b111e96ae11a5762b58a5d.s3tc.ctex", "res://.godot/imported/Facade_1.jpg-421ab8bf97b111e96ae11a5762b58a5d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

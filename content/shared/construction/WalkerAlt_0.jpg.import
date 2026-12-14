@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0julg0pvq2o4"
-path="res://.godot/imported/WalkerAlt_0.jpg-ebfcd181896c4a8395969548784cce98.ctex"
+path.s3tc="res://.godot/imported/WalkerAlt_0.jpg-ebfcd181896c4a8395969548784cce98.s3tc.ctex"
+path.etc2="res://.godot/imported/WalkerAlt_0.jpg-ebfcd181896c4a8395969548784cce98.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "28a9e1858d9b06104ad691cb724a03b0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://content/shared/construction/WalkerAlt_0.jpg"
-dest_files=["res://.godot/imported/WalkerAlt_0.jpg-ebfcd181896c4a8395969548784cce98.ctex"]
+dest_files=["res://.godot/imported/WalkerAlt_0.jpg-ebfcd181896c4a8395969548784cce98.s3tc.ctex", "res://.godot/imported/WalkerAlt_0.jpg-ebfcd181896c4a8395969548784cce98.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

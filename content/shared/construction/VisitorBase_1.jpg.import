@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddxtbbs11l1xj"
-path="res://.godot/imported/VisitorBase_1.jpg-e7ab492f56c5440b9629c2a126fb7d0e.ctex"
+path.s3tc="res://.godot/imported/VisitorBase_1.jpg-e7ab492f56c5440b9629c2a126fb7d0e.s3tc.ctex"
+path.etc2="res://.godot/imported/VisitorBase_1.jpg-e7ab492f56c5440b9629c2a126fb7d0e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "12a6fcdef4d04d6afacbe3bd29c9c628"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://content/shared/construction/VisitorBase_1.jpg"
-dest_files=["res://.godot/imported/VisitorBase_1.jpg-e7ab492f56c5440b9629c2a126fb7d0e.ctex"]
+dest_files=["res://.godot/imported/VisitorBase_1.jpg-e7ab492f56c5440b9629c2a126fb7d0e.s3tc.ctex", "res://.godot/imported/VisitorBase_1.jpg-e7ab492f56c5440b9629c2a126fb7d0e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

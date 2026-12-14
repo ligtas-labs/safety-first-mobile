@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1f685hgkox7d"
-path="res://.godot/imported/Rail_1.jpg-7870d17a660baff4a825986fa2e05a09.ctex"
+path.s3tc="res://.godot/imported/Rail_1.jpg-7870d17a660baff4a825986fa2e05a09.s3tc.ctex"
+path.etc2="res://.godot/imported/Rail_1.jpg-7870d17a660baff4a825986fa2e05a09.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "56eaf3c0db1dea4c4f565be1d437cef8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://content/cases/work_at_height/models/Rail_1.jpg"
-dest_files=["res://.godot/imported/Rail_1.jpg-7870d17a660baff4a825986fa2e05a09.ctex"]
+dest_files=["res://.godot/imported/Rail_1.jpg-7870d17a660baff4a825986fa2e05a09.s3tc.ctex", "res://.godot/imported/Rail_1.jpg-7870d17a660baff4a825986fa2e05a09.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
