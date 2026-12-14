@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.97,0.98,1,1)
+content_margin_left = 22.0
+content_margin_right = 22.0
+content_margin_top = 15.0
+content_margin_bottom = 15.0
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+border_width_top = 5
+border_color = Color(1,0.73,0.13,1)
+
+[sub_resource type="StyleBoxFlat" id="active"]
+bg_color = Color(0.99,0.72,0.08,1)
+border_width_bottom = 4
+border_color = Color(0.62,0.37,0.01,1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[node name="Menu" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+color = Color(0.015,0.06,0.13,0.73)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(540, 0)
+theme_override_styles/panel = SubResource("paper")
+
+[node name="Stack" type="VBoxContainer" parent="Center/Card"]
+theme_override_constants/separation = 9
+
+[node name="Top" type="HBoxContainer" parent="Center/Card/Stack"]
+
+
+[node name="Badge" type="Label" parent="Center/Card/Stack/Top"]
+text = "CASE 01    /    WORK AT HEIGHT"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.02,0.39,0.39,1)
+size_flags_horizontal = 3
+
+[node name="Status" type="Label" parent="Center/Card/Stack/Top"]
+text = "Saved locally"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.04,0.14,0.27,1)
+
+[node name="Heading" type="Label" parent="Center/Card/Stack"]
+text = "Practice paused"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.04,0.14,0.27,1)
+
+[node name="Main" type="VBoxContainer" parent="Center/Card/Stack"]
+theme_override_constants/separation = 10
+
+[node name="Summary" type="Label" parent="Center/Card/Stack/Main"]
+text = "Inspection    /    0 of 3 records"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.04,0.14,0.27,1)
+
+[node name="Resume" type="Button" parent="Center/Card/Stack/Main"]
+text = "Resume inspection"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+
+[node name="Links" type="HBoxContainer" parent="Center/Card/Stack/Main"]
+theme_override_constants/separation = 8
+
+[node name="Conditions" type="Button" parent="Center/Card/Stack/Main/Links"]
+text = "Site conditions"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+
+[node name="Gear" type="Button" parent="Center/Card/Stack/Main/Links"]
+text = "View PPE"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+
+[node name="Exit" type="Button" parent="Center/Card/Stack/Main/Links"]
+text = "Save and exit"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+
+[node name="Conditions" type="VBoxContainer" parent="Center/Card/Stack"]
+visible = false
+theme_override_constants/separation = 8
+
+[node name="Options" type="HBoxContainer" parent="Center/Card/Stack/Conditions"]
+
+
+[node name="Morning" type="Button" parent="Center/Card/Stack/Conditions/Options"]
+text = "Morning"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+toggle_mode = true
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_colors/font_hover_pressed_color = Color(0.04,0.14,0.27,1)
+
+[node name="Afternoon" type="Button" parent="Center/Card/Stack/Conditions/Options"]
+text = "Afternoon"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+toggle_mode = true
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_colors/font_hover_pressed_color = Color(0.04,0.14,0.27,1)
+
+[node name="Rainy" type="Button" parent="Center/Card/Stack/Conditions/Options"]
+text = "Rainy"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+toggle_mode = true
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_colors/font_hover_pressed_color = Color(0.04,0.14,0.27,1)
+
+[node name="Evening" type="Button" parent="Center/Card/Stack/Conditions/Options"]
+text = "Evening"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+toggle_mode = true
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_colors/font_hover_pressed_color = Color(0.04,0.14,0.27,1)
+
+[node name="Freeze" type="Button" parent="Center/Card/Stack/Conditions"]
+text = "Crew moving   /   Tap to pause"
+theme_type_variation = &"AccountSecondaryAction"
+toggle_mode = true
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+theme_override_colors/font_hover_pressed_color = Color(0.04,0.14,0.27,1)
+theme_override_colors/font_pressed_color = Color(0.04,0.14,0.27,1)
+custom_minimum_size = Vector2(0,44)
+theme_override_colors/font_color = Color(0.04,0.14,0.27,1)
+
+[node name="Hint" type="Label" parent="Center/Card/Stack/Conditions"]
+text = "Enter the site to unlock evacuation drills."
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.04,0.14,0.27,1)
+
+[node name="Drills" type="HBoxContainer" parent="Center/Card/Stack/Conditions"]
+
+
+[node name="Fire" type="Button" parent="Center/Card/Stack/Conditions/Drills"]
+text = "Fire drill"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+
+[node name="Earthquake" type="Button" parent="Center/Card/Stack/Conditions/Drills"]
+text = "Earthquake drill"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15
+theme_type_variation = &"AccountSecondaryAction"
+
+[node name="Back" type="Button" parent="Center/Card/Stack/Conditions"]
+text = "Back to pause"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0,46)
+theme_override_font_sizes/font_size = 15

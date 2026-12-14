@@ -26,6 +26,94 @@ var pending: Dictionary
 var previous_scale_mode: Window.ContentScaleMode
 
 
+@onready var menu := $Practice/Menu/Center/Card/Stack
+@onready var conditions := $Practice/Menu/Center/Card/Stack/Conditions
+var drill := ""
+var inspection_pose: Transform3D
+var inspection_pitch: float
+var crew_held := false
+
+
+func _bind_menu() -> void:
+	menu.get_node("Main/Resume").pressed.connect(_action.bind(0))
+	menu.get_node("Main/Links/Exit").pressed.connect(_action.bind(1))
+	menu.get_node("Main/Links/Gear").pressed.connect(_action.bind(2))
+	menu.get_node("Main/Links/Conditions").pressed.connect(_show_conditions)
+	conditions.get_node("Back").pressed.connect(_show_pause)
+	conditions.get_node("Freeze").toggled.connect(func(held: bool):
+		crew_held = held
+		conditions.get_node("Freeze").text = "Crew paused   /   Tap to resume" if held else "Crew moving   /   Tap to pause"
+	)
+	for button in conditions.get_node("Drills").get_children():
+		button.pressed.connect(_start_drill.bind(str(button.name)))
+
+
+func _hold_crew(held: bool) -> void:
+	for actor in $Site.get_children() + response.get_children():
+		if actor.has_node("Walker") or actor.has_method("apply_uniform"):
+			# Keep the capsule solid while the animation and patrol are paused.
+			actor.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+			actor.process_mode = Node.PROCESS_MODE_DISABLED if held else Node.PROCESS_MODE_INHERIT
+
+
+func _show_pause() -> void:
+	_dialog("pause", "", "", [])
+	$Practice/Shade.hide()
+	$Practice/Menu.show()
+	menu.get_node("Heading").text = "Practice paused"
+	menu.get_node("Main").show()
+	menu.get_node("Main/Links/Gear").visible = run.entered
+	menu.get_node("Main/Summary").text = "%s    /    %d of 3 records    /    %s" % [
+		("Inspection" if run.state == "initial" else "Reassessment") if run.entered else "Check-in", run.records.size(), run.weather.capitalize()]
+	conditions.hide()
+
+
+func _show_conditions() -> void:
+	mode = "conditions"
+	menu.get_node("Heading").text = "Site conditions"
+	menu.get_node("Main").hide()
+	conditions.show()
+	conditions.get_node("Hint").text = "Practice from the yard, then return to your inspection." if run.entered else "Enter the site to unlock evacuation drills."
+	for button in conditions.get_node("Drills").get_children():
+		button.disabled = not run.entered
+
+
+# Drills use a temporary yard position. Never write it into an inspection save.
+func _start_drill(kind: String) -> void:
+	if not run.entered or not drill.is_empty(): return
+	drill = kind
+	inspection_pose = _player.transform
+	inspection_pitch = _camera.rotation.x
+	_player.position = Vector3(-3.6, 1.02, 6.7)
+	_player.rotation.y = 2.66
+	_player.velocity = Vector3.ZERO
+	_controls.inspection_enabled = false
+	_controls.inspect_button.hide()
+	_camera.rotation.x = 0.0
+	if kind == "Fire":
+		_dialog("response", "Fire drill", "Smoke is reported by the equipment store. The marked exit route is clear. What is your first response?", ["Collect tools", "Raise alarm and exit"])
+	else:
+		_dialog("response", "Earthquake drill", "Shaking begins in the open yard, clear of buildings and lines. What do you do?", ["Drop and protect head", "Run indoors"])
+
+
+func _evacuate() -> void:
+	mode = ""
+	$Practice/Shade.hide()
+	$HUD.show()
+	_player.set_input_enabled(true)
+	$Practice/Objective.text = drill + " drill\nUse a green exit. Reach the assembly point outside the west gate."
+
+
+func _end_drill() -> void:
+	_player.transform = inspection_pose
+	_player.velocity = Vector3.ZERO
+	_camera.rotation.x = inspection_pitch
+	drill = ""
+	_controls.inspection_enabled = not _camera_layer.camera_equipped
+	_controls.inspect_button.visible = _controls.inspection_enabled
+	_refresh_tasks()
+
+
 func _enter_tree() -> void:
 	previous_scale_mode = get_window().content_scale_mode
 	super()
@@ -39,12 +127,35 @@ func _exit_tree() -> void:
 	super()
 
 
+const Response = preload("res://content/cases/work_at_height/response.tscn")
+@onready var response := Response.instantiate()
+
+
 func _ready() -> void:
+	$Site.add_child(response)
+	# Split the solid west fence into two panels around the second exit.
+	var fence = $Site/Hoarding0
+	fence.hide()
+	fence.get_node("Collision").disabled = true
+	for panel in [response.get_node("Panel0/Mesh"), response.get_node("Panel1/Mesh")]:
+		panel.material_override = fence.get_node("Model").mesh.material
+	$Site/Assembly.position = Vector3(-9.2,0,16.9)
+	$Site/Assembly.rotation.y = 2.48
+	$Site/BackWall.position.z = -17.53
+	$Site/Fire.position = Vector3(-10.66, 0, 3.86)
+	$Site/Fire.rotation.y = 0.3
+	for index in 6:
+		var barrier = $Site.get_node("Fence%d" % index)
+		barrier.get_node("Model").scale.x = 0.747
+		var collider = barrier.get_node("Collision")
+		collider.shape = collider.shape.duplicate()
+		collider.shape.size.x = 1.5
 	if run.is_empty():
 		run = Generator.start(LEVEL, [])
+	_bind_menu()
 	for option in gear.get_children():
 		option.toggled.connect(_dress.bind(option.name))
-	for option in $Practice/Shade/Card/Body/Weather/Options.get_children():
+	for option in conditions.get_node("Options").get_children():
 		option.pressed.connect(_choose_weather.bind(str(option.name).to_lower()))
 	# Each attempt owns the mutable sky and paving materials.
 	$Sky.environment = $Sky.environment.duplicate()
@@ -52,6 +163,9 @@ func _ready() -> void:
 	$Site/Outside/Model.material_override = $Site/Ground/Mesh.material_override
 	_set_weather(run.get("weather","afternoon"))
 	_place_hazards()
+	for actor in response.get_children():
+		if actor.has_method("apply_uniform"):
+			actor.apply_uniform(str(run.id).hash())
 	if OS.has_feature("android"):
 		for branch in [$Neighborhood, $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1]:
 			for mesh in branch.find_children("*", "MeshInstance3D", true, false):
@@ -118,6 +232,8 @@ func _apply_world() -> void:
 	for hand in $Player/Camera3D/Hands.find_children("*", "MeshInstance3D", true, false):
 		hand.material_override = GLOVES if "Gloves" in run.ppe else null
 	$Site/Gate.visible = not run.entered
+	response.get_node("WestDoor").visible = not run.entered
+	response.get_node("WestDoor/Collision").disabled = run.entered
 	$Site/Gate/Collision.disabled = run.entered
 	var changed: bool = run.state == "reassessment"
 	for item in $Site.get_children():
@@ -182,7 +298,7 @@ func _take_photo() -> void:
 
 
 func _inspect_record(target: Node) -> void:
-	if not run.entered: return
+	if not drill.is_empty() or not run.entered: return
 	var id: String = target.get_meta("record")
 	if not run.records.has(id):
 		run.records.append(id)
@@ -258,12 +374,20 @@ func _persist(value: Dictionary) -> bool:
 
 
 func _save() -> bool:
+	if not drill.is_empty(): return false
 	if run.state == "complete" or not pending.is_empty() or climbing: return false
 	_snapshot()
 	return _persist(run)
 
 
 func _process(delta: float) -> void:
+	if not drill.is_empty():
+		$Practice/Pause.visible = mode == ""
+		$Practice/Objective.visible = mode == ""
+		_controls.inspect_button.hide()
+		if mode == "" and _player.position.distance_to(Vector3(-7,1,16)) < 1.55:
+			_dialog("muster", "Assembly point", "You reached the marked area. Report for the headcount and wait for clearance. Your inspection is saved.", ["Report and return"])
+		return
 	if climbing:
 		$Practice/Pause.hide()
 		$Practice/Objective.hide()
@@ -281,7 +405,8 @@ func _process(delta: float) -> void:
 func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	mode = kind
 	$Practice/Interact.hide()
-	body.get_node("Weather").visible = kind in ["brief","pause"]
+	$Practice/Menu.hide()
+	_hold_crew(crew_held or kind != "brief")
 	body.get_node("Fitting").visible = kind in ["locker","outfit"]
 	var picture := kind in ["sign","ladder"] or (kind == "record" and text.is_empty())
 	body.get_node("Sign").visible = picture
@@ -299,11 +424,31 @@ func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 
 func _action(index: int) -> void:
 	match mode:
+		"response":
+			if (index == 0) != (drill == "Earthquake"):
+				body.get_node("Message").text = "Stay in the open and protect your head while the ground shakes." if drill == "Earthquake" else "Do not delay for belongings. Alert the crew and use a clear exit."
+				return
+			if drill == "Earthquake":
+				_dialog("clear", "Shaking has stopped", "The marshal has checked the route. Follow the green exit signs and report for a headcount.", ["Evacuate"])
+				return
+			_evacuate()
+			return
+		"clear":
+			_evacuate()
+			return
+		"drill_pause":
+			if index == 0:
+				_evacuate()
+				return
+			_end_drill()
+		"muster":
+			_end_drill()
 		"ladder":
 			if index == 0:
 				mode = ""
 				$Practice/Shade.hide()
 				$Practice/Interact.show()
+				_hold_crew(crew_held)
 				_begin_climb(climb_up)
 				return
 		"locker":
@@ -338,18 +483,21 @@ func _action(index: int) -> void:
 				if _save(): leave.emit("modules", run)
 				return
 	mode = ""
+	$Practice/Menu.hide()
+	_hold_crew(crew_held)
 	$Practice/Shade.hide()
 	_close_worksheet()
 
 
 func pause_game() -> void:
+	if not drill.is_empty():
+		_dialog("drill_pause", drill + " drill paused", "Your inspection is unchanged.", ["Resume drill", "End drill"])
+		return
 	if climbing: _end_climb(true)
 	if _capture_in_progress or mode in ["error","complete"]: return
 	if _worksheet.visible or _assessment.visible: _close_worksheet()
 	if _save():
-		var actions := ["Resume","Save and exit"]
-		if run.entered: actions.append("View gear")
-		_dialog("pause", "Practice paused", "Your inspection progress is saved locally.", actions)
+		_show_pause()
 
 
 func _notification(what: int) -> void:
@@ -362,6 +510,11 @@ func _notification(what: int) -> void:
 		if climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
 		elif mode == "complete": leave.emit("modules", run)
+		elif mode == "conditions": _show_pause()
+		elif mode in ["response","clear"]:
+			_end_drill()
+			_show_pause()
+		elif mode in ["drill_pause","muster"]: _action(0)
 		elif mode == "pause": _action(0)
 		elif mode == "exit": _action(1)
 		elif mode == "decision": _action(2)
@@ -517,7 +670,7 @@ func _set_weather(key: String) -> void:
 	var preset: Dictionary = CONDITIONS[key]
 	run.weather = key
 	var rain := key == "rainy"
-	for option in $Practice/Shade/Card/Body/Weather/Options.get_children():
+	for option in conditions.get_node("Options").get_children():
 		option.set_pressed_no_signal(str(option.name).to_lower() == key)
 	$Sun.rotation_degrees = preset.angle
 	$Sun.light_color = preset.sun
