@@ -74,7 +74,7 @@ func verify_account_gate() -> void:
 		success = success and screen.student_pages.get_node("Modules/Guest").is_visible_in_tree()
 		success = success and not screen.student_nav.visible and screen.client.session.is_empty()
 		success = success and screen.student_pages.get_node("Modules/Catalog").store.scope == "debug-guest-v1"
-		screen.student_pages.get_node("Modules/Guest/Back").pressed.emit()
+		screen.guest_back.pressed.emit()
 		success = success and screen.welcome.visible
 	screen.welcome.get_node("Layout/SignIn").pressed.emit()
 	success = success and not screen.welcome.visible and screen.scroll.visible
@@ -145,13 +145,22 @@ func verify_account_gate() -> void:
 		"displayName": "Synthetic Student", "email": "student@example.test", "organization": {"name": "Synthetic School"}}
 	screen.client.hold_classes = true
 	await screen.profile()
-	success = success and shows(screen.panel, "Dashboard") and screen.client.class_fetches == 0
+	success = success and screen.student_destination == "Modules" and shows(screen.workspace, "Modules") and screen.client.class_fetches == 0
 	await process_frame
-	success = success and screen.student_nav.get_node("Tabs").get_child_count() == 5
+	success = success and screen.student_nav.get_node("Tabs").get_child_count() == 4
 	for tab: Button in screen.student_nav.get_node("Tabs").get_children():
 		success = success and tab.size.x >= 44 and tab.size.y >= 44 and tab.size.y <= 56
+	var previous_size := root.size
+	root.size = Vector2i(800, 360)
+	for frame in 6: await process_frame
+	success = success and screen.student_nav.tabs.vertical and screen.navigation.get_index() == 0
+	success = success and screen.navigation.get_global_rect().end.x <= screen.scroll.global_position.x
+	success = success and screen.student_avatar.is_visible_in_tree()
+	root.size = previous_size
+	for frame in 6: await process_frame
+	success = success and not screen.student_nav.tabs.vertical and screen.navigation.get_index() == 1
 	screen.open_student_destination("Modules")
-	success = success and shows(screen.panel, "Modules")
+	success = success and shows(screen.workspace, "Modules")
 	var catalog = screen.student_pages.get_node("Modules/Catalog")
 	var fixture = catalog.Repository.new()
 	fixture.path = "user://module-test-%s.sqlite" % Time.get_ticks_usec()
@@ -189,19 +198,19 @@ func verify_account_gate() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture.path))
 	screen.detail_bar.get_node("Row/Back").pressed.emit()
 	screen.student_pages.get_node("Modules/Manual").pressed.emit()
-	success = success and shows(screen.panel, "Training manual")
+	success = success and shows(screen.workspace, "Training manual")
 	screen.open_student_destination("Assignments")
-	success = success and shows(screen.panel, "Assignments")
+	success = success and shows(screen.workspace, "Assignments")
 	screen.open_student_destination("Progress")
-	success = success and shows(screen.panel, "My progress")
+	success = success and shows(screen.workspace, "My progress")
 	screen.student_nav.get_node("Tabs/Classes").pressed.emit()
 	var classes: Control = screen.workspace.get_node("%Classes")
 	success = success and classes.get_node("Loading/Skeleton").is_visible_in_tree()
 	screen.client.hold_classes = false
 	screen.client.release_classes.emit()
 	success = success and not classes.get_node("Loading").visible
-	success = success and screen.classes_screen.get_node("OpenJoin").is_visible_in_tree()
-	success = success and shows(screen.panel, "My classes")
+	success = success and screen.join_button.is_visible_in_tree()
+	success = success and shows(screen.workspace, "My classes")
 	var enrolled: Node = classes.get_node("Enrolled/Rows").get_child(0)
 	var requests: Node = classes.get_node("Requests/Rows")
 	var archived: Node = classes.get_node("Archived/Rows").get_child(0)
@@ -234,7 +243,7 @@ func verify_account_gate() -> void:
 	success = success and shows(classes, "Site Safety")
 	success = success and screen.student_avatar.get_popup().item_count == 2
 	success = success and not screen.class_code.is_visible_in_tree()
-	classes.get_node("OpenJoin").pressed.emit()
+	screen.join_button.pressed.emit()
 	await create_timer(0.25).timeout
 	var sheet_rect: Rect2 = screen.join_sheet.get_global_rect()
 	var input_rect: Rect2 = screen.class_code.get_global_rect()
@@ -244,7 +253,7 @@ func verify_account_gate() -> void:
 	success = success and screen.join_sheet.visible and is_zero_approx(screen.join_layout.offset_top)
 	drag_sheet(screen, 82)
 	success = success and not screen.join_sheet.visible
-	classes.get_node("OpenJoin").pressed.emit()
+	screen.join_button.pressed.emit()
 	screen.class_code.text = "INVALID"
 	await screen.request_enrollment()
 	success = success and shows(screen.join_sheet, "This class code is invalid or expired.")
@@ -309,7 +318,7 @@ func verify_account_gate() -> void:
 	success = success and shows(screen.panel, "student@example.test")
 	success = success and shows(screen.panel, "Student") and shows(screen.panel, "Synthetic School")
 	await process_frame
-	var role := screen.workspace.get_node("%AccountSettings/Role") as HBoxContainer
+	var role := screen.workspace.get_node("%AccountSettings/Columns/Info/Role") as HBoxContainer
 	var role_value := role.get_node("Badge/Value") as Label
 	success = success and role_value.size.x > 40
 	success = success and role.get_node("Badge").position.x >= role.get_node("Label").size.x
@@ -319,28 +328,27 @@ func verify_account_gate() -> void:
 	success = success and shows(screen.panel, "Profile saved.")
 	success = success and screen.student_profile.displayName == "Updated Student"
 	screen.detail_bar.get_node("Row/Back").pressed.emit()
-	success = success and screen.student_nav.visible and shows(screen.panel, "My classes")
+	success = success and screen.student_nav.visible and shows(screen.workspace, "My classes")
 	screen.client.token_status = 0
 	screen.clear_student_view()
 	await screen.resume_session()
-	success = success and screen.using_saved_data and shows(screen.panel, "My classes")
+	success = success and screen.using_saved_data and shows(screen.workspace, "Modules")
 	await process_frame
-	var offline_banner := screen.workspace.get_node("%OfflineBanner") as PanelContainer
-	success = success and offline_banner.is_visible_in_tree() and shows(offline_banner, "You're offline")
-	success = success and is_equal_approx(offline_banner.size.x, screen.student_app_bar.size.x)
-	success = success and is_equal_approx(offline_banner.position.y, screen.student_app_bar.position.y + screen.student_app_bar.size.y)
+	var chip := screen.workspace.get_node("%OfflineChip") as Button
+	success = success and chip.is_visible_in_tree() and chip.size.x < screen.workspace.size.x
+	screen.open_student_destination("Classes")
 	success = success and shows(screen.panel, "Site Safety") and shows(screen.panel, "Past Class")
-	success = success and screen.classes_screen.get_node("OpenJoin").disabled
+	success = success and screen.join_button.disabled
 	screen.student_avatar.get_popup().id_pressed.emit(0)
 	success = success and shows(screen.panel, "student@example.test") and not screen.profile_name.editable
 	screen.detail_bar.get_node("Row/Back").pressed.emit()
-	success = success and shows(screen.panel, "My classes")
+	success = success and shows(screen.workspace, "My classes")
 	screen.client.class_rows = [{"name": "New online class", "status": "approved"}]
 	screen.client.token_status = 200
 	await screen.resume_session()
 	success = success and not screen.using_saved_data and shows(screen.panel, "New online class")
 	success = success and not shows(screen.panel, "Site Safety")
-	success = success and not screen.classes_screen.get_node("OpenJoin").disabled
+	success = success and not screen.join_button.disabled
 	screen.busy = true
 	screen.student_avatar.get_popup().id_pressed.emit(1)
 	screen.auth_flow.get_node("%AccountRetry/SignOut").pressed.emit()

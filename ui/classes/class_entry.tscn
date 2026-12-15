@@ -30,6 +30,7 @@ corner_radius_bottom_left = 5
 corner_radius_bottom_right = 5
 
 [node name="ClassEntry" type="PanelContainer"]
+size_flags_horizontal = 3
 theme_type_variation = &"StudentClassCard"
 
 [node name="Content" type="VBoxContainer" parent="."]

@@ -15,14 +15,6 @@ theme_type_variation = &"AccountHeading"
 text = "My classes"
 autowrap_mode = 3
 
-[node name="OpenJoin" type="Button" parent="."]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"AccountSecondaryAction"
-text = "+ Join a class"
-accessibility_name = "Join a class"
-
 [node name="PullHint" type="Label" parent="."]
 visible = false
 layout_mode = 2
@@ -91,7 +83,9 @@ layout_mode = 2
 theme_type_variation = &"AccountSectionHeading"
 text = "Enrolled classes"
 
-[node name="Rows" type="VBoxContainer" parent="Enrolled"]
+[node name="Rows" type="GridContainer" parent="Enrolled"]
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -105,7 +99,9 @@ layout_mode = 2
 theme_type_variation = &"AccountSectionHeading"
 text = "Enrollment requests"
 
-[node name="Rows" type="VBoxContainer" parent="Requests"]
+[node name="Rows" type="GridContainer" parent="Requests"]
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -119,6 +115,8 @@ layout_mode = 2
 theme_type_variation = &"AccountSectionHeading"
 text = "Archived classes"
 
-[node name="Rows" type="VBoxContainer" parent="Archived"]
+[node name="Rows" type="GridContainer" parent="Archived"]
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
 layout_mode = 2
 theme_override_constants/separation = 8

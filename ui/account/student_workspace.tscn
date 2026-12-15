@@ -19,12 +19,7 @@
 [ext_resource type="Texture2D" path="res://ui/shared/navigation/back.svg" id="back_icon"]
 [ext_resource type="Script" path="res://ui/shared/touch_scroll.gd" id="touch_scroll"]
 
-[ext_resource type="Texture2D" path="res://ui/shared/navigation/cloud_offline.svg" id="offline_icon"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_offline_banner"]
-content_margin_top = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.063, 0.16, 0.28, 1)
+[ext_resource type="PackedScene" path="res://ui/shared/navigation/offline_chip.tscn" id="chip"]
 
 [node name="Workspace" type="PanelContainer" unique_id=26314133]
 offset_right = 360.0
@@ -33,33 +28,39 @@ size_flags_horizontal = 3
 theme = ExtResource("6")
 theme_type_variation = &"AccountWorkspace"
 
-[node name="WorkspaceLayout" type="VBoxContainer" parent="." unique_id=1168719096]
-layout_mode = 2
-theme_override_constants/separation = 12
+[node name="Shell" type="BoxContainer" parent="."]
+vertical = true
+theme_override_constants/separation = 0
 
-[node name="AppChrome" type="VBoxContainer" parent="WorkspaceLayout"]
+[node name="WorkspaceLayout" type="VBoxContainer" parent="Shell" unique_id=1168719096]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="AppChrome" type="VBoxContainer" parent="Shell/WorkspaceLayout"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="StudentAppBar" type="PanelContainer" parent="WorkspaceLayout/AppChrome" unique_id=367037248]
+[node name="StudentAppBar" type="PanelContainer" parent="Shell/WorkspaceLayout/AppChrome" unique_id=367037248]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"StudentAppBar"
 
-[node name="Actions" type="HBoxContainer" parent="WorkspaceLayout/AppChrome/StudentAppBar" unique_id=1027289469]
+[node name="Actions" type="HBoxContainer" parent="Shell/WorkspaceLayout/AppChrome/StudentAppBar" unique_id=1027289469]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="WordmarkSurface" type="PanelContainer" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions"]
+[node name="WordmarkSurface" type="PanelContainer" parent="Shell/WorkspaceLayout/AppChrome/StudentAppBar/Actions"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"StudentWordmark"
 
-[node name="Logo" type="TextureRect" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions/WordmarkSurface" unique_id=446096882]
+[node name="Logo" type="TextureRect" parent="Shell/WorkspaceLayout/AppChrome/StudentAppBar/Actions/WordmarkSurface" unique_id=446096882]
 custom_minimum_size = Vector2(122, 40)
 layout_mode = 2
 mouse_filter = 2
@@ -67,12 +68,12 @@ texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="AppBarSpacer" type="Control" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions" unique_id=910451614]
+[node name="AppBarSpacer" type="Control" parent="Shell/WorkspaceLayout/AppChrome/StudentAppBar/Actions" unique_id=910451614]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="StudentAvatar" type="MenuButton" parent="WorkspaceLayout/AppChrome/StudentAppBar/Actions" unique_id=1212957201]
+[node name="StudentAvatar" type="MenuButton" parent="Shell/WorkspaceLayout/AppChrome/StudentAppBar/Actions" unique_id=1212957201]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -87,66 +88,81 @@ popup/item_0/disabled = true
 popup/item_1/text = "Sign out"
 popup/item_1/id = 1
 
-[node name="DetailBar" type="PanelContainer" parent="WorkspaceLayout/AppChrome"]
+[node name="DetailBar" type="PanelContainer" parent="Shell/WorkspaceLayout/AppChrome"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"StudentAppBar"
 
-[node name="Row" type="HBoxContainer" parent="WorkspaceLayout/AppChrome/DetailBar"]
+[node name="Row" type="HBoxContainer" parent="Shell/WorkspaceLayout/AppChrome/DetailBar"]
 layout_mode = 2
 
-[node name="Back" type="Button" parent="WorkspaceLayout/AppChrome/DetailBar/Row"]
+[node name="Back" type="Button" parent="Shell/WorkspaceLayout/AppChrome/DetailBar/Row"]
 layout_mode = 2
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(48, 48)
 theme_type_variation = &"StudentAppBarAction"
 icon = ExtResource("back_icon")
 icon_alignment = 1
 accessibility_name = "Back"
 
-[node name="Title" type="Label" parent="WorkspaceLayout/AppChrome/DetailBar/Row"]
+[node name="Title" type="Label" parent="Shell/WorkspaceLayout/AppChrome/DetailBar/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"AccountSectionHeading"
-horizontal_alignment = 1
+text_overrun_behavior = 3
 
-[node name="Balance" type="Control" parent="WorkspaceLayout/AppChrome/DetailBar/Row"]
+[node name="Balance" type="Control" parent="Shell/WorkspaceLayout/AppChrome/DetailBar/Row"]
 layout_mode = 2
 custom_minimum_size = Vector2(44, 0)
 mouse_filter = 2
 
-[node name="OfflineBanner" type="PanelContainer" parent="WorkspaceLayout/AppChrome"]
+[node name="PageBar" type="MarginContainer" parent="Shell/WorkspaceLayout/AppChrome"]
+unique_name_in_owner = true
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+custom_minimum_size = Vector2(0,48)
+
+[node name="Row" type="HBoxContainer" parent="Shell/WorkspaceLayout/AppChrome/PageBar"]
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Shell/WorkspaceLayout/AppChrome/PageBar/Row"]
+size_flags_horizontal = 3
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 22
+text = "Modules"
+text_overrun_behavior = 3
+
+[node name="OfflineChip" parent="Shell/WorkspaceLayout/AppChrome/PageBar/Row" instance=ExtResource("chip")]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_offline_banner")
 
-[node name="Center" type="CenterContainer" parent="WorkspaceLayout/AppChrome/OfflineBanner"]
-layout_mode = 2
+[node name="End" type="HBoxContainer" parent="Shell/WorkspaceLayout/AppChrome/PageBar/Row"]
+size_flags_horizontal = 3
+alignment = 2
 
-[node name="Content" type="HBoxContainer" parent="WorkspaceLayout/AppChrome/OfflineBanner/Center"]
+[node name="OpenJoin" type="Button" parent="Shell/WorkspaceLayout/AppChrome/PageBar/Row/End"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_constants/separation = 8
+size_flags_horizontal = 0
+theme_type_variation = &"AccountSecondaryAction"
+text = "+ Join a class"
+accessibility_name = "Join a class"
 
-[node name="Icon" type="TextureRect" parent="WorkspaceLayout/AppChrome/OfflineBanner/Center/Content"]
-custom_minimum_size = Vector2(18, 18)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("offline_icon")
-expand_mode = 1
-stretch_mode = 5
 
-[node name="Message" type="Label" parent="WorkspaceLayout/AppChrome/OfflineBanner/Center/Content"]
-layout_mode = 2
-theme_type_variation = &"AccountFieldLabel"
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "You're offline"
+[node name="GuestBack" type="Button" parent="Shell/WorkspaceLayout/AppChrome/PageBar/Row/End"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0,44)
+theme_type_variation = &"AccountLink"
+text = "Back to sign in"
 
-[node name="Welcome" parent="WorkspaceLayout" instance=ExtResource("welcome")]
+[node name="Welcome" parent="Shell/WorkspaceLayout" instance=ExtResource("welcome")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Scroll" type="ScrollContainer" parent="WorkspaceLayout" unique_id=1696789478]
+[node name="Scroll" type="ScrollContainer" parent="Shell/WorkspaceLayout" unique_id=1696789478]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -155,67 +171,76 @@ follow_focus = true
 horizontal_scroll_mode = 0
 script = ExtResource("touch_scroll")
 
-[node name="Center" type="CenterContainer" parent="WorkspaceLayout/Scroll" unique_id=561612301]
+[node name="Center" type="CenterContainer" parent="Shell/WorkspaceLayout/Scroll" unique_id=561612301]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="BodyPadding" type="MarginContainer" parent="WorkspaceLayout/Scroll/Center" unique_id=871974971]
+[node name="BodyPadding" type="MarginContainer" parent="Shell/WorkspaceLayout/Scroll/Center" unique_id=871974971]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
 
-[node name="Form" type="VBoxContainer" parent="WorkspaceLayout/Scroll/Center/BodyPadding" unique_id=2128588148]
+[node name="Form" type="VBoxContainer" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding" unique_id=2128588148]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="AuthFlow" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("16")]
+[node name="AuthFlow" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("16")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="StudentPages" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("pages")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="Classes" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=390529604 instance=ExtResource("11")]
+[node name="StudentPages" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("pages")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ClassDetails" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("class_details")]
+[node name="Classes" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=390529604 instance=ExtResource("11")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="AccountSettings" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=533387866 instance=ExtResource("12")]
+[node name="ClassDetails" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" instance=ExtResource("class_details")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Organization" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=1437327111 instance=ExtResource("13")]
+[node name="AccountSettings" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=533387866 instance=ExtResource("12")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Offline" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=890230799 instance=ExtResource("14")]
+[node name="Organization" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=1437327111 instance=ExtResource("13")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="SignOutRetry" parent="WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=2006983313 instance=ExtResource("15")]
+[node name="Offline" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=890230799 instance=ExtResource("14")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SignOutRetry" parent="Shell/WorkspaceLayout/Scroll/Center/BodyPadding/Form" unique_id=2006983313 instance=ExtResource("15")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme = null
 
-[node name="StudentNav" parent="WorkspaceLayout" instance=ExtResource("student_nav")]
+[node name="Navigation" type="VBoxContainer" parent="Shell"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 6
+
+[node name="Profile" type="CenterContainer" parent="Shell/Navigation"]
+visible = false
+custom_minimum_size = Vector2(0,56)
+
+[node name="StudentNav" parent="Shell/Navigation" instance=ExtResource("student_nav")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

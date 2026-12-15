@@ -17,10 +17,12 @@ theme = ExtResource("app")
 theme_override_styles/panel = ExtResource("paper")
 script = ExtResource("1")
 
-[node name="List" type="VBoxContainer" parent="."]
-theme_override_constants/separation = 16
+[node name="List" type="GridContainer" parent="."]
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 14
 
 [node name="Height" type="PanelContainer" parent="List"]
+size_flags_horizontal = 3
 theme_type_variation = &"StudentClassCard"
 
 [node name="Body" type="VBoxContainer" parent="List/Height"]
@@ -94,6 +96,7 @@ theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
 
 [node name="TutorialCard" type="PanelContainer" parent="List"]
+size_flags_horizontal = 3
 theme_type_variation = &"StudentClassCard"
 
 [node name="Body" type="VBoxContainer" parent="List/TutorialCard"]
@@ -165,6 +168,7 @@ theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
 
 [node name="Future" type="PanelContainer" parent="List"]
+size_flags_horizontal = 3
 theme_type_variation = &"StudentClassCard"
 
 [node name="Body" type="VBoxContainer" parent="List/Future"]
