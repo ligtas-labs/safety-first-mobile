@@ -1,104 +1,176 @@
 [gd_scene format=3]
+
 [ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="worker"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/ExitA.png" id="exit_a"]
+[ext_resource type="Texture2D" path="res://content/shared/signage/ExitB.png" id="exit_b"]
+
 [sub_resource type="StandardMaterial3D" id="green"]
 shading_mode = 0
-albedo_color = Color(0.005,0.34,0.15,1)
-[sub_resource type="BoxMesh" id="header"]
+albedo_color = Color(0.04, 0.48, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="steel_frame"]
+albedo_color = Color(0.12, 0.17, 0.23, 1)
+roughness = 0.55
+metallic = 0.45
+
+[sub_resource type="BoxMesh" id="header_wide"]
+material = SubResource("steel_frame")
+size = Vector3(3.12, 0.62, 0.18)
+
+[sub_resource type="BoxMesh" id="header_west"]
+material = SubResource("steel_frame")
+size = Vector3(2.56, 0.58, 0.18)
+
+[sub_resource type="BoxMesh" id="header_assembly"]
 material = SubResource("green")
-size = Vector3(2.6,0.5,0.09)
-[sub_resource type="BoxMesh" id="post"]
-material = SubResource("green")
-size = Vector3(0.085,2.7,0.085)
+size = Vector3(2.6, 0.5, 0.12)
+
+[sub_resource type="BoxMesh" id="post_main"]
+material = SubResource("steel_frame")
+size = Vector3(0.14, 3.05, 0.18)
+
+[sub_resource type="BoxMesh" id="post_west"]
+material = SubResource("steel_frame")
+size = Vector3(0.14, 2.85, 0.18)
+
+[sub_resource type="BoxMesh" id="post_assembly"]
+material = SubResource("steel_frame")
+size = Vector3(0.09, 2.3, 0.09)
+
 [sub_resource type="BoxShape3D" id="panel"]
-size = Vector3(4.4,2.8,0.2)
+size = Vector3(4.4, 2.8, 0.2)
+
 [sub_resource type="BoxMesh" id="clad"]
-size = Vector3(4.4,2.8,0.2)
+size = Vector3(4.4, 2.8, 0.2)
+
 [sub_resource type="BoxMesh" id="door"]
 material = SubResource("green")
-size = Vector3(2.2,2.3,0.17)
+size = Vector3(2.2, 2.3, 0.17)
+
 [sub_resource type="BoxShape3D" id="closed"]
-size = Vector3(2.2,2.3,0.17)
+size = Vector3(2.2, 2.3, 0.17)
+
 [sub_resource type="CylinderMesh" id="mark"]
 material = SubResource("green")
 top_radius = 1.45
 bottom_radius = 1.45
 height = 0.014
+
 [node name="Response" type="Node3D"]
+
 [node name="Muster" type="MeshInstance3D" parent="."]
-position = Vector3(-7,0.01,16)
+position = Vector3(-7, 0.01, 16)
 mesh = SubResource("mark")
+
 [node name="WestDoor" type="StaticBody3D" parent="."]
-position = Vector3(-7,1.15,12.4)
+position = Vector3(-7, 1.15, 12.4)
+
 [node name="Collision" type="CollisionShape3D" parent="WestDoor"]
 shape = SubResource("closed")
+
 [node name="Mesh" type="MeshInstance3D" parent="WestDoor"]
 mesh = SubResource("door")
+
 [node name="Panel0" type="StaticBody3D" parent="."]
-position = Vector3(-10.3,1.4,12.4)
+position = Vector3(-10.3, 1.4, 12.4)
+
 [node name="Collision" type="CollisionShape3D" parent="Panel0"]
 shape = SubResource("panel")
+
 [node name="Mesh" type="MeshInstance3D" parent="Panel0"]
 mesh = SubResource("clad")
+
 [node name="Panel1" type="StaticBody3D" parent="."]
-position = Vector3(-3.7,1.4,12.4)
+position = Vector3(-3.7, 1.4, 12.4)
+
 [node name="Collision" type="CollisionShape3D" parent="Panel1"]
 shape = SubResource("panel")
+
 [node name="Mesh" type="MeshInstance3D" parent="Panel1"]
 mesh = SubResource("clad")
+
 [node name="West" type="MeshInstance3D" parent="."]
-mesh = SubResource("header")
-position = Vector3(-7,2.55,12.4)
-[node name="Face" type="Label3D" parent="West"]
-rotation_degrees = Vector3(0,180,0)
-position = Vector3(0,0,-0.06)
-font_size = 60
-pixel_size = 0.004
-outline_size = 0
-text = "EXIT  B   /   LABAS"
+mesh = SubResource("header_west")
+position = Vector3(-7, 2.66, 12.4)
+
+[node name="SignInside" type="Sprite3D" parent="West"]
+rotation_degrees = Vector3(0, 180, 0)
+position = Vector3(0, 0, -0.095)
+pixel_size = 0.0023
+double_sided = false
+texture_filter = 5
+texture = ExtResource("exit_b")
+
+[node name="SignOutside" type="Sprite3D" parent="West"]
+position = Vector3(0, 0, 0.095)
+pixel_size = 0.0023
+double_sided = false
+texture_filter = 5
+texture = ExtResource("exit_b")
+
 [node name="Upright0" type="MeshInstance3D" parent="West"]
-position = Vector3(-1.16,-1.1999999999999997,0)
-mesh = SubResource("post")
+position = Vector3(-1.21, -1.24, 0)
+mesh = SubResource("post_west")
+
 [node name="Upright2" type="MeshInstance3D" parent="West"]
-position = Vector3(1.16,-1.1999999999999997,0)
-mesh = SubResource("post")
+position = Vector3(1.21, -1.24, 0)
+mesh = SubResource("post_west")
+
 [node name="Main" type="MeshInstance3D" parent="."]
-mesh = SubResource("header")
-position = Vector3(0,2.88,12.4)
-[node name="Face" type="Label3D" parent="Main"]
-rotation_degrees = Vector3(0,180,0)
-position = Vector3(0,0,-0.06)
-font_size = 60
-pixel_size = 0.004
-outline_size = 0
-text = "EXIT  A   /   LABAS"
+mesh = SubResource("header_wide")
+position = Vector3(0, 2.88, 12.4)
+
+[node name="SignInside" type="Sprite3D" parent="Main"]
+rotation_degrees = Vector3(0, 180, 0)
+position = Vector3(0, 0, -0.095)
+pixel_size = 0.0028
+double_sided = false
+texture_filter = 5
+texture = ExtResource("exit_a")
+
+[node name="SignOutside" type="Sprite3D" parent="Main"]
+position = Vector3(0, 0, 0.095)
+pixel_size = 0.0028
+double_sided = false
+texture_filter = 5
+texture = ExtResource("exit_a")
+
 [node name="Upright0" type="MeshInstance3D" parent="Main"]
-position = Vector3(-1.46,-1.5299999999999998,0)
-mesh = SubResource("post")
+position = Vector3(-1.49, -1.36, 0)
+mesh = SubResource("post_main")
+
 [node name="Upright2" type="MeshInstance3D" parent="Main"]
-position = Vector3(1.46,-1.5299999999999998,0)
-mesh = SubResource("post")
+position = Vector3(1.49, -1.36, 0)
+mesh = SubResource("post_main")
+
 [node name="Assembly" type="MeshInstance3D" parent="."]
-mesh = SubResource("header")
-position = Vector3(-7,2.12,17.93)
+mesh = SubResource("header_assembly")
+position = Vector3(-7, 2.12, 17.93)
+
 [node name="Face" type="Label3D" parent="Assembly"]
-rotation_degrees = Vector3(0,180,0)
-position = Vector3(0,0,-0.06)
+rotation_degrees = Vector3(0, 180, 0)
+position = Vector3(0, 0, -0.065)
 font_size = 60
 pixel_size = 0.004
 outline_size = 0
 text = "ASSEMBLY POINT"
+
 [node name="Upright0" type="MeshInstance3D" parent="Assembly"]
-position = Vector3(-1.16,-0.77,0)
-mesh = SubResource("post")
+position = Vector3(-1.22, -0.98, 0)
+mesh = SubResource("post_assembly")
+
 [node name="Upright2" type="MeshInstance3D" parent="Assembly"]
-position = Vector3(1.16,-0.77,0)
-mesh = SubResource("post")
+position = Vector3(1.22, -0.98, 0)
+mesh = SubResource("post_assembly")
+
 [node name="Engineer" parent="." instance=ExtResource("worker")]
-position = Vector3(-8.6,0.18,2.1)
-rotation_degrees = Vector3(0,15,0)
+position = Vector3(-8.6, 0.18, 2.1)
+rotation_degrees = Vector3(0, 15, 0)
+
 [node name="SafetyOfficer" parent="." instance=ExtResource("worker")]
-position = Vector3(3,0,7)
-rotation_degrees = Vector3(0,-18,0)
+position = Vector3(3, 0, 7)
+rotation_degrees = Vector3(0, -18, 0)
+
 [node name="Surveyor" parent="." instance=ExtResource("worker")]
-position = Vector3(7,6.4,-16)
-rotation_degrees = Vector3(0,0,0)
+position = Vector3(7, 6.4, -16)
+rotation_degrees = Vector3(0, 0, 0)

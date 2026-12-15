@@ -6,11 +6,12 @@ const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Changes = preload("res://systems/simulation/changing_hazards.gd")
 const PhotoStore = preload("res://systems/assessment/photo_store.gd")
+const TaskGuideScene = preload("res://content/shared/construction/task_guide_3d.tscn")
 const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.risk_matrix
-const LADDER := preload("res://content/cases/work_at_height/ladder.jpg")
+const LADDER := preload("res://content/cases/work_at_height/textures/ladder.jpg")
 const GLOVES := preload("res://content/shared/construction/grip.tres")
-const PLATE := preload("res://content/cases/work_at_height/plate.png")
-const REPLACEMENT := preload("res://content/cases/work_at_height/replacement.png")
+const PLATE := preload("res://content/cases/work_at_height/textures/plate.png")
+const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replacement.png")
 
 @onready var gear := $Practice/Shade/Card/Body/Fitting/Gear
 @onready var preview := $Practice/Shade/Card/Body/Fitting/Preview
@@ -35,9 +36,18 @@ var previous_scale_mode: Window.ContentScaleMode
 @onready var menu := $Practice/Menu/Center/Shell/Card/Stack
 @onready var conditions := $Practice/Menu/Center/Shell/Card/Stack/Conditions
 @onready var settings_panel := $Practice/Menu/Center/Shell/Card/Stack/Settings
+@onready var progress_panel := $Practice/Menu/Center/Shell/Card/Stack/Progress
+@onready var exit_confirm := $Practice/Menu/Center/Shell/Card/Stack/ExitConfirm
+@onready var guide_panel := $Practice/GuidePanel
+@onready var guide_toggle: Button = $Practice/GuidePanel/Stack/HeaderRow/Toggle
+@onready var guide_body: VBoxContainer = $Practice/GuidePanel/Stack/Body
+@onready var objective_label: Label = $Practice/GuidePanel/Stack/Body/Paper/PaperStack/Objective
+@onready var sign_overlay: ColorRect = $Practice/SignOverlay
+@onready var sign_image: TextureRect = $Practice/SignOverlay/Center/SignHolder/SignImage
 @onready var dev_debugger := $Practice/DevDebugger
+var task_guide: Node3D
+var guide_expanded := true
 var development_mode: bool = OS.is_debug_build()
-var settings_tab := "controls"
 var drill := ""
 var inspection_pose: Transform3D
 var inspection_pitch: float
@@ -45,20 +55,21 @@ var crew_held := false
 
 
 func _bind_menu() -> void:
-	folder_tabs.get_node("PauseTab").pressed.connect(_show_pause)
-	folder_tabs.get_node("ControlsTab").pressed.connect(_show_settings.bind("controls"))
-	folder_tabs.get_node("AppearanceTab").pressed.connect(_show_settings.bind("appearance"))
-	folder_tabs.get_node("ConditionsTab").pressed.connect(_show_conditions)
+	folder_tabs.get_node("MenuTab").pressed.connect(_show_pause)
+	folder_tabs.get_node("SettingsTab").pressed.connect(_show_settings)
+	folder_tabs.get_node("ProgressTab").pressed.connect(_show_progress)
 	menu.get_node("Main/Resume").pressed.connect(_action.bind(0))
-	menu.get_node("Main/Links/Exit").pressed.connect(_action.bind(1))
-	menu.get_node("Main/Links/Gear").pressed.connect(_action.bind(2))
-	menu.get_node("Main/Links/Settings").pressed.connect(_show_settings.bind("controls"))
-	menu.get_node("Main/Links/Conditions").pressed.connect(_show_conditions)
-	conditions.get_node("Back").pressed.connect(_show_pause)
-	settings_panel.get_node("Back").pressed.connect(_show_pause)
+	menu.get_node("Main/Exit").pressed.connect(_action.bind(1))
+	exit_confirm.get_node("Actions/Confirm").pressed.connect(_action.bind(0))
+	exit_confirm.get_node("Actions/Cancel").pressed.connect(_action.bind(1))
+	conditions.get_node("Back").pressed.connect(func(): _action(0))
+	guide_toggle.toggled.connect(_set_guide_expanded)
+	$Practice/Menu.gui_input.connect(_on_menu_backdrop_input)
+	sign_overlay.gui_input.connect(_on_sign_overlay_input)
+	$Practice/SignOverlay/Center/SignHolder/CloseSign.pressed.connect(func(): _action(0))
 	conditions.get_node("Freeze").toggled.connect(func(held: bool):
 		crew_held = held
-		conditions.get_node("Freeze").text = "Crew paused   /   Tap to resume" if held else "Crew moving   /   Tap to pause"
+		conditions.get_node("Freeze").text = "Crew paused · Tap to resume" if held else "Crew moving · Tap to pause"
 		dev_debugger.set_crew_frozen(held)
 	)
 	for button in conditions.get_node("Drills").get_children():
@@ -67,13 +78,26 @@ func _bind_menu() -> void:
 	set_development_mode(development_mode)
 
 
+func _set_guide_expanded(expanded: bool) -> void:
+	guide_expanded = expanded
+	guide_body.visible = expanded
+	_refresh_guide_header()
+
+
+func _refresh_guide_header() -> void:
+	var arrow := "▾" if guide_expanded else "▸"
+	if not drill.is_empty():
+		guide_toggle.text = "%s  %s drill" % [arrow, drill]
+	elif not run.get("entered", false):
+		guide_toggle.text = "%s  Check-in guide" % arrow
+	else:
+		guide_toggle.text = "%s  Tasks · %d of 3" % [arrow, run.get("records", []).size()]
+
+
 func set_development_mode(enabled: bool) -> void:
 	development_mode = enabled
 	if not is_node_ready():
 		return
-	folder_tabs.get_node("ConditionsTab").visible = enabled
-	menu.get_node("Main/Links/Conditions").visible = enabled
-	menu.get_node("Main/Links/Gear").visible = enabled and run.get("entered", false)
 	dev_debugger.visible = enabled
 	if not enabled:
 		dev_debugger.set_popup_open(false)
@@ -146,7 +170,7 @@ func _on_debugger_action(action: StringName) -> void:
 		&"toggle_freeze":
 			crew_held = not crew_held
 			conditions.get_node("Freeze").set_pressed_no_signal(crew_held)
-			conditions.get_node("Freeze").text = "Crew paused   /   Tap to resume" if crew_held else "Crew moving   /   Tap to pause"
+			conditions.get_node("Freeze").text = "Crew paused · Tap to resume" if crew_held else "Crew moving · Tap to pause"
 			dev_debugger.set_crew_frozen(crew_held)
 			_hold_crew(crew_held)
 		&"pause":
@@ -161,37 +185,146 @@ func _hold_crew(held: bool) -> void:
 			actor.process_mode = Node.PROCESS_MODE_DISABLED if held else Node.PROCESS_MODE_INHERIT
 
 
+func _on_menu_backdrop_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		return
+	var shell: Control = $Practice/Menu/Center/Shell
+	if shell.get_global_rect().has_point(event.global_position):
+		return
+	if mode == "exit":
+		_show_pause()
+	elif mode in ["pause", "settings", "progress", "conditions"]:
+		_action(0)
+
+
+func _on_sign_overlay_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		return
+	var img_rect: Rect2 = sign_image.get_global_rect()
+	if not img_rect.has_point(event.global_position):
+		_action(0)
+
+
 func _show_pause() -> void:
 	_dialog("pause", "", "", [])
 	$Practice/Shade.hide()
+	sign_overlay.hide()
 	$Practice/Menu.show()
-	_sync_folder_tabs("PauseTab")
-	menu.get_node("Heading").text = "Practice paused"
+	folder_tabs.show()
+	_sync_folder_tabs("MenuTab")
+	menu.get_node("Top/Heading").text = "Menu"
 	menu.get_node("Main").show()
-	menu.get_node("Main/Links/Conditions").visible = development_mode
-	menu.get_node("Main/Links/Gear").visible = development_mode and run.entered
-	folder_tabs.get_node("ConditionsTab").visible = development_mode
-	menu.get_node("Main/Summary").text = "%s    /    %d of 3 records    /    %s" % [
-		("Inspection" if run.state == "initial" else "Reassessment") if run.entered else "Check-in", run.records.size(), run.weather.capitalize()]
+	menu.get_node("Main/SummaryCard/Summary").text = "%s · %d of 3 records · %s" % [
+		("Inspection" if run.state == "initial" else "Reassessment") if run.entered else "Check-In", run.records.size(), run.weather.capitalize()]
 	conditions.hide()
 	settings_panel.hide()
+	progress_panel.hide()
+	exit_confirm.hide()
 
 
-func _show_settings(section: String = "controls") -> void:
-	if not section in ["controls", "appearance"]:
-		section = "controls"
-	settings_tab = section
+func _show_settings() -> void:
 	mode = "settings"
 	$Practice/Shade.hide()
+	sign_overlay.hide()
 	$Practice/Menu.show()
-	_sync_folder_tabs("AppearanceTab" if section == "appearance" else "ControlsTab")
-	menu.get_node("Heading").text = "Appearance" if section == "appearance" else "Controls"
+	folder_tabs.show()
+	_sync_folder_tabs("SettingsTab")
+	menu.get_node("Top/Heading").text = "Settings"
 	menu.get_node("Main").hide()
 	conditions.hide()
+	progress_panel.hide()
+	exit_confirm.hide()
 	settings_panel.show()
-	var panel = settings_panel.get_node("Controls")
-	panel.set_section(section)
-	panel.refresh()
+	settings_panel.get_node("Controls").refresh()
+
+
+func _show_progress() -> void:
+	mode = "progress"
+	$Practice/Shade.hide()
+	sign_overlay.hide()
+	$Practice/Menu.show()
+	folder_tabs.show()
+	_sync_folder_tabs("ProgressTab")
+	menu.get_node("Top/Heading").text = "Case Progress"
+	menu.get_node("Main").hide()
+	conditions.hide()
+	settings_panel.hide()
+	exit_confirm.hide()
+	progress_panel.show()
+	_refresh_progress_panel()
+
+
+func _refresh_progress_panel() -> void:
+	var changed: bool = run.get("state", "initial") == "reassessment"
+	var stage_label := "Check-In"
+	if run.get("entered", false):
+		if run.get("state", "initial") == "complete":
+			stage_label = "Complete"
+		elif changed:
+			stage_label = "Reassessment"
+		else:
+			stage_label = "Initial Inspection"
+	var weather_label := str(run.get("weather", "afternoon")).capitalize()
+	progress_panel.get_node("Metrics/StageTile/Box/StageValue").text = stage_label
+	progress_panel.get_node("Metrics/StageTile/Box/WeatherValue").text = "%s · %s" % [
+		weather_label, "Site entry cleared" if run.get("entered", false) else "At visitor gate"]
+
+	var photo_count := 0
+	var prefix := str(run.get("state", "initial")) + "/"
+	for key in run.get("photos", {}):
+		if str(key).begins_with(prefix):
+			photo_count += 1
+	var total_hazards: int = 1 if changed else run.get("selection", {}).size()
+	var identified_count := 0
+	if _attempt != null and _attempt.active != null:
+		var state: Dictionary = _attempt.active.priority_state()
+		identified_count = state.get("identified", []).size()
+	progress_panel.get_node("Metrics/HazardsTile/Box/HazardsValue").text = "%d of %d photographed" % [photo_count, total_hazards]
+	progress_panel.get_node("Metrics/HazardsTile/Box/HiracValue").text = "HIRAC: %d of %d identified" % [identified_count, total_hazards]
+
+	var total_milestones: int = 1 + 3 + maxi(total_hazards, 1)
+	var done_milestones: int = (1 if run.get("entered", false) else 0) + mini(run.get("records", []).size(), 3) + mini(photo_count, total_hazards)
+	var pct := roundi(100.0 * float(done_milestones) / float(total_milestones))
+	progress_panel.get_node("ProgressCard/BarStack/Row/Percent").text = "%d%%" % pct
+	progress_panel.get_node("ProgressCard/BarStack/OverallBar").value = float(pct)
+
+	var record_lines := PackedStringArray()
+	var record_defs := [
+		["Register", "Office log"],
+		["Plate", "Unit plate"],
+		["Permit", "Work permit"],
+	]
+	for entry in record_defs:
+		var node := $Site.get_node_or_null(entry[0])
+		var read: bool = node != null and run.get("records", []).has(node.get_meta("record"))
+		record_lines.append(("%s %s") % ["✓" if read else "○", entry[1]])
+	progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text = "\n".join(record_lines)
+
+	var ppe_list: Array = run.get("ppe", [])
+	var ppe_names := PackedStringArray()
+	for id in ppe_list:
+		var btn := gear.get_node_or_null(str(id)) as Button
+		ppe_names.append(btn.text if btn != null else str(id))
+	progress_panel.get_node("Details/PpeTile/Box/PpeStatus").text = (
+		"Cleared · %d equipped" % ppe_list.size() if run.get("entered", false) else "Required at blue locker"
+	)
+	progress_panel.get_node("Details/PpeTile/Box/PpeItems").text = (
+		", ".join(ppe_names) if not ppe_names.is_empty() else "No gear equipped yet"
+	)
+
+
+func _show_exit_confirm() -> void:
+	mode = "exit"
+	$Practice/Shade.hide()
+	sign_overlay.hide()
+	$Practice/Menu.show()
+	folder_tabs.hide()
+	menu.get_node("Top/Heading").text = "Save And Exit"
+	menu.get_node("Main").hide()
+	conditions.hide()
+	settings_panel.hide()
+	progress_panel.hide()
+	exit_confirm.show()
 
 
 func _show_conditions() -> void:
@@ -199,11 +332,14 @@ func _show_conditions() -> void:
 		return
 	mode = "conditions"
 	$Practice/Shade.hide()
+	sign_overlay.hide()
 	$Practice/Menu.show()
-	_sync_folder_tabs("ConditionsTab")
-	menu.get_node("Heading").text = "Site conditions"
+	folder_tabs.hide()
+	menu.get_node("Top/Heading").text = "Site Conditions"
 	menu.get_node("Main").hide()
 	settings_panel.hide()
+	progress_panel.hide()
+	exit_confirm.hide()
 	conditions.show()
 	conditions.get_node("Hint").text = "Practice from the yard, then return to your inspection." if run.entered else "Enter the site to unlock evacuation drills."
 	for button in conditions.get_node("Drills").get_children():
@@ -233,7 +369,8 @@ func _evacuate() -> void:
 	$Practice/Shade.hide()
 	$HUD.show()
 	_player.set_input_enabled(true)
-	$Practice/Objective.text = drill + " drill\nUse a green exit. Reach the assembly point outside the west gate."
+	objective_label.text = "Use a green exit. Reach the assembly point outside the west gate."
+	_refresh_guide_header()
 
 
 func _end_drill() -> void:
@@ -324,9 +461,13 @@ func _ready() -> void:
 	_player.rotation.y = run.get("yaw", 0.0)
 	_camera.rotation.x = run.get("pitch", 0.0)
 	_player.inspected.connect(_inspect_record)
+	_player.contextual_interact = _try_contextual_interact
+	task_guide = TaskGuideScene.instantiate()
+	_player.add_child(task_guide)
 	_camera_layer.get_node("Title").position.x = 124
 	_controls.reserved_controls.append($Practice/Pause)
 	_controls.reserved_controls.append($Practice/Interact)
+	_controls.reserved_controls.append(guide_panel)
 	_controls.reserved_controls.append(dev_debugger.bar)
 	$Practice/Interact.pressed.connect(func():
 		if climbing: _end_climb(true)
@@ -346,7 +487,7 @@ func _ready() -> void:
 	if run.state == "reassessment":
 		_dialog("change", "Resume reassessment", "Site conditions changed. Repeat checks and photograph the changed condition. Records remaining: %d" % (3 - run.records.size()), ["Continue"])
 		return
-	_dialog("brief", "Work at height  /  Practice", "Check the office log and two deck records via the right stairs. The west stairs reach floor 2. Photograph hazards, complete HIRAC and submit your decision.", ["Continue"])
+	_dialog("brief", "Work at height", "Check the office log and two deck records via the right stairs. The west stairs reach floor 2. Photograph hazards, complete HIRAC and submit your decision.", ["Continue"])
 
 
 func _restore_sheet(sheet, saved: Dictionary) -> void:
@@ -382,28 +523,60 @@ func _apply_world() -> void:
 
 
 func _refresh_tasks() -> void:
+	_refresh_guide_header()
 	if not run.entered:
-		$Practice/Objective.text = "1   Choose PPE at the blue locker"
+		objective_label.text = "☐ Equip PPE at blue locker\n☐ Enter site to start checks"
+		_update_task_guide()
 		return
 	var changed: bool = run.state == "reassessment"
 	var count := 0
 	for key in run.photos:
 		if key.begins_with(run.state + "/"): count += 1
-	var tasks := PackedStringArray()
+	var lines := PackedStringArray()
+	lines.append("☑ PPE check-in cleared")
+	var record_names := {"Register": "Office log", "Plate": "Unit plate", "Permit": "Work permit"}
 	for record in [$Site/Register, $Site/Plate, $Site/Permit]:
 		var read: bool = run.records.has(record.get_meta("record"))
 		record.get_node("Highlight").visible = not read
-		tasks.append(("[x]  " if read else "[  ]  ") + str(record.name))
+		lines.append(("%s %s") % ["☑" if read else "☐", record_names.get(str(record.name), str(record.name))])
 	var total: int = 1 if changed else run.selection.size()
-	var next_task := "Office log + two deck records"
-	if run.records.size() == 3:
-		next_task = "Complete HIRAC and submit"
-		if count < total:
-			next_task = "Photograph the change" if changed else "Find remaining hazards"
-	elif changed:
-		next_task = "Repeat the three checks"
-	$Practice/Objective.text = "%s  /  Photos %d of %d\n%s\n%s" % [
-		"Recheck" if changed else "Inspect", count, total, "   ".join(tasks), next_task]
+	var photos_done := count >= total and total > 0
+	lines.append(("%s Photos (%d of %d)") % ["☑" if photos_done else "☐", count, total])
+	if run.records.size() == 3 and photos_done:
+		lines.append("☐ Complete HIRAC & submit")
+	objective_label.text = "\n".join(lines)
+	_update_task_guide()
+
+
+func _update_task_guide() -> void:
+	if task_guide == null:
+		return
+	if mode != "" or climbing or _camera_layer.camera_equipped or _capture_in_progress:
+		task_guide.clear_target()
+		return
+	if not drill.is_empty():
+		task_guide.set_target(Vector3(-7.0, 0.0, 16.0))
+		return
+	if not run.entered:
+		task_guide.set_target($Site/Locker.global_position)
+		return
+	# Point to the nearest unread non-hazard record. Once all 3 records are read, hide
+	# the 3D arrow completely (no directional arrow for hazards!).
+	var best_pos := Vector3.ZERO
+	var best_dist := INF
+	var found := false
+	for record in [$Site/Register, $Site/Plate, $Site/Permit]:
+		if run.records.has(record.get_meta("record")):
+			continue
+		var d: float = _player.global_position.distance_squared_to(record.global_position)
+		if d < best_dist:
+			best_dist = d
+			best_pos = record.global_position
+			found = true
+	if found:
+		task_guide.set_target(best_pos)
+	else:
+		task_guide.clear_target()
 
 
 func _aimed_hazard_id() -> StringName:
@@ -436,7 +609,9 @@ func _take_photo() -> void:
 
 func _set_capture_chrome_visible(visible_state: bool) -> void:
 	$Practice/Pause.visible = visible_state
-	$Practice/Objective.visible = visible_state and not _camera_layer.camera_equipped
+	guide_panel.visible = visible_state and not _camera_layer.camera_equipped
+	if task_guide != null and not visible_state:
+		task_guide.clear_target()
 	if dev_debugger != null:
 		dev_debugger.visible = visible_state and development_mode
 
@@ -550,18 +725,21 @@ func _save() -> bool:
 func _process(delta: float) -> void:
 	if not drill.is_empty():
 		$Practice/Pause.visible = mode == ""
-		$Practice/Objective.visible = mode == ""
+		guide_panel.visible = mode == ""
 		_controls.inspect_button.hide()
+		_update_task_guide()
 		if mode == "" and _player.position.distance_to(Vector3(-7,1,16)) < 1.55:
 			_dialog("muster", "Assembly point", "You reached the marked area. Report for the headcount and wait for clearance. Your inspection is saved.", ["Report and return"])
 		return
 	if climbing:
 		$Practice/Pause.hide()
-		$Practice/Objective.hide()
+		guide_panel.hide()
+		_update_task_guide()
 		return
 	_update_prompt()
+	_update_task_guide()
 	$Practice/Pause.visible = _camera_layer.visible and not _capture_in_progress
-	$Practice/Objective.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped
+	guide_panel.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped
 	if not $Practice/Pause.visible: return
 	checkpoint_time += delta
 	if checkpoint_time > 5:
@@ -575,12 +753,25 @@ func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	mode = kind
 	$Practice/Interact.hide()
 	$Practice/Menu.hide()
+	sign_overlay.hide()
 	_hold_crew(crew_held or kind != "brief")
+	var picture_only := kind == "sign" or (kind == "record" and text.is_empty())
+	if picture_only:
+		sign_image.texture = body.get_node("Sign").texture
+		_player.set_input_enabled(false)
+		$HUD.hide()
+		_camera_layer.hide()
+		$Practice/Shade.hide()
+		sign_overlay.show()
+		return
 	body.get_node("Fitting").visible = kind in ["locker","outfit"]
 	inspect_bar.visible = kind in ["locker","outfit"]
-	var picture := kind in ["sign","ladder"] or (kind == "record" and text.is_empty())
+	var picture := kind == "ladder"
 	body.get_node("Sign").visible = picture
 	body.get_node("Message").visible = not picture
+	var modal_card: PanelContainer = $Practice/Shade/Card
+	var wide_modal := kind in ["locker", "outfit"]
+	modal_card.custom_minimum_size = Vector2(592, 0) if wide_modal else Vector2(380, 0)
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
@@ -590,6 +781,17 @@ func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	for button in body.get_node("Actions").get_children():
 		button.visible = button.get_index() < actions.size()
 		if button.visible: button.text = actions[button.get_index()]
+	_center_modal_card.call_deferred()
+
+
+func _center_modal_card() -> void:
+	var modal_card: PanelContainer = $Practice/Shade/Card
+	modal_card.size = Vector2.ZERO
+	var sz: Vector2 = modal_card.get_combined_minimum_size()
+	modal_card.offset_left = -sz.x * 0.5
+	modal_card.offset_right = sz.x * 0.5
+	modal_card.offset_top = -sz.y * 0.5
+	modal_card.offset_bottom = sz.y * 0.5
 
 
 func _action(index: int) -> void:
@@ -647,14 +849,18 @@ func _action(index: int) -> void:
 					_open_locker()
 				return
 			if index == 1:
-				_dialog("exit", "Save and leave?", "Resume this attempt from Modules.", ["Save and exit","Cancel"])
+				_show_exit_confirm()
 				return
 		"exit":
 			if index == 0:
 				if _save(): leave.emit("modules", run)
 				return
+			if index == 1:
+				_show_pause()
+				return
 	mode = ""
 	$Practice/Menu.hide()
+	sign_overlay.hide()
 	_hold_crew(crew_held)
 	$Practice/Shade.hide()
 	_close_worksheet()
@@ -683,14 +889,12 @@ func _notification(what: int) -> void:
 		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
 		elif mode == "complete": leave.emit("modules", run)
-		elif mode == "conditions": _show_pause()
-		elif mode == "settings": _show_pause()
+		elif mode in ["conditions", "settings", "progress", "exit"]: _show_pause()
 		elif mode in ["response","clear"]:
 			_end_drill()
 			_show_pause()
 		elif mode in ["drill_pause","muster"]: _action(0)
 		elif mode == "pause": _action(0)
-		elif mode == "exit": _action(1)
 		elif mode == "decision": _action(2)
 		elif mode in ["record", "brief", "change"]: _action(0)
 		elif _worksheet.visible or _assessment.visible: _close_worksheet()
@@ -714,8 +918,11 @@ func _place_hazards() -> void:
 
 func _update_prompt() -> void:
 	nearby = ""
+	# Keep the top-center button hidden during normal gameplay so it never blocks the view;
+	# route contextual interactions through the right-side Inspect / Interact button instead.
+	$Practice/Interact.hide()
 	if mode != "" or climbing or not _camera_layer.visible or _camera_layer.camera_equipped:
-		$Practice/Interact.hide()
+		_controls.set_action_label("Inspect", false)
 		return
 	var pos: Vector3 = _player.position
 	var focused_record = _player.inspect_ray.get_collider() as Node
@@ -735,8 +942,20 @@ func _update_prompt() -> void:
 		nearby = "Climb ladder"
 	elif pos.distance_to(Vector3(5,7.4,-6)) < 1.05:
 		nearby = "Descend ladder"
-	$Practice/Interact.visible = nearby != ""
-	if nearby != "": $Practice/Interact.text = nearby
+	if nearby == "":
+		var aimed_ppe := focused_record != null and focused_record.has_meta("ppe_item")
+		_controls.set_action_label("Inspect", aimed_ppe)
+	elif nearby.begins_with("Inspect "):
+		_controls.set_action_label("Inspect", true)
+	else:
+		_controls.set_action_label("Interact", true)
+
+
+func _try_contextual_interact() -> bool:
+	if nearby.is_empty():
+		return false
+	_interact()
+	return true
 
 
 func _facing_sign() -> Node3D:
@@ -841,9 +1060,8 @@ func _interact() -> void:
 			_open_locker()
 		"Climb ladder", "Descend ladder":
 			climb_up = nearby == "Climb ladder"
-			$Practice/Shade/Card/Body/Sign.texture = LADDER
-			var destination := "Inspection walkway" if climb_up else "Return to deck"
-			_dialog("ladder", destination + "  /  Keep off cradle", "", [nearby, "Cancel"])
+			$Practice/Interact.show()
+			_begin_climb(climb_up)
 
 
 func _open_locker() -> void:

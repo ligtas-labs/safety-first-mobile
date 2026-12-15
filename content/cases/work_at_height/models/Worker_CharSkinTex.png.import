@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7eybk6qwk8ew"
-path="res://.godot/imported/Worker_CharSkinTex.png-5aa799c1db2fe62e0fa836682f7f4b8f.ctex"
+path.s3tc="res://.godot/imported/Worker_CharSkinTex.png-5aa799c1db2fe62e0fa836682f7f4b8f.s3tc.ctex"
+path.etc2="res://.godot/imported/Worker_CharSkinTex.png-5aa799c1db2fe62e0fa836682f7f4b8f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f98ad2a020bcd2c0b3edf8242f9dbca4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://content/cases/work_at_height/models/Worker_CharSkinTex.png"
-dest_files=["res://.godot/imported/Worker_CharSkinTex.png-5aa799c1db2fe62e0fa836682f7f4b8f.ctex"]
+dest_files=["res://.godot/imported/Worker_CharSkinTex.png-5aa799c1db2fe62e0fa836682f7f4b8f.s3tc.ctex", "res://.godot/imported/Worker_CharSkinTex.png-5aa799c1db2fe62e0fa836682f7f4b8f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

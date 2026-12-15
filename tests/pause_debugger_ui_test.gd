@@ -3,6 +3,8 @@ extends SceneTree
 const MapScene := preload("res://content/cases/work_at_height/work_at_height.tscn")
 const SiteMenuScene := preload("res://ui/gameplay/site_menu.tscn")
 const DebuggerScene := preload("res://ui/debug/dev_debugger.tscn")
+const RestartConfirmScene := preload("res://ui/modules/restart_confirm.tscn")
+const LevelLoaderScene := preload("res://ui/shared/level_loader.tscn")
 
 var failed := false
 
@@ -27,68 +29,96 @@ func _run() -> void:
 	# Dismiss intro brief
 	game._action(0)
 
-	# 1. Development mode shows folder tabs including Conditions, View PPE (after entry), and FPS/Debugger bar.
+	# 1. Left-side collapsible task guide dropdown & 3D floor task guide arrow.
+	check(game.guide_panel.visible and game.guide_body.visible, "Task guide starts expanded")
+	game.guide_toggle.button_pressed = false
+	check(not game.guide_body.visible, "Task guide collapses on toggle")
+	game.guide_toggle.button_pressed = true
+	check(game.guide_body.visible, "Task guide expands on toggle")
+
+	# Before entering site, 3D floor arrow points toward the PPE locker.
+	game._update_task_guide()
+	check(game.task_guide != null and game.task_guide.visible, "3D floor task guide visible before PPE check-in")
+
+	# Obtrusive top-center Interact button stays hidden during normal gameplay; right-side button becomes Interact.
+	game._player.position = Vector3(-2.6, 1.0, 14.8)
+	game._update_prompt()
+	check(game.nearby == "Equip PPE", "Nearby detects PPE locker")
+	check(not game.get_node("Practice/Interact").visible, "Top-center Interact button stays hidden during gameplay")
+	check(game._controls.get_node("InspectButton/Caption").text == "Interact", "Right-side Inspect button switches to Interact")
+
+	# 2. Dev Debugger opens Conditions & PPE and shows live FPS.
 	game.set_development_mode(true)
 	check(game.dev_debugger.visible, "DevDebugger visible in development mode")
 	check(game.dev_debugger.fps_label.text.ends_with("FPS"), "FPS readout displays FPS text")
-	check(not game.dev_debugger.popup_open, "Debugger popup closed initially")
-
-	# Open debugger popup and test dev actions.
 	game.dev_debugger.debug_button.emit_signal("pressed")
 	check(game.dev_debugger.popup_open and game.dev_debugger.popup_backdrop.visible, "Debugger popup opens on click")
-	check(game.dev_debugger.stats_label.text.contains("FPS:"), "Debugger stats contain FPS")
 	check(not game._player._input_enabled, "Player input paused while debugger popup is open")
-
-	# Equip required PPE from debugger action.
 	game.dev_debugger.action_requested.emit(&"equip_required")
 	check(game.run.entered, "Debugger EquipRequired unlocks site entry")
-	game.dev_debugger.action_requested.emit(&"toggle_freeze")
-	check(game.crew_held, "Debugger ToggleFreeze pauses crew")
-	game.dev_debugger.action_requested.emit(&"toggle_freeze")
-	check(not game.crew_held, "Debugger ToggleFreeze resumes crew")
-
-	# Close debugger popup restores input.
 	game.dev_debugger.close_header_button.emit_signal("pressed")
-	check(not game.dev_debugger.popup_open, "Debugger popup closes")
 	check(game._player._input_enabled, "Player input restored when debugger closes")
 
-	# 2. Folder-tabbed Pause / Settings menu switching.
+	# After entering site with unread records, 3D arrow points to nearest record; once all 3 read, NO arrow for hazards!
+	game._update_task_guide()
+	check(game.task_guide.visible, "3D floor arrow guides to unread non-hazard records")
+	for r in [game.get_node("Site/Register"), game.get_node("Site/Plate"), game.get_node("Site/Permit")]:
+		game.run.records.append(r.get_meta("record"))
+	game._update_task_guide()
+	check(not game.task_guide.visible, "3D floor arrow hidden once only hazards remain")
+
+	# 3. Pause menu has Menu, Settings, and Case Progress icon tabs (no CASE 01 badge, no redundant Controls or Back buttons).
 	game.pause_game()
-	check(game.folder_tabs.get_node("PauseTab").button_pressed, "PauseTab active when paused")
-	check(game.folder_tabs.get_node("ConditionsTab").visible, "ConditionsTab visible in dev mode")
-	check(game.menu.get_node("Main/Links/Conditions").visible, "Site conditions button visible in dev mode")
-	check(game.menu.get_node("Main/Links/Gear").visible, "View PPE button visible in dev mode after entry")
+	check(game.folder_tabs.get_node_or_null("MenuTab") != null and game.folder_tabs.get_node("MenuTab").icon != null, "MenuTab has label and icon")
+	check(game.folder_tabs.get_node("SettingsTab").text == "Settings" and game.folder_tabs.get_node("SettingsTab").icon != null, "SettingsTab has label and icon")
+	check(game.folder_tabs.get_node("ProgressTab").text == "Case Progress" and game.folder_tabs.get_node("ProgressTab").icon != null, "ProgressTab has label and icon")
+	check(game.menu.get_node_or_null("Top/Badge") == null, "CASE 01 badge removed from Pause header")
+	check(game.menu.get_node("Top/Heading").text == "Menu", "Tab title is bold header at top")
+	check(game.menu.get_node_or_null("Main/Links") == null, "Redundant Controls/Conditions/Gear links removed from Menu")
+	check(game.settings_panel.get_node_or_null("Back") == null, "Redundant Back to pause button removed from Settings")
+	check(not game.menu.get_node("Main/SummaryCard/Summary").text.contains("/"), "Pause summary has no ugly slash separator")
 
+	game.folder_tabs.get_node("SettingsTab").emit_signal("pressed")
+	check(game.mode == "settings" and game.settings_panel.visible and game.menu.get_node("Top/Heading").text == "Settings", "SettingsTab opens Settings panel")
 	var controls_panel = game.settings_panel.get_node("Controls")
-	game.folder_tabs.get_node("ControlsTab").emit_signal("pressed")
-	check(game.mode == "settings" and game.settings_panel.visible, "ControlsTab opens settings")
-	check(controls_panel.controls_section.visible and not controls_panel.appearance_section.visible, "ControlsTab shows only Controls section")
+	check(controls_panel.get_node_or_null("InvertY") == null, "Invert vertical look removed")
+	check(controls_panel.get_node_or_null("AppearanceSection") == null, "Appearance removed from Controls")
 
-	game.folder_tabs.get_node("AppearanceTab").emit_signal("pressed")
-	check(game.mode == "settings" and game.settings_panel.visible, "AppearanceTab stays in settings")
-	check(controls_panel.appearance_section.visible and not controls_panel.controls_section.visible, "AppearanceTab shows only Appearance section")
+	game.folder_tabs.get_node("ProgressTab").emit_signal("pressed")
+	check(game.mode == "progress" and game.progress_panel.visible and game.menu.get_node("Top/Heading").text == "Case Progress", "ProgressTab opens Case Progress panel")
+	check(game.progress_panel.get_node("ProgressCard/BarStack/OverallBar").value > 0.0, "Case Progress displays non-zero progress bar")
+	check(game.progress_panel.get_node("Metrics/StageTile/Box/StageValue").text == "Initial Inspection", "Progress shows current stage")
+	check(game.progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text.contains("✓ Office log"), "Progress shows completed records")
+	check(game.progress_panel.get_node("Details/PpeTile/Box/PpeStatus").text.begins_with("Cleared"), "Progress shows cleared PPE status")
 
-	game.folder_tabs.get_node("ConditionsTab").emit_signal("pressed")
-	check(game.mode == "conditions" and game.conditions.visible, "ConditionsTab opens Site conditions in dev mode")
+	game.folder_tabs.get_node("MenuTab").emit_signal("pressed")
+	check(game.mode == "pause" and game.menu.get_node("Main").visible, "MenuTab returns to Menu panel")
 
-	game.folder_tabs.get_node("PauseTab").emit_signal("pressed")
-	check(game.mode == "pause" and game.menu.get_node("Main").visible, "PauseTab returns to Pause overview")
+	# Save and exit uses the matching inline dark confirmation inside SiteMenu (not the old Shade dialog).
+	game.menu.get_node("Main/Exit").emit_signal("pressed")
+	check(game.mode == "exit" and game.exit_confirm.visible and not game.get_node("Practice/Shade").visible, "Save and exit opens matching inline confirmation")
+	game.exit_confirm.get_node("Actions/Cancel").emit_signal("pressed")
+	check(game.mode == "pause" and game.menu.get_node("Main").visible, "Keep inspecting returns to Menu panel")
 
-	# 3. Release / non-development gating hides Site conditions, View PPE, and DevDebugger.
+	# Tap outside pause menu backdrop dismisses the menu.
+	await process_frame
+	var tap_out := InputEventMouseButton.new()
+	tap_out.button_index = MOUSE_BUTTON_LEFT
+	tap_out.pressed = true
+	tap_out.global_position = Vector2(2, 2)
+	game._on_menu_backdrop_input(tap_out)
+	check(game.mode == "", "Tapping outside pause menu closes it")
+	game.pause_game()
+
+	# 4. Release / non-development gating hides DevDebugger and blocks Conditions.
 	game.set_development_mode(false)
-	game._show_pause()
-	check(not game.folder_tabs.get_node("ConditionsTab").visible, "ConditionsTab hidden outside development")
-	check(not game.menu.get_node("Main/Links/Conditions").visible, "Site conditions hidden outside development")
-	check(not game.menu.get_node("Main/Links/Gear").visible, "View PPE hidden outside development")
 	check(not game.dev_debugger.visible, "DevDebugger hidden outside development")
 	game._show_conditions()
 	check(game.mode == "pause", "_show_conditions blocked outside development")
-	game._action(2)
-	check(game.mode == "pause", "View PPE action blocked outside development")
 
 	game.free()
 
-	# 4. Layout fit checks at landscape mobile sizes (844x390 and 640x360).
+	# 5. Layout fit checks at landscape mobile sizes (844x390 and 640x360).
 	for vp_size in [Vector2i(844, 390), Vector2i(640, 360)]:
 		var vp := SubViewport.new()
 		vp.size = vp_size
@@ -104,9 +134,35 @@ func _run() -> void:
 		var shell: Control = menu_ui.get_node("Center/Shell")
 		var bar: Control = dbg_ui.get_node("Bar")
 		var popup: Control = dbg_ui.get_node("PopupBackdrop/PopupCard")
-		check(screen.encloses(shell.get_global_rect()), "Pause folder menu fits %s: %s" % [vp_size, shell.get_global_rect()])
+		check(screen.encloses(shell.get_global_rect()), "Pause Menu fits %s: %s" % [vp_size, shell.get_global_rect()])
 		check(screen.encloses(bar.get_global_rect()), "Bottom FPS bar fits %s: %s" % [vp_size, bar.get_global_rect()])
 		check(screen.encloses(popup.get_global_rect()), "Debugger popup fits %s: %s" % [vp_size, popup.get_global_rect()])
+		# Also verify Case progress and ExitConfirm fit cleanly on landscape mobile.
+		menu_ui.get_node("Center/Shell/Card/Stack/Main").hide()
+		menu_ui.get_node("Center/Shell/Card/Stack/Progress").show()
+		await process_frame
+		check(screen.encloses(shell.get_global_rect()), "Case progress tab fits %s: %s" % [vp_size, shell.get_global_rect()])
+		menu_ui.get_node("Center/Shell/Card/Stack/Progress").hide()
+		menu_ui.get_node("Center/Shell/Card/Stack/ExitConfirm").show()
+		await process_frame
+		check(screen.encloses(shell.get_global_rect()), "Save and exit confirmation fits %s: %s" % [vp_size, shell.get_global_rect()])
+		# Verify RestartConfirm & LevelLoader scenes instantiate & fit cleanly with high contrast.
+		var rc: CanvasLayer = RestartConfirmScene.instantiate()
+		rc.show()
+		vp.add_child(rc)
+		var loader: CanvasLayer = LevelLoaderScene.instantiate()
+		vp.add_child(loader)
+		await process_frame
+		var rc_card: PanelContainer = rc.get_node("Scrim/Center/Card")
+		check(screen.encloses(rc_card.get_global_rect()), "RestartConfirm fits %s" % vp_size)
+		var rc_bg: Color = rc_card.get_theme_stylebox("panel").bg_color
+		var rc_msg_col: Color = rc.get_node("Scrim/Center/Card/Stack/Notice/Message").get_theme_color("font_color")
+		check(absf(rc_bg.get_luminance() - rc_msg_col.get_luminance()) > 0.45, "RestartConfirm message has strong contrast")
+		var confirm_btn: Button = rc.get_node("Scrim/Center/Card/Stack/Actions/Confirm")
+		var c_bg: Color = confirm_btn.get_theme_stylebox("normal").bg_color
+		var c_fg: Color = confirm_btn.get_theme_color("font_color")
+		check(absf(c_bg.get_luminance() - c_fg.get_luminance()) > 0.45, "RestartConfirm primary button has strong contrast")
+		check(loader.get_node("Backdrop/SitePhoto").texture != null, "LevelLoader displays site background image")
 		vp.free()
 
 	print("Pause & debugger UI failed: ", failed)

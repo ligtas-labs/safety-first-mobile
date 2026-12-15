@@ -10,6 +10,7 @@ signal inspected(target: Node)
 
 var _input_enabled := true
 var _gloves_equipped := false
+var contextual_interact: Callable
 
 @onready var camera: Camera3D = $Camera3D
 @onready var inspect_ray: RayCast3D = $Camera3D/InspectRay
@@ -40,8 +41,7 @@ func _apply_settings() -> void:
 	if manager == null:
 		return
 	look_sensitivity = manager.look_sensitivity
-	invert_y = manager.invert_y
-	apply_skin_tone(manager.skin_tone_color())
+	invert_y = false
 
 
 func apply_skin_tone(tone: Color) -> void:
@@ -111,6 +111,10 @@ func _inspect() -> void:
 			inspected.emit(target)
 		else:
 			controls.show_feedback(target.name.capitalize())
+	elif contextual_interact.is_valid() and contextual_interact.call():
+		if hand_animation.current_animation != "push_R":
+			hand_animation.play("push_R", 0.08)
+			hand_animation.queue("relax")
 	else:
 		controls.show_feedback("Aim at a nearby object to inspect it.")
 

@@ -11,42 +11,44 @@
 [ext_resource type="PackedScene" path="res://content/shared/construction/barricade.tscn" id="Barricade"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/board.tscn" id="Board"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/case.tscn" id="Case"]
-[ext_resource type="Shader" uid="uid://botl1ukecyxml" path="res://content/shared/construction/screen.gdshader" id="cloth"]
+[ext_resource type="Shader" uid="uid://botl1ukecyxml" path="res://content/shared/construction/shaders/screen.gdshader" id="cloth"]
+[ext_resource type="Shader" path="res://content/shared/construction/shaders/safety_net.gdshader" id="safety_net"]
+[ext_resource type="Shader" path="res://content/shared/construction/shaders/wire_fence.gdshader" id="wire_fence"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/cradle.tscn" id="Cradle"]
-[ext_resource type="Shader" uid="uid://bhdt0765klb0b" path="res://content/shared/construction/day.gdshader" id="daylight"]
+[ext_resource type="Shader" uid="uid://bhdt0765klb0b" path="res://content/shared/construction/shaders/day.gdshader" id="daylight"]
 [ext_resource type="Texture2D" uid="uid://cdfoktswhueyb" path="res://content/shared/signage/Drop.png" id="Drop"]
 [ext_resource type="Texture2D" uid="uid://cbd5rddge2j7r" path="res://content/shared/signage/Entrance.png" id="Entrance"]
 [ext_resource type="PackedScene" uid="uid://uk8f12rmslex" path="res://content/cases/work_at_height/models/Facade.glb" id="Facade"]
 [ext_resource type="Texture2D" uid="uid://c475gpd2u8lka" path="res://content/shared/signage/Fire.png" id="Fire"]
 [ext_resource type="Texture2D" uid="uid://7i18hr60yc84" path="res://content/shared/signage/Height.png" id="Height"]
-[ext_resource type="PackedScene" uid="uid://d0861o6s4is8x" path="res://content/shared/construction/Ladder.glb" id="Ladder"]
+[ext_resource type="PackedScene" uid="uid://d0861o6s4is8x" path="res://content/shared/construction/models/Ladder.glb" id="Ladder"]
 [ext_resource type="Script" uid="uid://osc1ljkddy22" path="res://content/cases/work_at_height/level.gd" id="level"]
-[ext_resource type="PackedScene" uid="uid://jak7c4eo8wuw" path="res://content/shared/construction/Locker.glb" id="Locker"]
+[ext_resource type="PackedScene" uid="uid://jak7c4eo8wuw" path="res://content/shared/construction/models/Locker.glb" id="Locker"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="PpeDisplay"]
-[ext_resource type="Texture2D" uid="uid://ct7awoiw7l4ug" path="res://content/cases/work_at_height/log.png" id="log"]
+[ext_resource type="Texture2D" uid="uid://ct7awoiw7l4ug" path="res://content/cases/work_at_height/textures/log.png" id="log"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/notice_board.tscn" id="Notice"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/office.tscn" id="Office"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/patrol.tscn" id="patrol"]
-[ext_resource type="Texture2D" uid="uid://b3luhq1i65t3" path="res://content/cases/work_at_height/permit.png" id="permit"]
-[ext_resource type="Texture2D" uid="uid://8e8naigfqibr" path="res://content/cases/work_at_height/plate.png" id="plate"]
+[ext_resource type="Texture2D" uid="uid://b3luhq1i65t3" path="res://content/cases/work_at_height/textures/permit.png" id="permit"]
+[ext_resource type="Texture2D" uid="uid://8e8naigfqibr" path="res://content/cases/work_at_height/textures/plate.png" id="plate"]
 [ext_resource type="Texture2D" uid="uid://jibfuhp2lj7o" path="res://content/shared/signage/Power.png" id="Power"]
 [ext_resource type="Texture2D" uid="uid://q5ctxkg85wjd" path="res://content/shared/signage/PPE.png" id="PPE"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/rail.tscn" id="Rail"]
 [ext_resource type="PackedScene" uid="uid://d4cykopwbrdm4" path="res://content/cases/work_at_height/models/Rail.glb" id="RailMesh"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/relief.tscn" id="relief"]
-[ext_resource type="PackedScene" uid="uid://dylpiiosylreg" path="res://content/shared/construction/SiteSteel.glb" id="SiteSteel"]
+[ext_resource type="PackedScene" uid="uid://dylpiiosylreg" path="res://content/shared/construction/models/SiteSteel.glb" id="SiteSteel"]
 [ext_resource type="PackedScene" uid="uid://wa2uqug8hkyx" path="res://content/cases/work_at_height/models/Skyline.glb" id="Skyline"]
-[ext_resource type="Texture2D" uid="uid://bx7222eck4pob" path="res://content/shared/construction/concrete_floor_02.jpg" id="slab"]
-[ext_resource type="Texture2D" uid="uid://ccplf1b7tehlh" path="res://content/shared/construction/brown_mud_dry.jpg" id="soil"]
+[ext_resource type="Texture2D" uid="uid://bx7222eck4pob" path="res://content/shared/construction/textures/concrete_floor_02.jpg" id="slab"]
+[ext_resource type="Texture2D" uid="uid://ccplf1b7tehlh" path="res://content/shared/construction/textures/brown_mud_dry.jpg" id="soil"]
 [ext_resource type="PackedScene" uid="uid://dmhfxjnvy5ist" path="res://content/cases/work_at_height/models/Stair.glb" id="Stair"]
-[ext_resource type="PackedScene" uid="uid://clj3851uhw0jp" path="res://content/shared/construction/Shophouses.glb" id="street"]
+[ext_resource type="PackedScene" uid="uid://clj3851uhw0jp" path="res://content/shared/construction/models/Shophouses.glb" id="street"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/timber.tscn" id="Timber"]
 [ext_resource type="Texture2D" uid="uid://cc5yonxuqomqn" path="res://content/shared/signage/Traffic.png" id="Traffic"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/practice.tscn" id="ui"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/atmosphere.tscn" id="weather"]
 [ext_resource type="PackedScene" uid="uid://dr3o0n3v78vwj" path="res://content/shared/construction/worker.tscn" id="Worker"]
-[ext_resource type="Shader" uid="uid://d11vdpbi6p5wb" path="res://content/shared/construction/yard.gdshader" id="yard"]
+[ext_resource type="Shader" uid="uid://d11vdpbi6p5wb" path="res://content/shared/construction/shaders/yard.gdshader" id="yard"]
 
 [sub_resource type="FastNoiseLite" id="cumulus"]
 noise_type = 3
@@ -170,12 +172,16 @@ size = Vector3(0.65, 3, 0.65)
 material = ExtResource("column")
 size = Vector3(0.65, 3, 0.65)
 
+[sub_resource type="ShaderMaterial" id="wire_fence_mat"]
+render_priority = 0
+shader = ExtResource("wire_fence")
+
 [sub_resource type="BoxShape3D" id="Back"]
-size = Vector3(25, 5, 0.25)
+size = Vector3(25, 4.0, 0.25)
 
 [sub_resource type="BoxMesh" id="mBack"]
-material = SubResource("fence")
-size = Vector3(25, 5, 0.25)
+material = SubResource("wire_fence_mat")
+size = Vector3(25, 3.8, 0.12)
 
 [sub_resource type="BoxShape3D" id="Rail_0_4"]
 size = Vector3(0.8, 1.1, 0.1)
@@ -317,14 +323,31 @@ size = Vector3(0.085, 3.1, 0.085)
 
 [sub_resource type="ShaderMaterial" id="net"]
 render_priority = 0
-shader = ExtResource("cloth")
-shader_parameter/fence = false
+shader = ExtResource("safety_net")
 
 [sub_resource type="QuadMesh" id="clothMesh"]
 material = SubResource("net")
 size = Vector2(7.14, 6)
 subdivide_width = 18
 subdivide_depth = 5
+
+[sub_resource type="QuadMesh" id="clothSideMesh"]
+material = SubResource("net")
+size = Vector2(4.4, 6.2)
+subdivide_width = 10
+subdivide_depth = 5
+
+[sub_resource type="QuadMesh" id="clothBlockMesh"]
+material = SubResource("net")
+size = Vector2(18.5, 2.8)
+subdivide_width = 20
+subdivide_depth = 4
+
+[sub_resource type="BoxShape3D" id="RearWestBlocker"]
+size = Vector3(5.2, 6.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="RearEastBlocker"]
+size = Vector3(0.5, 5.2, 12.4)
 
 [sub_resource type="BoxShape3D" id="RearFence"]
 size = Vector3(30.8, 5, 0.3)
@@ -587,13 +610,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.2, -8.12)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.2, -4.04)
 
 [node name="Back" type="StaticBody3D" parent="Site" unique_id=1170763298]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 18.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 18.5)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/Back" unique_id=1028770255]
 shape = SubResource("Back")
 
 [node name="Mesh" type="MeshInstance3D" parent="Site/Back" unique_id=1459998177]
 mesh = SubResource("mBack")
+
+[node name="GateSignLeft" type="Sprite3D" parent="Site/Back"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -4.4, 0.1, -0.10)
+pixel_size = 0.0018
+double_sided = true
+texture_filter = 5
+texture = ExtResource("Entrance")
+
+[node name="GateSignRight" type="Sprite3D" parent="Site/Back"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 4.4, 0.1, -0.10)
+pixel_size = 0.0018
+double_sided = true
+texture_filter = 5
+texture = ExtResource("Traffic")
 
 [node name="Office" parent="Site" unique_id=1259264406 instance=ExtResource("Office")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 2)
@@ -1157,6 +1194,18 @@ mesh = SubResource("clothMesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.28, 9, -8.43)
 mesh = SubResource("clothMesh")
 
+[node name="MeshScreenWest" type="MeshInstance3D" parent="Site"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -8.06, 9, -10.55)
+mesh = SubResource("clothSideMesh")
+
+[node name="MeshScreenEast" type="MeshInstance3D" parent="Site"]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 11.96, 9, -10.55)
+mesh = SubResource("clothSideMesh")
+
+[node name="MeshScreenBlockwork" type="MeshInstance3D" parent="Site"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 7.85, -10.54)
+mesh = SubResource("clothBlockMesh")
+
 [node name="YardPatrol" parent="Site" unique_id=1852118559 instance=ExtResource("patrol")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 8.87)
 
@@ -1172,6 +1221,18 @@ shape = SubResource("RearFence")
 
 [node name="Panel" type="MeshInstance3D" parent="Site/RearFence" unique_id=1437314352]
 mesh = SubResource("mRearFence")
+
+[node name="RearWestBlocker" type="StaticBody3D" parent="Site"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.1, -17.75)
+
+[node name="Collision" type="CollisionShape3D" parent="Site/RearWestBlocker"]
+shape = SubResource("RearWestBlocker")
+
+[node name="RearEastBlocker" type="StaticBody3D" parent="Site"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, 2.6, -14.15)
+
+[node name="Collision" type="CollisionShape3D" parent="Site/RearEastBlocker"]
+shape = SubResource("RearEastBlocker")
 
 [node name="CraneReturn" type="StaticBody3D" parent="Site" unique_id=1643318776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 2, -8.15)

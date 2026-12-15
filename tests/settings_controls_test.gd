@@ -50,11 +50,10 @@ func _run() -> void:
 	root.add_child(panel)
 	await process_frame
 	check(roundi(panel.sensitivity_slider.value) == 180, "slider reflects saved sensitivity")
-	check(panel.invert_toggle.button_pressed, "toggle reflects saved invert_y")
 	panel.sensitivity_slider.value = 150.0
 	check(manager.look_sensitivity_percent() == 150, "slider updates manager immediately")
 	panel.reset_button.emit_signal("pressed")
-	check(manager.look_sensitivity_percent() == 100 and not manager.invert_y, "reset restores defaults")
+	check(manager.look_sensitivity_percent() == 100, "reset restores defaults")
 	panel.queue_free()
 
 	# 3. Live application in Case 1 without resetting inspection state.
@@ -70,19 +69,17 @@ func _run() -> void:
 	game._show_settings()
 	check(game.mode == "settings" and game.settings_panel.visible, "pause settings panel visible")
 	manager.set_look_sensitivity_percent(200.0)
-	manager.set_invert_y(true)
 	check(is_equal_approx(game._player.look_sensitivity, 0.006), "player receives live sensitivity")
-	check(game._player.invert_y == true, "player receives live invert_y")
 	game._show_pause()
 	game._action(0)
 	check(game.run.id == start_id and game._player.position == start_pos, "settings change does not reset attempt")
 
-	# 4. Verify look rotation responds to updated sensitivity and invert_y.
+	# 4. Verify look rotation responds to updated sensitivity.
 	var yaw_before: float = game._player.rotation.y
 	var pitch_before: float = game._camera.rotation.x
 	game._player._look_around(Vector2(10.0, 10.0))
 	check(is_equal_approx(game._player.rotation.y, yaw_before - 10.0 * 0.006), "yaw uses updated sensitivity")
-	check(is_equal_approx(game._camera.rotation.x, pitch_before + 10.0 * 0.006), "pitch respects invert_y")
+	check(is_equal_approx(game._camera.rotation.x, pitch_before - 10.0 * 0.006), "pitch uses standard vertical look")
 
 	# 5. Verify gloves toggle does not override arm material.
 	game.run.ppe = ["Gloves"]

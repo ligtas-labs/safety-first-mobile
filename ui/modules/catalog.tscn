@@ -1,12 +1,13 @@
 [gd_scene format=3]
 [ext_resource type="StyleBox" path="res://ui/account/page_surface.tres" id="paper"]
 [ext_resource type="Script" path="res://ui/modules/catalog.gd" id="1"]
-[ext_resource type="Texture2D" path="res://content/cases/work_at_height/overview.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/overview.jpg" id="2"]
 [ext_resource type="PackedScene" path="res://ui/modules/progress.tscn" id="progress"]
 [ext_resource type="Texture2D" path="res://content/cases/hot_work/overview.jpg" id="hot"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
 [ext_resource type="PackedScene" path="res://ui/modules/height_details.tscn" id="Details"]
 [ext_resource type="PackedScene" path="res://ui/modules/hot_work_details.tscn" id="Workshop"]
+[ext_resource type="PackedScene" path="res://ui/modules/restart_confirm.tscn" id="RestartConfirm"]
 [sub_resource type="StyleBoxEmpty" id="clear"]
 [sub_resource type="StyleBoxFlat" id="hover"]
 bg_color = Color(0.08,0.29,0.45,0.06)
@@ -215,6 +216,4 @@ visible = false
 [node name="Workshop" parent="." instance=ExtResource("Workshop")]
 visible = false
 
-[node name="Confirm" type="ConfirmationDialog" parent="."]
-title = "Restart practice?"
-dialog_text = "Keep the old attempt as abandoned and restart with the same conditions?"
+[node name="Confirm" parent="." instance=ExtResource("RestartConfirm")]

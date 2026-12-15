@@ -3,6 +3,10 @@ extends PanelContainer
 const Repository = preload("res://systems/attempts/attempt_repository.gd")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
+const HistoryEntryScene = preload("res://ui/modules/history_entry.tscn")
+const LevelLoaderScene = preload("res://ui/shared/level_loader.tscn")
+const HEIGHT_BG = preload("res://content/cases/work_at_height/textures/overview.jpg")
+const HOTWORK_BG = preload("res://content/cases/hot_work/overview.jpg")
 const MAP = "res://content/cases/work_at_height/work_at_height.tscn"
 const DEMO = "res://content/cases/hot_work/hirac_tutorial.tscn"
 
@@ -14,18 +18,34 @@ var history: Array
 var current := {}
 var scene
 var back_default: bool
+var _launching := false
 
 
 func _ready() -> void:
 	%OpenHeight.pressed.connect(_details.bind(false))
 	%OpenTutorialCard.pressed.connect(_details.bind(true))
-	$Details/Body/Back.pressed.connect(_list)
-	$Workshop/Body/Back.pressed.connect(_list)
 	$Details/%Play.pressed.connect(_play)
-	$Details/%History.pressed.connect(_history)
-	$Details/%Restart.pressed.connect(func(): $Confirm.popup_centered())
-	$Confirm.confirmed.connect(_restart)
+	$Details/%Restart.pressed.connect(func(): $Confirm.show())
+	$Details/%OverviewTab.pressed.connect(_select_module_tab.bind(false))
+	$Details/%HistoryTab.pressed.connect(_select_module_tab.bind(true))
+	$Confirm/Scrim/Center/Card/Stack/Actions/Confirm.pressed.connect(func():
+		$Confirm.hide()
+		_restart()
+	)
+	$Confirm/Scrim/Center/Card/Stack/Actions/Cancel.pressed.connect(func(): $Confirm.hide())
+	$Confirm/Scrim.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
+			if not $Confirm/Scrim/Center/Card.get_global_rect().has_point(ev.global_position):
+				$Confirm.hide()
+	)
 	$Workshop/%Tutorial.pressed.connect(_launch.bind(DEMO, {}))
+	resized.connect(_update_responsive_hero)
+
+
+func _update_responsive_hero() -> void:
+	var hero := $Details.get_node_or_null("%Hero") as BoxContainer
+	if hero != null:
+		hero.vertical = size.x < 480.0
 
 
 func prepare(account, owner: String) -> void:
@@ -40,6 +60,10 @@ func prepare(account, owner: String) -> void:
 	_refresh()
 
 
+func close_details() -> void:
+	_list()
+
+
 func _list() -> void:
 	$List.show()
 	$Details.hide()
@@ -49,30 +73,50 @@ func _list() -> void:
 	page.get_node("Description").show()
 	page.get_node("Guest").visible = guest
 	page.get_node("Manual").visible = not guest
-	host.scroll.set_deferred("scroll_vertical", list_scroll)
+	if host != null and host.has_method("set_module_detail_title"):
+		host.set_module_detail_title("")
+	if host != null:
+		host.scroll.set_deferred("scroll_vertical", list_scroll)
 
 
 func _details(tutorial: bool) -> void:
-	list_scroll = host.scroll.scroll_vertical
-	for name in ["Title","Description","Manual","Guest"]:
+	list_scroll = host.scroll.scroll_vertical if host != null else 0
+	for name in ["Title", "Description", "Manual", "Guest"]:
 		get_parent().get_node(name).hide()
 	$List.hide()
 	$Details.visible = not tutorial
 	$Workshop.visible = tutorial
-	host.scroll.set_deferred("scroll_vertical", 0)
+	if not tutorial:
+		_select_module_tab(false)
+		_update_responsive_hero()
+	if host != null and host.has_method("set_module_detail_title"):
+		host.set_module_detail_title("Hot Work" if tutorial else "Work At Height")
+	if host != null:
+		host.scroll.set_deferred("scroll_vertical", 0)
+
+
+func _select_module_tab(show_history: bool) -> void:
+	$Details/%OverviewTab.set_pressed_no_signal(not show_history)
+	$Details/%HistoryTab.set_pressed_no_signal(show_history)
+	$Details/%OverviewPanel.visible = not show_history
+	$Details/%HistoryPanel.visible = show_history
+	if show_history:
+		_populate_history()
 
 
 func _progress() -> void:
 	var count := 0
 	var total: int = Level.hazard_count
 	var changed: bool = current.get("state", "") == "reassessment"
-	if changed: total = 1
+	if changed:
+		total = 1
 	if current:
 		for key in current.photos:
-			if key.begins_with(current.state + "/"): count += 1
+			if key.begins_with(current.state + "/"):
+				count += 1
 	$List/Height/Body/Row/State.text = "In progress" if current else "Practice"
-	for meter in [$List/Height/Body/Progress, $Details/Body/Practice/Body/Progress]:
-		meter.get_node("Circle/Count").text = "%d / %d" % [count,total]
+	for meter in [$List/Height/Body/Progress, $Details/%Progress]:
+		meter.get_node("Circle/Count").text = "%d / %d" % [count, total]
 		meter.get_node("Meter/Caption").text = "Change photographed" if changed else "Hazards photographed"
 		meter.get_node("Meter/Bar").max_value = total
 		meter.get_node("Meter/Bar").value = count
@@ -83,46 +127,59 @@ func _error() -> void:
 	_progress()
 	$Details/%Status.text = "Practice storage unavailable. Reopen Modules to retry."
 	$Details/%Play.disabled = true
-	$Details/%History.hide()
 	$Details/%Restart.hide()
 
 
 func _refresh() -> void:
-	$Details/%Past.hide()
-	$Details/%History.text = "History"
 	history = store.history(Level.level_id)
 	if history.has(null):
 		_error()
 		return
 	current = {}
-	if history and history[0].state in ["initial","reassessment"]:
+	if history and history[0].state in ["initial", "reassessment"]:
 		current = history[0]
 	$Details/%Play.disabled = false
-	$Details/%History.visible = not history.is_empty()
 	$Details/%Restart.visible = not current.is_empty()
 	$Details/%Play.text = "Start practice" if current.is_empty() else "Resume practice"
+	$Details/%HistoryTab.text = "Attempt History (%d)" % history.size() if not history.is_empty() else "Attempt History"
 	$Details/%Status.text = "Local practice"
 	if current:
-		$Details/%Status.text = "%s   /   %d of 3 records read" % [current.state.capitalize(), current.records.size()]
+		$Details/%Status.text = "%s · %d of 3 records read" % [current.state.capitalize(), current.records.size()]
 		if current.revision != Level.revision:
 			$Details/%Status.text = "Earlier layout archived. Start a new practice."
 			current = {}
 			$Details/%Play.text = "Start practice"
 			$Details/%Restart.hide()
-
+	_populate_history()
 	_progress()
 
 
-func _history() -> void:
-	var rows := PackedStringArray()
+func _populate_history() -> void:
+	var list_node: VBoxContainer = $Details/%HistoryList
+	for child in list_node.get_children():
+		child.queue_free()
+	$Details/%EmptyState.visible = history.is_empty()
 	for item in history:
-		var summary: String = item.state.capitalize()
-		for event in item.events:
-			if event.has("decision"): summary += " / " + event.decision
-		rows.append(item.started.replace("T"," ") + " UTC / " + summary)
-	$Details/%Past.text = "\n".join(rows)
-	$Details/%Past.visible = not $Details/%Past.visible
-	$Details/%History.text = "Hide history" if $Details/%Past.visible else "History"
+		var card: PanelContainer = HistoryEntryScene.instantiate()
+		var state_str := str(item.get("state", "initial"))
+		var state_label := "Completed" if state_str == "complete" else ("Reassessment" if state_str == "reassessment" else "In Progress")
+		card.get_node("Stack/Header/StatePill/StateLabel").text = state_label
+		card.get_node("Stack/Header/Timestamp").text = str(item.get("started", "")).replace("T", " ") + " UTC"
+		var photo_count := 0
+		for key in item.get("photos", {}):
+			if str(key).begins_with(state_str + "/") or state_str == "complete":
+				photo_count += 1
+		var records_count: int = item.get("records", []).size()
+		card.get_node("Stack/Metrics").text = "%d photos captured · %d of 3 records read" % [photo_count, records_count]
+		var decisions := PackedStringArray()
+		for event in item.get("events", []):
+			if event.has("decision"):
+				decisions.append(str(event.decision))
+		var dec_label: Label = card.get_node("Stack/Decisions")
+		dec_label.visible = not decisions.is_empty()
+		if not decisions.is_empty():
+			dec_label.text = "Decisions: " + " → ".join(decisions)
+		list_node.add_child(card)
 
 
 func _restart() -> void:
@@ -136,11 +193,49 @@ func _play() -> void:
 
 
 func _launch(path: String, attempt: Dictionary) -> void:
-	if scene or not host: return
+	if scene or _launching or not host:
+		return
 	if path == MAP and attempt.is_empty():
 		$Details/%Status.text = "No compatible set of hazards for this module."
 		return
-	var packed = load(path)
+	if DisplayServer.get_name() == "headless":
+		_finish_launch(load(path), attempt)
+		return
+	_launching = true
+	var loader: CanvasLayer = LevelLoaderScene.instantiate()
+	loader.get_node("Backdrop/SitePhoto").texture = HEIGHT_BG if path == MAP else HOTWORK_BG
+	loader.get_node("Backdrop/Center/Card/Stack/Title").text = "Work At Height" if path == MAP else "Hot Work Tutorial"
+	var status_lbl: Label = loader.get_node("Backdrop/BottomDock/Row/Status")
+	var bar_mat: ShaderMaterial = loader.get_node("Backdrop/BottomDock/BarFrame/HazardBar").material as ShaderMaterial
+	status_lbl.text = "Switching to landscape view..."
+	if bar_mat != null:
+		bar_mat.set_shader_parameter("progress", 0.20)
+	host.get_parent().add_child(loader)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
+		for _i in range(3):
+			await get_tree().process_frame
+	status_lbl.text = "Loading inspection site..."
+	if bar_mat != null:
+		bar_mat.set_shader_parameter("progress", 0.55)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# Synchronous ResourceLoader.load avoids GLES3 Android background-thread texture deadlocks
+	# while the already-painted loading screen covers the brief load cleanly.
+	var packed := ResourceLoader.load(path) as PackedScene
+	if bar_mat != null:
+		bar_mat.set_shader_parameter("progress", 0.92)
+	status_lbl.text = "Starting simulation..."
+	await get_tree().process_frame
+	_launching = false
+	_finish_launch(packed, attempt)
+	if is_instance_valid(loader):
+		loader.queue_free()
+
+
+func _finish_launch(packed: PackedScene, attempt: Dictionary) -> void:
 	if not packed:
 		$Details/%Status.text = "Level unavailable. Your progress is preserved."
 		return
@@ -159,13 +254,17 @@ func _launch(path: String, attempt: Dictionary) -> void:
 
 
 func _return(action: String, previous: Dictionary) -> void:
-	if not scene: return
+	if not scene:
+		return
 	scene.free()
 	scene = null
 	get_tree().quit_on_go_back = back_default
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 	host.process_mode = Node.PROCESS_MODE_INHERIT
 	host.show()
 	host.configure_scale()
-	if store and store.db: _refresh()
-	if action in ["new","retry"] and not $Details/%Play.disabled:
+	if store and store.db:
+		_refresh()
+	if action in ["new", "retry"] and not $Details/%Play.disabled:
 		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}))

@@ -123,14 +123,12 @@ func walk() -> void:
 	game._update_prompt()
 	check(game.nearby == "Climb ladder", "ladder prompt")
 	game._interact()
-	check(game.mode == "ladder", "ladder route preview")
-	game._action(0)
+	check(game.climbing != null and game.mode == "", "direct ladder climb without popup")
 	for tick in 160: await physics_frame
 	check(game._player.position.y > 7, "walkway")
 	game._update_prompt()
 	game._interact()
-	check(game.mode == "ladder", "ladder route preview")
-	game._action(0)
+	check(game.climbing != null and game.mode == "", "direct ladder descent without popup")
 	for tick in 160: await physics_frame
 	check(game._player.position.y < 4.4, "ladder descent")
 	await travel(game, Vector2.LEFT, 0, 4)

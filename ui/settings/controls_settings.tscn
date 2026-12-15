@@ -3,28 +3,40 @@
 [ext_resource type="Script" path="res://ui/settings/controls_settings.gd" id="script"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
 
+[sub_resource type="StyleBoxFlat" id="value_box"]
+bg_color = Color(0.08, 0.12, 0.18, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.37, 0.48, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
 [node name="ControlsSettings" type="VBoxContainer"]
 theme = ExtResource("theme")
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 script = ExtResource("script")
 
-[node name="ControlsSection" type="VBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="SensitivityLabel" type="Label" parent="ControlsSection"]
+[node name="SensitivityLabel" type="Label" parent="."]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Camera look sensitivity"
 autowrap_mode = 3
 
-[node name="SensitivityRow" type="HBoxContainer" parent="ControlsSection"]
+[node name="SensitivityRow" type="HBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
-[node name="Slider" type="HSlider" parent="ControlsSection/SensitivityRow"]
-custom_minimum_size = Vector2(0, 34)
+[node name="Slider" type="HSlider" parent="SensitivityRow"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -34,87 +46,29 @@ max_value = 250.0
 step = 5.0
 value = 100.0
 
-[node name="Value" type="Label" parent="ControlsSection/SensitivityRow"]
-custom_minimum_size = Vector2(52, 0)
+[node name="ValueBox" type="PanelContainer" parent="SensitivityRow"]
+custom_minimum_size = Vector2(64, 34)
 layout_mode = 2
-theme_type_variation = &"AccountFieldLabel"
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("value_box")
+
+[node name="Value" type="Label" parent="SensitivityRow/ValueBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 14
 text = "100%"
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="InvertY" type="CheckButton" parent="ControlsSection"]
-custom_minimum_size = Vector2(0, 42)
+[node name="SensitivityHint" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
-text = "Invert vertical look"
+theme_type_variation = &"AccountDescription"
+text = "Adjusts touch look speed during site inspections."
+autowrap_mode = 3
 
-[node name="ResetControls" type="Button" parent="ControlsSection"]
-custom_minimum_size = Vector2(0, 42)
+[node name="ResetControls" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"AccountSecondaryAction"
 text = "Reset controls to default"
-
-[node name="AppearanceSection" type="VBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="SkinToneHeader" type="HBoxContainer" parent="AppearanceSection"]
-layout_mode = 2
-
-[node name="SkinToneLabel" type="Label" parent="AppearanceSection/SkinToneHeader"]
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"AccountFieldLabel"
-text = "Hand skin tone"
-autowrap_mode = 3
-
-[node name="SelectedTone" type="Label" parent="AppearanceSection/SkinToneHeader"]
-layout_mode = 2
-theme_type_variation = &"AccountDescription"
-text = "Medium warm"
-horizontal_alignment = 2
-
-[node name="SkinToneRow" type="HBoxContainer" parent="AppearanceSection"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Swatches" type="HBoxContainer" parent="AppearanceSection/SkinToneRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="Tone0" type="Button" parent="AppearanceSection/SkinToneRow/Swatches"]
-custom_minimum_size = Vector2(40, 38)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-
-[node name="Tone1" type="Button" parent="AppearanceSection/SkinToneRow/Swatches"]
-custom_minimum_size = Vector2(40, 38)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-
-[node name="Tone2" type="Button" parent="AppearanceSection/SkinToneRow/Swatches"]
-custom_minimum_size = Vector2(40, 38)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-
-[node name="Tone3" type="Button" parent="AppearanceSection/SkinToneRow/Swatches"]
-custom_minimum_size = Vector2(40, 38)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-
-[node name="Tone4" type="Button" parent="AppearanceSection/SkinToneRow/Swatches"]
-custom_minimum_size = Vector2(40, 38)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-
-[node name="AppearanceHint" type="Label" parent="AppearanceSection"]
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-theme_type_variation = &"AccountDescription"
-text = "Applies immediately to your first-person hands."
-autowrap_mode = 3
