@@ -18,6 +18,7 @@ var _previous_orientation := DisplayServer.SCREEN_SENSOR
 @onready var _capture_ray: RayCast3D = $Player/Camera3D/CaptureRay
 @onready var _controls = $HUD/MobileControls
 @onready var _camera_layer = $CameraLayer
+var _camera_visible_before_book := false
 @onready var _worksheet = $WorksheetLayer/HiracWorksheet
 @onready var _assessment = $WorksheetLayer/AssessmentPanel
 
@@ -49,6 +50,8 @@ func _ready() -> void:
 	_camera.look_at($Workshop/SparksTarget.global_position)
 	_capture_ray.add_exception(_player)
 	_controls.reserved_controls.assign(_camera_layer.reserved_controls())
+	_controls.hazard_book.opened.connect(_suspend_camera)
+	_controls.hazard_book.closed.connect(_restore_camera)
 	_camera_layer.camera_selected.connect(_set_camera_hands)
 	_set_camera_hands(_camera_layer.camera_equipped)
 	_camera_layer.capture_requested.connect(_take_photo)
@@ -67,7 +70,19 @@ func _ready() -> void:
 	_worksheet.close_requested.connect(_close_worksheet)
 
 
+func _suspend_camera() -> void:
+	_camera_visible_before_book = _camera_layer.visible
+	_camera_layer.hide()
+
+
+func _restore_camera() -> void:
+	if _camera_visible_before_book and not _worksheet.visible and not _assessment.visible and not _capture_in_progress:
+		_camera_layer.show()
+
+
 func _physics_process(_delta: float) -> void:
+	if _controls.book_is_open:
+		return
 	if _camera_layer.camera_equipped and not _worksheet.visible and not _assessment.visible and not _capture_in_progress:
 		_camera_layer.set_hazard_in_frame(not _aimed_hazard_id().is_empty())
 
@@ -88,6 +103,8 @@ func _aimed_hazard_id() -> StringName:
 
 
 func _take_photo() -> void:
+	if _controls.book_is_open:
+		return
 	if _attempt.stage == "complete":
 		return
 	if not _camera_layer.camera_equipped or _worksheet.visible or _assessment.visible or _capture_in_progress:
@@ -174,12 +191,16 @@ func _worksheet_data() -> Dictionary:
 	return _attempt.initial_data if _reviewing else _attempt.current_data()
 
 func _open_initial_worksheet(opener: Button) -> void:
+	if _controls.book_is_open:
+		return
 	if _capture_in_progress: return
 	_reviewing = _attempt.stage != "initial"
 	_session = _attempt.initial
 	_open_worksheet(opener)
 
 func _open_reassessment_worksheet(opener: Button) -> void:
+	if _controls.book_is_open:
+		return
 	if _capture_in_progress or _attempt.stage == "initial": return
 	_reviewing = false
 	_session = _attempt.active
@@ -198,6 +219,8 @@ func _open_assessment(opener: Button) -> void:
 	_assessment.open(_attempt.stage, guidance)
 
 func _submit_from_hud(opener: Button) -> void:
+	if _controls.book_is_open:
+		return
 	if _attempt.stage == "complete" or _capture_in_progress: return
 	_open_assessment(opener)
 	_request_submission()

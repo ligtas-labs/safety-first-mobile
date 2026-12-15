@@ -1,0 +1,4 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://ui/hazard_book/paper.gdshader" id="1"]
+[resource]
+shader = ExtResource("1")

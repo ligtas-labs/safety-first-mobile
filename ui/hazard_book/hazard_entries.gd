@@ -1,5 +1,8 @@
 extends RefCounted
 
+const CATEGORIES := ["Physical", "Ergonomic", "Chemical"]
+const MANUAL := "Construction Occupational Safety & Health (COSH) Training Manual"
+
 const DATA := {
 	"HousekeepingCard": {
 		"id": "walkway",
@@ -11,8 +14,16 @@ const DATA := {
 		"people": "Construction workers, supervisors and visitors.",
 		"harm": "Trips, falls, bruises and sprains.",
 		"control": "Remove unnecessary materials, dispose of waste properly and keep walkways clear.",
-		"source": "COSH Training Manual, pages 96 and 122.",
-		"practice": "clear_walkway"
+		"image": preload("res://content/hazard_book/images/walkway.webp"),
+		"sources": [
+			{
+				"title": "Construction Site Premises",
+				"organization": "DOLE-OSHC",
+				"locator": "PDF 29–35",
+				"url": "https://drive.google.com/file/d/1-m8ja6Qn8NyGae3YLpi1SrDvUgKNX3lT/view"
+			},
+			{"title": MANUAL, "locator": "pp. 96, 122 · PDF 98, 124"},
+		],
 	},
 
 	"MaterialHandlingCard": {
@@ -25,7 +36,16 @@ const DATA := {
 		"people": "Workers carrying materials and nearby personnel.",
 		"harm": "Collisions, trips and falls.",
 		"control": "Plan a way to transport materials that maintains clear visibility.",
-		"source": "COSH Training Manual, page 44."
+		"image": preload("res://content/hazard_book/images/carrying.webp"),
+		"sources": [
+			{
+				"title": "Occupational Health in the Construction Industry",
+				"organization": "DOLE-OSHC",
+				"locator": "PDF 78 · Manual handling context",
+				"url": "https://drive.google.com/file/d/1_S0jUQnpzejIcHpv5JsgM_5GELtzWkLb/view"
+			},
+			{"title": MANUAL, "locator": "p. 44 · PDF 46"},
+		],
 	},
 
 	"PaintingCard": {
@@ -38,7 +58,16 @@ const DATA := {
 		"people": "Painters and nearby workers.",
 		"harm": "Eye irritation and possible eye injury.",
 		"control": "Use eye protection appropriate to the painting task and product.",
-		"source": "COSH Training Manual, page 121."
+		"image": preload("res://content/hazard_book/images/painting.webp"),
+		"sources": [
+			{
+				"title": "Personal Protective Equipment",
+				"organization": "DOLE-OSHC",
+				"locator": "PDF 17–21",
+				"url": "https://drive.google.com/file/d/1A7M4HMdeTKqiCyI41YcS8qwd3nb1p0KA/view"
+			},
+			{"title": MANUAL, "locator": "p. 121 · PDF 123"},
+		],
 	},
 
 	"ExcavationCard": {
@@ -51,7 +80,16 @@ const DATA := {
 		"people": "Construction workers and pedestrians.",
 		"harm": "Falls into the excavation and possible serious injuries.",
 		"control": "Use designated protected crossings and maintain appropriate barriers.",
-		"source": "COSH Training Manual, page 53."
+		"image": preload("res://content/hazard_book/images/trench.webp"),
+		"sources": [
+			{
+				"title": "Excavation Safety",
+				"organization": "DOLE-OSHC",
+				"locator": "PDF 5, 20",
+				"url": "https://drive.google.com/file/d/1oxn6NYFpr5529BWu4XhEzf1AqzZdvyL8/view"
+			},
+			{"title": MANUAL, "locator": "p. 53 · PDF 55"},
+		],
 	},
 
 	"HeavyEquipmentCard": {
@@ -64,6 +102,15 @@ const DATA := {
 		"people": "Workers on foot and equipment operators.",
 		"harm": "Struck-by incidents and crushing injuries.",
 		"control": "Separate pedestrian routes from vehicle movements and avoid equipment blind spots.",
-		"source": "COSH Training Manual, page 58."
+		"image": preload("res://content/hazard_book/images/truck.webp"),
+		"sources": [
+			{
+				"title": "Construction Machinery (Mobile Equipment Safety)",
+				"organization": "DOLE-OSHC",
+				"locator": "PDF 21, 24, 28",
+				"url": "https://drive.google.com/file/d/16cFz2C4-FdffA4WjCIig_faxhUKzJguW/view"
+			},
+			{"title": MANUAL, "locator": "pp. 58–59 · PDF 60–61"},
+		],
 	}
 }
