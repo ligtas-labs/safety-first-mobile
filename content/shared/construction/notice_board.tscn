@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://content/shared/construction/Notice.glb" id="notice"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/Notice.glb" id="notice"]
 
 [sub_resource type="BoxShape3D" id="panel"]
 size = Vector3(1.49,1.15,0.09)

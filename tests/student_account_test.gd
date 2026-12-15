@@ -161,13 +161,17 @@ func verify_account_gate() -> void:
 	catalog.current = {"state":"initial","photos":{"initial/a":true,"initial/b":true,"initial/c":true}}
 	catalog._progress()
 	success = success and catalog.get_node("List/Height/Body/Progress/Meter/Bar").value == 3
-	success = success and catalog.get_node("Details/Body/Practice/Body/Progress/Circle/Count").text == "3 / 6"
+	success = success and catalog.get_node("Details/%Progress/Circle/Count").text == "3 / 6"
 	catalog._refresh()
 	catalog.get_node("%OpenTutorialCard").pressed.emit()
-	success = success and catalog.get_node("Workshop/%Tutorial").is_visible_in_tree()
-	catalog.get_node("Workshop/Body/Back").pressed.emit()
+	success = success and catalog.get_node("Workshop/%Tutorial").is_visible_in_tree() and screen.detail_bar.visible
+	screen.detail_bar.get_node("Row/Back").pressed.emit()
 	catalog.get_node("%OpenHeight").pressed.emit()
-	success = success and catalog.get_node("Details/%Play").is_visible_in_tree() and not catalog.get_node("List").visible
+	success = success and catalog.get_node("Details/%Play").is_visible_in_tree() and not catalog.get_node("List").visible and screen.detail_bar.visible
+	catalog.get_node("Details/%HistoryTab").pressed.emit()
+	success = success and catalog.get_node("Details/%HistoryPanel").visible
+	catalog.get_node("Details/%OverviewTab").pressed.emit()
+	success = success and catalog.get_node("Details/%OverviewPanel").visible
 	catalog.get_node("Details/%Play").pressed.emit()
 	await process_frame
 	success = success and not screen.visible and catalog.scene != null
@@ -183,7 +187,7 @@ func verify_account_gate() -> void:
 	fixture.db.close_db()
 	fixture.db = null
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture.path))
-	catalog.get_node("Details/Body/Back").pressed.emit()
+	screen.detail_bar.get_node("Row/Back").pressed.emit()
 	screen.student_pages.get_node("Modules/Manual").pressed.emit()
 	success = success and shows(screen.panel, "Training manual")
 	screen.open_student_destination("Assignments")

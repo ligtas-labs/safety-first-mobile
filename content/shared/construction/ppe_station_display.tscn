@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorHelmet.glb" id="Helmet"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorBoots.glb" id="Boots"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorVest.glb" id="Vest"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorHelmet.glb" id="Helmet"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorBoots.glb" id="Boots"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorVest.glb" id="Vest"]
 [ext_resource type="PackedScene" path="res://content/shared/ppe/DisplayGloves.glb" id="Gloves"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorGlasses.glb" id="Glasses"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorEarplugs.glb" id="Earplugs"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorMask.glb" id="Mask"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/VisitorHarness.glb" id="Harness"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorGlasses.glb" id="Glasses"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorEarplugs.glb" id="Earplugs"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorMask.glb" id="Mask"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorHarness.glb" id="Harness"]
 
 [sub_resource type="StandardMaterial3D" id="MatFrame"]
 albedo_color = Color(0.13, 0.17, 0.21, 1)

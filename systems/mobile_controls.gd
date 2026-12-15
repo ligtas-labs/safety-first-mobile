@@ -134,3 +134,11 @@ func show_feedback(message: String) -> void:
 func set_input_enabled(enabled: bool) -> void:
 	_input_enabled = enabled
 	_reset_touches()
+
+
+func set_action_label(text: String, highlighted: bool = false) -> void:
+	var caption := get_node_or_null("InspectButton/Caption") as Label
+	if caption != null:
+		caption.text = text
+	if inspect_button != null:
+		inspect_button.modulate = Color(1.0, 0.92, 0.65, 1.0) if highlighted else Color.WHITE

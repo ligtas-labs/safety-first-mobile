@@ -26,6 +26,7 @@ var student_view := false
 var using_saved_data := false
 var has_cached_classes := false
 var student_destination := "Home"
+var module_detail_title := ""
 var account_return_screen: Control
 var class_details_return_scroll := 0
 var student_profile: Dictionary = {}
@@ -185,8 +186,9 @@ func resize_account() -> void:
 	var editing := keyboard_height > 0
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.x > viewport_size.y
-	var split := landscape and not welcome.visible and not student_view and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
-	var use_split_layout := split or (landscape and student_view)
+	var viewing_modules := current_screen == student_pages.get_node("Modules")
+	var split := landscape and not welcome.visible and not student_view and not viewing_modules and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
+	var use_split_layout := split or (landscape and (student_view or viewing_modules))
 	use_landscape_layout(use_split_layout)
 	var header_inset := OS.has_feature("android") and not landscape and not split and not editing
 	set_inset("margin_top", 0 if header_inset else top)
@@ -194,16 +196,18 @@ func resize_account() -> void:
 	set_surface_inset(student_app_bar, "StudentAppBar", SIDE_TOP, top if header_inset else 0)
 	set_surface_inset(detail_bar, "StudentAppBar", SIDE_TOP, top if header_inset else 0)
 	brand_pane.visible = split
-	compact_brand.visible = not welcome.visible and not use_split_layout and not student_view and not editing
+	compact_brand.visible = not welcome.visible and not use_split_layout and not student_view and not viewing_modules and not editing
 	var detail_title := ""
 	if current_screen == class_details_screen:
 		detail_title = "Class details"
 	elif current_screen == workspace.get_node("%AccountSettings"):
 		detail_title = "Account settings"
+	elif viewing_modules and not module_detail_title.is_empty():
+		detail_title = module_detail_title
 	detail_bar.get_node("Row/Title").text = detail_title
-	detail_bar.visible = student_view and not detail_title.is_empty()
+	detail_bar.visible = (student_view or viewing_modules) and not detail_title.is_empty()
 	student_app_bar.visible = student_view and detail_title.is_empty() and not editing
-	workspace.get_node("%AppChrome").visible = student_view and (not editing or detail_bar.visible or using_saved_data)
+	workspace.get_node("%AppChrome").visible = (student_view and (not editing or detail_bar.visible or using_saved_data)) or (viewing_modules and detail_bar.visible)
 	workspace.get_node("%OfflineBanner").visible = student_view and using_saved_data
 	var show_nav := student_view and not editing and current_screen != workspace.get_node("%Offline") \
 		and detail_title.is_empty()
@@ -245,7 +249,8 @@ func set_inset(margin: StringName, pixels: int) -> void:
 
 func resize_column() -> void:
 	# Leave room for the scrollbar when a focused field or long page needs it.
-	var column_limit := 760.0 if student_view else 420.0
+	var wide := student_view or current_screen == student_pages.get_node("Modules")
+	var column_limit := 760.0 if wide else 420.0
 	var scrollbar := scroll.get_v_scroll_bar()
 	var scrollbar_width := scrollbar.get_combined_minimum_size().x if scrollbar.visible else 0.0
 	var viewport_width := get_viewport_rect().size.x - get_theme_constant("margin_left") - get_theme_constant("margin_right")
@@ -263,6 +268,8 @@ func page(screen: Control, signed_in := false) -> void:
 	pull_hint.hide()
 	auth_flow.visible = screen.get_parent() == auth_flow
 	student_pages.visible = screen.get_parent() == student_pages
+	if screen != student_pages.get_node("Modules"):
+		module_detail_title = ""
 	current_screen = screen
 	screen.show()
 	scroll.set_deferred("scroll_vertical", 0)
@@ -496,8 +503,16 @@ func show_account_settings() -> void:
 	update_character_count(profile_name)
 	set_field_error(profile_name, "")
 
+func set_module_detail_title(title: String) -> void:
+	module_detail_title = title
+	if is_node_ready():
+		resize_account()
+
+
 func close_detail_screen() -> void:
-	if current_screen == class_details_screen:
+	if current_screen == student_pages.get_node("Modules") and not module_detail_title.is_empty():
+		student_pages.get_node("Modules/Catalog").close_details()
+	elif current_screen == class_details_screen:
 		show_classes()
 		scroll.set_deferred("scroll_vertical", class_details_return_scroll)
 	else:

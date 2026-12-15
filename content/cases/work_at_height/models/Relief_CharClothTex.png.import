@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtclio8ou0ste"
-path="res://.godot/imported/Relief_CharClothTex.png-6a20765292a31ae06951c117d07595a5.ctex"
+path.s3tc="res://.godot/imported/Relief_CharClothTex.png-6a20765292a31ae06951c117d07595a5.s3tc.ctex"
+path.etc2="res://.godot/imported/Relief_CharClothTex.png-6a20765292a31ae06951c117d07595a5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "10c794a79e5b8412a755d7ce473c8e33"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://content/cases/work_at_height/models/Relief_CharClothTex.png"
-dest_files=["res://.godot/imported/Relief_CharClothTex.png-6a20765292a31ae06951c117d07595a5.ctex"]
+dest_files=["res://.godot/imported/Relief_CharClothTex.png-6a20765292a31ae06951c117d07595a5.s3tc.ctex", "res://.godot/imported/Relief_CharClothTex.png-6a20765292a31ae06951c117d07595a5.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
