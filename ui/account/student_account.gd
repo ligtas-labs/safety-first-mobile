@@ -69,7 +69,7 @@ var next_check := 0
 @onready var onboarding_name: LineEdit = workspace.get_node("%Organization/NameStep/Body/DisplayName/Input")
 @onready var org_picker: OptionButton = workspace.get_node("%Organization/SchoolStep/Body/Picker/Input")
 
-@onready var navigation: VBoxContainer = workspace.get_node("%Navigation")
+@onready var navigation: MarginContainer = workspace.get_node("%Navigation")
 @onready var page_bar: MarginContainer = workspace.get_node("%PageBar")
 @onready var offline_chip: Button = workspace.get_node("%OfflineChip")
 @onready var join_button: Button = workspace.get_node("%OpenJoin")
@@ -194,7 +194,6 @@ func resize_account() -> void:
 		var covered := maxi(keyboard_height - maxi(display_size.y - window_size.y, 0), 0)
 		bottom += roundi(maxi(covered, display_size.y - safe.end.y) * ratio)
 	set_inset("margin_left", left)
-	set_inset("margin_right", right)
 	var editing := keyboard_height > 0
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.x > viewport_size.y
@@ -206,7 +205,7 @@ func resize_account() -> void:
 	set_inset("margin_top", 0 if header_inset else top)
 	set_surface_inset(compact_brand, "AccountMasthead", SIDE_TOP, top if header_inset else 0)
 	set_surface_inset(student_app_bar, "StudentAppBar", SIDE_TOP, top if header_inset else 0)
-	set_surface_inset(detail_bar, "StudentAppBar", SIDE_TOP, top if header_inset else 0)
+	set_surface_inset(detail_bar, "StudentAppBar", SIDE_TOP, top if header_inset else (8 if landscape else 0))
 	brand_pane.visible = split
 	compact_brand.visible = not welcome.visible and not use_split_layout and not student_view and not viewing_modules and not editing
 	var detail_title := ""
@@ -220,9 +219,12 @@ func resize_account() -> void:
 	detail_bar.visible = (student_view or viewing_modules) and not detail_title.is_empty()
 	var show_nav := student_view and not editing and current_screen != workspace.get_node("%Offline") and detail_title.is_empty()
 	var in_app := student_view or viewing_modules
+	if landscape and in_app:
+		right += 8
+	set_inset("margin_right", right)
 	var rail := landscape and show_nav
-	var compact := show_nav and not rail
-	var page_width := viewport_size.x - left - right - (80 if rail else 0)
+	var dock_width := 96 if rail else 0
+	var page_width := viewport_size.x - left - right - dock_width
 	workspace.theme_type_variation = "StudentWorkspace" if in_app else ("AccountWorkspaceCompact" if header_inset else "AccountWorkspace")
 	var shell := workspace.get_node("Shell") as BoxContainer
 	shell.vertical = not rail
@@ -243,16 +245,15 @@ func resize_account() -> void:
 	guest_back.visible = viewing_modules and not student_view
 	student_nav.visible = show_nav
 	navigation.visible = show_nav
-	navigation.custom_minimum_size.x = 80 if rail else 0
-	navigation.get_node("Profile").visible = rail
+	navigation.custom_minimum_size.x = dock_width
+	navigation.add_theme_constant_override("margin_right", 4 if rail else 12)
+	workspace.get_node("%Profile").visible = rail
 	student_nav.set_rail(rail)
 	student_nav.size_flags_vertical = Control.SIZE_EXPAND_FILL if rail else Control.SIZE_FILL
-	student_nav.theme_type_variation = "StudentRail" if rail else "StudentNav"
-	var avatar_slot := navigation.get_node("Profile") if rail else student_app_bar.get_node("Actions")
+	var avatar_slot := workspace.get_node("%Profile") if rail else student_app_bar.get_node("Actions")
 	if student_avatar.get_parent() != avatar_slot:
 		student_avatar.reparent(avatar_slot, false)
-	set_inset("margin_bottom", 0 if compact else bottom)
-	set_surface_inset(student_nav, "StudentNav", SIDE_BOTTOM, bottom if compact else 0)
+	set_inset("margin_bottom", bottom + (6 if landscape and in_app else 0))
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if not in_app and not editing else Control.SIZE_FILL
 	_layout_offline_chip(page_width, landscape)
 	_update_back_action()

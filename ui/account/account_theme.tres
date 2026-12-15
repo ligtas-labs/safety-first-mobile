@@ -512,14 +512,24 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plwah"]
-content_margin_left = 1.0
-content_margin_top = 5.0
-content_margin_right = 1.0
-content_margin_bottom = 1.0
+[sub_resource type="StyleBoxFlat" id="dock"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
 border_width_top = 1
-border_color = Color(0.8352941, 0.87058824, 0.9137255, 1)
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.89, 0.93, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.04, 0.14, 0.26, 0.12)
+shadow_size = 5
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jww12"]
 content_margin_left = 2.0
@@ -550,7 +560,7 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
-bg_color = Color(0.98, 0.91, 0.73, 1)
+bg_color = Color(1, 0.87, 0.51, 1)
 border_color = Color(1, 1, 1, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
@@ -595,20 +605,13 @@ corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="flush"]
 bg_color = Color(0.976, 0.98, 0.988, 1)
 
-[sub_resource type="StyleBoxFlat" id="rail"]
-bg_color = Color(1,1,1,1)
-border_width_left = 1
-border_color = Color(0.84,0.88,0.92,1)
-content_margin_left = 5
-content_margin_right = 4
-content_margin_bottom = 5
-content_margin_top = 4
+[sub_resource type="StyleBoxEmpty" id="transparent_nav"]
 
 [resource]
 StudentWorkspace/base_type = &"PanelContainer"
 StudentWorkspace/styles/panel = SubResource("flush")
-StudentRail/base_type = &"PanelContainer"
-StudentRail/styles/panel = SubResource("rail")
+StudentDock/base_type = &"PanelContainer"
+StudentDock/styles/panel = SubResource("dock")
 default_font = ExtResource("1_2es0n")
 default_font_size = 16
 AccountBrand/base_type = &"PanelContainer"
@@ -711,7 +714,7 @@ StudentBadge/styles/panel = SubResource("StyleBoxFlat_student_badge")
 StudentClassCard/base_type = &"PanelContainer"
 StudentClassCard/styles/panel = SubResource("StyleBoxFlat_md1b2")
 StudentNav/base_type = &"PanelContainer"
-StudentNav/styles/panel = SubResource("StyleBoxFlat_plwah")
+StudentNav/styles/panel = SubResource("transparent_nav")
 StudentNavTab/base_type = &"Button"
 StudentNavTab/colors/font_hover_pressed_color = Color(0.043, 0.145, 0.271, 1)
 StudentNavTab/colors/font_pressed_color = Color(0.043, 0.145, 0.271, 1)
