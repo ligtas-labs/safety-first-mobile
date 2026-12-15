@@ -7,43 +7,6 @@
 [node name="StudentPages" type="VBoxContainer"]
 theme_override_constants/separation = 14
 
-[node name="Home" type="VBoxContainer" parent="."]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="Home"]
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-theme_type_variation = &"AccountHeading"
-text = "Dashboard"
-autowrap_mode = 3
-
-[node name="Description" type="Label" parent="Home"]
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-theme_type_variation = &"AccountDescription"
-text = "Pick up where you left off or find your next activity."
-autowrap_mode = 3
-
-[node name="Feedback" parent="Home" instance=ExtResource("feedback")]
-layout_mode = 2
-
-[node name="Classes" type="Button" parent="Home"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "Open my classes"
-
-[node name="Modules" type="Button" parent="Home"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "Browse modules"
-
-[node name="Manual" type="Button" parent="Home"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "Open training manual"
-
 [node name="Modules" type="VBoxContainer" parent="."]
 visible = false
 layout_mode = 2
@@ -51,15 +14,11 @@ theme_override_constants/separation = 12
 
 [node name="Guest" type="VBoxContainer" parent="Modules"]
 visible = false
-[node name="Back" type="Button" parent="Modules/Guest"]
-custom_minimum_size = Vector2(0,44)
-theme_type_variation = &"AccountLink"
-text = "Back to sign in"
 [node name="Note" type="Label" parent="Modules/Guest"]
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountFieldLabel"
 autowrap_mode = 3
-text = "Guest practice only. Anyone using this device can resume these attempts."
+text = "Guest practice • Anyone on this device can resume."
 [node name="Title" type="Label" parent="Modules"]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2

@@ -592,7 +592,23 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="flush"]
+bg_color = Color(0.976, 0.98, 0.988, 1)
+
+[sub_resource type="StyleBoxFlat" id="rail"]
+bg_color = Color(1,1,1,1)
+border_width_left = 1
+border_color = Color(0.84,0.88,0.92,1)
+content_margin_left = 5
+content_margin_right = 4
+content_margin_bottom = 5
+content_margin_top = 4
+
 [resource]
+StudentWorkspace/base_type = &"PanelContainer"
+StudentWorkspace/styles/panel = SubResource("flush")
+StudentRail/base_type = &"PanelContainer"
+StudentRail/styles/panel = SubResource("rail")
 default_font = ExtResource("1_2es0n")
 default_font_size = 16
 AccountBrand/base_type = &"PanelContainer"
