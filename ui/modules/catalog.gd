@@ -43,7 +43,7 @@ func _ready() -> void:
 
 
 func _update_responsive_hero() -> void:
-	$List.columns = 2 if size.x >= 500 else 1
+	$List.columns = 2 if size.x >= 480 else 1
 	var hero := $Details.get_node_or_null("%Hero") as BoxContainer
 	if hero != null:
 		hero.vertical = size.x < 480.0

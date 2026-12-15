@@ -150,9 +150,17 @@ func verify_account_gate() -> void:
 	success = success and screen.student_nav.get_node("Tabs").get_child_count() == 4
 	for tab: Button in screen.student_nav.get_node("Tabs").get_children():
 		success = success and tab.size.x >= 44 and tab.size.y >= 44 and tab.size.y <= 56
+	var inset_bottom: float = screen.size.y - screen.student_nav.get_global_rect().end.y
+	if inset_bottom < 10:
+		push_error("Bottom navigation needs a floating inset")
+		quit(1)
+		return
 	var previous_size := root.size
 	root.size = Vector2i(800, 360)
 	for frame in 6: await process_frame
+	var dock: Rect2 = screen.navigation.get_node("Surface").get_global_rect()
+	success = success and dock.encloses(screen.student_avatar.get_global_rect())
+	success = success and dock.position.y >= 10 and dock.end.y <= screen.size.y - 10
 	success = success and screen.student_nav.tabs.vertical and screen.navigation.get_index() == 0
 	success = success and screen.navigation.get_global_rect().end.x <= screen.scroll.global_position.x
 	success = success and screen.student_avatar.is_visible_in_tree()
@@ -204,6 +212,8 @@ func verify_account_gate() -> void:
 	screen.open_student_destination("Progress")
 	success = success and shows(screen.workspace, "My progress")
 	screen.student_nav.get_node("Tabs/Classes").pressed.emit()
+	for frame in 3: await process_frame
+	success = success and screen.join_button.global_position.y >= screen.page_bar.global_position.y + 10
 	var classes: Control = screen.workspace.get_node("%Classes")
 	success = success and classes.get_node("Loading/Skeleton").is_visible_in_tree()
 	screen.client.hold_classes = false
