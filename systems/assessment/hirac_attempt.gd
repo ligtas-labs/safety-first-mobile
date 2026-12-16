@@ -32,23 +32,10 @@ func _init(data: Dictionary, changed: Dictionary) -> void:
 func current_data() -> Dictionary:
 	return initial_data if stage == "initial" else changed_data
 
-
-func add_dynamic_hazard(entry: Dictionary) -> void:
-	var hid: StringName = entry.get("hazard_id", &"")
-	if hid.is_empty():
-		return
-	var target: Dictionary = current_data()
-	var list: Array = target.get("hazards", [])
-	for existing: Dictionary in list:
-		if existing.get("hazard_id", &"") == hid:
-			active.register_hazard(hid)
-			return
-	list.append(entry.duplicate(true))
-	active.register_hazard(hid)
-
-func completion_gap() -> Dictionary:
+func completion_gap(allow_empty_reassessment := false) -> Dictionary:
 	var ids: Array = active.identified_hazard_ids()
-	if ids.is_empty(): return {"message": "Photograph at least one hazard before submitting."}
+	if ids.is_empty() and (stage == "initial" or not allow_empty_reassessment):
+		return {"message": "Photograph at least one hazard before submitting."}
 	for hazard in current_data().hazards:
 		if hazard.hazard_id not in ids: continue
 		var draft: Dictionary = active.draft_for(hazard.hazard_id)
@@ -77,9 +64,9 @@ func _snapshot(session, data: Dictionary) -> Dictionary:
 		if hazard.hazard_id not in result.identified: result.missed.append(hazard.hazard_id)
 	return result.duplicate(true)
 
-func complete() -> Dictionary:
+func complete(allow_empty_reassessment := false) -> Dictionary:
 	if stage == "complete": return {}
-	var gap := completion_gap()
+	var gap := completion_gap(allow_empty_reassessment)
 	if not gap.is_empty(): return gap
 	active.read_only = true
 	if stage == "initial":

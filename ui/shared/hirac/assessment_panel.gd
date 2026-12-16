@@ -7,6 +7,7 @@ signal close_requested
 
 var stage := "initial"
 var mode := "overview"
+var confirming_empty_reassessment := false
 
 func _ready() -> void:
 	%Open.pressed.connect(func() -> void: worksheet_requested.emit(false))
@@ -42,10 +43,16 @@ func open(current_stage: String, message: String = "") -> void:
 	_layout()
 	%ReviewInitial.grab_focus()
 
-func show_confirmation() -> void:
+func show_confirmation(empty_reassessment := false) -> void:
+	confirming_empty_reassessment = empty_reassessment
 	mode = "confirmation"
 	%Heading.text = "Submit assessment?"
 	%Message.text = "Submitting locks these answers. You can review them afterwards, but you cannot edit them."
+	%Confirm.text = "Finish" if empty_reassessment else "Submit"
+	%Cancel.text = "Keep looking" if empty_reassessment else "Cancel"
+	if empty_reassessment:
+		%Heading.text = "Finish reassessment with no hazards recorded?"
+		%Message.text = "You can keep looking or finish the attempt."
 	%Message.show()
 	for control in [%InitialBlock, %ReassessmentBlock, %Submit, %Resume]: control.hide()
 	%Confirm.show()
