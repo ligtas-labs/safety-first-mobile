@@ -158,20 +158,21 @@ theme_override_constants/separation = 2
 [node name="Enlarge" type="Button" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
 unique_name_in_owner = true
 text = "View original"
+custom_minimum_size = Vector2(108, 36)
+theme_override_styles/normal = SubResource("btn_nav")
 theme_override_font_sizes/font_size = 13
 
+[node name="SpaceLeft" type="Control" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
+size_flags_horizontal = 3
+
 [node name="Clip" type="Panel" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
-size_flags_horizontal = 12
+size_flags_horizontal = 4
 size_flags_vertical = 4
 custom_minimum_size = Vector2(142, 24)
 theme_override_styles/panel = SubResource("steel")
 
-[node name="Heading" type="Label" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
-visible = false
-text = ""
-theme_override_fonts/font = SubResource("bold_font")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(1, 0.80, 0.24, 1)
+[node name="SpaceRight" type="Control" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
+size_flags_horizontal = 3
 
 [node name="PageCounter" type="Label" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
 text = "Page 1 of 3"

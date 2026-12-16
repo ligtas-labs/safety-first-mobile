@@ -104,7 +104,7 @@ func _details(tutorial: bool) -> void:
 		_select_module_tab(false)
 		_update_responsive_hero()
 	if host != null and host.has_method("set_module_detail_title"):
-		host.set_module_detail_title("Hot Work" if tutorial else "Work at Height and Pre-Work Checks")
+		host.set_module_detail_title("Hot work" if tutorial else "Work at height")
 	if host != null:
 		host.scroll.set_deferred("scroll_vertical", 0)
 
@@ -187,7 +187,7 @@ func _populate_history() -> void:
 		var dec_label: Label = card.get_node("Stack/Decisions")
 		dec_label.visible = not decisions.is_empty()
 		if not decisions.is_empty():
-			dec_label.text = "Decisions: " + " → ".join(decisions)
+			dec_label.text = "Decisions   " + " / ".join(decisions)
 		list_node.add_child(card)
 
 

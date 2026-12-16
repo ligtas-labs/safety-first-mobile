@@ -81,7 +81,7 @@ func _run() -> void:
 	game.pause_game()
 	check(game.folder_tabs.get_node_or_null("MenuTab") != null and game.folder_tabs.get_node("MenuTab").icon != null, "MenuTab has label and icon")
 	check(game.folder_tabs.get_node("SettingsTab").text == "Settings" and game.folder_tabs.get_node("SettingsTab").icon != null, "SettingsTab has label and icon")
-	check(game.folder_tabs.get_node("ProgressTab").text == "Case Progress" and game.folder_tabs.get_node("ProgressTab").icon != null, "ProgressTab has label and icon")
+	check(game.folder_tabs.get_node("ProgressTab").text == "Case progress" and game.folder_tabs.get_node("ProgressTab").icon != null, "ProgressTab has label and icon")
 	check(game.menu.get_node_or_null("Top/Badge") == null, "CASE 01 badge removed from Pause header")
 	check(game.menu.get_node("Top/Heading").text == "Menu", "Tab title is bold header at top")
 	check(game.menu.get_node_or_null("Main/Links") == null, "Redundant Controls/Conditions/Gear links removed from Menu")
@@ -95,9 +95,9 @@ func _run() -> void:
 	check(controls_panel.get_node_or_null("AppearanceSection") == null, "Appearance removed from Controls")
 
 	game.folder_tabs.get_node("ProgressTab").emit_signal("pressed")
-	check(game.mode == "progress" and game.progress_panel.visible and game.menu.get_node("Top/Heading").text == "Case Progress", "ProgressTab opens Case Progress panel")
+	check(game.mode == "progress" and game.progress_panel.visible and game.menu.get_node("Top/Heading").text == "Case progress", "ProgressTab opens Case Progress panel")
 	check(game.progress_panel.get_node("ProgressCard/BarStack/OverallBar").value > 0.0, "Case Progress displays non-zero progress bar")
-	check(game.progress_panel.get_node("Metrics/StageTile/Box/StageValue").text == "Initial Inspection", "Progress shows current stage")
+	check(game.progress_panel.get_node("Metrics/StageTile/Box/StageValue").text == "Initial inspection", "Progress shows current stage")
 	check(game.progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text.contains("✓ Office daily log"), "Progress shows completed office documents")
 	check(game.progress_panel.get_node("Details/PpeTile/Box/PpeStatus").text.begins_with("Cleared"), "Progress shows cleared PPE status")
 

@@ -310,7 +310,7 @@ func _show_progress() -> void:
 	$Practice/Menu.show()
 	folder_tabs.show()
 	_sync_folder_tabs("ProgressTab")
-	menu.get_node("Top/Heading").text = "Case Progress"
+	menu.get_node("Top/Heading").text = "Case progress"
 	menu.get_node("Main").hide()
 	conditions.hide()
 	settings_panel.hide()
@@ -321,14 +321,14 @@ func _show_progress() -> void:
 
 func _refresh_progress_panel() -> void:
 	var changed: bool = run.get("state", "initial") == "reassessment"
-	var stage_label := "Check-In"
+	var stage_label := "Check-in"
 	if run.get("entered", false):
 		if run.get("state", "initial") == "complete":
 			stage_label = "Complete"
 		elif changed:
 			stage_label = "Reassessment"
 		else:
-			stage_label = "Initial Inspection"
+			stage_label = "Initial inspection"
 	var weather_label := str(run.get("weather", "afternoon")).capitalize()
 	progress_panel.get_node("Metrics/StageTile/Box/StageValue").text = stage_label
 	progress_panel.get_node("Metrics/StageTile/Box/WeatherValue").text = "%s    %s" % [
@@ -777,7 +777,7 @@ func _play_intro_cinematic() -> void:
 
 		},
 	]
-	cinematic_manager.play_sequence("intro", shots, _camera, "SITE BRIEFING · STEP 1 OF 3")
+	cinematic_manager.play_sequence("intro", shots, _camera)
 
 
 func _play_fire_cinematic() -> void:
@@ -802,7 +802,7 @@ func _play_fire_cinematic() -> void:
 
 		},
 	]
-	cinematic_manager.play_sequence("fire", shots, _camera, "EMERGENCY · FIRE ALARM", "fire")
+	cinematic_manager.play_sequence("fire", shots, _camera, "fire")
 
 
 func _play_quake_cinematic() -> void:
@@ -828,7 +828,7 @@ func _play_quake_cinematic() -> void:
 
 		},
 	]
-	cinematic_manager.play_sequence("earthquake", shots, _camera, "EMERGENCY · EARTHQUAKE", "earthquake")
+	cinematic_manager.play_sequence("earthquake", shots, _camera, "earthquake")
 
 
 func _register_dynamic_event_hazard(kind: String) -> void:
@@ -929,7 +929,7 @@ func _on_urgent_event_started(kind: String, _stage: String) -> void:
 		)
 		event_banner.show_event(
 			"fire",
-			"FIRE ALARM · FLAMMABLE PLANKS IGNITED",
+			"Fire in the yard",
 			"Collect the extinguisher at the fire point"
 		)
 		if DisplayServer.get_name() != "headless":
@@ -982,7 +982,7 @@ func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
 		_set_held_extinguisher_visible(false)
 		task_manager.set_urgent_task(
 			kind,
-			"Evacuate To Assembly",
+			"Go to the assembly point",
 			"Head to the green Assembly Point outside the west gate for headcount.",
 			events_manager.ASSEMBLY_POS,
 			true

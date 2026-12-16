@@ -10,7 +10,8 @@ func _check() -> void:
 		quit(1)
 		return
 	var settings := root.get_node("SettingsManager")
-	settings.reload("user://sound_test.cfg")
+	var path := "user://sound-test-%d.cfg" % OS.get_process_id()
+	settings.reload(path)
 	settings.set_volume("Effects", 0)
 	assert(AudioServer.is_bus_mute(AudioServer.get_bus_index("Effects")))
 	settings.set_caption_language("fil")
@@ -29,5 +30,6 @@ func _check() -> void:
 			settings.set_caption_language("fil")
 	bar.stop_line()
 	assert(not bar.get_node("Voice").playing)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("Case sound tests passed")
 	quit()

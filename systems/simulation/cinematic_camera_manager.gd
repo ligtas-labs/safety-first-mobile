@@ -39,7 +39,7 @@ func setup(parent_3d: Node3D, overlay_ui: Control) -> void:
 			_skip_button.pressed.connect(skip)
 
 
-func play_sequence(tag: String, shots: Array, return_cam: Camera3D, _title: String = "", alarm_mode: String = "") -> void:
+func play_sequence(tag: String, shots: Array, return_cam: Camera3D, alarm_mode: String = "") -> void:
 	if shots.is_empty() or _cam == null:
 		return
 	current_tag = tag
