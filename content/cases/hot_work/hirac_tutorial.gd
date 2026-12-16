@@ -209,9 +209,10 @@ func _panel_worksheet(review_initial: bool) -> void:
 
 func _request_submission() -> void:
 	if _attempt.stage == "complete": return
-	var gap: Dictionary = _attempt.completion_gap()
+	var empty_reassessment: bool = _attempt.stage == "reassessment" and _attempt.active.identified_hazard_ids().is_empty()
+	var gap: Dictionary = _attempt.completion_gap(empty_reassessment)
 	if gap.is_empty():
-		_assessment.show_confirmation()
+		_assessment.show_confirmation(empty_reassessment)
 	else:
 		var message: String = gap.message
 		if gap.has("hazard_id"):
@@ -222,7 +223,7 @@ func _request_submission() -> void:
 func _submit_stage() -> void:
 	if _assessment.mode != "confirmation" or not _assessment.visible: return
 	var was_initial: bool = _attempt.stage == "initial"
-	var gap: Dictionary = _attempt.complete()
+	var gap: Dictionary = _attempt.complete(_assessment.confirming_empty_reassessment)
 	if not gap.is_empty():
 		_request_submission()
 		return
