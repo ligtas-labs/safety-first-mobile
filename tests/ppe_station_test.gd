@@ -103,9 +103,12 @@ func _run() -> void:
 	var dist_after: float = game.fitting.get_node("Camera").position.z
 	check(dist_after < dist_before, "Pinch-to-zoom brings close-up camera closer")
 
-	# Return to full avatar view.
+	# Return to full avatar view and verify full-avatar is rotate-only (no zoom lag!).
 	mode_btn.emit_signal("pressed")
 	check(not game.preview.closeup_active and game.fitting.get_node("Visitor").visible, "Returned to full avatar view")
+	var full_size_before: float = game.fitting.get_node("Camera").size
+	game.preview._gui_input(pinch)
+	check(is_equal_approx(game.fitting.get_node("Camera").size, full_size_before), "Full avatar view is rotate-only (pinch zoom disabled to prevent lag)")
 
 	# 4. Tomb Raider-style 3D Artifact Inspect Mode from locker "Inspect 3D" button.
 	game.inspect_bar.get_node("Controls/ArtifactInspect").emit_signal("pressed")

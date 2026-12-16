@@ -3,6 +3,7 @@ extends StaticBody3D
 const CharacterVariation := preload("res://systems/characters/character_variation.gd")
 const CharacterAppearance := preload("res://systems/characters/character_appearance.gd")
 
+@export var evacuation_path: NodePath = NodePath("")
 var profile: Resource
 var _home_position := Vector3.ZERO
 var _home_rotation := Vector3.ZERO
@@ -49,6 +50,14 @@ func _is_enclosed_or_elevated() -> bool:
 func _build_safe_exit_path(muster_slot: Vector3) -> Array[Vector3]:
 	if _is_enclosed_or_elevated():
 		return []
+	if not evacuation_path.is_empty():
+		var enode := get_node_or_null(evacuation_path) as Path3D
+		if enode != null and enode.curve != null and enode.curve.point_count >= 2:
+			var custom: Array[Vector3] = []
+			for i in enode.curve.point_count:
+				custom.append(enode.to_global(enode.curve.get_point_position(i)))
+			custom[custom.size() - 1] = Vector3(muster_slot.x, global_position.y, muster_slot.z)
+			return custom
 	var y := global_position.y
 	var path: Array[Vector3] = []
 	if global_position.z < 12.2:

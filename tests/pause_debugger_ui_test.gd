@@ -9,6 +9,7 @@ const TpassScene := preload("res://ui/gameplay/tpass_hud.tscn")
 const PpeStationScene := preload("res://ui/gameplay/ppe_station_overlay.tscn")
 const EventBannerScene := preload("res://ui/gameplay/event_banner.tscn")
 const CinematicBarScene := preload("res://ui/gameplay/cinematic_bar.tscn")
+const DocumentFolderScene := preload("res://ui/gameplay/document_folder_overlay.tscn")
 
 var failed := false
 
@@ -63,11 +64,16 @@ func _run() -> void:
 	game.dev_debugger.close_header_button.emit_signal("pressed")
 	check(game._player._input_enabled, "Player input restored when debugger closes")
 
-	# After entering site with unread records, 3D arrow points to nearest record; once all 3 read, NO arrow for hazards!
+	# After entering site, 3D arrow points to Site Office window; once office files collected, NO arrow for hazards!
 	game._update_task_guide()
-	check(game.task_guide.visible, "3D floor arrow guides to unread non-hazard records")
-	for r in [game.get_node("Site/Register"), game.get_node("Site/Plate"), game.get_node("Site/Permit")]:
-		game.run.records.append(r.get_meta("record"))
+	check(game.task_guide.visible, "3D floor arrow guides to Site Office window before briefing")
+	game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
+	check(game.mode == "documents" and game.document_folder.visible, "Office window opens flip-page Document Binder")
+	check(game.equippable_manager.is_unlocked(&"documents") and game._camera_layer._documents_slot.visible, "Office window unlocks Documents equippable in hotbar")
+	game.document_folder.show_page(1)
+	game.document_folder.show_page(2)
+	game.document_folder.close_binder()
+	check(game.run.records.size() == 3, "Flipping through binder marks all 3 compliance records read")
 	game._update_task_guide()
 	check(not game.task_guide.visible, "3D floor arrow hidden once only hazards remain")
 
@@ -92,7 +98,7 @@ func _run() -> void:
 	check(game.mode == "progress" and game.progress_panel.visible and game.menu.get_node("Top/Heading").text == "Case Progress", "ProgressTab opens Case Progress panel")
 	check(game.progress_panel.get_node("ProgressCard/BarStack/OverallBar").value > 0.0, "Case Progress displays non-zero progress bar")
 	check(game.progress_panel.get_node("Metrics/StageTile/Box/StageValue").text == "Initial Inspection", "Progress shows current stage")
-	check(game.progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text.contains("✓ Office log"), "Progress shows completed records")
+	check(game.progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text.contains("✓ Office daily log"), "Progress shows completed office documents")
 	check(game.progress_panel.get_node("Details/PpeTile/Box/PpeStatus").text.begins_with("Cleared"), "Progress shows cleared PPE status")
 
 	game.folder_tabs.get_node("MenuTab").emit_signal("pressed")
@@ -120,17 +126,26 @@ func _run() -> void:
 	game._show_conditions()
 	check(game.mode == "pause", "_show_conditions blocked outside development")
 
-	# 4b. Verify ObjectPool, TaskManager, HazardManager, EventsManager, CinematicCameraManager, Dynamic Hazards & In-World T-PASS.
+	# 4b. Verify ObjectPool, TaskManager, HazardManager, EventsManager, EquippableManager, ConditionsManager, NpcPath3D, Rainy hazards & 1-event rule.
 	game.set_development_mode(true)
 	game._action(0)
-	check(game.object_pool != null and game.task_manager != null and game.hazard_manager != null and game.events_manager != null and game.cinematic_manager != null, "Reusable managers initialized")
+	check(game.object_pool != null and game.task_manager != null and game.hazard_manager != null and game.events_manager != null and game.cinematic_manager != null and game.equippable_manager != null and game.conditions_manager != null, "All reusable managers initialized")
 	check(game.get_node_or_null("Neighborhood/FrontRoad") != null, "FrontRoad mounted outside site")
+	check(game.get_node_or_null("Site/MeshScreenBack") != null, "Green safety mesh wraps back of facade")
+	check(game.get_node_or_null("Site/TowerDeck4") != null, "Multi-floor East viewing tower mounted")
+	check(game.get_node_or_null("Site/NpcPaths/YardPatrolPath") != null, "Editable NpcPath3D nodes present")
+	game.dev_debugger.action_requested.emit(&"toggle_paths")
+	check(game.show_npc_paths and game.get_node("Site/NpcPaths/YardPatrolPath").show_in_game, "DevDebugger toggles visible NPC path lines")
+	game.dev_debugger.action_requested.emit(&"toggle_paths")
 	check(game.get_node_or_null("Site/Fire/Extinguisher") != null, "3D FireExtinguisher mounted at Fire Point")
 	check(game.held_extinguisher != null, "First-person HeldExtinguisher mounted on player camera")
 	game._set_weather("rainy")
-	check(game.object_pool.active_count(&"slippery_puddle") >= 2, "Rainy weather spawns pooled slippery puddle hazards")
+	check(game.object_pool.active_count(&"slippery_puddle") >= 2, "Rainy weather spawns pooled slippery floor hazards")
+	check(game.object_pool.active_count(&"wet_wiring") >= 1, "Rainy weather spawns pooled sparking wet wiring hazards")
+	check(game._attempt.active.is_configured_hazard(&"slippery_floor") and game._attempt.active.is_configured_hazard(&"wet_wiring"), "Rainy hazards registered in HIRAC")
+	check(not game.conditions_manager.allows_special_events("rainy"), "Rainy weather suppresses extra Fire/Earthquake events (no evacuation on rain)")
 	game._set_weather("afternoon")
-	check(game.object_pool.active_count(&"slippery_puddle") == 0, "Dry weather returns slippery puddles to pool")
+	check(game.object_pool.active_count(&"slippery_puddle") == 0 and game.object_pool.active_count(&"wet_wiring") == 0, "Dry weather returns rainy hazards to pool")
 	var base_hazards: int = game._total_stage_hazards()
 	game.dev_debugger.action_requested.emit(&"trigger_fire")
 	check(game.events_manager.active_event == "fire" and game.object_pool.active_count(&"event_fire") == 1, "Fire event spawns pooled wood-plank fire")
@@ -139,7 +154,8 @@ func _run() -> void:
 	check(game.mode == "", "Fire event does not trap player in blocking modal")
 	check(game.task_manager.has_urgent_task(), "Fire event registers urgent task")
 	game.events_manager.pickup_extinguisher()
-	check(game.events_manager.has_extinguisher and not game.get_node("Site/Fire/Extinguisher").visible and game.held_extinguisher.visible, "Picking up extinguisher hides prop and shows held 3D extinguisher")
+	check(game.events_manager.has_extinguisher and game.equippable_manager.is_unlocked(&"extinguisher") and game._camera_layer._extinguisher_slot.visible, "Picking up extinguisher unlocks hotbar slot")
+	check(not game.get_node("Site/Fire/Extinguisher").visible and game.held_extinguisher.visible, "Picking up extinguisher hides prop and shows held 3D extinguisher")
 	var fire_node: Node3D = game.hazard_manager.active_fire_node()
 	check(fire_node != null, "active_fire_node returns live FireSource")
 	var start_intensity: float = fire_node.intensity
@@ -150,6 +166,10 @@ func _run() -> void:
 	check(not game.events_manager.has_extinguisher, "Completing T-PASS releases held extinguisher state")
 	game.events_manager.resolve_event()
 	check(game.get_node("Site/Fire/Extinguisher").visible and not game.task_manager.has_urgent_task(), "Resolving event restores extinguisher and clears urgent task")
+	# Strict 1-event-per-level rule: non-debug trigger_event must NOT fire a second event!
+	game.events_manager.trigger_event("earthquake", false)
+	check(game.events_manager.active_event == "", "Only one special event allowed per attempt")
+	# Debug force trigger still works for testing Earthquake
 	game.dev_debugger.action_requested.emit(&"trigger_quake")
 	check(game.events_manager.active_event == "earthquake" and game.object_pool.active_count(&"quake_debris") >= 1, "Earthquake spawns pooled debris")
 	check(game._attempt.active.is_configured_hazard(&"quake_debris"), "Earthquake debris registered as photographable HIRAC hazard")
@@ -220,6 +240,9 @@ func _run() -> void:
 		var cb: Control = CinematicBarScene.instantiate()
 		cb.show()
 		vp.add_child(cb)
+		var df: Control = DocumentFolderScene.instantiate()
+		df.show()
+		vp.add_child(df)
 		await process_frame
 		await process_frame
 		check(screen.encloses(tpass.get_node("BottomHint").get_global_rect()), "TpassHud bottom hint fits %s" % vp_size)
@@ -229,6 +252,7 @@ func _run() -> void:
 		check(screen.encloses(eb.get_global_rect()), "EventBanner fits %s" % vp_size)
 		check(eb.get_node("Card").size.y <= 104.0, "EventBanner stays compact top banner (%s)" % eb.get_node("Card").size)
 		check(screen.encloses(cb.get_node("TopBar/Row/SkipButton").get_global_rect()), "Cinematic SkipButton fits %s" % vp_size)
+		check(screen.encloses(df.get_node("Backdrop/Center/Binder").get_global_rect()), "DocumentFolder binder fits %s" % vp_size)
 		vp.free()
 
 	print("Pause & debugger UI failed: ", failed)

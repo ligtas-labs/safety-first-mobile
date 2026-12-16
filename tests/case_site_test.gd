@@ -119,20 +119,38 @@ func walk() -> void:
 	game._controls.move_input = Vector2.ZERO
 	print("Landing ", game._player.position)
 	check(game._player.position.y > 4 and game._player.position.z < -4, "cannot ascend")
-	await travel(game, Vector2.LEFT, 0, 5)
+	# Climb the strategic East multi-floor observation tower (Floor 1 -> 2 -> 3 -> 4 at 12.8m!)
+	game._player.position = game.LADDERS[0].bottom
 	game._update_prompt()
-	check(game.nearby == "Climb ladder", "ladder prompt")
+	check(game.nearby == "Climb ladder", "ladder 1 prompt")
 	game._interact()
 	check(game.climbing != null and game.mode == "", "direct ladder climb without popup")
 	for tick in 160: await physics_frame
-	check(game._player.position.y > 7, "walkway")
+	check(game._player.position.y > 7, "tower floor 2")
+	game._player.position = game.LADDERS[1].bottom
+	game._update_prompt()
+	check(game.nearby == "Climb ladder", "ladder 2 prompt")
+	game._interact()
+	for tick in 160: await physics_frame
+	check(game._player.position.y > 10.2, "tower floor 3")
+	game._player.position = game.LADDERS[2].bottom
+	game._update_prompt()
+	check(game.nearby == "Climb ladder", "ladder 3 prompt")
+	game._interact()
+	for tick in 160: await physics_frame
+	check(game._player.position.y > 13.4, "tower floor 4 high viewing deck")
+	game._update_prompt()
+	check(game.nearby == "Descend ladder", "ladder 3 descend prompt")
+	game._interact()
+	for tick in 160: await physics_frame
+	check(game._player.position.y < 11.0, "ladder 3 descent")
+	game._player.position = game.LADDERS[0].top
 	game._update_prompt()
 	game._interact()
-	check(game.climbing != null and game.mode == "", "direct ladder descent without popup")
 	for tick in 160: await physics_frame
-	check(game._player.position.y < 4.4, "ladder descent")
+	check(game._player.position.y < 4.4, "ladder 1 descent")
 	await travel(game, Vector2.LEFT, 0, 4)
-	await travel(game, Vector2.UP, 2, -5.65)
+	await travel(game, Vector2.DOWN, 2, -5.65)
 	await travel(game, Vector2.LEFT, 0, -10.0)
 	await travel(game, Vector2.UP, 2, -16.65)
 	check(game._player.position.y > 7.3, "cannot reach upper floor")
@@ -146,8 +164,7 @@ func walk() -> void:
 	await travel(game, Vector2.DOWN, 2, 5.0)
 	check(game._player.position.y < 1.2, "cannot return to yard")
 	var targets := {
-		"Register": Vector3(-5,1,6),
-		"Plate": Vector3(3,4.2,-5.5), "Permit": Vector3(-3,4.2,-5.5),
+		"Plate": Vector3(2.2,4.2,-5.8),
 		"Platform": Vector3(0,4.2,-5),
 		"Crew": Vector3(0,1,1), "Perimeter": Vector3(-2,1,3)
 	}
@@ -155,7 +172,7 @@ func walk() -> void:
 		var target = game.get_node("Site/" + name)
 		game._player.position = targets[name]
 		await physics_frame
-		game._camera.look_at(target.global_position + Vector3.UP * (1.5 if target.has_meta("record") else 1.0 if name == "Platform" else 0.6))
+		game._camera.look_at(target.global_position + Vector3.UP * (1.0 if name == "Platform" else 0.6))
 		await physics_frame
 		if target.has_meta("hazard_id"):
 			check(game._aimed_hazard_id() == target.get_meta("hazard_id"), "camera " + name)

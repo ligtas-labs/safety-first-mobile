@@ -12,8 +12,8 @@ signal action_requested(action: StringName)
 @onready var popup_card: PanelContainer = $PopupBackdrop/PopupCard
 @onready var stats_label: Label = $PopupBackdrop/PopupCard/Content/StatsBox/StatsLabel
 @onready var freeze_button: Button = $PopupBackdrop/PopupCard/Content/Actions/ToggleFreeze
+@onready var paths_button: Button = $PopupBackdrop/PopupCard/Content/Actions/TogglePaths
 @onready var close_header_button: Button = $PopupBackdrop/PopupCard/Content/Header/CloseButton
-@onready var dismiss_button: Button = $PopupBackdrop/PopupCard/Content/Actions/Dismiss
 
 var state_provider: Callable
 var popup_open := false
@@ -23,7 +23,6 @@ var _elapsed := 0.0
 func _ready() -> void:
 	debug_button.pressed.connect(toggle_popup)
 	close_header_button.pressed.connect(set_popup_open.bind(false))
-	dismiss_button.pressed.connect(set_popup_open.bind(false))
 	popup_backdrop.gui_input.connect(_on_backdrop_input)
 	var actions := $PopupBackdrop/PopupCard/Content/Actions
 	actions.get_node("OpenConditions").pressed.connect(_trigger.bind(&"conditions"))
@@ -33,6 +32,7 @@ func _ready() -> void:
 	actions.get_node("TriggerFire").pressed.connect(_trigger.bind(&"trigger_fire"))
 	actions.get_node("TriggerQuake").pressed.connect(_trigger.bind(&"trigger_quake"))
 	actions.get_node("OpenPause").pressed.connect(_trigger.bind(&"pause"))
+	actions.get_node("TogglePaths").pressed.connect(_trigger.bind(&"toggle_paths"))
 	_refresh_fps()
 	_refresh_stats()
 
@@ -67,6 +67,11 @@ func set_popup_open(open: bool) -> void:
 func set_crew_frozen(frozen: bool) -> void:
 	if freeze_button != null:
 		freeze_button.text = "Resume crew" if frozen else "Freeze crew"
+
+
+func set_paths_visible(shown: bool) -> void:
+	if paths_button != null:
+		paths_button.text = "Hide NPC paths" if shown else "Show NPC paths"
 
 
 func refresh_now() -> void:

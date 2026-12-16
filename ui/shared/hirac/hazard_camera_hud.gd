@@ -5,6 +5,8 @@ signal worksheet_requested(opener: Button)
 signal reassessment_requested(opener: Button)
 signal submit_requested(opener: Button)
 signal camera_selected(equipped: bool)
+signal documents_requested
+signal extinguisher_selected(equipped: bool)
 
 const ACTIVE_WORKSHEET_ICON = preload("res://ui/shared/hirac/worksheet_active_1011288.png")
 const SUBMITTED_WORKSHEET_ICON = preload("res://ui/shared/hirac/worksheet_submitted_9208045.png")
@@ -15,6 +17,7 @@ const SUBMITTED_WORKSHEET_ICON = preload("res://ui/shared/hirac/worksheet_submit
 @export var neutral_aim_color := Color(1, 0.89, 0.63, 1)
 
 var camera_equipped := false
+var extinguisher_equipped := false
 var _hazard_in_frame := false
 var _neutral_shutter_style: StyleBox
 
@@ -24,9 +27,11 @@ var _neutral_shutter_style: StyleBox
 @onready var _submit_button: Button = $SubmitAssessment
 @onready var _empty_slot: Button = $ItemSelector/EmptyHands
 @onready var _camera_slot: Button = $ItemSelector/Camera
+@onready var _documents_slot: Button = $ItemSelector/Documents
+@onready var _extinguisher_slot: Button = $ItemSelector/Extinguisher
 @onready var _bottom_margin: float = -$ItemSelector.offset_bottom
 @onready var _buttons: Array[Button] = [
-	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot,
+	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot, _documents_slot, _extinguisher_slot,
 ]
 
 
@@ -36,8 +41,10 @@ func _ready() -> void:
 	$CapturePreview.hide()
 	$CapturePreview/Flash.color = Color.WHITE
 	_neutral_shutter_style = capture_button.get_theme_stylebox("normal")
-	_empty_slot.pressed.connect(_select_camera.bind(false))
-	_camera_slot.pressed.connect(_select_camera.bind(true))
+	_empty_slot.pressed.connect(func(): _select_tool(&"hands"))
+	_camera_slot.pressed.connect(func(): _select_tool(&"camera"))
+	_documents_slot.pressed.connect(func(): documents_requested.emit())
+	_extinguisher_slot.pressed.connect(func(): _select_tool(&"extinguisher"))
 	capture_button.pressed.connect(func() -> void:
 		if camera_equipped and not capture_button.disabled:
 			capture_requested.emit()
@@ -45,7 +52,7 @@ func _ready() -> void:
 	_worksheet_button.pressed.connect(func() -> void: worksheet_requested.emit(_worksheet_button))
 	_reassessment_button.pressed.connect(func() -> void: reassessment_requested.emit(_reassessment_button))
 	_submit_button.pressed.connect(func() -> void: submit_requested.emit(_submit_button))
-	_select_camera(false)
+	_select_tool(&"hands")
 	_empty_slot.grab_focus()
 
 
@@ -132,12 +139,33 @@ func set_hazard_in_frame(in_frame: bool) -> void:
 	reset_message()
 
 
+func set_documents_unlocked(unlocked: bool) -> void:
+	if _documents_slot != null:
+		_documents_slot.visible = unlocked
+
+
+func set_extinguisher_unlocked(unlocked: bool, auto_equip: bool = false) -> void:
+	if _extinguisher_slot != null:
+		_extinguisher_slot.visible = unlocked
+	if not unlocked and extinguisher_equipped:
+		_select_tool(&"hands")
+	elif unlocked and auto_equip:
+		_select_tool(&"extinguisher")
+
+
 func _select_camera(equipped: bool) -> void:
-	camera_equipped = equipped
+	_select_tool(&"camera" if equipped else &"hands")
+
+
+func _select_tool(tool_id: StringName) -> void:
+	camera_equipped = tool_id == &"camera"
+	extinguisher_equipped = tool_id == &"extinguisher"
 	set_hazard_in_frame(false)
-	_empty_slot.set_pressed_no_signal(not equipped)
-	_camera_slot.set_pressed_no_signal(equipped)
+	_empty_slot.set_pressed_no_signal(tool_id == &"hands")
+	_camera_slot.set_pressed_no_signal(camera_equipped)
+	_extinguisher_slot.set_pressed_no_signal(extinguisher_equipped)
 	for control: CanvasItem in [$Reticle, capture_button, $ShutterLabel, $Title, $CameraMessage]:
-		control.visible = equipped
+		control.visible = camera_equipped
 	reset_message()
-	camera_selected.emit(equipped)
+	camera_selected.emit(camera_equipped)
+	extinguisher_selected.emit(extinguisher_equipped)

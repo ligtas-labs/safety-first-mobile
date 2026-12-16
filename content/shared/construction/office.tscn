@@ -1,9 +1,88 @@
 [gd_scene format=3]
+
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Office.glb" id="Office"]
+
 [sub_resource type="BoxShape3D" id="Office"]
 size = Vector3(4, 3, 3)
+
+[sub_resource type="StandardMaterial3D" id="folder_mat"]
+albedo_color = Color(0.89, 0.72, 0.36, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="paper_mat"]
+albedo_color = Color(0.97, 0.96, 0.92, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="clip_mat"]
+albedo_color = Color(0.18, 0.24, 0.32, 1)
+metallic = 0.55
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="glow_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1.0, 0.82, 0.16, 0.55)
+
+[sub_resource type="BoxMesh" id="folder_mesh"]
+material = SubResource("folder_mat")
+size = Vector3(0.42, 0.04, 0.30)
+
+[sub_resource type="BoxMesh" id="paper_mesh"]
+material = SubResource("paper_mat")
+size = Vector3(0.36, 0.045, 0.25)
+
+[sub_resource type="BoxMesh" id="clip_mesh"]
+material = SubResource("clip_mat")
+size = Vector3(0.12, 0.055, 0.05)
+
+[sub_resource type="TorusMesh" id="highlight_ring"]
+material = SubResource("glow_mat")
+inner_radius = 0.28
+outer_radius = 0.38
+rings = 16
+ring_segments = 8
+
+[sub_resource type="BoxShape3D" id="window_hit"]
+size = Vector3(1.8, 1.4, 0.8)
+
 [node name="Office" type="StaticBody3D"]
+
 [node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
 shape = SubResource("Office")
-position = Vector3(0,1.5,0)
+
 [node name="Model" parent="." instance=ExtResource("Office")]
+
+[node name="OfficeWindow" type="StaticBody3D" parent="." groups=["inspectable"]]
+position = Vector3(0, 1.18, 1.62)
+metadata/office_window = true
+
+[node name="Collision" type="CollisionShape3D" parent="OfficeWindow"]
+shape = SubResource("window_hit")
+
+[node name="FolderProp" type="Node3D" parent="OfficeWindow"]
+position = Vector3(0, -0.08, 0.06)
+
+[node name="Cover" type="MeshInstance3D" parent="OfficeWindow/FolderProp"]
+mesh = SubResource("folder_mesh")
+
+[node name="Pages" type="MeshInstance3D" parent="OfficeWindow/FolderProp"]
+position = Vector3(0, 0.008, 0)
+mesh = SubResource("paper_mesh")
+
+[node name="Clip" type="MeshInstance3D" parent="OfficeWindow/FolderProp"]
+position = Vector3(0, 0.014, -0.10)
+mesh = SubResource("clip_mesh")
+
+[node name="Highlight" type="MeshInstance3D" parent="OfficeWindow"]
+position = Vector3(0, -0.06, 0.06)
+mesh = SubResource("highlight_ring")
+cast_shadow = 0
+
+[node name="WindowLabel" type="Label3D" parent="OfficeWindow"]
+position = Vector3(0, 0.56, 0.04)
+pixel_size = 0.0028
+text = "SITE OFFICE WINDOW · PERMITS & LOGS"
+font_size = 34
+modulate = Color(1, 0.88, 0.38, 1)
+outline_size = 8

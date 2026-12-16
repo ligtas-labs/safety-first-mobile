@@ -25,7 +25,8 @@ size = Vector3(0.32, 0.56, 0.22)
 size = Vector3(2.2, 0.4, 2.2)
 
 [node name="SlipperyPuddle" type="StaticBody3D"]
-metadata/hazard_id = "weather"
+metadata/hazard_id = &"slippery_floor"
+metadata/rain_hazard = true
 
 [node name="Puddle" type="MeshInstance3D" parent="."]
 mesh = SubResource("puddle_mesh")

@@ -49,7 +49,11 @@ static func select_hazards(level: Resource, variant: int, seed_value: int) -> Di
 		var group: Dictionary = pool[id]
 		pool.erase(id)
 		if group.variants.is_empty(): return {}
-		selected[id] = {"id": group.variants[rng.randi_range(0,group.variants.size()-1)], "position": group.position}
+		var chosen_pos: Vector3 = group.position
+		var multi_positions: Array = group.get("positions", [])
+		if not multi_positions.is_empty():
+			chosen_pos = multi_positions[rng.randi_range(0, multi_positions.size() - 1)]
+		selected[id] = {"id": group.variants[rng.randi_range(0,group.variants.size()-1)], "position": chosen_pos}
 	for id in required:
 		if not selected.has(id): return {}
 	return selected if selected.size() == level.hazard_count else {}

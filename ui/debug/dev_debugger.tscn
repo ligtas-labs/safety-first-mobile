@@ -291,12 +291,12 @@ theme_override_styles/hover = SubResource("action_btn_hover")
 theme_override_styles/pressed = SubResource("action_btn_hover")
 text = "Pause / Settings"
 
-[node name="Dismiss" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+[node name="TogglePaths" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
 custom_minimum_size = Vector2(0, 34)
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_colors/font_color = Color(0.56, 0.92, 1.0, 1)
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("action_btn")
 theme_override_styles/hover = SubResource("action_btn_hover")
 theme_override_styles/pressed = SubResource("action_btn_hover")
-text = "Dismiss"
+text = "Show NPC paths"

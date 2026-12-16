@@ -33,49 +33,58 @@ content_margin_top = 6.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="slot_idle"]
-bg_color = Color(0.97, 0.98, 0.99, 0.96)
+bg_color = Color(1.0, 1.0, 1.0, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.92, 0.52, 0.12, 0.92)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_left = 26
-corner_radius_bottom_right = 26
-content_margin_left = 6.0
+border_color = Color(0.94, 0.56, 0.14, 0.88)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_left = 28
+corner_radius_bottom_right = 28
+shadow_color = Color(0.06, 0.12, 0.20, 0.14)
+shadow_size = 5
+shadow_offset = Vector2(0, 2)
+content_margin_left = 5.0
 content_margin_right = 12.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="slot_hover"]
-bg_color = Color(1.0, 0.96, 0.88, 0.98)
+bg_color = Color(1.0, 0.97, 0.90, 1.0)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.99, 0.68, 0.10, 1.0)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_left = 26
-corner_radius_bottom_right = 26
-content_margin_left = 6.0
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_left = 28
+corner_radius_bottom_right = 28
+shadow_color = Color(0.92, 0.52, 0.12, 0.24)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
+content_margin_left = 5.0
 content_margin_right = 12.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="slot_equipped"]
-bg_color = Color(0.08, 0.42, 0.28, 0.98)
+bg_color = Color(0.06, 0.44, 0.29, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.32, 0.94, 0.62, 1.0)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_left = 26
-corner_radius_bottom_right = 26
-content_margin_left = 6.0
+border_color = Color(0.28, 0.92, 0.60, 1.0)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_left = 28
+corner_radius_bottom_right = 28
+shadow_color = Color(0.06, 0.44, 0.29, 0.28)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
+content_margin_left = 5.0
 content_margin_right = 12.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
@@ -108,16 +117,19 @@ content_margin_top = 6.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="stage_plate"]
-bg_color = Color(0.92, 0.95, 0.98, 0.96)
+bg_color = Color(0.97, 0.98, 1.0, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.76, 0.82, 0.88, 0.9)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_left = 18
-corner_radius_bottom_right = 18
+border_color = Color(0.78, 0.85, 0.92, 0.95)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_left = 22
+corner_radius_bottom_right = 22
+shadow_color = Color(0.06, 0.12, 0.22, 0.10)
+shadow_size = 10
+shadow_offset = Vector2(0, 3)
 
 [node name="PpeStation" type="Control"]
 visible = false
@@ -155,7 +167,7 @@ theme_override_colors/font_color = Color(1, 0.78, 0.22, 1)
 
 [node name="Subtitle" type="Label" parent="Layout/TopBar/Row"]
 size_flags_horizontal = 3
-text = "Tap gear to equip · Drag avatar to rotate · Pinch to zoom"
+text = "Tap gear to equip · Drag avatar to rotate · Close-up to zoom item"
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.82, 0.89, 0.95, 1)
 text_overrun_behavior = 3
