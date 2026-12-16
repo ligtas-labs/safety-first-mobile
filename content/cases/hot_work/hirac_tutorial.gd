@@ -4,9 +4,71 @@ signal preview_closed
 
 const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
 
-func _init() -> void:
-	_attempt = Attempt.new(HotWorkCase.DATA, HotWorkCase.reassessment_data())
-	_session = _attempt.active
+const Attempt = preload("res://systems/assessment/hirac_attempt.gd")
+const LEVEL_ID := "hot-work"
+var _attempt = Attempt.new(HotWorkCase.DATA, HotWorkCase.reassessment_data())
+var _session = _attempt.active
+var _reviewing := false
+var _worksheet_opener: Button
+var _capture_in_progress := false
+var _checkpoint_scope := ""
+var _checkpoint_store: RefCounted
+var _checkpoint_dirty := false
+var _previous_window_size := Vector2i.ZERO
+var _previous_content_scale_size := Vector2i.ZERO
+var _previous_orientation := DisplayServer.SCREEN_SENSOR
+
+@onready var _player = $Player
+@onready var _camera: Camera3D = $Player/Camera3D
+@onready var _capture_ray: RayCast3D = $Player/Camera3D/CaptureRay
+@onready var _controls = $HUD/MobileControls
+@onready var _camera_layer = $CameraLayer
+@onready var _worksheet = $WorksheetLayer/HiracWorksheet
+@onready var _assessment = $WorksheetLayer/AssessmentPanel
+
+
+## Call before adding the level. The launcher supplies a verified owner scope.
+func configure_checkpoint(scope: String, store: RefCounted, resume_id := "") -> bool:
+	if is_inside_tree() or scope.is_empty() or store == null:
+		return false
+	if not resume_id.is_empty():
+		var saved: Dictionary = store.load_checkpoint(scope, LEVEL_ID, resume_id)
+		var restored := Attempt.restore(HotWorkCase.DATA, HotWorkCase.reassessment_data(), saved)
+		if restored == null:
+			return false
+		_attempt = restored
+		_session = _attempt.active
+	_checkpoint_scope = scope
+	_checkpoint_store = store
+	return true
+
+
+func save_checkpoint() -> bool:
+	if _checkpoint_store == null or _attempt.stage == "complete":
+		return true
+	_checkpoint_dirty = not _checkpoint_store.save_checkpoint(_checkpoint_scope, LEVEL_ID, _attempt.checkpoint())
+	return not _checkpoint_dirty
+
+
+func _enter_tree() -> void:
+	if OS.has_feature("android"):
+		_previous_orientation = DisplayServer.screen_get_orientation()
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
+	if get_viewport() == get_tree().root:
+		_previous_content_scale_size = get_window().content_scale_size
+		get_window().content_scale_size = Vector2i(844, 390)
+	if not OS.has_feature("android") and get_viewport() == get_tree().root and DisplayServer.get_name() != "headless":
+		_previous_window_size = get_window().size
+		get_window().size = Vector2i(844, 390)
+
+
+func _exit_tree() -> void:
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(_previous_orientation)
+	elif _previous_window_size != Vector2i.ZERO:
+		get_window().size = _previous_window_size
+	if _previous_content_scale_size != Vector2i.ZERO:
+		get_window().content_scale_size = _previous_content_scale_size
 
 
 func _ready() -> void:
@@ -33,11 +95,14 @@ func _ready() -> void:
 	_assessment.close_requested.connect(_close_worksheet)
 	_worksheet.hazard_requested.connect(_switch_hazard)
 	_worksheet.close_requested.connect(_close_worksheet)
+	if _attempt.stage != "initial":
+		_show_changed_conditions()
+	_camera_layer.set_assessment_available(_attempt.stage != "complete")
 
 
 func _apply_worksheet_draft(draft: Dictionary) -> void:
-	if not _reviewing:
-		_attempt.apply_worksheet_draft(_attempt.stage, draft)
+	if not _reviewing and _attempt.apply_worksheet_draft(_attempt.stage, draft):
+		save_checkpoint()
 
 
 func _physics_process(_delta: float) -> void:
@@ -64,6 +129,7 @@ func _take_photo() -> void:
 	if _session.identify_hazard(hazard_id).is_empty():
 		_camera_layer.show_message("No hazard in the center of the view. Aim again.")
 		return
+	save_checkpoint()
 	_capture_in_progress = true
 	_player.set_input_enabled(false)
 	$HUD.hide()
@@ -100,6 +166,8 @@ func _switch_hazard(hazard_id: StringName) -> void:
 	var draft: Dictionary = _session.select_hazard(hazard_id)
 	if not draft.is_empty():
 		_worksheet.show_hazard(draft)
+		if not _reviewing:
+			save_checkpoint()
 
 
 func _close_worksheet() -> void:
@@ -131,10 +199,12 @@ func _show_general() -> void:
 
 func _move_priority(id: StringName, direction: int) -> void:
 	_session.move_priority(id, direction)
+	save_checkpoint()
 	_worksheet.update_general(_session.priority_state())
 
 func _use_rating_order() -> void:
 	_session.use_rating_order()
+	save_checkpoint()
 	_worksheet.update_general(_session.priority_state())
 
 
@@ -191,36 +261,38 @@ func _request_submission() -> void:
 func _submit_stage() -> void:
 	if _assessment.mode != "confirmation" or not _assessment.visible: return
 	var was_initial: bool = _attempt.stage == "initial"
-	var gap: Dictionary = _attempt.complete(_assessment.confirming_empty_reassessment)
+	var submitted: RefCounted = _attempt
+	if _checkpoint_store != null:
+		submitted = Attempt.restore(_attempt.initial_data, _attempt.changed_data, _attempt.checkpoint())
+		if submitted == null:
+			_assessment.show_notice("Could not save assessment", "Your answers are still open. Try submitting again.")
+			return
+	var gap: Dictionary = submitted.complete(_assessment.confirming_empty_reassessment)
 	if not gap.is_empty():
 		_request_submission()
 		return
+	if _checkpoint_store != null and not _checkpoint_store.save_checkpoint(
+		_checkpoint_scope, LEVEL_ID, submitted.checkpoint()
+	):
+		_checkpoint_dirty = true
+		_assessment.show_notice("Could not save assessment", "Your answers are still open. Try submitting again.")
+		return
+	_checkpoint_dirty = false
+	_attempt = submitted
 	_session = _attempt.active
 	_camera_layer.set_assessment_available(_attempt.stage != "complete")
 	if was_initial:
-		_camera_layer.set_reassessment_available(true)
-		$Workshop/WalkwayBox.show()
-		$Workshop/WalkwayBox/Collision.set_deferred("disabled", false)
+		_show_changed_conditions()
 		_assessment.show_transition(_attempt.changed_data.transition_message)
 	else:
 		_assessment.show_notice("Reassessment submitted", "Both assessments are submitted and available for review.")
 
+func _show_changed_conditions() -> void:
+	_camera_layer.set_reassessment_available(true)
+	$Workshop/WalkwayBox.show()
+	$Workshop/WalkwayBox/Collision.set_deferred("disabled", false)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		preview_closed.emit()
-
-
-func _process(_delta: float) -> void:
-	var label := $Preview/Goal
-	label.visible = _camera_layer.visible and not _camera_layer.camera_equipped
-	if not label.visible: return
-	var count: int = _session.identified_hazard_ids().size()
-	match _attempt.stage:
-		"initial":
-			label.text = "Photos %d / %d\nComplete HIRAC and submit" % [count, HotWorkCase.DATA.hazards.size()]
-		"reassessment":
-			label.text = "Changed condition  %d / 1\nReassess and submit" % count
-		"complete":
-			label.text = "Tutorial complete"
+## Detached submitted worksheet evidence for grading and synchronization.
+func attempt_evidence() -> Dictionary:
+	return _attempt.evidence()
