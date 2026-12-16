@@ -52,6 +52,13 @@ func _run() -> void:
 	check(m1.albedo_color.is_equal_approx(Color("d8a382")), "worker 1 skin tone applied")
 	check(m2.albedo_color.is_equal_approx(Color("6e3b28")), "worker 2 skin tone isolated")
 
+	for variant in 4:
+		custom_a.hair_variant = variant
+		custom_a.face_variant = 3 - variant
+		CharacterAppearance.apply_profile(w1.get_node("Model"), custom_a)
+		for idx in 4:
+			check(w1.get_node("Model/Cut%d" % idx).visible == (idx == variant), "Selected haircut")
+			check(w1.get_node("Model/Face%d" % idx).visible == (idx == 3 - variant), "Selected face")
 	w1.free()
 	w2.free()
 	print("Character variation failed: ", failed)

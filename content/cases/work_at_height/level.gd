@@ -440,6 +440,7 @@ func _start_drill(kind: String) -> void:
 
 
 func _evacuate() -> void:
+	_hold_crew(crew_held)
 	mode = ""
 	$Practice/Shade.hide()
 	$HUD.show()
@@ -512,11 +513,13 @@ func _ready() -> void:
 	$Sky.environment = $Sky.environment.duplicate()
 	$Site/Ground/Mesh.material_override = $Site/Ground/Mesh.mesh.material.duplicate()
 	$Site/Outside/Model.material_override = $Site/Ground/Mesh.material_override
-	_set_weather(run.get("weather","afternoon"))
 	_place_hazards()
-	for actor in response.get_children():
+	$Site/FloorPatrol.evacuation_path = $Site/FloorPatrol.get_path_to(response.get_node("UpperExit"))
+	preview.apply_uniform(str(run.id).hash())
+	for actor in $Site.get_children() + response.get_children():
 		if actor.has_method("apply_uniform"):
 			actor.apply_uniform(str(run.id).hash())
+	_set_weather(run.get("weather","afternoon"))
 	if OS.has_feature("android"):
 		# Mobile 30+ FPS optimization: disable shadow casting on heavy backdrop & net meshes,
 		# tighten shadow distance, and prevent per-frame sky radiance cubemap rebaking.
@@ -911,27 +914,30 @@ func _total_stage_hazards() -> int:
 
 
 func _set_workers_evacuating(evacuate: bool, duck_first: bool = false) -> void:
-	var slots := [
-		Vector3(-7.6, 0.0, 15.8),
-		Vector3(-6.2, 0.0, 15.9),
-		Vector3(-7.0, 0.0, 16.5),
-	]
-	var slot_idx := 0
+	var rain: bool = not evacuate and run.weather == "rainy"
+	var slot_index := 0
 	for actor in $Site.get_children() + response.get_children():
-		if actor is Node3D and not actor.visible:
+		if not actor.has_method("start_evacuation"):
+			continue
+		# Leave a centre aisle from the west gate to the player's muster point.
+		var slot := Vector3([-8.95, -7.9, -6.1, -5.05][slot_index % 4], 0, 14.5 + floorf(slot_index / 4.0) * 1.1)
+		if not actor.indoor:
+			slot_index += 1
+		if not actor.visible:
 			continue
 		if evacuate:
-			var slot: Vector3 = slots[slot_idx % slots.size()]
-			var uses_yard_slot: bool = actor is Node3D and actor.global_position.y <= 1.5 and actor.name != "Engineer"
-			if duck_first and actor.has_method("start_duck_cover"):
+			if duck_first:
 				actor.start_duck_cover(true, 4.2, slot)
-				if uses_yard_slot:
-					slot_idx += 1
-			elif actor.has_method("start_evacuation"):
-				actor.start_evacuation(slot)
-				if uses_yard_slot:
-					slot_idx += 1
-		elif actor.has_method("stop_evacuation"):
+			else:
+				actor.start_evacuation(slot, "fire")
+		elif rain:
+			if actor.state not in ["rain", "sheltered"]:
+				if run.entered:
+					actor.start_evacuation(slot, "rain")
+				else:
+					# Both gates are closed during check-in.
+					actor.wait_under_cover(slot)
+		elif actor.state not in ["idle", "patrol"]:
 			actor.stop_evacuation()
 
 
@@ -1120,6 +1126,8 @@ func _apply_world() -> void:
 			var enabled: bool = changed and item.get_meta("variant") == run.variant
 			item.visible = enabled
 			item.get_node("Collision").disabled = not enabled
+	if run.weather == "rainy" and drill.is_empty() and events_manager.active_event.is_empty():
+		_set_workers_evacuating(false)
 	_camera_layer.set_reassessment_available(changed)
 	if $Site.has_node("Plate/Paper"):
 		$Site/Plate/Paper.texture = REPLACEMENT if changed and run.variant == 0 else PLATE
@@ -1856,7 +1864,7 @@ func _open_locker() -> void:
 	if dev_debugger != null:
 		dev_debugger.visible = false
 	ppe_station.show()
-	fitting.render_target_update_mode = SubViewport.UPDATE_ONCE
+	preview.refresh_viewport()
 
 
 func _equip() -> void:
@@ -1923,10 +1931,13 @@ func _set_weather(key: String) -> void:
 		$Atmosphere/Lights
 	)
 	run.weather = preset.condition_id
+	response.get_node("RainShelter").visible = preset.is_rainy
 	for option in conditions.get_node("Options").get_children():
 		option.set_pressed_no_signal(str(option.name).to_lower() == preset.condition_id)
 	if hazard_manager != null:
 		hazard_manager.sync_weather(preset.condition_id)
+	if drill.is_empty() and events_manager.active_event.is_empty():
+		_set_workers_evacuating(false)
 	if preset.is_rainy:
 		_sync_rain_dynamic_hazards(preset.condition_id)
 		_refresh_tasks()

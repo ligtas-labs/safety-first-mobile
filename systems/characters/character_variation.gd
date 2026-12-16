@@ -24,10 +24,10 @@ const FACIAL_HAIR_OPTIONS: Array[String] = ["none", "none", "stubble", "mustache
 
 const ROLE_PRESETS := {
 	"GeneralWorker": {
-		"helmet": Color("f59e0b"),
-		"shirt": Color("3b5978"),
-		"vest": Color("e65100"),
-		"trousers": Color("263445"),
+		"helmet": Color("ffbf12"),
+		"shirt": Color("243856"),
+		"vest": Color("ff7515"),
+		"trousers": Color("233551"),
 		"eyewear": "clear_glasses",
 		"gloves": true,
 		"clipboard": false,
@@ -94,10 +94,10 @@ const ROLE_PRESETS := {
 		"id_card": true,
 	},
 	"Visitor": {
-		"helmet": Color("f8fafc"),
-		"shirt": Color("3d5a73"),
-		"vest": Color("c8e636"),
-		"trousers": Color("263242"),
+		"helmet": Color("ffc216"),
+		"shirt": Color("243856"),
+		"vest": Color("ff7515"),
+		"trousers": Color("233551"),
 		"eyewear": "clear_glasses",
 		"gloves": true,
 		"clipboard": false,
@@ -126,6 +126,7 @@ static func generate(role_name: String, attempt_seed: int, character_id: String 
 	profile.gloves = preset.gloves
 	profile.has_clipboard = preset.clipboard
 	profile.has_id_card = preset.id_card
+	profile.boots_color = Color("212732")
 	profile.height_scale = 0.96 + float((h / 17) % 9) * 0.01
 	profile.build_scale = 0.97 + float((h / 53) % 7) * 0.01
 	return profile

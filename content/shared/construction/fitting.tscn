@@ -1,10 +1,9 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://content/shared/construction/fitting.gd" id="FittingScript"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorBase.glb" id="Base"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Worker.glb" id="Base"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorHelmet.glb" id="Helmet"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorBoots.glb" id="Boots"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorVest.glb" id="Vest"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorGloves.glb" id="Gloves"]
 [ext_resource type="PackedScene" path="res://content/shared/ppe/DisplayGloves.glb" id="DisplayGloves"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorGlasses.glb" id="Glasses"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorEarplugs.glb" id="Earplugs"]
@@ -49,34 +48,8 @@ light_energy = 0.7
 rotation_degrees = Vector3(-18, 155, 0)
 light_energy = 0.45
 
-[node name="Visitor" type="Node3D" parent="Stage"]
+[node name="Visitor" parent="Stage" instance=ExtResource("Base")]
 rotation_degrees = Vector3(0, -22, 0)
-
-[node name="Base" parent="Stage/Visitor" instance=ExtResource("Base")]
-
-[node name="Helmet" parent="Stage/Visitor" instance=ExtResource("Helmet")]
-visible = false
-
-[node name="Boots" parent="Stage/Visitor" instance=ExtResource("Boots")]
-visible = false
-
-[node name="Vest" parent="Stage/Visitor" instance=ExtResource("Vest")]
-visible = false
-
-[node name="Gloves" parent="Stage/Visitor" instance=ExtResource("Gloves")]
-visible = false
-
-[node name="Glasses" parent="Stage/Visitor" instance=ExtResource("Glasses")]
-visible = false
-
-[node name="Earplugs" parent="Stage/Visitor" instance=ExtResource("Earplugs")]
-visible = false
-
-[node name="Mask" parent="Stage/Visitor" instance=ExtResource("Mask")]
-visible = false
-
-[node name="Harness" parent="Stage/Visitor" instance=ExtResource("Harness")]
-visible = false
 
 [node name="Closeup" type="Node3D" parent="Stage"]
 visible = false
