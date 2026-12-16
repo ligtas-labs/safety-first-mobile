@@ -419,10 +419,10 @@ func _evaluate_hotspots() -> void:
 
 	if not next_unfound.is_empty() and best_unfound_dot >= ALIGN_HINT_DOT:
 		_set_reticle_state("warm")
-		cue_label.text = "Keep rotating — detail nearby"
+		cue_label.text = "Rotate a little further"
 	else:
 		_set_reticle_state("idle")
-		cue_label.text = "Drag to rotate · Pinch to zoom"
+		cue_label.text = "Drag to rotate or pinch to zoom"
 
 
 func _refresh_progress_and_default_copy() -> void:

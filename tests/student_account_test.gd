@@ -182,6 +182,10 @@ func verify_account_gate() -> void:
 	catalog.current = {"state":"reassessment","records":[]}
 	catalog._progress()
 	success = success and catalog.get_node("Details/%Progress/Circle/Count").text == "3 / 6"
+	catalog.current.records = ["log", "plate", "permit"]
+	catalog.current.reassessment = {"identified": ["equipment"]}
+	catalog._progress()
+	success = success and catalog.get_node("Details/%Progress/Circle/Count").text == "5 / 6"
 	catalog._refresh()
 	catalog.get_node("%OpenTutorialCard").pressed.emit()
 	success = success and catalog.get_node("Workshop/%Tutorial").is_visible_in_tree() and screen.detail_bar.visible

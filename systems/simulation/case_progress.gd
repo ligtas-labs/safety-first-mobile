@@ -15,7 +15,7 @@ const TASKS := [
 static func completed(run: Dictionary) -> int:
 	var state: String = run.get("state", "initial")
 	if state == "complete":
-		return 6
+		return TASKS.size() - 1
 	var reviewed: bool = run.get("records", []).size() >= 3
 	if state == "reassessment":
 		if not reviewed:

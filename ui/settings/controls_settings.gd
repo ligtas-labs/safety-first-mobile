@@ -57,7 +57,7 @@ func refresh() -> void:
 
 
 func _bus() -> String:
-	return ["Master", "Interface", "Effects", "Ambience", "Dialogue", "Music"][$Sound/Channel.selected]
+	return _settings().MIX.keys()[$Sound/Channel.selected]
 
 
 func _volume_changed(value: float) -> void:
