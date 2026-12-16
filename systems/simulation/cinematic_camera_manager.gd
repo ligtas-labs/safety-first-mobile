@@ -13,13 +13,9 @@ var current_tag := ""
 var _cam: Camera3D
 var _return_cam: Camera3D
 var _overlay: Control
-var _title_label: Label
-var _dialogue_label: Label
 var _skip_button: Button
 var _fade_tween: Tween
-var _sfx: AudioStreamPlayer
-var _alarm_wav: AudioStreamWAV
-var _rumble_wav: AudioStreamWAV
+@onready var audio := get_node("/root/AudioManager")
 var _shots: Array = []
 var _shot_index := 0
 var _shot_elapsed := 0.0
@@ -35,24 +31,15 @@ func setup(parent_3d: Node3D, overlay_ui: Control) -> void:
 	_cam.current = false
 	parent_3d.add_child(_cam)
 
-	_sfx = AudioStreamPlayer.new()
-	_sfx.name = "CinematicSfx"
-	add_child(_sfx)
-	if DisplayServer.get_name() != "headless":
-		_alarm_wav = _bake_alarm_wav()
-		_rumble_wav = _bake_rumble_wav()
-
 	_overlay = overlay_ui
 	if _overlay != null:
 		_overlay.hide()
-		_title_label = _overlay.get_node_or_null("DialogueBox/ShotTitle") as Label
-		_dialogue_label = _overlay.get_node_or_null("DialogueBox/DialogueLabel") as Label
 		_skip_button = _overlay.get_node_or_null("SkipButton") as Button
 		if _skip_button != null and not _skip_button.pressed.is_connected(skip):
 			_skip_button.pressed.connect(skip)
 
 
-func play_sequence(tag: String, shots: Array, return_cam: Camera3D, title: String = "", alarm_mode: String = "") -> void:
+func play_sequence(tag: String, shots: Array, return_cam: Camera3D, _title: String = "", alarm_mode: String = "") -> void:
 	if shots.is_empty() or _cam == null:
 		return
 	current_tag = tag
@@ -65,9 +52,7 @@ func play_sequence(tag: String, shots: Array, return_cam: Camera3D, title: Strin
 	is_playing = true
 
 	if _overlay != null:
-		if _title_label != null:
-			_title_label.text = title
-		_update_shot_dialogue(0, title)
+		_update_shot_dialogue(0)
 		if _fade_tween != null and _fade_tween.is_valid():
 			_fade_tween.kill()
 		_overlay.modulate.a = 0.0
@@ -78,9 +63,9 @@ func play_sequence(tag: String, shots: Array, return_cam: Camera3D, title: Strin
 	_apply_shot_pose(0.0)
 	_cam.current = true
 	if _alarm_mode == "fire":
-		_play_clip(_alarm_wav)
+		audio.cue("alarm")
 	elif _alarm_mode == "earthquake":
-		_play_clip(_rumble_wav)
+		audio.cue("quake")
 	cinematic_started.emit(tag)
 
 
@@ -96,8 +81,10 @@ func _finish(skipped: bool) -> void:
 	current_tag = ""
 	_alarm_mode = ""
 	_shots.clear()
-	if _sfx != null and _sfx.playing:
-		_sfx.stop()
+	audio.get_node("alarm").stop()
+	audio.get_node("quake").stop()
+	if _overlay != null:
+		_overlay.stop_line()
 	if _cam != null:
 		_cam.current = false
 		_cam.h_offset = 0.0
@@ -123,10 +110,8 @@ func _process(delta: float) -> void:
 		_alarm_pulse += delta
 		if _alarm_mode == "fire" and _alarm_pulse >= 0.72:
 			_alarm_pulse = 0.0
-			_play_clip(_alarm_wav)
-		elif _alarm_mode == "earthquake" and _alarm_pulse >= 0.55:
-			_alarm_pulse = 0.0
-			_play_clip(_rumble_wav)
+			audio.cue("alarm")
+
 
 	var t := clampf(_shot_elapsed / dur, 0.0, 1.0)
 	_apply_shot_pose(t)
@@ -136,19 +121,14 @@ func _process(delta: float) -> void:
 		if _shot_index >= _shots.size():
 			_finish(false)
 		else:
-			_update_shot_dialogue(_shot_index, _title_label.text if _title_label != null else "")
+			_update_shot_dialogue(_shot_index)
 
 
-func _update_shot_dialogue(idx: int, fallback_title: String) -> void:
-	if idx < 0 or idx >= _shots.size():
-		return
-	var shot: Dictionary = _shots[idx]
-	if _title_label != null and shot.has("heading"):
-		_title_label.text = str(shot.get("heading", fallback_title))
-	if _dialogue_label != null:
-		var line := str(shot.get("dialogue", ""))
-		_dialogue_label.text = line
-		_dialogue_label.visible = not line.is_empty()
+func _update_shot_dialogue(idx: int) -> void:
+	if _overlay != null:
+		var seconds: float = _overlay.play_line(current_tag, idx)
+		if seconds > 0:
+			_shots[idx].duration = seconds
 
 
 func _apply_shot_pose(t: float) -> void:
@@ -172,47 +152,3 @@ func _apply_shot_pose(t: float) -> void:
 	else:
 		_cam.h_offset = 0.0
 		_cam.v_offset = 0.0
-
-
-func _play_clip(clip: AudioStreamWAV) -> void:
-	if DisplayServer.get_name() == "headless" or _sfx == null or clip == null:
-		return
-	_sfx.stream = clip
-	_sfx.play()
-
-
-func _bake_alarm_wav() -> AudioStreamWAV:
-	var rate := 11025
-	var samples := int(rate * 0.28)
-	var buf := PackedByteArray()
-	buf.resize(samples * 2)
-	for i in samples:
-		var t := float(i) / float(rate)
-		var freq := 1040.0 if fmod(t, 0.14) < 0.07 else 1420.0
-		var v := int(clampf(sin(TAU * freq * t) * 0.22, -1.0, 1.0) * 32767.0)
-		buf.encode_s16(i * 2, v)
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = buf
-	return wav
-
-
-func _bake_rumble_wav() -> AudioStreamWAV:
-	var rate := 11025
-	var samples := int(rate * 0.35)
-	var buf := PackedByteArray()
-	buf.resize(samples * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 42
-	for i in samples:
-		var t := float(i) / float(rate)
-		var low := sin(TAU * 52.0 * t) * 0.22 + sin(TAU * 78.0 * t) * 0.12
-		var grit := rng.randf_range(-0.08, 0.08)
-		var v := int(clampf((low + grit) * 0.72, -1.0, 1.0) * 32767.0)
-		buf.encode_s16(i * 2, v)
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = buf
-	return wav

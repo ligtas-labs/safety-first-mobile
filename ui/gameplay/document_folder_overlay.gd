@@ -64,6 +64,7 @@ func step_page(delta: int) -> void:
 
 
 func show_page(index: int) -> void:
+	get_node("/root/AudioManager").cue("page")
 	if documents.is_empty():
 		return
 	current_index = clampi(index, 0, documents.size() - 1)

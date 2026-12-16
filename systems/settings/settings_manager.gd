@@ -21,7 +21,13 @@ const SKIN_TONES: Array[Dictionary] = [
 	{"id": "deep_brown", "label": "Deep brown", "color": Color("6e3b28")},
 ]
 
+const MIX := {"Master": 90, "Interface": 72, "Effects": 83, "Ambience": 62, "Dialogue": 100, "Music": 68}
+var volumes := MIX.duplicate()
+var caption_language := "en"
+
 const DEFAULTS := {
+	"sound": MIX,
+	"captions": {"language": "en"},
 	"controls": {
 		"look_sensitivity": DEFAULT_LOOK_SENSITIVITY,
 		"invert_y": false,
@@ -45,6 +51,10 @@ func reload(custom_path: String = "") -> void:
 	if not custom_path.is_empty():
 		repository = SettingsRepository.new(custom_path)
 	var loaded := repository.load_settings(DEFAULTS)
+	volumes = loaded.sound
+	for bus in MIX:
+		volumes[bus] = clampi(int(volumes[bus]), 0, 100)
+	caption_language = "fil" if loaded.captions.language == "fil" else "en"
 	var controls: Dictionary = loaded.get("controls", {})
 	var appearance: Dictionary = loaded.get("appearance", {})
 	look_sensitivity = clampf(
@@ -54,6 +64,7 @@ func reload(custom_path: String = "") -> void:
 	)
 	invert_y = bool(controls.get("invert_y", false))
 	skin_tone = clampi(int(appearance.get("skin_tone", 1)), 0, SKIN_TONES.size() - 1)
+	settings_changed.emit()
 
 
 func set_look_sensitivity(value: float) -> void:
@@ -106,8 +117,23 @@ func reset_controls() -> void:
 	settings_changed.emit()
 
 
+func set_volume(bus: String, value: int) -> void:
+	if MIX.has(bus):
+		volumes[bus] = clampi(value, 0, 100)
+		_persist()
+		settings_changed.emit()
+
+
+func set_caption_language(language: String) -> void:
+	caption_language = "fil" if language == "fil" else "en"
+	_persist()
+	settings_changed.emit()
+
+
 func _persist() -> bool:
 	return repository.save_settings({
+		"sound": volumes,
+		"captions": {"language": caption_language},
 		"controls": {
 			"look_sensitivity": look_sensitivity,
 			"invert_y": invert_y,

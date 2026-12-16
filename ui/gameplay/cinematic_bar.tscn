@@ -1,5 +1,66 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ui/gameplay/dialogue_manager.gd" id="manager"]
+[ext_resource type="Script" path="res://systems/audio/dialogue_line.gd" id="line"]
+[ext_resource type="AudioStream" path="res://assets/audio/fire1.wav" id="fire1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fire2.wav" id="fire2"]
+[ext_resource type="AudioStream" path="res://assets/audio/quake1.wav" id="quake1"]
+[ext_resource type="AudioStream" path="res://assets/audio/quake2.wav" id="quake2"]
+
+[sub_resource type="Resource" id="intro1"]
+script = ExtResource("line")
+speaker = "Site briefing   1 / 3"
+english = "Choose your safety gear at the blue locker on the left"
+filipino = "Piliin ang iyong PPE sa asul na locker sa kaliwa"
+seconds = 3.8
+
+[sub_resource type="Resource" id="intro2"]
+script = ExtResource("line")
+speaker = "Site briefing   2 / 3"
+english = "Read the three records at the site office"
+filipino = "Basahin ang tatlong dokumento sa opisina"
+seconds = 3.8
+
+[sub_resource type="Resource" id="intro3"]
+script = ExtResource("line")
+speaker = "Site briefing   3 / 3"
+english = "Inspect the upper floors and east tower, then complete your HIRAC"
+filipino = "Suriin ang mga palapag at tore sa silangan, saka kumpletuhin ang HIRAC"
+seconds = 3.8
+
+[sub_resource type="Resource" id="fire1"]
+script = ExtResource("line")
+speaker = "Site officer"
+english = "Fire! Let’s evacuate!"
+filipino = "May sunog! Lumikas tayo!"
+seconds = 2.5
+voice = ExtResource("fire1")
+
+[sub_resource type="Resource" id="fire2"]
+script = ExtResource("line")
+speaker = "Site officer"
+english = "Get the extinguisher at the red fire point"
+filipino = "Kunin ang extinguisher sa pulang istasyon!"
+seconds = 2.5
+voice = ExtResource("fire2")
+
+[sub_resource type="Resource" id="quake1"]
+script = ExtResource("line")
+speaker = "Site officer"
+english = "Earthquake! Drop, cover and hold on!"
+filipino = "Lumilindol! Yumuko, magtago at kumapit!"
+seconds = 2.5
+voice = ExtResource("quake1")
+
+[sub_resource type="Resource" id="quake2"]
+script = ExtResource("line")
+speaker = "Site officer"
+english = "Go to the assembly point for headcount"
+filipino = "Pumunta sa tipunan para sa bilangan!"
+seconds = 2.5
+voice = ExtResource("quake2")
+
+
 [sub_resource type="SystemFont" id="bold_font"]
 font_weight = 700
 
@@ -49,6 +110,11 @@ content_margin_top = 5.0
 content_margin_bottom = 5.0
 
 [node name="CinematicBar" type="Control"]
+script = ExtResource("manager")
+intro = Array[ExtResource("line")]([SubResource("intro1"), SubResource("intro2"), SubResource("intro3")])
+fire = Array[ExtResource("line")]([SubResource("fire1"), SubResource("fire2")])
+earthquake = Array[ExtResource("line")]([SubResource("quake1"), SubResource("quake2")])
+
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -82,7 +148,7 @@ offset_left = -108.0
 offset_top = 12.0
 offset_right = -16.0
 offset_bottom = 42.0
-text = "Skip ▸▸"
+text = "Skip"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
@@ -106,9 +172,9 @@ theme_override_constants/separation = 3
 [node name="ShotTitle" type="Label" parent="DialogueBox"]
 mouse_filter = 2
 horizontal_alignment = 1
-text = "SITE BRIEFING"
+text = "Site briefing"
 theme_override_fonts/font = SubResource("bold_font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 0.80, 0.28, 0.96)
 theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.07, 0.95)
 theme_override_constants/outline_size = 4
@@ -124,3 +190,6 @@ theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.97, 0.98, 1.0, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.08, 0.95)
 theme_override_constants/outline_size = 5
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"

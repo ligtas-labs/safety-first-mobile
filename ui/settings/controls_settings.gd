@@ -17,6 +17,11 @@ func _ready() -> void:
 	sensitivity_slider.max_value = 250.0
 	sensitivity_slider.step = 5.0
 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
+	$Sound/Channel.item_selected.connect(func(_index): refresh())
+	$Sound/Slider.value_changed.connect(_volume_changed)
+	$Actions/Captions.item_selected.connect(func(index):
+		_settings().set_caption_language("fil" if index == 1 else "en")
+	)
 	reset_button.pressed.connect(_on_reset_pressed)
 	if dark_surface:
 		_apply_dark_surface()
@@ -55,7 +60,20 @@ func refresh() -> void:
 	var percent: int = manager.look_sensitivity_percent()
 	sensitivity_slider.value = float(percent)
 	sensitivity_value.text = "%d%%" % percent
+	$Actions/Captions.select(1 if manager.caption_language == "fil" else 0)
+	var volume: int = manager.volumes[_bus()]
+	$Sound/Slider.value = volume
+	$Sound/ValueBox/Value.text = "%d%%" % volume
 	_syncing = false
+
+
+func _bus() -> String:
+	return ["Master", "Interface", "Effects", "Ambience", "Dialogue", "Music"][$Sound/Channel.selected]
+
+
+func _volume_changed(value: float) -> void:
+	if not _syncing:
+		_settings().set_volume(_bus(), roundi(value))
 
 
 func _on_sensitivity_changed(value: float) -> void:
