@@ -15,6 +15,7 @@ config/description="Scenario-based construction safety learning app for hazard i
 config/version="0.1.0"
 run/main_scene="res://app/main.tscn"
 config/quit_on_go_back=false
+run/main_scene.simulation_lab="res://gyms/site_lab.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
 boot_splash/bg_color=Color(0.918, 0.945, 0.976, 1)
