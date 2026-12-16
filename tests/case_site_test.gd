@@ -120,20 +120,20 @@ func walk() -> void:
 	print("Landing ", game._player.position)
 	check(game._player.position.y > 4 and game._player.position.z < -4, "cannot ascend")
 	# Climb the strategic East multi-floor observation tower (Floor 1 -> 2 -> 3 -> 4 at 12.8m!)
-	game._player.position = game.LADDERS[0].bottom
+	game._player.position = game.ladders[0].get_node("Bottom").global_position
 	game._update_prompt()
 	check(game.nearby == "Climb ladder", "ladder 1 prompt")
 	game._interact()
 	check(game.climbing != null and game.mode == "", "direct ladder climb without popup")
 	for tick in 160: await physics_frame
 	check(game._player.position.y > 7, "tower floor 2")
-	game._player.position = game.LADDERS[1].bottom
+	game._player.position = game.ladders[1].get_node("Bottom").global_position
 	game._update_prompt()
 	check(game.nearby == "Climb ladder", "ladder 2 prompt")
 	game._interact()
 	for tick in 160: await physics_frame
 	check(game._player.position.y > 10.2, "tower floor 3")
-	game._player.position = game.LADDERS[2].bottom
+	game._player.position = game.ladders[2].get_node("Bottom").global_position
 	game._update_prompt()
 	check(game.nearby == "Climb ladder", "ladder 3 prompt")
 	game._interact()
@@ -144,7 +144,7 @@ func walk() -> void:
 	game._interact()
 	for tick in 160: await physics_frame
 	check(game._player.position.y < 11.0, "ladder 3 descent")
-	game._player.position = game.LADDERS[0].top
+	game._player.position = game.ladders[0].get_node("Top").global_position
 	game._update_prompt()
 	game._interact()
 	for tick in 160: await physics_frame

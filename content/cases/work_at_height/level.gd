@@ -24,11 +24,7 @@ const GLOVES := preload("res://content/shared/construction/grip.tres")
 const PLATE := preload("res://content/cases/work_at_height/textures/plate.png")
 const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replacement.png")
 
-const LADDERS := [
-	{"bottom": Vector3(5.70, 4.21, -7.0), "lip": Vector3(5.70, 7.41, -7.0), "top": Vector3(7.05, 7.41, -7.0)},
-	{"bottom": Vector3(7.45, 7.41, -5.8), "lip": Vector3(7.45, 10.61, -5.8), "top": Vector3(8.85, 10.61, -5.8)},
-	{"bottom": Vector3(9.05, 10.61, -7.0), "lip": Vector3(9.05, 13.81, -7.0), "top": Vector3(10.55, 13.81, -7.0)},
-]
+@onready var ladders := [$Site/Ladder, $Site/Ladder2, $Site/Ladder3]
 
 @onready var ppe_station := $Practice/PpeStation
 @onready var gear := $Practice/PpeStation/Layout/Fitting/Gear
@@ -468,12 +464,10 @@ func _exit_tree() -> void:
 	super()
 
 
-const Response = preload("res://content/cases/work_at_height/response.tscn")
-@onready var response := Response.instantiate()
+@onready var response := $Site/Response
 
 
 func _ready() -> void:
-	$Site.add_child(response)
 	# Split the solid west fence into two panels around the second exit.
 	var fence = $Site/Hoarding0
 	fence.hide()
@@ -1294,13 +1288,19 @@ func _save() -> bool:
 	return _persist(run)
 
 
+func _at_muster() -> bool:
+	var zone: CollisionShape3D = response.get_node("Muster/Bounds")
+	var half: Vector3 = zone.shape.size * 0.5
+	return AABB(-half, half * 2.0).has_point(zone.to_local(_player.global_position))
+
+
 func _process(delta: float) -> void:
 	if not drill.is_empty():
 		$Practice/Pause.visible = mode == ""
 		guide_panel.visible = mode == ""
 		_controls.inspect_button.hide()
 		_update_task_guide()
-		if mode == "" and _player.position.distance_to(Vector3(-7,1,16)) < 1.55:
+		if mode == "" and _at_muster():
 			_dialog("muster", "Assembly point", "You reached the marked area. Report for the headcount and wait for clearance. Your inspection is saved.", ["Report and return"])
 		return
 	if climbing:
@@ -1324,7 +1324,7 @@ func _process(delta: float) -> void:
 		elif _camera != null and (_camera.h_offset != 0.0 or _camera.v_offset != 0.0 or _props_shaken):
 			_clear_quake_world_shake()
 		if events_manager.active_event != "" and events_manager.event_stage == "evacuate" and mode == "":
-			if _player.position.distance_to(Vector3(-7, 1, 16)) < 2.2:
+			if _at_muster():
 				var ev_kind := events_manager.active_event
 				events_manager.resolve_event()
 				event_banner.show_event(
@@ -1581,13 +1581,13 @@ func _update_prompt() -> void:
 	):
 		nearby = "Open office documents" if task_manager.is_office_briefed(run) else "Collect office documents"
 	elif nearby == "" and run.entered:
-		for i in LADDERS.size():
-			var lad: Dictionary = LADDERS[i]
-			if pos.distance_to(lad.bottom) < 1.05:
+		for i in ladders.size():
+			var lad: Node3D = ladders[i]
+			if pos.distance_to(lad.get_node("Bottom").global_position) < 1.05:
 				active_ladder_index = i
 				nearby = "Climb ladder"
 				break
-			if pos.distance_to(lad.top) < 1.05:
+			if pos.distance_to(lad.get_node("Top").global_position) < 1.05:
 				active_ladder_index = i
 				nearby = "Descend ladder"
 				break
@@ -1850,10 +1850,10 @@ func _begin_climb(up: bool) -> void:
 	$HUD.hide()
 	_camera_layer.hide()
 	$Practice/Interact.text = "Cancel climb"
-	var lad: Dictionary = LADDERS[clampi(active_ladder_index, 0, LADDERS.size() - 1)]
-	var bottom: Vector3 = lad.bottom
-	var top: Vector3 = lad.top
-	var lip: Vector3 = lad.lip
+	var lad: Node3D = ladders[clampi(active_ladder_index, 0, ladders.size() - 1)]
+	var bottom: Vector3 = lad.get_node("Bottom").global_position
+	var top: Vector3 = lad.get_node("Top").global_position
+	var lip: Vector3 = lad.get_node("Lip").global_position
 	climbing = create_tween()
 	climbing.tween_property(_player,"position",bottom if up else lip,0.35)
 	climbing.tween_property(_player,"position",lip if up else bottom,1.45)

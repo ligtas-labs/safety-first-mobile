@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/Tipper.glb" id="Tipper"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/SitePickup.glb" id="SitePickup"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/ConcreteMixer.glb" id="ConcreteMixer"]
+
+[ext_resource type="Material" path="res://content/shared/construction/road_dust.tres" id="dust"]
+
+[node name="Fleet" type="Node3D"]
+
+[node name="Mixer" parent="." instance=ExtResource("ConcreteMixer")]
+position = Vector3(-17, -0.14, 23)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="ConcreteMixer" parent="Mixer" index="0"]
+material_overlay = ExtResource("dust")
+
+[node name="Pickup" parent="." instance=ExtResource("SitePickup")]
+position = Vector3(12, -0.14, 29.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SitePickup" parent="Pickup" index="0"]
+material_overlay = ExtResource("dust")
+
+[node name="Truck" parent="." instance=ExtResource("Tipper")]
+position = Vector3(22, -0.2, 1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Tipper" parent="Truck" index="0"]
+material_overlay = ExtResource("dust")
+
+[node name="Delivery" parent="." instance=ExtResource("SitePickup")]
+position = Vector3(-22, -0.2, -5)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="SitePickup" parent="Delivery" index="0"]
+material_overlay = ExtResource("dust")
+
+[editable path="Mixer"]
+[editable path="Pickup"]
+[editable path="Truck"]
+[editable path="Delivery"]
