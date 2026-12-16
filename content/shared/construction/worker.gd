@@ -127,7 +127,14 @@ func _face_world_dir(dir: Vector3, delta: float) -> void:
 	model.rotation.y = lerp_angle(model.rotation.y, yaw, minf(1.0, delta * 12.0))
 
 
+var _last_step: Vector3
+
+
 func _physics_process(delta: float) -> void:
+	if global_position.distance_squared_to(_last_step) > 0.85:
+		if _last_step != Vector3.ZERO and is_visible_in_tree():
+			get_node("/root/AudioManager").at("step", global_position)
+		_last_step = global_position
 	if state == "duck_cover" and _evac_after_duck:
 		_duck_timer -= delta
 		if _duck_timer <= 0:

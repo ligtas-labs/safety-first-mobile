@@ -87,6 +87,9 @@ func is_on_slippery_surface() -> bool:
 	return _slippery_contacts > 0
 
 
+var _stride := 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if not _input_enabled:
 		return
@@ -107,6 +110,11 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	move_and_slide()
+	if is_on_floor():
+		_stride += get_position_delta().length()
+		if _stride > 1.32:
+			_stride = 0
+			get_node("/root/AudioManager").at("splash" if is_on_slippery_surface() else "step", global_position)
 
 
 func _look_around(amount: Vector2) -> void:
@@ -130,6 +138,7 @@ func _inspect() -> void:
 		if hand_animation.current_animation != "push_R":
 			hand_animation.play("push_R", 0.08)
 			hand_animation.queue("relax")
+		get_node("/root/AudioManager").at("inspect", inspect_ray.get_collision_point())
 		if inspected.has_connections():
 			inspected.emit(target)
 		else:

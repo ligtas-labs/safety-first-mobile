@@ -469,6 +469,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	get_node("/root/AudioManager").leave_site()
 	get_window().content_scale_mode = previous_scale_mode
 	super()
 
@@ -644,7 +645,14 @@ func _setup_managers() -> void:
 	tpass_minigame.twist_changed.connect(func(p: float): held_extinguisher.set_twist_progress(p))
 	tpass_minigame.pull_changed.connect(func(p: float): held_extinguisher.set_pull_progress(p))
 	tpass_minigame.aim_changed.connect(func(xy: Vector2): held_extinguisher.set_aim_offset(xy))
-	tpass_minigame.squeeze_changed.connect(func(on: bool): held_extinguisher.set_squeezing(on))
+	tpass_minigame.squeeze_changed.connect(func(on: bool):
+		held_extinguisher.set_squeezing(on)
+		var spray := get_node("/root/AudioManager/spray")
+		if on:
+			spray.play()
+		else:
+			spray.stop()
+	)
 	tpass_minigame.sweep_pulse.connect(_on_tpass_sweep_pulse)
 
 
@@ -808,8 +816,8 @@ func _play_intro_cinematic() -> void:
 			"look_from": Vector3(-2.7, 1.3, 13.5),
 			"look_to": Vector3(-2.7, 1.3, 13.0),
 			"duration": 3.0,
-			"heading": "SITE BRIEFING · STEP 1 OF 3",
-			"dialogue": "Welcome to the site. First, stop at the blue PPE Locker on the left to inspect and equip your required safety gear.",
+
+
 		},
 		{
 			"from_pos": Vector3(3.5, 3.6, 10.2),
@@ -817,8 +825,8 @@ func _play_intro_cinematic() -> void:
 			"look_from": Vector3(-8.0, 1.4, 3.2),
 			"look_to": Vector3(-8.0, 1.3, 3.6),
 			"duration": 3.2,
-			"heading": "SITE BRIEFING · STEP 2 OF 3",
-			"dialogue": "Once cleared through the gate, visit the Site Office window to collect your Daily Log, Unit Certificate, and Work Permit.",
+
+
 		},
 		{
 			"from_pos": Vector3(-2.8, 5.4, 6.2),
@@ -826,8 +834,8 @@ func _play_intro_cinematic() -> void:
 			"look_from": Vector3(1.5, 5.2, -9.2),
 			"look_to": Vector3(9.0, 9.2, -6.4),
 			"duration": 3.4,
-			"heading": "SITE BRIEFING · STEP 3 OF 3",
-			"dialogue": "Use the stairs and East Observation Tower to inspect work at height, photograph every hazard, and complete your HIRAC.",
+
+
 		},
 	]
 	cinematic_manager.play_sequence("intro", shots, _camera, "SITE BRIEFING · STEP 1 OF 3")
@@ -842,8 +850,8 @@ func _play_fire_cinematic() -> void:
 			"look_from": fp + Vector3(0.0, 0.9, 0.0),
 			"look_to": fp + Vector3(0.0, 0.8, 0.0),
 			"duration": 2.4,
-			"heading": "EMERGENCY · FIRE ALARM",
-			"dialogue": "Fire outbreak! Flammable wood planks ignited in the yard — crew is evacuating to the assembly point!",
+
+
 		},
 		{
 			"from_pos": Vector3(-7.6, 2.4, 7.6),
@@ -851,8 +859,8 @@ func _play_fire_cinematic() -> void:
 			"look_from": $Site/Fire.global_position + Vector3(0.3, 1.0, 0.0),
 			"look_to": $Site/Fire.global_position + Vector3(0.3, 0.9, 0.0),
 			"duration": 2.0,
-			"heading": "ACTION REQUIRED · T-PASS",
-			"dialogue": "Grab the red fire extinguisher at the Fire Point and use T-PASS before the planks collapse!",
+
+
 		},
 	]
 	cinematic_manager.play_sequence("fire", shots, _camera, "EMERGENCY · FIRE ALARM", "fire")
@@ -867,8 +875,8 @@ func _play_quake_cinematic() -> void:
 			"look_to": Vector3(0.0, 4.4, -10.5),
 			"duration": 2.1,
 			"shake": 0.09,
-			"heading": "EMERGENCY · EARTHQUAKE",
-			"dialogue": "Earthquake! Duck, Cover & Hold while the structure shakes and debris falls from the facade!",
+
+
 		},
 		{
 			"from_pos": Vector3(-1.5, 2.5, 4.8),
@@ -877,8 +885,8 @@ func _play_quake_cinematic() -> void:
 			"look_to": Vector3(3.2, 0.8, 5.5),
 			"duration": 2.1,
 			"shake": 0.07,
-			"heading": "ACTION REQUIRED · EVACUATE & INSPECT",
-			"dialogue": "Evacuate to the green Assembly Point for headcount, then photograph the new fallen debris hazards.",
+
+
 		},
 	]
 	cinematic_manager.play_sequence("earthquake", shots, _camera, "EMERGENCY · EARTHQUAKE", "earthquake")
@@ -971,6 +979,7 @@ func _on_urgent_event_started(kind: String, _stage: String) -> void:
 		_set_workers_evacuating(true, false)
 		_set_extinguisher_prop_visible(true)
 		hazard_manager.spawn_fire_at(events_manager.FIRE_POS)
+		get_node("/root/AudioManager").start_fire(events_manager.FIRE_POS)
 		_register_dynamic_event_hazard("event_fire")
 		task_manager.set_urgent_task(
 			"fire",
@@ -1052,6 +1061,7 @@ func _on_urgent_event_resolved(_kind: String) -> void:
 	_set_held_extinguisher_visible(false)
 	event_banner.dismiss()
 	task_manager.clear_urgent_task()
+	get_node("/root/AudioManager").stop_fire()
 	hazard_manager.extinguish_fire()
 	_set_workers_evacuating(false)
 	_refresh_tasks()
@@ -1063,6 +1073,7 @@ func _on_tpass_completed() -> void:
 	_set_held_extinguisher_visible(false)
 	if dev_debugger != null:
 		dev_debugger.visible = development_mode
+	get_node("/root/AudioManager").stop_fire()
 	hazard_manager.extinguish_fire()
 	events_manager.complete_tpass()
 	_hold_crew(crew_held)
@@ -1075,6 +1086,7 @@ func _on_tpass_completed() -> void:
 
 
 func _on_tpass_cancelled() -> void:
+	get_node("/root/AudioManager/spray").stop()
 	mode = ""
 	if held_extinguisher != null:
 		held_extinguisher.set_squeezing(false)
@@ -1758,6 +1770,7 @@ func _close_ppe_inspect() -> void:
 
 
 func _on_ppe_inspect_equip_toggled(piece: StringName, equipped: bool) -> void:
+	get_node("/root/AudioManager").cue("gear")
 	if run.entered:
 		return
 	var piece_name := String(piece)
@@ -1932,6 +1945,7 @@ func _set_weather(key: String) -> void:
 	)
 	run.weather = preset.condition_id
 	response.get_node("RainShelter").visible = preset.is_rainy
+	get_node("/root/AudioManager").weather(preset.is_rainy)
 	for option in conditions.get_node("Options").get_children():
 		option.set_pressed_no_signal(str(option.name).to_lower() == preset.condition_id)
 	if hazard_manager != null:

@@ -91,6 +91,7 @@ func reserved_controls() -> Array[Control]:
 
 ## Animate the case's authored photo; never read pixels from the game viewport.
 func play_capture(photo: Texture2D) -> void:
+	get_node("/root/AudioManager").cue("shutter")
 	var preview: Control = $CapturePreview
 	var frame: Control = $CapturePreview/PhotoFrame
 	var flash: ColorRect = $CapturePreview/Flash

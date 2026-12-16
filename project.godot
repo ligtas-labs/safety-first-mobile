@@ -25,6 +25,7 @@ config/icon="res://ui/shared/branding/safety-first-icon.png"
 [autoload]
 
 SettingsManager="*res://systems/settings/settings_manager.gd"
+AudioManager="*res://systems/audio/audio_manager.tscn"
 
 [display]
 
