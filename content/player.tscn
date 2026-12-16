@@ -1,11 +1,39 @@
 [gd_scene format=3 uid="uid://20m2as2nf681"]
 
 [ext_resource type="Script" uid="uid://q2kyc2aetc0e" path="res://systems/player.gd" id="1_g2els"]
-[ext_resource type="PackedScene" uid="uid://b4fb6baatgs2h" path="res://assets/hands/arms_rig.glb" id="2_qhqgy"]
+[ext_resource type="PackedScene" uid="uid://d2nvhqsubatev" path="res://assets/character/player_character.glb" id="2_character"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/held_extinguisher.tscn" id="3_ext"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vdmms"]
 radius = 0.35
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_idle"]
+animation = &"lower_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_forward"]
+animation = &"walk_forward"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_backward"]
+animation = &"walk_backward"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_left"]
+animation = &"walk_left"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_right"]
+animation = &"walk_right"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="BlendSpace_locomotion"]
+blend_point_0/node = SubResource("Animation_idle")
+blend_point_0/pos = Vector2(0, 0)
+blend_point_1/node = SubResource("Animation_forward")
+blend_point_1/pos = Vector2(0, -1)
+blend_point_2/node = SubResource("Animation_backward")
+blend_point_2/pos = Vector2(0, 1)
+blend_point_3/node = SubResource("Animation_left")
+blend_point_3/pos = Vector2(-1, 0)
+blend_point_4/node = SubResource("Animation_right")
+blend_point_4/pos = Vector2(1, 0)
+sync = true
 
 [node name="Player" type="CharacterBody3D" unique_id=16123918]
 script = ExtResource("1_g2els")
@@ -25,9 +53,20 @@ collision_mask = 3
 target_position = Vector3(0, 0, -2.5)
 
 [node name="Hands" type="Node3D" parent="Camera3D" unique_id=1104806638]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -1.74, -0.05)
-
-[node name="arms_rig" parent="Camera3D/Hands" unique_id=613808180 instance=ExtResource("2_qhqgy")]
+top_level = true
 
 [node name="HeldExtinguisher" parent="Camera3D" instance=ExtResource("3_ext")]
 visible = false
+
+[node name="Character" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -1.14, 0.045)
+
+[node name="PlayerCharacter" parent="Character" instance=ExtResource("2_character")]
+
+[node name="HandPlacement" type="RemoteTransform3D" parent="Character"]
+remote_path = NodePath("../../Camera3D/Hands")
+
+[node name="LocomotionTree" type="AnimationTree" parent="Character"]
+root_node = NodePath("../PlayerCharacter")
+tree_root = SubResource("BlendSpace_locomotion")
+active = false

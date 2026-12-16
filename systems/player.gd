@@ -12,15 +12,27 @@ signal inspected(target: Node)
 var _input_enabled := true
 var _gloves_equipped := false
 var _slippery_contacts := 0
+var _previous_height := 0.0
 var contextual_interact: Callable
 
 @onready var camera: Camera3D = $Camera3D
 @onready var inspect_ray: RayCast3D = $Camera3D/InspectRay
 @onready var controls = get_node(controls_path)
-@onready var hand_animation: AnimationPlayer = $Camera3D/Hands/arms_rig/AnimationPlayer
+@onready var hand_animation: AnimationPlayer = $Character/PlayerCharacter/AnimationPlayer
+@onready var locomotion: AnimationTree = $Character/LocomotionTree
+@onready var skeleton: Skeleton3D = $Character/PlayerCharacter/ArmsRig/Skeleton3D
+@onready var hands: Node3D = $Camera3D/Hands
 
 
 func _ready() -> void:
+	_prepare_character_animations()
+	var head: MeshInstance3D = skeleton.get_node("HeadMesh")
+	head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	# Keep equipment visibility and skin tone on Hands, with a single body-space rig.
+	for part in ["ArmsMesh", "GlovesMesh", "Sleeves"]:
+		var mesh: MeshInstance3D = skeleton.get_node(part)
+		mesh.reparent(hands, false)
+		mesh.skeleton = mesh.get_path_to(skeleton)
 	hand_animation.play("relax")
 	inspect_ray.add_exception(self)
 	controls.look_dragged.connect(_look_around)
@@ -68,9 +80,7 @@ func set_gloves_equipped(equipped: bool) -> void:
 	_gloves_equipped = equipped
 	if not is_node_ready():
 		return
-	var gloves := $Camera3D/Hands.find_child("GlovesMesh", true, false) as MeshInstance3D
-	if gloves != null:
-		gloves.visible = equipped
+	hands.get_node("GlovesMesh").visible = equipped
 
 
 func enter_slippery_surface() -> void:
@@ -118,6 +128,61 @@ func _physics_process(delta: float) -> void:
 		if _stride > 1.32:
 			_stride = 0
 			get_node("/root/AudioManager").at("splash" if is_on_slippery_surface() else "step", global_position)
+	_update_character_animation(delta)
+
+
+func _prepare_character_animations() -> void:
+	# Godot fills missing bone tracks with rest poses. Keep each mixer on its own
+	# bones so inspecting while walking doesn't reset the legs or the hands.
+	var gestures := AnimationLibrary.new()
+	var steps := AnimationLibrary.new()
+	for clip_name in hand_animation.get_animation_list():
+		var clip: Animation = hand_animation.get_animation(clip_name).duplicate()
+		var is_step := clip_name == &"lower_idle" or clip_name.begins_with("walk_")
+		for index in range(clip.get_track_count() - 1, -1, -1):
+			var bone := clip.track_get_path(index).get_subname(0)
+			var leg_track := bone.get_slice(".", 0) in ["Thigh", "Shin", "Foot", "Toe"]
+			if clip_name != &"climb" and leg_track != is_step:
+				clip.remove_track(index)
+		clip.loop_mode = Animation.LOOP_NONE if clip_name == &"push_R" else Animation.LOOP_LINEAR
+		if is_step:
+			steps.add_animation(clip_name, clip)
+		else:
+			gestures.add_animation(clip_name, clip)
+	hand_animation.remove_animation_library(&"")
+	hand_animation.add_animation_library(&"", gestures)
+	locomotion.add_animation_library(&"", steps)
+	locomotion.active = true
+
+
+func _process(_delta: float) -> void:
+	if _input_enabled:
+		return
+	# A cinematic uses a separate camera and hides the first-person hands.
+	$Character.visible = camera.current
+	# Ladder travel is tweened while controls are locked, outside move_and_slide().
+	var rise := position.y - _previous_height
+	_previous_height = position.y
+	# Ignore teleports between starting positions and floor changes.
+	if camera.current and absf(rise) > 0.001 and absf(rise) < 0.5:
+		if locomotion.active:
+			locomotion.active = false
+			hand_animation.play(&"climb", 0.1, signf(rise), rise < 0.0)
+	else:
+		_finish_climb_animation()
+
+
+func _finish_climb_animation() -> void:
+	if not locomotion.active:
+		hand_animation.play(&"relax", 0.12)
+		locomotion.active = true
+
+
+func _update_character_animation(delta: float) -> void:
+	var local_velocity := global_basis.inverse() * get_real_velocity()
+	var motion := Vector2(local_velocity.x, local_velocity.z) / maxf(walk_speed, 0.001)
+	var blend: Vector2 = locomotion.get("parameters/blend_position")
+	locomotion.set("parameters/blend_position", blend.move_toward(motion.limit_length(), delta * 10.0))
 
 
 func _look_around(amount: Vector2) -> void:
@@ -160,5 +225,10 @@ func is_input_enabled() -> bool:
 
 func set_input_enabled(enabled: bool) -> void:
 	_input_enabled = enabled
+	_previous_height = position.y
+	if enabled:
+		$Character.show()
+		_finish_climb_animation()
 	velocity = Vector3.ZERO
+	locomotion.set("parameters/blend_position", Vector2.ZERO)
 	controls.set_input_enabled(enabled)
