@@ -9,6 +9,14 @@ func _check() -> void:
 		printerr("Missing shared sound scene")
 		quit(1)
 		return
+	for bus in ["Ambience", "Effects"]:
+		var index := AudioServer.get_bus_index(bus)
+		if AudioServer.get_bus_effect_count(index) == 0:
+			printerr("Missing dialogue ducking on ", bus)
+			quit(1)
+			return
+		var effect := AudioServer.get_bus_effect(index, 0) as AudioEffectCompressor
+		assert(effect != null and effect.sidechain == &"Dialogue")
 	var settings := root.get_node("SettingsManager")
 	var path := "user://sound-test-%d.cfg" % OS.get_process_id()
 	settings.reload(path)
@@ -19,10 +27,17 @@ func _check() -> void:
 	assert(settings.caption_language == "fil" and settings.volumes.Effects == 0)
 	var bar = load("res://ui/gameplay/cinematic_bar.tscn").instantiate()
 	root.add_child(bar)
+	var clips := []
 	for tag in ["fire", "earthquake"]:
 		for i in 2:
 			var seconds: float = bar.play_line(tag, i)
-			assert(seconds >= bar.get_node("Voice").stream.get_length())
+			var voice: AudioStreamPlayer = bar.get_node("Voice")
+			assert(voice.bus == &"Dialogue" and voice.stream != null)
+			assert(not clips.has(voice.stream))
+			clips.append(voice.stream)
+			assert(seconds >= voice.stream.get_length() + 0.2)
+			assert(voice.stream.mix_rate >= 22050 and not voice.stream.stereo)
+			assert(voice.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED)
 			var filipino: String = bar.get_node("DialogueBox/DialogueLabel").text
 			settings.set_caption_language("en")
 			bar.play_line(tag, i)
