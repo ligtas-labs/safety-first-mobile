@@ -14,7 +14,9 @@ var _cam: Camera3D
 var _return_cam: Camera3D
 var _overlay: Control
 var _title_label: Label
+var _dialogue_label: Label
 var _skip_button: Button
+var _fade_tween: Tween
 var _sfx: AudioStreamPlayer
 var _alarm_wav: AudioStreamWAV
 var _rumble_wav: AudioStreamWAV
@@ -43,8 +45,9 @@ func setup(parent_3d: Node3D, overlay_ui: Control) -> void:
 	_overlay = overlay_ui
 	if _overlay != null:
 		_overlay.hide()
-		_title_label = _overlay.get_node_or_null("TopBar/Row/ShotTitle") as Label
-		_skip_button = _overlay.get_node_or_null("TopBar/Row/SkipButton") as Button
+		_title_label = _overlay.get_node_or_null("DialogueBox/ShotTitle") as Label
+		_dialogue_label = _overlay.get_node_or_null("DialogueBox/DialogueLabel") as Label
+		_skip_button = _overlay.get_node_or_null("SkipButton") as Button
 		if _skip_button != null and not _skip_button.pressed.is_connected(skip):
 			_skip_button.pressed.connect(skip)
 
@@ -64,7 +67,13 @@ func play_sequence(tag: String, shots: Array, return_cam: Camera3D, title: Strin
 	if _overlay != null:
 		if _title_label != null:
 			_title_label.text = title
+		_update_shot_dialogue(0, title)
+		if _fade_tween != null and _fade_tween.is_valid():
+			_fade_tween.kill()
+		_overlay.modulate.a = 0.0
 		_overlay.show()
+		_fade_tween = create_tween()
+		_fade_tween.tween_property(_overlay, "modulate:a", 1.0, 0.35)
 
 	_apply_shot_pose(0.0)
 	_cam.current = true
@@ -126,6 +135,20 @@ func _process(delta: float) -> void:
 		_shot_elapsed = 0.0
 		if _shot_index >= _shots.size():
 			_finish(false)
+		else:
+			_update_shot_dialogue(_shot_index, _title_label.text if _title_label != null else "")
+
+
+func _update_shot_dialogue(idx: int, fallback_title: String) -> void:
+	if idx < 0 or idx >= _shots.size():
+		return
+	var shot: Dictionary = _shots[idx]
+	if _title_label != null and shot.has("heading"):
+		_title_label.text = str(shot.get("heading", fallback_title))
+	if _dialogue_label != null:
+		var line := str(shot.get("dialogue", ""))
+		_dialogue_label.text = line
+		_dialogue_label.visible = not line.is_empty()
 
 
 func _apply_shot_pose(t: float) -> void:

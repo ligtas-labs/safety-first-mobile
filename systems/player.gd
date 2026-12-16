@@ -3,6 +3,7 @@ extends CharacterBody3D
 signal inspected(target: Node)
 
 @export var walk_speed := 3.0
+@export var slippery_speed_factor := 0.46
 @export var look_sensitivity := 0.003
 @export var invert_y := false
 @export_node_path("Control") var controls_path := NodePath("../HUD/MobileControls")
@@ -10,6 +11,7 @@ signal inspected(target: Node)
 
 var _input_enabled := true
 var _gloves_equipped := false
+var _slippery_contacts := 0
 var contextual_interact: Callable
 
 @onready var camera: Camera3D = $Camera3D
@@ -71,14 +73,35 @@ func set_gloves_equipped(equipped: bool) -> void:
 		gloves.visible = equipped
 
 
+func enter_slippery_surface() -> void:
+	_slippery_contacts += 1
+	if _slippery_contacts == 1 and controls != null and controls.has_method("show_feedback"):
+		controls.show_feedback("Slippery wet floor — footing slowed!")
+
+
+func exit_slippery_surface() -> void:
+	_slippery_contacts = maxi(0, _slippery_contacts - 1)
+
+
+func is_on_slippery_surface() -> bool:
+	return _slippery_contacts > 0
+
+
 func _physics_process(delta: float) -> void:
 	if not _input_enabled:
 		return
 	var stick: Vector2 = controls.move_input
 	var direction := transform.basis * Vector3(stick.x, 0, stick.y)
 
-	velocity.x = direction.x * walk_speed
-	velocity.z = direction.z * walk_speed
+	if _slippery_contacts > 0:
+		var target_vx := direction.x * walk_speed * slippery_speed_factor
+		var target_vz := direction.z * walk_speed * slippery_speed_factor
+		var grip := minf(1.0, delta * 3.8)
+		velocity.x = lerpf(velocity.x, target_vx, grip)
+		velocity.z = lerpf(velocity.z, target_vz, grip)
+	else:
+		velocity.x = direction.x * walk_speed
+		velocity.z = direction.z * walk_speed
 
 	if not is_on_floor():
 		velocity += get_gravity() * delta
