@@ -1,4 +1,4 @@
-[gd_resource type="Theme" format=3 uid="uid://bidfoncd46fxb"]
+[gd_resource type="Theme" format=3 uid="uid://rac2sf27wcww"]
 
 [ext_resource type="Texture2D" uid="uid://peevfvasq1w4" path="res://ui/shared/hirac/paper_checked.svg" id="checked"]
 [ext_resource type="Texture2D" uid="uid://c4lhchyonxi1k" path="res://ui/shared/hirac/paper_radio_checked.svg" id="radio_checked"]
