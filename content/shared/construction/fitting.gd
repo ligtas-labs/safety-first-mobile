@@ -1,5 +1,8 @@
 extends SubViewportContainer
 
+const Appearance := preload("res://systems/characters/character_appearance.gd")
+const Variation := preload("res://systems/characters/character_variation.gd")
+
 signal inspected_changed(piece: StringName, closeup: bool)
 
 const ITEMS: Array[StringName] = [
@@ -68,14 +71,26 @@ var _full_size := DEFAULT_FULL_SIZE
 func _ready() -> void:
 	if OS.has_feature("android"):
 		stretch_shrink = 2
+	apply_uniform(0)
+	for piece in ITEMS:
+		set_piece_equipped(piece, false)
+	visibility_changed.connect(refresh_viewport)
 	_apply_view()
 
 
+func apply_uniform(seed_value: int) -> void:
+	var profile := Variation.generate("Visitor", seed_value, "locker")
+	profile.gloves = visitor.get_node("Gloves").visible
+	profile.boots = visitor.get_node("Boots").visible
+	Appearance.apply_profile(visitor, profile)
+	visitor.get_node("AnimationPlayer").play("Survey")
+	refresh_viewport()
+
+
 func set_piece_equipped(piece: StringName, enabled: bool) -> void:
-	var node := visitor.get_node_or_null(NodePath(piece)) as Node3D
-	if node != null:
-		node.visible = enabled
-	_redraw()
+	if ITEMS.has(piece):
+		Appearance.set_gear(visitor, piece, enabled)
+	refresh_viewport()
 
 
 func set_inspected_piece(piece: StringName) -> void:
@@ -210,9 +225,12 @@ func _apply_view() -> void:
 		camera.size = _full_size
 		camera.position = Vector3(0.0, 0.9, 3.0)
 		camera.rotation_degrees = Vector3.ZERO
-	_redraw()
+	refresh_viewport()
 
 
-func _redraw() -> void:
-	if stage != null:
-		stage.render_target_update_mode = SubViewport.UPDATE_ONCE
+func refresh_viewport() -> void:
+	if not is_node_ready():
+		return
+	var active := is_visible_in_tree() and not closeup_active
+	visitor.get_node("AnimationPlayer").active = active
+	stage.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if active else SubViewport.UPDATE_ONCE

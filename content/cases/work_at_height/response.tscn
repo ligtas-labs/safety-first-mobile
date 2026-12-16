@@ -56,7 +56,53 @@ top_radius = 1.45
 bottom_radius = 1.45
 height = 0.014
 
+[sub_resource type="Curve3D" id="UpperExit"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -7, 6.4, -16.55, 0, 0, 0, 0, 0, 0, -10, 6.4, -16.55, 0, 0, 0, 0, 0, 0, -10, 6.4, -16, 0, 0, 0, 0, 0, 0, -10, 3.2, -8, 0, 0, 0, 0, 0, 0, -10, 3.2, -4.36, 0, 0, 0, 0, 0, 0, 8, 3.2, -4.36, 0, 0, 0, 0, 0, 0, 8, 3.2, -4, 0, 0, 0, 0, 0, 0, 8, 0, 4, 0, 0, 0, 0, 0, 0, 8, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 9.6, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 15.2, 0, 0, 0, 0, 0, 0, -6, 0, 16),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 13
+
+[sub_resource type="BoxMesh" id="Canopy"]
+size = Vector3(5.5, 0.12, 3.6)
+
+[sub_resource type="BoxMesh" id="Frame"]
+size = Vector3(0.08, 2.65, 0.08)
+
 [node name="Response" type="Node3D"]
+
+[node name="RainShelter" type="Node3D" parent="."]
+position = Vector3(-6.75, 0, 15.65)
+visible = false
+
+[node name="Roof" type="MeshInstance3D" parent="RainShelter"]
+position = Vector3(0, 2.65, 0)
+rotation_degrees = Vector3(-4, 0, 0)
+mesh = SubResource("Canopy")
+material_override = SubResource("green")
+
+[node name="WestFront" type="MeshInstance3D" parent="RainShelter"]
+position = Vector3(-2.51, 1.26, -1.53)
+mesh = SubResource("Frame")
+material_override = SubResource("steel_frame")
+
+[node name="EastFront" type="MeshInstance3D" parent="RainShelter"]
+position = Vector3(2.51, 1.26, -1.53)
+mesh = SubResource("Frame")
+material_override = SubResource("steel_frame")
+
+[node name="WestBack" type="MeshInstance3D" parent="RainShelter"]
+position = Vector3(-2.51, 1.36, 1.53)
+mesh = SubResource("Frame")
+material_override = SubResource("steel_frame")
+
+[node name="EastBack" type="MeshInstance3D" parent="RainShelter"]
+position = Vector3(2.51, 1.36, 1.53)
+mesh = SubResource("Frame")
+material_override = SubResource("steel_frame")
+
+[node name="UpperExit" type="Path3D" parent="."]
+curve = SubResource("UpperExit")
 
 [node name="Muster" type="MeshInstance3D" parent="."]
 position = Vector3(-7, 0.01, 16)
@@ -164,6 +210,7 @@ position = Vector3(1.22, -0.98, 0)
 mesh = SubResource("post_assembly")
 
 [node name="Engineer" parent="." instance=ExtResource("worker")]
+indoor = true
 position = Vector3(-8.6, 0.18, 2.1)
 rotation_degrees = Vector3(0, 15, 0)
 
@@ -172,5 +219,6 @@ position = Vector3(3, 0, 7)
 rotation_degrees = Vector3(0, -18, 0)
 
 [node name="Surveyor" parent="." instance=ExtResource("worker")]
+evacuation_path = NodePath("../UpperExit")
 position = Vector3(7, 6.4, -16)
 rotation_degrees = Vector3(0, 0, 0)

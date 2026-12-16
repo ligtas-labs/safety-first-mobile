@@ -1,142 +1,148 @@
-extends StaticBody3D
+extends PhysicsBody3D
+## Shared by stationary crew, walking crew and the posed inspection subjects.
+## Paths belong to the map. The rig faces local +Z and has no root travel.
 
-const CharacterVariation := preload("res://systems/characters/character_variation.gd")
-const CharacterAppearance := preload("res://systems/characters/character_appearance.gd")
+const Variation := preload("res://systems/characters/character_variation.gd")
+const Appearance := preload("res://systems/characters/character_appearance.gd")
 
-@export var evacuation_path: NodePath = NodePath("")
+@export var evacuation_path: NodePath
+@export var role := "GeneralWorker"
+@export var missing_piece: StringName
+@export var indoor := false
+@export var idle_clip := "Survey"
+
+@onready var model: Node3D = $Walker if has_node("Walker") else $Model
+@onready var animator: AnimationPlayer = model.get_node("AnimationPlayer")
+@onready var origin := global_position
+@onready var home_yaw := model.rotation.y
+
 var profile: Resource
-var _home_position := Vector3.ZERO
-var _home_rotation := Vector3.ZERO
-var _animator: AnimationPlayer
-var state := "idle"  # "idle", "duck_cover", "evacuating", "mustered"
+var state := "idle"
 var _waypoints: Array[Vector3] = []
-var _wp_index := 0
+var _target := Vector3.ZERO
 var _duck_timer := 0.0
 var _evac_after_duck := false
-var _muster_target := Vector3(-6.2, 0.0, 15.8)
 
 
 func _ready() -> void:
-	_home_position = global_position
-	_home_rotation = rotation
+	if has_node("Bench"):
+		$Bench.top_level = true
 	apply_uniform()
-	_animator = $Model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	_play_loop("Survey", 1.0)
-	if _animator != null and has_meta("variant") and _animator.has_animation("Survey"):
-		_animator.seek(1.3, true)
-
-
-func _play_loop(anim_name: String, speed: float = 1.0) -> void:
-	if _animator == null:
-		return
-	var target_anim := anim_name if _animator.has_animation(anim_name) else "Survey"
-	if not _animator.has_animation(target_anim):
-		return
-	_animator.get_animation(target_anim).loop_mode = Animation.LOOP_LINEAR
-	_animator.speed_scale = speed
-	if _animator.current_animation != target_anim or not _animator.is_playing():
-		_animator.play(target_anim)
-
-
-func _is_enclosed_or_elevated() -> bool:
-	# Upper-deck Surveyor or Engineer inside the enclosed Site Office booth must not clip through walls.
-	if _home_position.y > 1.5:
-		return true
-	if name == "Engineer" or (_home_position.x < -5.8 and _home_position.z < 4.4 and _home_position.z > -0.6):
-		return true
-	return false
-
-
-func _build_safe_exit_path(muster_slot: Vector3) -> Array[Vector3]:
-	if _is_enclosed_or_elevated():
-		return []
-	if not evacuation_path.is_empty():
-		var enode := get_node_or_null(evacuation_path) as Path3D
-		if enode != null and enode.curve != null and enode.curve.point_count >= 2:
-			var custom: Array[Vector3] = []
-			for i in enode.curve.point_count:
-				custom.append(enode.to_global(enode.curve.get_point_position(i)))
-			custom[custom.size() - 1] = Vector3(muster_slot.x, global_position.y, muster_slot.z)
-			return custom
-	var y := global_position.y
-	var path: Array[Vector3] = []
-	if global_position.z < 12.2:
-		if global_position.x < -2.0:
-			path.append(Vector3(-7.0, y, 9.6))
-			path.append(Vector3(-7.0, y, 12.6))
-		else:
-			path.append(Vector3(0.0, y, 9.6))
-			path.append(Vector3(0.0, y, 12.6))
-			path.append(Vector3(0.0, y, 15.2))
-	path.append(Vector3(muster_slot.x, y, muster_slot.z))
-	return path
-
-
-func start_duck_cover(then_evacuate: bool = false, hold_seconds: float = 4.2, muster_slot: Vector3 = Vector3(-6.2, 0.0, 15.8)) -> void:
-	state = "duck_cover"
-	_duck_timer = hold_seconds
-	_evac_after_duck = then_evacuate and not _is_enclosed_or_elevated()
-	_muster_target = muster_slot
-	_play_loop("DuckCover", 1.0)
-
-
-func start_evacuation(target: Vector3 = Vector3(-6.2, 0.0, 15.8)) -> void:
-	_muster_target = target
-	_waypoints = _build_safe_exit_path(target)
-	_wp_index = 0
-	if _waypoints.is_empty():
-		state = "duck_cover"
-		_evac_after_duck = false
-		_play_loop("DuckCover", 1.0)
-		return
-	state = "evacuating"
-	_play_loop("EvacRun", 1.15)
-
-
-func stop_evacuation() -> void:
-	state = "idle"
-	_waypoints.clear()
-	_wp_index = 0
-	_evac_after_duck = false
-	global_position = _home_position
-	rotation = _home_rotation
-	_play_loop("Survey", 1.0)
-
-
-func _physics_process(delta: float) -> void:
-	if state == "duck_cover":
-		if _evac_after_duck:
-			_duck_timer -= delta
-			if _duck_timer <= 0.0:
-				start_evacuation(_muster_target)
-		return
-	if state != "evacuating":
-		return
-	if _wp_index >= _waypoints.size():
-		state = "mustered"
-		_play_loop("Survey", 1.0)
-		return
-	var goal := _waypoints[_wp_index]
-	var to_goal := goal - global_position
-	to_goal.y = 0.0
-	if to_goal.length() <= 0.45:
-		_wp_index += 1
-		return
-	var dir := to_goal.normalized()
-	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), minf(1.0, delta * 10.0))
-	global_position += dir * minf(2.35 * delta, to_goal.length())
-
-
-const ROLES := {
-	"Engineer": {"Helmet":"fff8ed", "Shirt":"92bada", "Vest":"b7d92a", "Skin":"bf8059"},
-	"SafetyOfficer": {"Helmet":"fefefe", "Shirt":"246289", "Vest":"ff6818", "Skin":"87482f"},
-	"Surveyor": {"Helmet":"f68118", "Shirt":"42665b", "Vest":"d2ed39", "Skin":"ad623e"},
-}
+	_resume_work()
 
 
 func apply_uniform(seed_value := 0) -> void:
-	var role_name := str(name)
-	if not CharacterVariation.ROLE_PRESETS.has(role_name):
+	var job := str(name) if Variation.ROLE_PRESETS.has(str(name)) else role
+	profile = Variation.generate(job, seed_value, str(name))
+	Appearance.apply_profile(model, profile)
+	if not missing_piece.is_empty():
+		Appearance.set_gear(model, missing_piece, false)
+
+
+func _play_loop(clip: String, speed := 1.0) -> void:
+	model.get_node("Load").visible = clip == "Carry"
+	animator.speed_scale = speed
+	animator.play(clip, 0.16 if animator.is_playing() else 0.0)
+
+
+func _resume_work() -> void:
+	state = "idle"
+	_play_loop(idle_clip)
+	animator.seek(float(absi(str(name).hash()) % 100) / 100.0 * animator.current_animation_length, true)
+
+
+func _read_path(path: NodePath) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	var route := get_node_or_null(path) as Path3D if not path.is_empty() else null
+	if route != null and route.curve != null:
+		for i in route.curve.point_count:
+			points.append(route.to_global(route.curve.get_point_position(i)))
+	return points
+
+
+func _exit_points(target: Vector3) -> Array[Vector3]:
+	var route := _read_path(evacuation_path)
+	if route.size() >= 2:
+		route[-1] = target
+		return route
+	if origin.y > 1.5 or indoor:
+		return []
+	if global_position.x < -2.0:
+		return [Vector3(-7, 0, 9.6), Vector3(-7, 0, 13), target]
+	return [Vector3(0, 0, 9.6), Vector3(0, 0, 13), Vector3(0, 0, 15.2), target]
+
+
+func _interrupt_work() -> void:
+	_evac_after_duck = false
+
+
+func start_duck_cover(then_evacuate := false, hold_seconds := 4.2, muster_slot := Vector3(-6.2, 0, 15.8)) -> void:
+	_interrupt_work()
+	state = "duck_cover"
+	_duck_timer = hold_seconds
+	_evac_after_duck = then_evacuate
+	_target = muster_slot
+	_play_loop("DuckCover")
+
+
+func wait_under_cover(slot: Vector3) -> void:
+	_interrupt_work()
+	_waypoints.clear()
+	if not indoor:
+		global_position = slot
+	state = "sheltered"
+	_play_loop("Worried")
+
+
+func start_evacuation(target := Vector3(-6.2, 0, 15.8), reason := "evacuation") -> void:
+	_interrupt_work()
+	_target = target
+	var rain := reason == "rain"
+	if not _waypoints.is_empty():
+		# A drill may interrupt the rain walk midway down either staircase.
+		_waypoints[-1] = target
+	elif global_position.z < 13.0:
+		_waypoints = _exit_points(target)
+	else:
+		_waypoints = [target]
+	if _waypoints.is_empty():
+		# The office is enclosed. Never walk through its solid walls.
+		state = "sheltered" if rain else "worried"
+		_play_loop("Worried")
 		return
-	profile = CharacterVariation.generate(role_name, seed_value, role_name)
-	CharacterAppearance.apply_profile($Model, profile)
+	state = "rain" if rain else "evacuating"
+	_play_loop("Rain" if rain else ("Fire" if reason == "fire" else "EvacRun"))
+
+
+func stop_evacuation() -> void:
+	_interrupt_work()
+	_waypoints.clear()
+	global_position = origin
+	model.rotation.y = home_yaw
+	_resume_work()
+
+
+func _face_world_dir(dir: Vector3, delta: float) -> void:
+	var yaw := atan2(dir.x, dir.z) - global_rotation.y
+	model.rotation.y = lerp_angle(model.rotation.y, yaw, minf(1.0, delta * 12.0))
+
+
+func _physics_process(delta: float) -> void:
+	if state == "duck_cover" and _evac_after_duck:
+		_duck_timer -= delta
+		if _duck_timer <= 0:
+			start_evacuation(_target)
+		return
+	if state != "evacuating" and state != "rain":
+		return
+	var offset := _waypoints[0] - global_position
+	if offset.length_squared() < 0.0025:
+		_waypoints.pop_front()
+		if _waypoints.is_empty():
+			state = "sheltered" if state == "rain" else "mustered"
+			_play_loop("Worried")
+		return
+	_face_world_dir(offset, delta)
+	var speed := 1.7 if state == "rain" or absf(offset.y) > .05 else 2.4
+	animator.speed_scale = speed / 2.4
+	global_position += offset.limit_length(speed * delta)

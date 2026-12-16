@@ -1,5 +1,5 @@
 [gd_scene format=3]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/Walker.glb" id="walker"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Worker.glb" id="walker"]
 [ext_resource type="Script" path="res://content/shared/construction/patrol.gd" id="script"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
@@ -8,6 +8,7 @@ radius = 0.34
 [node name="Patrol" type="CharacterBody3D"]
 motion_mode = 1
 script = ExtResource("script")
+role = "GeneralWorker"
 
 [node name="Walker" parent="." instance=ExtResource("walker")]
 rotation_degrees = Vector3(0,90,0)
