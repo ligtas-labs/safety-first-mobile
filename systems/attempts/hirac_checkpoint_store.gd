@@ -9,6 +9,14 @@ const CREATE := """CREATE TABLE IF NOT EXISTS hirac_checkpoints (
 	checkpoint BLOB NOT NULL,
 	PRIMARY KEY (owner_scope, level_id, attempt_id)
 )"""
+const CREATE_SYNC := """CREATE TABLE IF NOT EXISTS hirac_sync (
+	owner_scope TEXT NOT NULL, level_id TEXT NOT NULL, attempt_id TEXT NOT NULL,
+	status TEXT NOT NULL, receipt BLOB NOT NULL,
+	PRIMARY KEY (owner_scope, level_id, attempt_id)
+)"""
+const CREATE_INSTALLATION := """CREATE TABLE IF NOT EXISTS hirac_installation (
+	id INTEGER PRIMARY KEY CHECK (id = 1), device_id TEXT NOT NULL
+)"""
 
 var path := "user://hirac-checkpoints.sqlite"
 
@@ -57,6 +65,59 @@ func discard_checkpoint(scope: String, level_id: String, attempt_id: String) -> 
 	db.close_db()
 	return changed
 
+
+func list_checkpoints(scope: String, level_id: String) -> Array:
+	var db := _open(scope, level_id)
+	if db == null:
+		return []
+	var entries: Array = []
+	if db.query_with_bindings(
+		"""SELECT c.checkpoint, s.status, s.receipt FROM hirac_checkpoints AS c
+		LEFT JOIN hirac_sync AS s USING (owner_scope, level_id, attempt_id)
+		WHERE c.owner_scope = ? AND c.level_id = ? ORDER BY c.rowid""",
+		[scope, level_id]
+	):
+		for row: Dictionary in db.query_result:
+			var checkpoint: Variant = bytes_to_var(row.checkpoint)
+			if checkpoint is Dictionary:
+				entries.append({
+					"checkpoint": checkpoint,
+					"status": row.status if row.status != null else "pending",
+					"receipt": {} if row.receipt == null else bytes_to_var(row.receipt),
+				})
+	db.close_db()
+	return entries
+
+
+func record_sync(scope: String, level_id: String, attempt_id: String, status: String, receipt: Dictionary) -> bool:
+	var db := _open(scope, level_id)
+	if db == null:
+		return false
+	var ok: bool = db.query_with_bindings(
+		"""INSERT INTO hirac_sync (owner_scope, level_id, attempt_id, status, receipt)
+		SELECT owner_scope, level_id, attempt_id, ?, ? FROM hirac_checkpoints
+		WHERE owner_scope = ? AND level_id = ? AND attempt_id = ? AND completed = 1
+		ON CONFLICT(owner_scope, level_id, attempt_id)
+		DO UPDATE SET status = excluded.status, receipt = excluded.receipt
+		WHERE hirac_sync.status != 'confirmed'""",
+		[status, var_to_bytes(receipt), scope, level_id, attempt_id]
+	)
+	var changed: bool = ok and _changed_row(db)
+	db.close_db()
+	return changed
+
+
+func device_id(scope: String, level_id: String, candidate: String) -> String:
+	var db := _open(scope, level_id)
+	if db == null:
+		return ""
+	var id := ""
+	if (db.query_with_bindings("INSERT OR IGNORE INTO hirac_installation VALUES (1, ?)", [candidate])
+		and db.query("SELECT device_id FROM hirac_installation WHERE id = 1")):
+		id = db.query_result[0].device_id
+	db.close_db()
+	return id
+
 func _changed_row(db: Object) -> bool:
 	return db.query("SELECT changes() AS affected") and int(db.query_result[0].affected) == 1
 
@@ -68,7 +129,7 @@ func _open(scope: String, level_id: String) -> Object:
 	db.verbosity_level = 0
 	if not db.open_db():
 		return null
-	if db.query(CREATE):
+	if db.query(CREATE) and db.query(CREATE_SYNC) and db.query(CREATE_INSTALLATION):
 		return db
 	db.close_db()
 	return null

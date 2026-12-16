@@ -4,6 +4,8 @@ const Session = preload("res://systems/assessment/hirac_session.gd")
 const Assessment = preload("res://systems/assessment/hirac_assessment.gd")
 var attempt_id: String
 var retry_of_id := ""
+var started_unix := int(Time.get_unix_time_from_system())
+var completed_unix := 0
 var initial
 var active
 var initial_data: Dictionary
@@ -90,6 +92,7 @@ func complete(allow_empty_reassessment := false) -> Dictionary:
 		_reassessment_evidence = reassessment
 		active.read_only = true
 		stage = "complete"
+		completed_unix = maxi(started_unix, int(Time.get_unix_time_from_system()))
 	return {}
 
 func evidence() -> Dictionary:
@@ -114,6 +117,8 @@ func checkpoint() -> Dictionary:
 		"format": 1,
 		"attempt_id": attempt_id,
 		"retry_of_id": retry_of_id,
+		"started_unix": started_unix,
+		"completed_unix": completed_unix,
 		"stage": stage,
 		"initial_version": initial_data.fixture_version,
 		"reassessment_version": changed_data.fixture_version,
@@ -161,6 +166,8 @@ static func restore(data: Dictionary, changed: Dictionary, saved: Dictionary, ru
 	# Reopening restores the archived result. Only a new submission invokes the grader.
 	attempt._rubric = rubric.duplicate(true)
 	attempt._assessment = saved.get("assessment", {}).duplicate(true)
+	attempt.started_unix = saved.get("started_unix", 0)
+	attempt.completed_unix = saved.get("completed_unix", 0)
 	return attempt
 
 
