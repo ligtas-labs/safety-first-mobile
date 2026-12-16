@@ -15,7 +15,34 @@ func _ready() -> void:
 	_player.position = $Spawn.position
 	_player.look_at(Vector3($Workshop/SparksTarget.position.x, _player.position.y, $Workshop/SparksTarget.position.z))
 	_camera.look_at($Workshop/SparksTarget.global_position)
-	super()
+	_capture_ray.add_exception(_player)
+	_controls.reserved_controls.assign(_camera_layer.reserved_controls())
+	_camera_layer.camera_selected.connect(_set_camera_hands)
+	_set_camera_hands(_camera_layer.camera_equipped)
+	_camera_layer.capture_requested.connect(_take_photo)
+	_camera_layer.worksheet_requested.connect(_open_initial_worksheet)
+	_camera_layer.reassessment_requested.connect(_open_reassessment_worksheet)
+	_camera_layer.submit_requested.connect(_submit_from_hud)
+	_worksheet.general_requested.connect(_show_general)
+	_worksheet.priority_move_requested.connect(_move_priority)
+	_worksheet.rating_order_requested.connect(_use_rating_order)
+	_worksheet.draft_changed.connect(_apply_worksheet_draft)
+	_assessment.worksheet_requested.connect(_panel_worksheet)
+	_assessment.submit_requested.connect(_request_submission)
+	_assessment.confirmed.connect(_submit_stage)
+	_assessment.close_requested.connect(_close_worksheet)
+	_worksheet.hazard_requested.connect(_switch_hazard)
+	_worksheet.close_requested.connect(_close_worksheet)
+
+
+func _apply_worksheet_draft(draft: Dictionary) -> void:
+	if not _reviewing:
+		_attempt.apply_worksheet_draft(_attempt.stage, draft)
+
+
+func _physics_process(_delta: float) -> void:
+	if _camera_layer.camera_equipped and not _worksheet.visible and not _assessment.visible and not _capture_in_progress:
+		_camera_layer.set_hazard_in_frame(not _aimed_hazard_id().is_empty())
 
 
 func _aimed_hazard_id() -> StringName:
