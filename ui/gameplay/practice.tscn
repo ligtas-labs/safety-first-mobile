@@ -1,11 +1,12 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://ui/gameplay/site_menu.tscn" id="menu"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/ppe_station_overlay.tscn" id="ppe_station"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/ppe_inspect_overlay.tscn" id="ppe_inspect"]
-[ext_resource type="PackedScene" path="res://ui/gameplay/tpass_minigame.tscn" id="tpass_minigame"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass_hud"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/cinematic_bar.tscn" id="cinematic_bar"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/event_banner.tscn" id="event_banner"]
 [ext_resource type="PackedScene" path="res://ui/debug/dev_debugger.tscn" id="debugger"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/fitting.tscn" id="preview"]
-[ext_resource type="Script" path="res://ui/gameplay/ppe_callout_lines.gd" id="callout_lines"]
 
 [sub_resource type="SystemFont" id="handwritten_font"]
 font_names = PackedStringArray("Segoe Script", "Comic Sans MS", "Bradley Hand", "cursive", "serif")
@@ -342,221 +343,6 @@ custom_minimum_size = Vector2(300, 195)
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Fitting" type="Control" parent="Shade/Card/Body"]
-visible = false
-custom_minimum_size = Vector2(560, 152)
-size_flags_horizontal = 3
-
-[node name="Preview" parent="Shade/Card/Body/Fitting" instance=ExtResource("preview")]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = -84.0
-offset_top = -76.0
-offset_right = 84.0
-offset_bottom = 76.0
-custom_minimum_size = Vector2(168, 152)
-
-[node name="Gear" type="Control" parent="Shade/Card/Body/Fitting"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("callout_lines")
-
-[node name="Helmet" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-offset_left = 0.0
-offset_top = 2.0
-offset_right = 148.0
-offset_bottom = 34.0
-text = "Hard hat"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="Glasses" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-offset_left = 0.0
-offset_top = 40.0
-offset_right = 148.0
-offset_bottom = 72.0
-text = "Safety glasses"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="Mask" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-offset_left = 0.0
-offset_top = 78.0
-offset_right = 148.0
-offset_bottom = 110.0
-text = "Respirator"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="Earplugs" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-offset_left = 0.0
-offset_top = 116.0
-offset_right = 148.0
-offset_bottom = 148.0
-text = "Ear protection"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="Vest" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -148.0
-offset_top = 2.0
-offset_right = 0.0
-offset_bottom = 34.0
-text = "Hi-vis vest"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="Harness" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -148.0
-offset_top = 40.0
-offset_right = 0.0
-offset_bottom = 72.0
-text = "Harness"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="Gloves" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -148.0
-offset_top = 78.0
-offset_right = 0.0
-offset_bottom = 110.0
-text = "Gloves"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="Boots" type="Button" parent="Shade/Card/Body/Fitting/Gear"]
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -148.0
-offset_top = 116.0
-offset_right = 0.0
-offset_bottom = 148.0
-text = "Safety boots"
-toggle_mode = true
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_styles/normal = SubResource("gear_idle")
-theme_override_styles/hover = SubResource("gear_idle")
-theme_override_styles/pressed = SubResource("selected")
-theme_override_styles/hover_pressed = SubResource("selected")
-
-[node name="InspectBar" type="VBoxContainer" parent="Shade/Card/Body"]
-visible = false
-theme_override_constants/separation = 3
-
-[node name="Caption" type="Label" parent="Shade/Card/Body/InspectBar"]
-custom_minimum_size = Vector2(1, 0)
-autowrap_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.81, 0.9, 0.95, 1)
-text = "Full avatar · Drag center to rotate"
-
-[node name="Controls" type="HBoxContainer" parent="Shade/Card/Body/InspectBar"]
-theme_override_constants/separation = 5
-
-[node name="ModeToggle" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
-custom_minimum_size = Vector2(114, 30)
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("btn_secondary")
-theme_override_styles/hover = SubResource("btn_secondary_hover")
-theme_override_styles/pressed = SubResource("btn_secondary_hover")
-text = "Close-up view"
-
-[node name="ArtifactInspect" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
-custom_minimum_size = Vector2(96, 30)
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("btn_secondary")
-theme_override_styles/hover = SubResource("btn_secondary_hover")
-theme_override_styles/pressed = SubResource("btn_secondary_hover")
-text = "Inspect 3D"
-
-[node name="PrevItem" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
-visible = false
-custom_minimum_size = Vector2(68, 30)
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
-theme_override_styles/normal = SubResource("btn_secondary")
-theme_override_styles/hover = SubResource("btn_secondary_hover")
-theme_override_styles/pressed = SubResource("btn_secondary_hover")
-text = "< Prev"
-
-[node name="NextItem" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
-visible = false
-custom_minimum_size = Vector2(68, 30)
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
-theme_override_styles/normal = SubResource("btn_secondary")
-theme_override_styles/hover = SubResource("btn_secondary_hover")
-theme_override_styles/pressed = SubResource("btn_secondary_hover")
-text = "Next >"
-
 [node name="Actions" type="HBoxContainer" parent="Shade/Card/Body"]
 theme_override_constants/separation = 8
 
@@ -610,10 +396,19 @@ theme_override_styles/pressed = SubResource("btn_primary_hover")
 [node name="Menu" parent="." instance=ExtResource("menu")]
 visible = false
 
+[node name="PpeStation" parent="." instance=ExtResource("ppe_station")]
+visible = false
+
 [node name="PpeInspect" parent="." instance=ExtResource("ppe_inspect")]
 visible = false
 
-[node name="TpassMinigame" parent="." instance=ExtResource("tpass_minigame")]
+[node name="TpassMinigame" parent="." instance=ExtResource("tpass_hud")]
+visible = false
+
+[node name="EventBanner" parent="." instance=ExtResource("event_banner")]
+visible = false
+
+[node name="CinematicBar" parent="." instance=ExtResource("cinematic_bar")]
 visible = false
 
 [node name="DevDebugger" parent="." instance=ExtResource("debugger")]

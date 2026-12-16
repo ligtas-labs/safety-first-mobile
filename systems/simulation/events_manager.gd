@@ -9,7 +9,7 @@ signal event_started(kind: String, stage: String)
 signal event_stage_changed(kind: String, stage: String)
 signal event_resolved(kind: String)
 
-const FIRE_POS := Vector3(-6.4, 0.0, 5.2)
+const FIRE_POS := Vector3(-2.6, 0.0, 5.8)
 const ASSEMBLY_POS := Vector3(-7.0, 0.0, 16.0)
 
 var active_event := ""          # "", "fire", "earthquake"
@@ -81,6 +81,7 @@ func pickup_extinguisher() -> void:
 func complete_tpass() -> void:
 	if active_event != "fire":
 		return
+	has_extinguisher = false
 	event_stage = "evacuate"
 	event_stage_changed.emit(active_event, event_stage)
 

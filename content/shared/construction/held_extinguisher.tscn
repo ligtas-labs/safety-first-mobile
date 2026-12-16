@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://content/shared/construction/held_extinguisher.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="red_tank"]
+albedo_color = Color(0.76, 0.11, 0.08, 1)
+roughness = 0.36
+metallic = 0.12
+
+[sub_resource type="StandardMaterial3D" id="teal_band"]
+albedo_color = Color(0.08, 0.46, 0.58, 1)
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="white_lbl"]
+albedo_color = Color(0.92, 0.94, 0.95, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="dark_metal"]
+albedo_color = Color(0.12, 0.13, 0.16, 1)
+roughness = 0.55
+metallic = 0.35
+
+[sub_resource type="StandardMaterial3D" id="brass_neck"]
+albedo_color = Color(0.74, 0.72, 0.62, 1)
+roughness = 0.32
+metallic = 0.72
+
+[sub_resource type="StandardMaterial3D" id="pin_yellow"]
+albedo_color = Color(1.0, 0.80, 0.08, 1)
+roughness = 0.30
+metallic = 0.25
+
+[sub_resource type="StandardMaterial3D" id="foam_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.94, 0.97, 1.0, 0.78)
+billboard_mode = 1
+
+[sub_resource type="CylinderMesh" id="tank_mesh"]
+material = SubResource("red_tank")
+top_radius = 0.078
+bottom_radius = 0.078
+height = 0.34
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="shoulder_mesh"]
+material = SubResource("red_tank")
+top_radius = 0.026
+bottom_radius = 0.078
+height = 0.055
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="band_mesh"]
+material = SubResource("teal_band")
+top_radius = 0.080
+bottom_radius = 0.080
+height = 0.036
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="label_mesh"]
+material = SubResource("white_lbl")
+size = Vector3(0.08, 0.12, 0.01)
+
+[sub_resource type="CylinderMesh" id="neck_mesh"]
+material = SubResource("brass_neck")
+top_radius = 0.022
+bottom_radius = 0.024
+height = 0.055
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="valve_head"]
+material = SubResource("dark_metal")
+size = Vector3(0.055, 0.034, 0.048)
+
+[sub_resource type="BoxMesh" id="lever_bar"]
+material = SubResource("dark_metal")
+size = Vector3(0.11, 0.014, 0.018)
+
+[sub_resource type="TorusMesh" id="pin_torus"]
+material = SubResource("pin_yellow")
+inner_radius = 0.013
+outer_radius = 0.022
+rings = 12
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="pin_stem"]
+material = SubResource("pin_yellow")
+top_radius = 0.004
+bottom_radius = 0.004
+height = 0.05
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="hose_mesh"]
+material = SubResource("dark_metal")
+top_radius = 0.012
+bottom_radius = 0.024
+height = 0.16
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="foam_puff"]
+material = SubResource("foam_mat")
+radius = 0.08
+height = 0.16
+radial_segments = 8
+rings = 4
+
+[node name="HeldExtinguisher" type="Node3D"]
+visible = false
+script = ExtResource("script")
+
+[node name="Rig" type="Node3D" parent="."]
+position = Vector3(0.26, -0.34, -0.58)
+rotation_degrees = Vector3(4, -14, 0)
+
+[node name="Tank" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("tank_mesh")
+cast_shadow = 0
+
+[node name="Shoulder" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.315, 0)
+mesh = SubResource("shoulder_mesh")
+cast_shadow = 0
+
+[node name="TealBand" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.23, 0)
+mesh = SubResource("band_mesh")
+cast_shadow = 0
+
+[node name="Label" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.12, 0.078)
+mesh = SubResource("label_mesh")
+cast_shadow = 0
+
+[node name="Neck" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.365, 0)
+mesh = SubResource("neck_mesh")
+cast_shadow = 0
+
+[node name="Valve" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.398, 0)
+mesh = SubResource("valve_head")
+cast_shadow = 0
+
+[node name="LowerHandle" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.068, 0.388, 0)
+mesh = SubResource("lever_bar")
+cast_shadow = 0
+
+[node name="LeverPivot" type="Node3D" parent="Rig"]
+position = Vector3(0.015, 0.408, 0)
+
+[node name="TopLever" type="MeshInstance3D" parent="Rig/LeverPivot"]
+position = Vector3(0.052, 0.022, 0)
+rotation_degrees = Vector3(0, 0, 22)
+mesh = SubResource("lever_bar")
+cast_shadow = 0
+
+[node name="PinPivot" type="Node3D" parent="Rig"]
+position = Vector3(-0.025, 0.398, 0.022)
+
+[node name="PinRing" type="MeshInstance3D" parent="Rig/PinPivot"]
+position = Vector3(-0.024, 0, 0)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("pin_torus")
+cast_shadow = 0
+
+[node name="PinStem" type="MeshInstance3D" parent="Rig/PinPivot"]
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("pin_stem")
+cast_shadow = 0
+
+[node name="Nozzle" type="Node3D" parent="Rig"]
+position = Vector3(-0.055, 0.395, -0.08)
+
+[node name="Horn" type="MeshInstance3D" parent="Rig/Nozzle"]
+rotation_degrees = Vector3(84, 0, 0)
+mesh = SubResource("hose_mesh")
+cast_shadow = 0
+
+[node name="FoamSpray" type="CPUParticles3D" parent="Rig/Nozzle"]
+position = Vector3(0, 0.01, -0.09)
+emitting = false
+amount = 28
+lifetime = 0.55
+mesh = SubResource("foam_puff")
+direction = Vector3(0, -0.14, -1)
+spread = 11.0
+gravity = Vector3(0, -1.6, 0)
+initial_velocity_min = 4.4
+initial_velocity_max = 6.2
+scale_amount_min = 0.45
+scale_amount_max = 1.65

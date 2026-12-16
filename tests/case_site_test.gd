@@ -74,7 +74,7 @@ func walk() -> void:
 	check(game.nearby == "Equip PPE", "locker prompt")
 	game._interact()
 	for id in game.LEVEL.required_ppe:
-		game.body.get_node("Fitting/Gear").get_node(id).button_pressed = true
+		game.gear.get_node(id).button_pressed = true
 		check(game.fitting.get_node("Visitor").get_node(id).visible, "preview " + id)
 	game._action(0)
 	game._action(0)

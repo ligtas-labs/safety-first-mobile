@@ -53,7 +53,7 @@ func test() -> void:
 		game._action(0)
 		check(not game.run.entered and game.mode == "locker", "incomplete PPE")
 		for id_required in Level.required_ppe:
-			game.body.get_node("Fitting/Gear").get_node(id_required).button_pressed = true
+			game.gear.get_node(id_required).button_pressed = true
 		game._action(0)
 		game._action(0)
 		check(game.run.entered and not game.get_node("Site/Gate").visible, "entry")
