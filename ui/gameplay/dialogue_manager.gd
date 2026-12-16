@@ -30,10 +30,11 @@ func play_line(tag: String, index: int) -> float:
 	$DialogueBox/DialogueLabel.text = line.filipino if local and not line.filipino.is_empty() else line.english
 	if line.voice == null:
 		return line.seconds
+	$Voice.volume_db = line.voice_gain
 	$Voice.stream = line.voice
 	if DisplayServer.get_name() != "headless":
 		$Voice.play()
-	return maxf(line.seconds, line.voice.get_length() + 0.3)
+	return maxf(line.seconds, line.voice.get_length() + line.pause_after)
 
 
 func stop_line() -> void:
