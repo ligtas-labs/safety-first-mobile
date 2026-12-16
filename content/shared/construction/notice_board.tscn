@@ -2,6 +2,26 @@
 
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/Notice.glb" id="notice"]
 
+[sub_resource type="Shader" id="wear"]
+code = "shader_type spatial;
+render_mode blend_mix, depth_draw_never;
+void fragment() {
+	vec2 st = UV * vec2(128., 96.);
+	float grain = fract(52.982 * fract(dot(floor(st),vec2(.06711,.00584))));
+	float edge = min(min(UV.x, 1.-UV.x), min(UV.y, 1.-UV.y));
+	float rust = (1.-smoothstep(.0,.065,edge)) * grain;
+	float scratch = step(.991,fract(st.y*1.37 + sin(st.x*.15))) * grain;
+	ALBEDO = vec3(.29,.115,.044);
+	ALPHA = .055*grain+.68*rust+.22*scratch;
+}"
+
+[sub_resource type="ShaderMaterial" id="patina"]
+shader = SubResource("wear")
+
+[sub_resource type="QuadMesh" id="film"]
+material = SubResource("patina")
+size = Vector2(1.47, 1.11)
+
 [sub_resource type="BoxShape3D" id="panel"]
 size = Vector3(1.49,1.15,0.09)
 [sub_resource type="BoxShape3D" id="post"]
@@ -18,3 +38,8 @@ position = Vector3(-0.51,0.5,0)
 [node name="Right" type="CollisionShape3D" parent="."]
 shape = SubResource("post")
 position = Vector3(0.51,0.5,0)
+
+[node name="WornEdges" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.55, 0.067)
+cast_shadow = 0
+mesh = SubResource("film")

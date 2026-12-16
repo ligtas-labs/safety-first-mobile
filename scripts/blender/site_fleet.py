@@ -21,6 +21,9 @@ def finish(obj, tint):
         mat = bpy.data.materials.new(tint)
         mat.diffuse_color = tuple((int(tint[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)) + (1,)
         mat.roughness = .33 if tint == glass else .81
+        shader = mat.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = mat.diffuse_color
+        shader.inputs["Roughness"].default_value = mat.roughness
         materials[tint] = mat
     obj.data.materials.append(materials[tint])
     return obj
