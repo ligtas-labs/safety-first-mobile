@@ -51,6 +51,8 @@ jobs:
       build_mode: ${{ steps.meta.outputs.build_mode }}
       branch: ${{ steps.meta.outputs.branch }}
       sha: ${{ steps.meta.outputs.sha }}
+      version_name: ${{ steps.meta.outputs.version_name }}
+      version_code: ${{ steps.meta.outputs.version_code }}
       is_smoke_test: ${{ steps.auth.outputs.is_smoke_test }}
     steps:
       - uses: actions/checkout@v4
@@ -99,11 +101,21 @@ jobs:
           fi
 
           artifact_name="android-${build_mode}-apk"
+          base_version=$(sed -nE 's|^config/version="([^"]+)"$|\1|p' project.godot | head -n 1)
+          base_version="${base_version:-0.1.0}"
+          version_code="$GITHUB_RUN_NUMBER"
+          if [[ "$build_mode" == 'release' ]]; then
+            version_name="$base_version"
+          else
+            version_name="${base_version}-dev.${version_code}+${sha:0:7}"
+          fi
           {
             echo "build_mode=$build_mode"
             echo "artifact_name=$artifact_name"
             echo "branch=$branch"
             echo "sha=$sha"
+            echo "version_name=$version_name"
+            echo "version_code=$version_code"
             echo "is_fork_pr=$is_fork_pr"
           } >> "$GITHUB_OUTPUT"
 
@@ -185,6 +197,8 @@ jobs:
         shell: bash
         env:
           BUILD_MODE: ${{ steps.meta.outputs.build_mode }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
           IS_FORK_PR: ${{ steps.meta.outputs.is_fork_pr }}
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_ALIAS_SECRET: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
@@ -259,6 +273,8 @@ jobs:
 
           # The pinned SQLite extension ships ARM64 but no ARM32 library.
           sed -i 's|^architectures/armeabi-v7a=true|architectures/armeabi-v7a=false|' export_presets.cfg
+          sed -i "s|^version/code=.*|version/code=${VERSION_CODE}|" export_presets.cfg
+          sed -i "s|^version/name=.*|version/name=\"${VERSION_NAME}\"|" export_presets.cfg
           godot --headless --path . --import
 
           export_flag='--export-debug'
@@ -286,6 +302,8 @@ jobs:
           ARTIFACT_NAME: ${{ steps.meta.outputs.artifact_name }}
           BRANCH: ${{ steps.meta.outputs.branch }}
           SHA: ${{ steps.meta.outputs.sha }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
           IS_SMOKE_TEST: ${{ steps.auth.outputs.is_smoke_test }}
         run: |
           if [[ "$BUILD_MODE" == 'release' ]]; then
@@ -295,6 +313,7 @@ jobs:
           fi
           {
             echo "### Android APK Build Summary"
+            echo "- **Version:** \`$VERSION_NAME\` (code \`$VERSION_CODE\`)"
             echo "- **Branch:** \`$BRANCH\`"
             echo "- **Commit:** \`$SHA\`"
             echo "- **Mode:** \`$BUILD_MODE\` ($mode_label)"
@@ -315,5 +334,7 @@ jobs:
       branch: ${{ needs.build.outputs.branch }}
       sha: ${{ needs.build.outputs.sha }}
       build_mode: ${{ needs.build.outputs.build_mode }}
+      version_name: ${{ needs.build.outputs.version_name }}
+      version_code: ${{ needs.build.outputs.version_code }}
       changes: ${{ github.event_name == 'workflow_dispatch' && inputs.changes || '' }}
     secrets: inherit

@@ -134,7 +134,7 @@ Auth, onboarding, Classes, and Account follow device rotation on Android. The ho
 
 ## Build an Android APK in GitHub Actions
 
-The **Build Android APK** workflow exports an ARM64 APK using the `Android Auth Debug` preset (ARM32 is disabled because the pinned SQLite extension ships ARM64 only).
+The **Build Android APK** workflow exports an ARM64 APK using the `Android Auth Debug` preset (ARM32 is disabled because the pinned SQLite extension ships ARM64 only). It reads the base version from `project.godot` (`application/config/version`, editable in Godot under **Project Settings → Application → Config → Version**), sets Android `version/code` to the GitHub Actions run number, and sets `version/name` to `<version>` on release builds or `<version>-dev.<run>+<sha>` on dev builds.
 
 - **Merges to `development`:** Automatically builds in **dev mode** (`--export-debug`, `OS.is_debug_build() == true`) and uploads the APK to Google Drive.
 - **Merges to `main`:** Automatically builds in **release mode** (`--export-release`, `OS.is_debug_build() == false` — dev mode disabled) and uploads the APK to Google Drive.

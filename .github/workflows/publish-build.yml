@@ -36,6 +36,16 @@ on:
         required: false
         type: string
         default: ''
+      version_name:
+        description: Android versionName (optional)
+        required: false
+        type: string
+        default: ''
+      version_code:
+        description: Android versionCode (optional)
+        required: false
+        type: string
+        default: ''
       changes:
         description: Optional summary for testers
         required: false
@@ -76,6 +86,8 @@ jobs:
           INPUT_BRANCH: ${{ inputs.branch }}
           INPUT_SHA: ${{ inputs.sha }}
           INPUT_BUILD_MODE: ${{ inputs.build_mode }}
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
           CHANGES: ${{ inputs.changes }}
         run: |
           set -euo pipefail
@@ -112,6 +124,9 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq .commit.message > commit-message.txt
           {
             printf '# Safety First Android build\n\n'
+            if [[ -n "$INPUT_VERSION_NAME" ]]; then
+              printf 'Version: %s (%s)\n' "$INPUT_VERSION_NAME" "${INPUT_VERSION_CODE:-?}"
+            fi
             printf 'Branch: %s\nMode: %s\nCommit: %s\nBuild run: https://github.com/%s/actions/runs/%s\n\n' "$branch" "$build_mode" "$sha" "$GITHUB_REPOSITORY" "$BUILD_RUN_ID"
             printf '## Changes\n\n'
             if [[ -n "$CHANGES" ]]; then
