@@ -210,7 +210,10 @@ func _launch(path: String, attempt: Dictionary) -> void:
 	_launching = true
 	var loader: CanvasLayer = LevelLoaderScene.instantiate()
 	loader.get_node("Backdrop/SitePhoto").texture = HEIGHT_BG if path == MAP else HOTWORK_BG
-	loader.get_node("Backdrop/Center/Card/Stack/Title").text = "Work at Height and Pre-Work Checks" if path == MAP else "Hot Work Tutorial"
+	loader.get_node("Backdrop/TitleGraphic").visible = path == MAP
+	var fallback_lbl: Label = loader.get_node("Backdrop/TitleFallback")
+	fallback_lbl.visible = path != MAP
+	fallback_lbl.text = "Work at Height and Pre-Work Checks" if path == MAP else "Hot Work Tutorial"
 	var status_lbl: Label = loader.get_node("Backdrop/BottomDock/Row/Status")
 	var bar_mat: ShaderMaterial = loader.get_node("Backdrop/BottomDock/BarFrame/HazardBar").material as ShaderMaterial
 	status_lbl.text = "Switching to landscape view..."

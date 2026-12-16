@@ -77,6 +77,12 @@ func _run() -> void:
 	var mode_btn: Button = game.inspect_bar.get_node("Controls/ModeToggle")
 	mode_btn.emit_signal("pressed")
 	check(game.preview.closeup_active, "Close-up view activated")
+	var solo_toggle: Button = game.inspect_bar.get_node("Controls/ToggleEquip")
+	check(solo_toggle.visible and solo_toggle.button_pressed, "Solo Close-up view shows clear Equipped check button")
+	solo_toggle.button_pressed = false
+	check(not game.gear.get_node("Gloves").button_pressed, "Unchecking solo Close-up equip button unequips item")
+	solo_toggle.button_pressed = true
+	check(game.gear.get_node("Gloves").button_pressed, "Checking solo Close-up equip button equips item")
 	check(game.fitting.get_node("Closeup").visible and not game.fitting.get_node("Visitor").visible, "Closeup 3D stage visible")
 	check(game.fitting.get_node("Closeup/Pivot/Gloves").visible, "Gloves close-up model visible")
 	check(not game.fitting.get_node("Closeup/Pivot/Helmet").visible, "Other close-up models hidden")

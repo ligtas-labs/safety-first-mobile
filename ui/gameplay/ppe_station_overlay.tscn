@@ -116,6 +116,22 @@ content_margin_right = 10.0
 content_margin_top = 6.0
 content_margin_bottom = 6.0
 
+[sub_resource type="StyleBoxFlat" id="btn_check_on"]
+bg_color = Color(0.08, 0.48, 0.30, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.94, 0.62, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
 [sub_resource type="StyleBoxFlat" id="stage_plate"]
 bg_color = Color(0.97, 0.98, 1.0, 0.96)
 border_width_left = 1
@@ -171,6 +187,12 @@ text = "Tap gear to equip · Drag avatar to rotate · Close-up to zoom item"
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.82, 0.89, 0.95, 1)
 text_overrun_behavior = 3
+
+[node name="EquippedBadge" type="Label" parent="Layout/TopBar/Row"]
+text = "Required: 0/3"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.82, 0.34, 1)
 
 [node name="CloseTop" type="Button" parent="Layout/TopBar/Row"]
 custom_minimum_size = Vector2(34, 28)
@@ -434,6 +456,20 @@ theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 theme_override_styles/normal = SubResource("btn_secondary")
 theme_override_styles/hover = SubResource("btn_secondary")
 theme_override_styles/pressed = SubResource("btn_secondary")
+
+[node name="ToggleEquip" type="Button" parent="Layout/InspectBar/Row/Controls"]
+visible = false
+custom_minimum_size = Vector2(114, 34)
+toggle_mode = true
+text = "☐ Equip item"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
+theme_override_colors/font_pressed_color = Color(0.96, 1, 0.98, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary")
+theme_override_styles/pressed = SubResource("btn_check_on")
+theme_override_styles/hover_pressed = SubResource("btn_check_on")
 
 [node name="ModeToggle" type="Button" parent="Layout/InspectBar/Row/Controls"]
 custom_minimum_size = Vector2(96, 34)

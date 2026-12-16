@@ -28,9 +28,9 @@ const PERMIT_TEX := preload("res://content/cases/work_at_height/textures/permit.
 const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replacement.png")
 
 const LADDERS := [
-	{"bottom": Vector3(6.75, 4.21, -6.6), "lip": Vector3(6.75, 7.41, -6.6), "top": Vector3(7.95, 7.41, -6.6)},
-	{"bottom": Vector3(7.65, 7.41, -5.55), "lip": Vector3(7.65, 10.61, -5.55), "top": Vector3(8.75, 10.61, -5.55)},
-	{"bottom": Vector3(8.45, 10.61, -6.9), "lip": Vector3(8.45, 13.81, -6.9), "top": Vector3(9.55, 13.81, -6.9)},
+	{"bottom": Vector3(5.70, 4.21, -7.0), "lip": Vector3(5.70, 7.41, -7.0), "top": Vector3(7.05, 7.41, -7.0)},
+	{"bottom": Vector3(7.45, 7.41, -5.8), "lip": Vector3(7.45, 10.61, -5.8), "top": Vector3(8.85, 10.61, -5.8)},
+	{"bottom": Vector3(9.05, 10.61, -7.0), "lip": Vector3(9.05, 13.81, -7.0), "top": Vector3(10.55, 13.81, -7.0)},
 ]
 
 @onready var ppe_station := $Practice/PpeStation
@@ -764,6 +764,9 @@ func _close_worksheet() -> void:
 func _on_cinematic_started(_tag: String) -> void:
 	if _player != null:
 		_player.set_input_enabled(false)
+		var fps_hands := _player.get_node_or_null("Camera3D/Hands") as Node3D
+		if fps_hands != null:
+			fps_hands.visible = false
 	$HUD.hide()
 	_camera_layer.hide()
 	$Practice/Pause.hide()
@@ -777,6 +780,10 @@ func _on_cinematic_started(_tag: String) -> void:
 func _on_cinematic_finished(tag: String, _skipped: bool) -> void:
 	if dev_debugger != null:
 		dev_debugger.visible = development_mode
+	if _player != null:
+		var fps_hands := _player.get_node_or_null("Camera3D/Hands") as Node3D
+		if fps_hands != null:
+			fps_hands.visible = not _camera_layer.camera_equipped and not (held_extinguisher != null and held_extinguisher.visible)
 	if tag == "intro" and not run.entered:
 		_dialog("brief", "Visitor check-in", "Choose PPE at the blue locker on the left, then report to the Site Office to receive your pre-work inspection tasks.", ["Continue"])
 		return
@@ -793,28 +800,34 @@ func _on_cinematic_finished(tag: String, _skipped: bool) -> void:
 func _play_intro_cinematic() -> void:
 	var shots: Array = [
 		{
-			"from_pos": Vector3(-7.5, 4.6, 20.5),
-			"to_pos": Vector3(5.5, 3.8, 17.8),
-			"look_from": Vector3(-2.5, 1.4, 13.0),
-			"look_to": Vector3(-2.5, 1.6, 8.0),
-			"duration": 2.4,
+			"from_pos": Vector3(-5.8, 2.7, 17.6),
+			"to_pos": Vector3(2.8, 2.4, 16.6),
+			"look_from": Vector3(-2.7, 1.3, 13.5),
+			"look_to": Vector3(-2.7, 1.3, 13.0),
+			"duration": 3.0,
+			"heading": "SITE BRIEFING · STEP 1 OF 3",
+			"dialogue": "Welcome to the site. First, stop at the blue PPE Locker on the left to inspect and equip your required safety gear.",
 		},
 		{
-			"from_pos": Vector3(6.8, 4.8, 9.2),
-			"to_pos": Vector3(-4.2, 5.2, 5.6),
-			"look_from": Vector3(-7.5, 1.6, 2.5),
-			"look_to": Vector3(0.5, 4.6, -9.2),
-			"duration": 2.5,
+			"from_pos": Vector3(3.5, 3.6, 10.2),
+			"to_pos": Vector3(-2.5, 2.8, 7.4),
+			"look_from": Vector3(-8.0, 1.4, 3.2),
+			"look_to": Vector3(-8.0, 1.3, 3.6),
+			"duration": 3.2,
+			"heading": "SITE BRIEFING · STEP 2 OF 3",
+			"dialogue": "Once cleared through the gate, visit the Site Office window to collect your Daily Log, Unit Certificate, and Work Permit.",
 		},
 		{
-			"from_pos": Vector3(2.5, 2.4, 15.2),
-			"to_pos": Vector3(0.0, 1.65, 16.5),
-			"look_from": Vector3(0.0, 1.8, 6.0),
-			"look_to": Vector3(-2.4, 1.4, 12.8),
-			"duration": 1.6,
+			"from_pos": Vector3(-2.8, 5.4, 6.2),
+			"to_pos": Vector3(2.8, 8.2, 3.4),
+			"look_from": Vector3(1.5, 5.2, -9.2),
+			"look_to": Vector3(9.0, 9.2, -6.4),
+			"duration": 3.4,
+			"heading": "SITE BRIEFING · STEP 3 OF 3",
+			"dialogue": "Use the stairs and East Observation Tower to inspect work at height, photograph every hazard, and complete your HIRAC.",
 		},
 	]
-	cinematic_manager.play_sequence("intro", shots, _camera, "WORK AT HEIGHT & PRE-WORK CHECKS · SITE OVERVIEW")
+	cinematic_manager.play_sequence("intro", shots, _camera, "SITE BRIEFING · STEP 1 OF 3")
 
 
 func _play_fire_cinematic() -> void:
@@ -825,17 +838,21 @@ func _play_fire_cinematic() -> void:
 			"to_pos": fp + Vector3(2.2, 1.8, 3.0),
 			"look_from": fp + Vector3(0.0, 0.9, 0.0),
 			"look_to": fp + Vector3(0.0, 0.8, 0.0),
-			"duration": 2.2,
+			"duration": 2.4,
+			"heading": "EMERGENCY · FIRE ALARM",
+			"dialogue": "Fire outbreak! Flammable wood planks ignited in the yard — crew is evacuating to the assembly point!",
 		},
 		{
 			"from_pos": Vector3(-7.6, 2.4, 7.6),
 			"to_pos": Vector3(-8.4, 1.9, 6.4),
 			"look_from": $Site/Fire.global_position + Vector3(0.3, 1.0, 0.0),
 			"look_to": $Site/Fire.global_position + Vector3(0.3, 0.9, 0.0),
-			"duration": 1.6,
+			"duration": 2.0,
+			"heading": "ACTION REQUIRED · T-PASS",
+			"dialogue": "Grab the red fire extinguisher at the Fire Point and use T-PASS before the planks collapse!",
 		},
 	]
-	cinematic_manager.play_sequence("fire", shots, _camera, "FIRE ALARM · FLAMMABLE MATERIALS IGNITED", "fire")
+	cinematic_manager.play_sequence("fire", shots, _camera, "EMERGENCY · FIRE ALARM", "fire")
 
 
 func _play_quake_cinematic() -> void:
@@ -845,19 +862,23 @@ func _play_quake_cinematic() -> void:
 			"to_pos": Vector3(0.5, 3.2, 7.8),
 			"look_from": Vector3(0.0, 5.2, -10.5),
 			"look_to": Vector3(0.0, 4.4, -10.5),
-			"duration": 1.8,
+			"duration": 2.1,
 			"shake": 0.09,
+			"heading": "EMERGENCY · EARTHQUAKE",
+			"dialogue": "Earthquake! Duck, Cover & Hold while the structure shakes and debris falls from the facade!",
 		},
 		{
 			"from_pos": Vector3(-1.5, 2.5, 4.8),
 			"to_pos": Vector3(2.4, 2.0, 6.8),
 			"look_from": Vector3(-1.8, 0.4, -3.2),
 			"look_to": Vector3(3.2, 0.8, 5.5),
-			"duration": 1.8,
+			"duration": 2.1,
 			"shake": 0.07,
+			"heading": "ACTION REQUIRED · EVACUATE & INSPECT",
+			"dialogue": "Evacuate to the green Assembly Point for headcount, then photograph the new fallen debris hazards.",
 		},
 	]
-	cinematic_manager.play_sequence("earthquake", shots, _camera, "EARTHQUAKE · DUCK, COVER & HOLD", "earthquake")
+	cinematic_manager.play_sequence("earthquake", shots, _camera, "EMERGENCY · EARTHQUAKE", "earthquake")
 
 
 func _register_dynamic_event_hazard(kind: String) -> void:
@@ -1599,11 +1620,11 @@ func _update_prompt() -> void:
 	elif nearby == "" and run.entered:
 		for i in LADDERS.size():
 			var lad: Dictionary = LADDERS[i]
-			if pos.distance_to(lad.bottom) < 0.95:
+			if pos.distance_to(lad.bottom) < 1.05:
 				active_ladder_index = i
 				nearby = "Climb ladder"
 				break
-			if pos.distance_to(lad.top) < 0.95:
+			if pos.distance_to(lad.top) < 1.05:
 				active_ladder_index = i
 				nearby = "Descend ladder"
 				break
@@ -1655,6 +1676,7 @@ func _bind_inspector() -> void:
 	)
 	controls_bar.get_node("PrevItem").pressed.connect(preview.step_item.bind(-1))
 	controls_bar.get_node("NextItem").pressed.connect(preview.step_item.bind(1))
+	controls_bar.get_node("ToggleEquip").toggled.connect(_on_solo_equip_toggled)
 	controls_bar.get_node("EquipAction").pressed.connect(_equip)
 	controls_bar.get_node("CloseAction").pressed.connect(_action.bind(1))
 	ppe_station.get_node("Layout/TopBar/Row/CloseTop").pressed.connect(_action.bind(1))
@@ -1662,6 +1684,34 @@ func _bind_inspector() -> void:
 	ppe_inspect.closed.connect(_close_ppe_inspect)
 	ppe_inspect.equip_toggled.connect(_on_ppe_inspect_equip_toggled)
 	_refresh_inspector(preview.inspected_piece, preview.closeup_active)
+
+
+func _on_solo_equip_toggled(equipped: bool) -> void:
+	if run.entered:
+		return
+	var piece_name := String(preview.inspected_piece)
+	var btn := gear.get_node_or_null(piece_name) as Button
+	if btn != null and btn.button_pressed != equipped:
+		btn.button_pressed = equipped
+	_refresh_inspector(preview.inspected_piece, preview.closeup_active)
+
+
+func _refresh_ppe_equipped_badge() -> void:
+	var badge := ppe_station.get_node_or_null("Layout/TopBar/Row/EquippedBadge") as Label
+	if badge == null:
+		return
+	var req_done := 0
+	for req_id in LEVEL.required_ppe:
+		var btn := gear.get_node_or_null(str(req_id)) as Button
+		if btn != null and btn.button_pressed:
+			req_done += 1
+	var req_total: int = LEVEL.required_ppe.size()
+	if req_done >= req_total:
+		badge.text = "✓ Ready (%d/%d required)" % [req_done, req_total]
+		badge.add_theme_color_override("font_color", Color(0.34, 0.94, 0.62, 1.0))
+	else:
+		badge.text = "Required: %d/%d" % [req_done, req_total]
+		badge.add_theme_color_override("font_color", Color(1.0, 0.82, 0.34, 1.0))
 
 
 func _open_ppe_inspect(piece: StringName, return_mode: String = "") -> void:
@@ -1713,12 +1763,21 @@ func _on_ppe_inspect_equip_toggled(piece: StringName, equipped: bool) -> void:
 	_player.set_gloves_equipped("Gloves" in run.ppe)
 
 
-func _refresh_inspector(_piece: StringName, closeup: bool) -> void:
+func _refresh_inspector(piece: StringName, closeup: bool) -> void:
 	var controls_bar := inspect_bar.get_node("Controls")
 	controls_bar.get_node("ModeToggle").text = "Full avatar" if closeup else "Close-up view"
 	controls_bar.get_node("PrevItem").visible = closeup
 	controls_bar.get_node("NextItem").visible = closeup
+	var toggle_btn := controls_bar.get_node("ToggleEquip") as Button
+	toggle_btn.visible = closeup
+	toggle_btn.disabled = run.entered
+	var gear_btn := gear.get_node_or_null(String(piece)) as Button
+	var is_on: bool = gear_btn != null and gear_btn.button_pressed
+	var item_label: String = str(preview.LABELS.get(piece, String(piece)))
+	toggle_btn.set_pressed_no_signal(is_on)
+	toggle_btn.text = ("✓ %s" % item_label) if is_on else ("☐ Equip %s" % item_label)
 	inspect_bar.get_node("Caption").text = preview.caption_text()
+	_refresh_ppe_equipped_badge()
 	if gear != null and "show_lines" in gear:
 		gear.show_lines = not closeup
 		gear.queue_redraw()
@@ -1727,6 +1786,7 @@ func _refresh_inspector(_piece: StringName, closeup: bool) -> void:
 func _dress(enabled: bool, piece: StringName) -> void:
 	preview.set_piece_equipped(piece, enabled)
 	preview.set_inspected_piece(piece)
+	_refresh_ppe_equipped_badge()
 
 
 func _interact() -> void:
