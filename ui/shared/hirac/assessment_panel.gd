@@ -43,7 +43,7 @@ func open(current_stage: String, message: String = "") -> void:
 	_layout()
 	%ReviewInitial.grab_focus()
 
-func show_confirmation(empty_reassessment := false) -> void:
+func show_confirmation(empty_reassessment := false, priority := PackedStringArray()) -> void:
 	confirming_empty_reassessment = empty_reassessment
 	mode = "confirmation"
 	%Heading.text = "Submit assessment?"
@@ -53,6 +53,10 @@ func show_confirmation(empty_reassessment := false) -> void:
 	if empty_reassessment:
 		%Heading.text = "Finish reassessment with no hazards recorded?"
 		%Message.text = "You can keep looking or finish the attempt."
+	elif priority.size() > 1:
+		%Heading.text = "Confirm priority and submit?"
+		%Message.text = "Highest to lowest priority\n%s\nSubmitting locks this order and your answers." % " → ".join(priority)
+		%Confirm.text = "Confirm order and submit"
 	%Message.show()
 	for control in [%InitialBlock, %ReassessmentBlock, %Submit, %Resume]: control.hide()
 	%Confirm.show()

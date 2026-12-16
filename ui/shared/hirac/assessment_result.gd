@@ -38,6 +38,7 @@ func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Diction
 		not confirmed.is_empty() and not provisional.is_empty() and (
 			confirmed.passes != provisional.passes or confirmed.overall_rating != provisional.overall_rating
 			or confirmed.area_ratings != provisional.area_ratings
+			or not _same_percentages(confirmed, provisional)
 		)
 	)
 	%Status.text = "Provisional · Saved on device" if confirmed.is_empty() else (
@@ -67,6 +68,11 @@ func _show_tab(tab: String) -> void:
 	%Scroll.scroll_vertical = 0
 	if tab == "changes":
 		_card("Confirmed · " + _summary(_result), "Saved offline · " + _summary(_provisional))
+		var offline_areas: Dictionary = _provisional.get("area_percentages", {})
+		var confirmed_areas: Dictionary = _result.get("area_percentages", {})
+		for area: String in AREA_LABELS:
+			if offline_areas.has(area) and confirmed_areas.has(area) and not is_equal_approx(offline_areas[area], confirmed_areas[area]):
+				_card(AREA_LABELS[area], "%.1f%% offline → %.1f%% confirmed" % [offline_areas[area], confirmed_areas[area]])
 		for change: Dictionary in _changes:
 			_card(change.title, change.body)
 		return
@@ -88,6 +94,16 @@ func _show_tab(tab: String) -> void:
 	if not shown:
 		_label(%Items, "No saved item feedback for this worksheet.")
 
+
+func _same_percentages(left: Dictionary, right: Dictionary) -> bool:
+	var left_areas: Dictionary = left.get("area_percentages", {})
+	var right_areas: Dictionary = right.get("area_percentages", {})
+	if left_areas.size() != right_areas.size():
+		return false
+	for area: String in left_areas:
+		if not right_areas.has(area) or not is_equal_approx(left_areas[area], right_areas[area]):
+			return false
+	return true
 
 func _find_changes(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 	var changes: Array[Dictionary] = []

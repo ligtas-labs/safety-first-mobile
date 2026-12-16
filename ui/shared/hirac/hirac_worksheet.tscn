@@ -136,6 +136,14 @@ theme_type_variation = &"WorksheetButton"
 custom_minimum_size = Vector2(74, 44)
 text = "Close ×"
 
+[node name="RetrySave" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(0, 44)
+text = "Unsaved · Retry save"
+
 [node name="GeneralSheet" parent="Frame/Layout/WorksheetRow/Panel/Pages" instance=ExtResource("4")]
 unique_name_in_owner = true
 visible = false
