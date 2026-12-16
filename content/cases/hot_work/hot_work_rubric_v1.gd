@@ -146,6 +146,10 @@ const WALKWAY_GROUPS := {
 }
 
 
+static func package() -> Dictionary:
+	return {"version_id": VERSION_ID, "criteria": criteria()}
+
+
 static func criteria() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	_append_hazard(result, "initial", WORKBENCH, INITIAL_WORKBENCH, ["operator", "nearby"], WORKBENCH_GROUPS)

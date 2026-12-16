@@ -19,17 +19,20 @@ static func calculate(applicable_items: Array) -> Dictionary:
 		return {}
 
 	var ratings := {}
+	var percentages := {}
 	var rating_sum := 0
 	var meets_area_minimum := true
 	for area: String in totals_by_area:
 		var totals: Vector2i = totals_by_area[area]
 		var rating := _rating(totals.x, totals.y)
 		ratings[area] = rating
+		percentages[area] = 100.0 * totals.x / totals.y
 		rating_sum += rating
 		meets_area_minimum = meets_area_minimum and rating >= 2
 
 	return {
 		"area_ratings": ratings,
+		"area_percentages": percentages,
 		"overall_rating": float(rating_sum) / ratings.size(),
 		"passes": rating_sum >= 3 * ratings.size() and meets_area_minimum,
 	}

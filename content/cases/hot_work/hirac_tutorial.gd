@@ -5,8 +5,10 @@ signal preview_closed
 const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
 
 const Attempt = preload("res://systems/assessment/hirac_attempt.gd")
+const Rubric = preload("res://content/cases/hot_work/hot_work_rubric_v1.gd")
+const CheckpointStore = preload("res://systems/attempts/hirac_checkpoint_store.gd")
 const LEVEL_ID := "hot-work"
-var _attempt = Attempt.new(HotWorkCase.DATA, HotWorkCase.reassessment_data())
+var _attempt = Attempt.new(HotWorkCase.DATA, HotWorkCase.reassessment_data(), Rubric.package())
 var _session = _attempt.active
 var _reviewing := false
 var _worksheet_opener: Button
@@ -33,7 +35,11 @@ func configure_checkpoint(scope: String, store: RefCounted, resume_id := "") -> 
 		return false
 	if not resume_id.is_empty():
 		var saved: Dictionary = store.load_checkpoint(scope, LEVEL_ID, resume_id)
-		var restored := Attempt.restore(HotWorkCase.DATA, HotWorkCase.reassessment_data(), saved)
+		var restored: RefCounted
+		if saved.get("format") == 1:
+			restored = Attempt.restore(HotWorkCase.legacy_initial_data(), HotWorkCase.reassessment_data(true), saved)
+		else:
+			restored = Attempt.restore(HotWorkCase.DATA, HotWorkCase.reassessment_data(), saved, Rubric.package())
 		if restored == null:
 			return false
 		_attempt = restored
@@ -71,9 +77,15 @@ func _exit_tree() -> void:
 		get_window().content_scale_size = _previous_content_scale_size
 
 
+func _configure_standalone_demo() -> void:
+	# Running this scene on its own saves under a demo scope separate from student records.
+	if get_tree().current_scene == self and _checkpoint_store == null and ClassDB.class_exists("SQLite"):
+		_checkpoint_scope = "demo:hot-work"
+		_checkpoint_store = CheckpointStore.new()
+
+
 func _ready() -> void:
-	$Preview/Exit.visible = preview_closed.has_connections()
-	$Preview/Exit.pressed.connect(preview_closed.emit)
+	_configure_standalone_demo.call_deferred()
 	_player.position = $Spawn.position
 	_player.look_at(Vector3($Workshop/SparksTarget.position.x, _player.position.y, $Workshop/SparksTarget.position.z))
 	_camera.look_at($Workshop/SparksTarget.global_position)
@@ -233,6 +245,8 @@ func _open_assessment(opener: Button) -> void:
 	$HUD.hide()
 	_camera_layer.hide()
 	var guidance: String = _attempt.changed_data.capture_prompt if _attempt.stage == "reassessment" and _session.identified_hazard_ids().is_empty() else ""
+	if _attempt.stage == "complete":
+		guidance = _assessment_summary()
 	_assessment.open(_attempt.stage, guidance)
 
 func _submit_from_hud(opener: Button) -> void:
@@ -263,13 +277,13 @@ func _submit_stage() -> void:
 	var was_initial: bool = _attempt.stage == "initial"
 	var submitted: RefCounted = _attempt
 	if _checkpoint_store != null:
-		submitted = Attempt.restore(_attempt.initial_data, _attempt.changed_data, _attempt.checkpoint())
+		submitted = _attempt.copy_for_submission()
 		if submitted == null:
 			_assessment.show_notice("Could not save assessment", "Your answers are still open. Try submitting again.")
 			return
 	var gap: Dictionary = submitted.complete(_assessment.confirming_empty_reassessment)
 	if not gap.is_empty():
-		_request_submission()
+		_assessment.show_notice("Assessment incomplete", gap.message)
 		return
 	if _checkpoint_store != null and not _checkpoint_store.save_checkpoint(
 		_checkpoint_scope, LEVEL_ID, submitted.checkpoint()
@@ -285,7 +299,16 @@ func _submit_stage() -> void:
 		_show_changed_conditions()
 		_assessment.show_transition(_attempt.changed_data.transition_message)
 	else:
-		_assessment.show_notice("Reassessment submitted", "Both assessments are submitted and available for review.")
+		_assessment.show_notice("Reassessment submitted", _assessment_summary())
+
+
+func _assessment_summary() -> String:
+	var result: Dictionary = _attempt.assessment_result()
+	if result.is_empty():
+		return "Both worksheets are available for review."
+	return "Provisional result · %s\nOverall rating %.2f / 4\nBoth worksheets are available for review." % [
+		"Pass" if result.passes else "Retry", result.overall_rating,
+	]
 
 func _show_changed_conditions() -> void:
 	_camera_layer.set_reassessment_available(true)

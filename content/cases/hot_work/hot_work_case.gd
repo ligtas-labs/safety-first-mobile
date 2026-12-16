@@ -141,9 +141,19 @@ const DATA := {
 	],
 }
 
-static func reassessment_data() -> Dictionary:
+## Earlier saves used two controls and stored worksheet answers without a rubric.
+static func legacy_initial_data() -> Dictionary:
 	var data: Dictionary = DATA.duplicate(true)
-	data.fixture_version = "hot_work_reassessment_v4"
+	data.fixture_version = "hot_work_v5"
+	for hazard: Dictionary in data.hazards:
+		hazard.control_options.pop_back()
+	data.hazards[1].possible_harm_options[1] = {"id": &"smoke_exposure", "label": "Smoke exposure"}
+	return data
+
+
+static func reassessment_data(legacy := false) -> Dictionary:
+	var data: Dictionary = legacy_initial_data() if legacy else DATA.duplicate(true)
+	data.fixture_version = "hot_work_reassessment_v3" if legacy else "hot_work_reassessment_v4"
 	data.transition_message = "A box now narrows the walkway beside the cable. Return to the activity, photograph the changed walkway again, and reassess it."
 	data.capture_prompt = "Photograph the changed walkway again to begin reassessment."
 	var cable: Dictionary = data.hazards[1]
@@ -159,11 +169,12 @@ static func reassessment_data() -> Dictionary:
 		"id": &"cover_narrow_crossing",
 		"label": "A cover secures the cable where the box leaves little room to step around it, reducing the risk of a fall.",
 	}
-	cable.control_options[2].label = "Close the narrowed route and direct people to a clear alternate route"
-	cable.control_options[2].reasons[0] = {
-		"id": &"avoid_narrowed_route",
-		"label": "Keeps people off the narrowed route until it is cleared.",
-	}
+	if not legacy:
+		cable.control_options[2].label = "Close the narrowed route and direct people to a clear alternate route"
+		cable.control_options[2].reasons[0] = {
+			"id": &"avoid_narrowed_route",
+			"label": "Keeps people off the narrowed route until it is cleared.",
+		}
 	# Same hazard identity, with a photo illustrating its changed conditions.
 	cable.photos = [preload("res://content/cases/hot_work/changed-walkway.svg")]
 	data.hazards = [cable]
