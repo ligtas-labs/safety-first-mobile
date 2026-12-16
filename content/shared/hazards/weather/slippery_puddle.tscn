@@ -2,22 +2,19 @@
 
 [ext_resource type="Script" path="res://content/shared/hazards/weather/slippery_puddle.gd" id="script"]
 
-[sub_resource type="StandardMaterial3D" id="puddle_mat"]
-transparency = 1
-albedo_color = Color(0.14, 0.25, 0.34, 0.72)
-roughness = 0.08
-metallic = 0.25
+[ext_resource type="Shader" path="res://content/shared/hazards/weather/rainwater.gdshader" id="water"]
+
+[sub_resource type="ShaderMaterial" id="puddle_mat"]
+resource_local_to_scene = true
+shader = ExtResource("water")
 
 [sub_resource type="StandardMaterial3D" id="cone_yellow"]
 albedo_color = Color(0.98, 0.74, 0.06, 1)
 roughness = 0.45
 
-[sub_resource type="CylinderMesh" id="puddle_mesh"]
+[sub_resource type="PlaneMesh" id="puddle_mesh"]
 material = SubResource("puddle_mat")
-top_radius = 1.15
-bottom_radius = 1.25
-height = 0.02
-radial_segments = 16
+size = Vector2(2.6, 2.6)
 
 [sub_resource type="PrismMesh" id="wet_sign_mesh"]
 material = SubResource("cone_yellow")
@@ -39,6 +36,7 @@ metadata/rain_hazard = true
 
 [node name="Puddle" type="MeshInstance3D" parent="."]
 mesh = SubResource("puddle_mesh")
+position = Vector3(0, 0.012, 0)
 cast_shadow = 0
 
 [node name="SignCone" type="MeshInstance3D" parent="."]
@@ -58,3 +56,12 @@ monitorable = false
 [node name="Shape" type="CollisionShape3D" parent="SlipZone"]
 position = Vector3(0, 0.7, 0)
 shape = SubResource("slip_shape")
+
+[node name="Caution" type="Label3D" parent="SignCone"]
+position = Vector3(0, 0, 0.059)
+rotation_degrees = Vector3(-11, 0, 0)
+text = "!"
+font_size = 104
+outline_size = 0
+modulate = Color(0.09, 0.08, 0.06, 1)
+pixel_size = 0.0028

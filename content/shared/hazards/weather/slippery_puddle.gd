@@ -5,6 +5,9 @@ extends StaticBody3D
 
 @onready var slip_zone: Area3D = $SlipZone
 var _tracked_bodies: Array[Node] = []
+var _age := 2.0
+var _step := Vector3.INF
+@onready var water: ShaderMaterial = $Puddle.get_active_material(0)
 
 
 func _ready() -> void:
@@ -13,12 +16,27 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 
 
+func _process(delta: float) -> void:
+	if _age < 1.1:
+		_age += delta
+		water.set_shader_parameter("age", _age)
+	if _tracked_bodies.is_empty():
+		return
+	var point := to_local(_tracked_bodies[0].global_position)
+	if point.distance_squared_to(_step) > 0.45:
+		_step = point
+		_age = 0
+		water.set_shader_parameter("step_point", Vector2(point.x, point.z) / 1.3)
+
+
 func _on_body_entered(body: Node) -> void:
 	if not visible:
 		return
 	if body != null and body.has_method("enter_slippery_surface"):
 		if not _tracked_bodies.has(body):
+			_step = Vector3.INF
 			_tracked_bodies.append(body)
+			get_node("/root/AudioManager").at("splash", body.global_position)
 			body.enter_slippery_surface()
 
 

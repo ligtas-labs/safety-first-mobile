@@ -51,17 +51,25 @@ shader_parameter/speed = 2.8
 material = SubResource("flame_mat")
 size = Vector2(1.45, 1.85)
 
+[sub_resource type="Gradient" id="plume"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(0.23, 0.21, 0.2, 0.55, 0.26, 0.26, 0.27, 0.28, 0.32, 0.32, 0.34, 0)
+
+[sub_resource type="GradientTexture2D" id="haze"]
+gradient = SubResource("plume")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="StandardMaterial3D" id="smoke_mat"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.16, 0.16, 0.19, 0.34)
+billboard_mode = 1
+albedo_texture = SubResource("haze")
 
-[sub_resource type="SphereMesh" id="smoke_quad"]
+[sub_resource type="QuadMesh" id="smoke_quad"]
 material = SubResource("smoke_mat")
-radius = 0.24
-height = 0.44
-radial_segments = 8
-rings = 4
+size = Vector2(0.96, 0.96)
 
 [sub_resource type="StandardMaterial3D" id="spark_mat"]
 shading_mode = 0
