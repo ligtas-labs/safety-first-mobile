@@ -31,32 +31,32 @@ seconds = 3.8
 [sub_resource type="Resource" id="fire1"]
 script = ExtResource("line")
 speaker = "Site officer"
-english = "Fire! Let’s evacuate!"
-filipino = "May sunog! Lumikas tayo!"
+english = "Fire! Everybody out!"
+filipino = "May sunog, lumabas na kayong lahat!"
 seconds = 2.5
 voice = ExtResource("fire1")
 
 [sub_resource type="Resource" id="fire2"]
 script = ExtResource("line")
 speaker = "Site officer"
-english = "Get the extinguisher at the red fire point"
-filipino = "Kunin ang extinguisher sa pulang istasyon!"
+english = "The extinguisher is by the red sign"
+filipino = "Nandoon sa may pulang karatula yung pamatay-sunog!"
 seconds = 2.5
 voice = ExtResource("fire2")
 
 [sub_resource type="Resource" id="quake1"]
 script = ExtResource("line")
 speaker = "Site officer"
-english = "Earthquake! Drop, cover and hold on!"
-filipino = "Lumilindol! Yumuko, magtago at kumapit!"
+english = "Earthquake! Drop, cover your head and hold on!"
+filipino = "Lumilindol! Yumuko kayo, takpan ang ulo at kumapit!"
 seconds = 2.5
 voice = ExtResource("quake1")
 
 [sub_resource type="Resource" id="quake2"]
 script = ExtResource("line")
 speaker = "Site officer"
-english = "Go to the assembly point for headcount"
-filipino = "Pumunta sa tipunan para sa bilangan!"
+english = "When the shaking stops, meet at the assembly point for a headcount"
+filipino = "Pag tumigil ang pagyanig, sa assembly point tayo para sa bilangan!"
 seconds = 2.5
 voice = ExtResource("quake2")
 
@@ -184,7 +184,7 @@ custom_minimum_size = Vector2(1, 0)
 mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 3
-text = "Welcome to the site. Start at the blue PPE locker on the left."
+text = "Choose your safety gear at the blue locker on the left"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.97, 0.98, 1.0, 1)

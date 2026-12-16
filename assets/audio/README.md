@@ -1,5 +1,17 @@
 # Site audio
 
-Original synthesized effects, 22.05 kHz mono. Short cues and speech use PCM WAV. Continuous ambience, spray and rumble use crossfaded Ogg Vorbis loops.
+The original effects use 22.05 kHz mono audio. Short cues use WAV. Ambience, spray and rumble use crossfaded Ogg Vorbis loops.
 
-Emergency dialogue is offline synthetic Filipino speech rendered with eSpeak NG (Indonesian phonetics as a pronunciation approximation). No voice engine is bundled. Have a Filipino speaker review these scratch takes before production. Replace voice clips and edit timing and translations in the cinematic bar Inspector.
+## Site officer
+
+Open `ui/gameplay/cinematic_bar.tscn` and select its root. Expand a sequence and select a line. Each entry follows one camera shot. Edit the two captions, assign a voice file and adjust the gain, minimum screen time and pause after playback. Use **Preview line** with either caption language. The game defaults to English captions. Both languages use the same Filipino recording.
+
+Export speech as mono 24 kHz 16-bit PCM WAV with looping and import normalization off. Leave some room at both ends for quiet consonants. Listen with the alarm and rumble playing. The Dialogue bus automatically lowers Effects and Ambience during speech.
+
+## Production credits
+
+These are AI-generated performances made offline using [QnVoice](https://huggingface.co/CholoAsis/qnvoice-filipino-voxcpm2-gguf), OpenBMB's VoxCPM2 and the synthetic Tagalog reference supplied by QnSub Software Solutions. Only rendered audio ships in the game.
+
+Asis, O. P. (2026). *Offline Filipino Speech on iOS with Quantized VoxCPM2* [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24022272](https://doi.org/10.5281/zenodo.24022272)
+
+For retakes, verify the three QnVoice files against the published checksums and use the [pinned voxcpm2-cli](https://github.com/tc-mb/llama.cpp-omni/tree/e0eca9d8f57ac8f5a5ad6191a8007b93436c1e71/tools/omni/voxcpm2). Use the Filipino captions as the scripts. Audition for stress, omitted words and changes in speaker before replacing a file. Listen again after import on a small speaker.

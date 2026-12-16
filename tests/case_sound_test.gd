@@ -36,13 +36,21 @@ func _check() -> void:
 			assert(not clips.has(voice.stream))
 			clips.append(voice.stream)
 			assert(seconds >= voice.stream.get_length() + 0.2)
-			assert(voice.stream.mix_rate >= 22050 and not voice.stream.stereo)
+			assert(voice.stream.mix_rate == 24000 and not voice.stream.stereo)
+			assert(voice.stream.format == AudioStreamWAV.FORMAT_16_BITS)
 			assert(voice.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED)
 			var filipino: String = bar.get_node("DialogueBox/DialogueLabel").text
 			settings.set_caption_language("en")
 			bar.play_line(tag, i)
 			assert(bar.get_node("DialogueBox/DialogueLabel").text != filipino)
 			settings.set_caption_language("fil")
+	var line: SiteDialogueLine = bar.fire[0]
+	line.voice_gain = -3.5
+	line.pause_after = 1.25
+	line.seconds = 0.5
+	var duration: float = bar.play_line("fire", 0)
+	assert(is_equal_approx(duration, line.voice.get_length() + 1.25))
+	assert(is_equal_approx(bar.get_node("Voice").volume_db, -3.5))
 	bar.stop_line()
 	assert(not bar.get_node("Voice").playing)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

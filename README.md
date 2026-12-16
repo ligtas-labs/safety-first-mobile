@@ -43,6 +43,12 @@ Edit `ui/shared/hirac/hazard_camera_hud.tscn` to change the camera HUD and item 
 
 Worksheet icons: [File by Magnific](https://www.flaticon.com/free-icon/file_1011288) and [Document by Magnific](https://www.flaticon.com/free-icon/document_9208045), via Flaticon. Attribution is required under the Flaticon license.
 
+## Case 1 voice credits
+
+The site officer's Filipino lines are AI-generated offline with [QnVoice and VoxCPM2](https://huggingface.co/CholoAsis/qnvoice-filipino-voxcpm2-gguf) using QnSub Software Solutions' synthetic reference. See the [recording and caption notes](assets/audio/README.md) to edit them in Godot.
+
+Asis, O. P. (2026). *Offline Filipino Speech on iOS with Quantized VoxCPM2* [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24022272](https://doi.org/10.5281/zenodo.24022272)
+
 ## Configuration
 
 The foundation needs no environment file or API URL. For Android export, install matching Godot export templates and configure the Android SDK and JDK in Godot. Keep signing keys and passwords outside Git. The Android device range and online API settings are pending.
