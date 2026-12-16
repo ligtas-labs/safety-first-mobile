@@ -2,6 +2,8 @@ extends SceneTree
 
 const Tutorial = preload("res://content/cases/hot_work/hirac_tutorial.tscn")
 const Case = preload("res://content/cases/hot_work/hot_work_case.gd")
+const Rubric = preload("res://content/cases/hot_work/hot_work_rubric_v1.gd")
+const Attempt = preload("res://systems/assessment/hirac_attempt.gd")
 const Fixture = preload("res://tests/test_hirac_reassessment.gd")
 const Store = preload("res://systems/attempts/hirac_checkpoint_store.gd")
 
@@ -26,6 +28,9 @@ func _run() -> void:
 	_submit(scene)
 	if not _check(scene._attempt.stage == "reassessment" and scene._attempt.initial.read_only, "successful save advances stage"):
 		return
+	var initial_save := store.load_checkpoint("student:fixture", "hot-work", attempt_id)
+	if not _check(initial_save.get("case_version_id") == Case.DATA.fixture_version and initial_save.get("rubric_version_id") == Rubric.VERSION_ID and initial_save.get("assessment", {}).is_empty(), "initial save pins versions without assigning a result"):
+		return
 	scene.free()
 
 	var reopened := Tutorial.instantiate()
@@ -34,10 +39,55 @@ func _run() -> void:
 	root.add_child(reopened)
 	if not _check(reopened._session == reopened._attempt.active and reopened._attempt.initial.read_only, "restored session and lock"):
 		return
+	store.path = "user://missing-hirac-test-directory/attempt.sqlite"
 	_submit(reopened)
-	if not _check(store.load_checkpoint("student:fixture", "hot-work", attempt_id).get("stage") == "complete", "confirmed empty reassessment saved"):
+	if not _check(reopened._attempt.stage == "reassessment" and reopened._attempt.assessment_result().is_empty(), "failed final save leaves reassessment open without exposing a grade"):
 		return
+	store.path = path
+	_submit(reopened)
+	var completed := store.load_checkpoint("student:fixture", "hot-work", attempt_id)
+	if not _check(completed.get("stage") == "complete", "confirmed empty reassessment saved"):
+		return
+	var assessment: Dictionary = completed.get("assessment", {})
+	if not _check(not assessment.is_empty(), "assessment saved with worksheets"):
+		return
+	if not _check(assessment.area_ratings.reassessment == 1 and not assessment.passes, "omissions affect the saved result"):
+		return
+	if not _check(assessment.area_percentages.reassessment == 0.0 and reopened._assessment.get_node("%Message").text.begins_with("Provisional result"), "saved percentage and provisional summary"):
+		return
+	for item: Dictionary in assessment.items:
+		if item.stage == "reassessment" and not _check(item.earned == 0 and item.get("hazard", "").is_empty() and not str(item).contains("cable"), "missed feedback conceals the hazard"):
+			return
 	reopened.free()
+	var archived := Tutorial.instantiate()
+	if not _check(archived.configure_checkpoint("student:fixture", store, attempt_id), "completed attempt reopens"):
+		return
+	if not _check(archived._attempt.checkpoint().get("assessment") == assessment, "saved score reopens unchanged"):
+		return
+	archived.free()
+	var wrong_rubric := Rubric.package()
+	wrong_rubric.version_id = "hot_work_rubric_unavailable"
+	if not _check(Attempt.restore(Case.DATA, Case.reassessment_data(), completed, wrong_rubric) == null, "different rubric cannot replace the pinned version"):
+		return
+	var archived_rubric := Rubric.package()
+	archived_rubric.criteria = []
+	var restored := Attempt.restore(Case.DATA, Case.reassessment_data(), completed, archived_rubric)
+	if not _check(restored != null and restored.checkpoint().get("assessment") == assessment, "restoration reads the archived result without running the grader"):
+		return
+	var legacy_data := Case.legacy_initial_data()
+	var legacy := Attempt.new(legacy_data, Case.reassessment_data(true))
+	Fixture.fill(legacy.active, legacy_data, Case.CABLE_HAZARD_ID)
+	var legacy_answer: Dictionary = legacy.active.current_draft()
+	legacy_answer.possible_harm_option_id = &"smoke_exposure"
+	legacy.active.update_draft(legacy_answer)
+	if not _check(store.save_checkpoint("student:fixture", "hot-work", legacy.checkpoint()), "legacy checkpoint saved"):
+		return
+	var legacy_scene := Tutorial.instantiate()
+	if not _check(legacy_scene.configure_checkpoint("student:fixture", store, legacy.attempt_id), "unscored legacy checkpoint reopens"):
+		return
+	if not _check(legacy_scene._attempt.active.current_draft() == legacy_answer and legacy_scene._attempt.assessment_result().is_empty(), "legacy checkpoint keeps original choices and no invented grade"):
+		return
+	legacy_scene.free()
 	DirAccess.remove_absolute(path)
 	print("HIRAC tutorial durable submission and recovery passed")
 	quit()

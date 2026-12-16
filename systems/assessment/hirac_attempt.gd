@@ -1,6 +1,7 @@
 extends RefCounted
 ## Two separately submitted worksheets in one attempt.
 const Session = preload("res://systems/assessment/hirac_session.gd")
+const Assessment = preload("res://systems/assessment/hirac_assessment.gd")
 var attempt_id: String
 var initial
 var active
@@ -9,9 +10,12 @@ var changed_data: Dictionary
 var stage := "initial"
 var _initial_evidence: Dictionary = {}
 var _reassessment_evidence: Dictionary = {}
+var _rubric: Dictionary = {}
+var _assessment: Dictionary = {}
 
-func _init(data: Dictionary, changed: Dictionary) -> void:
+func _init(data: Dictionary, changed: Dictionary, rubric: Dictionary = {}) -> void:
 	attempt_id = _new_attempt_id()
+	_rubric = rubric.duplicate(true)
 	initial_data = data.duplicate(true)
 	changed_data = changed.duplicate(true)
 	# A changed hazard without replacement photos retains its original images.
@@ -68,19 +72,31 @@ func complete(allow_empty_reassessment := false) -> Dictionary:
 	if stage == "complete": return {}
 	var gap := completion_gap(allow_empty_reassessment)
 	if not gap.is_empty(): return gap
-	active.read_only = true
 	if stage == "initial":
 		_initial_evidence = _snapshot(initial, initial_data)
+		active.read_only = true
 		active = Session.new(changed_data)
 		# A changed condition must be photographed again before entering this sheet.
 		stage = "reassessment"
 	else:
-		_reassessment_evidence = _snapshot(active, changed_data)
+		var reassessment := _snapshot(active, changed_data)
+		if not _rubric.is_empty():
+			_assessment = Assessment.grade(_rubric.criteria, {
+				"initial": _initial_evidence, "reassessment": reassessment,
+			})
+			if _assessment.is_empty():
+				return {"message": "The rubric for this attempt could not be scored. Your answers are still open."}
+		_reassessment_evidence = reassessment
+		active.read_only = true
 		stage = "complete"
 	return {}
 
 func evidence() -> Dictionary:
 	return {"attempt_id": attempt_id, "initial": _initial_evidence.duplicate(true), "reassessment": _reassessment_evidence.duplicate(true)}
+
+
+func assessment_result() -> Dictionary:
+	return _assessment.duplicate(true)
 
 
 
@@ -93,7 +109,7 @@ static func _new_attempt_id() -> String:
 
 
 func checkpoint() -> Dictionary:
-	return {
+	var saved := {
 		"format": 1,
 		"attempt_id": attempt_id,
 		"stage": stage,
@@ -102,11 +118,28 @@ func checkpoint() -> Dictionary:
 		"initial": initial.checkpoint(),
 		"reassessment": {} if stage == "initial" else active.checkpoint(),
 	}
+	if not _rubric.is_empty():
+		saved["format"] = 2
+		saved["case_version_id"] = initial_data.fixture_version
+		saved["rubric_version_id"] = _rubric.version_id
+		saved["assessment"] = _assessment.duplicate(true)
+	return saved
 
 
-static func restore(data: Dictionary, changed: Dictionary, saved: Dictionary) -> RefCounted:
-	if saved.get("format") != 1 or not saved.get("attempt_id") is String:
+static func restore(data: Dictionary, changed: Dictionary, saved: Dictionary, rubric: Dictionary = {}) -> RefCounted:
+	if not saved.get("attempt_id") is String:
 		return null
+	if rubric.is_empty():
+		if saved.get("format") != 1:
+			return null
+	else:
+		if saved.get("format") != 2 or saved.get("case_version_id") != data.fixture_version:
+			return null
+		if saved.get("rubric_version_id") != rubric.version_id or not saved.get("assessment") is Dictionary:
+			return null
+		var has_assessment: bool = not saved.assessment.is_empty()
+		if has_assessment != (saved.get("stage") == "complete"):
+			return null
 	if saved.get("initial_version") != data.fixture_version or saved.get("reassessment_version") != changed.fixture_version:
 		return null
 	if saved.get("stage") not in ["initial", "reassessment", "complete"] or not saved.get("initial") is Dictionary:
@@ -122,8 +155,14 @@ static func restore(data: Dictionary, changed: Dictionary, saved: Dictionary) ->
 			return null
 	if saved.stage == "complete" and not attempt.complete(true).is_empty():
 		return null
+	# Reopening restores the archived result. Only a new submission invokes the grader.
+	attempt._rubric = rubric.duplicate(true)
+	attempt._assessment = saved.get("assessment", {}).duplicate(true)
 	return attempt
 
+
+func copy_for_submission() -> RefCounted:
+	return restore(initial_data, changed_data, checkpoint(), _rubric)
 
 
 ## View and edit the same answer from the worksheet or another level interaction.
