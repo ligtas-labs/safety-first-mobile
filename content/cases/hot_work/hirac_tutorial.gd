@@ -15,6 +15,7 @@ var _capture_in_progress := false
 var _checkpoint_scope := ""
 var _checkpoint_store: RefCounted
 var _checkpoint_dirty := false
+var _return_to_result := false
 var _previous_window_size := Vector2i.ZERO
 var _previous_content_scale_size := Vector2i.ZERO
 var _previous_orientation := DisplayServer.SCREEN_SENSOR
@@ -26,6 +27,7 @@ var _previous_orientation := DisplayServer.SCREEN_SENSOR
 @onready var _camera_layer = $CameraLayer
 @onready var _worksheet = $WorksheetLayer/HiracWorksheet
 @onready var _assessment = $WorksheetLayer/AssessmentPanel
+@onready var _result = $WorksheetLayer/AssessmentResult
 
 
 ## Call before adding the level. The launcher supplies a verified owner scope.
@@ -104,11 +106,14 @@ func _ready() -> void:
 	_assessment.submit_requested.connect(_request_submission)
 	_assessment.confirmed.connect(_submit_stage)
 	_assessment.close_requested.connect(_close_worksheet)
+	_result.close_requested.connect(_close_worksheet)
+	_result.worksheet_requested.connect(_review_result_worksheet)
+	_result.retry_requested.connect(_retry_attempt)
 	_worksheet.hazard_requested.connect(_switch_hazard)
 	_worksheet.close_requested.connect(_close_worksheet)
 	if _attempt.stage != "initial":
 		_show_changed_conditions()
-	_camera_layer.set_assessment_available(_attempt.stage != "complete")
+	_update_assessment_action()
 
 
 func _apply_worksheet_draft(draft: Dictionary) -> void:
@@ -164,6 +169,7 @@ func _open_worksheet(opener: Button) -> void:
 	if _capture_in_progress:
 		return
 	_assessment.hide()
+	_result.hide()
 	_worksheet_opener = opener
 	_player.set_input_enabled(false)
 	$HUD.hide()
@@ -191,6 +197,11 @@ func _close_worksheet() -> void:
 	_session = _attempt.active
 	_worksheet.hide()
 	_assessment.hide()
+	_result.hide()
+	if _return_to_result:
+		_return_to_result = false
+		_open_result()
+		return
 	$HUD.show()
 	_player.set_input_enabled(true)
 	_camera_layer.show()
@@ -254,7 +265,11 @@ func _open_assessment(opener: Button) -> void:
 	_assessment.open(_attempt.stage, guidance)
 
 func _submit_from_hud(opener: Button) -> void:
-	if _attempt.stage == "complete" or _capture_in_progress: return
+	if _capture_in_progress: return
+	if _attempt.stage == "complete":
+		_worksheet_opener = opener
+		_open_result()
+		return
 	_open_assessment(opener)
 	_request_submission()
 
@@ -298,12 +313,68 @@ func _submit_stage() -> void:
 	_checkpoint_dirty = false
 	_attempt = submitted
 	_session = _attempt.active
-	_camera_layer.set_assessment_available(_attempt.stage != "complete")
+	_update_assessment_action()
 	if was_initial:
 		_show_changed_conditions()
 		_assessment.show_transition(_attempt.changed_data.transition_message)
 	else:
-		_assessment.show_notice("Reassessment submitted", _assessment_summary())
+		_open_result()
+
+
+func _update_assessment_action() -> void:
+	_camera_layer.set_assessment_available(_attempt.stage != "complete", _attempt.stage == "complete")
+
+
+func _open_result() -> void:
+	_assessment.hide()
+	_worksheet.hide()
+	$HUD.hide()
+	_camera_layer.hide()
+	_player.set_input_enabled(false)
+	var labels := {}
+	for hazard: Dictionary in _attempt.initial_data.hazards:
+		labels[String(hazard.hazard_id)] = hazard.tab_label
+	var result: Dictionary = _attempt.assessment_result()
+	for item: Dictionary in result.get("items", []):
+		if not item.has("field") or not item.has("hazard"):
+			continue
+		var field: Dictionary = _attempt.worksheet_field(item.stage, StringName(item.hazard), item.field)
+		var choices: Array = field.get("value", []) if field.get("value") is Array else [field.get("value")]
+		var names := PackedStringArray()
+		for option: Dictionary in field.get("options", []):
+			if option.id in choices:
+				names.append(option.label)
+		item["answer_label"] = ", ".join(names)
+	_result.open(result, {}, labels)
+
+
+func _review_result_worksheet(review_initial: bool) -> void:
+	_return_to_result = true
+	_panel_worksheet(review_initial)
+
+
+func _retry_attempt() -> void:
+	var retry: RefCounted = _attempt.corrective_retry()
+	if retry == null:
+		return
+	if _checkpoint_store != null and not _checkpoint_store.save_checkpoint(
+		_checkpoint_scope, LEVEL_ID, retry.checkpoint()
+	):
+		_result.hide()
+		_assessment.show_notice("Could not save retry", "Your completed assessment is still available under Results.")
+		return
+	_attempt = retry
+	_session = _attempt.active
+	_checkpoint_dirty = false
+	$Workshop/WalkwayBox.hide()
+	$Workshop/WalkwayBox/Collision.set_deferred("disabled", true)
+	_camera_layer.set_reassessment_available(false)
+	_update_assessment_action()
+	_player.position = $Spawn.position
+	_player.velocity = Vector3.ZERO
+	_player.look_at(Vector3($Workshop/SparksTarget.position.x, _player.position.y, $Workshop/SparksTarget.position.z))
+	_camera.look_at($Workshop/SparksTarget.global_position)
+	_close_worksheet()
 
 
 func _assessment_summary() -> String:

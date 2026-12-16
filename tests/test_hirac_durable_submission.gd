@@ -53,11 +53,17 @@ func _run() -> void:
 		return
 	if not _check(assessment.area_ratings.reassessment == 1 and not assessment.passes, "omissions affect the saved result"):
 		return
-	if not _check(assessment.area_percentages.reassessment == 0.0 and reopened._assessment.get_node("%Message").text.begins_with("Provisional result"), "saved percentage and provisional summary"):
+	if not _check(assessment.area_percentages.reassessment == 0.0 and reopened._result.get_node("%Status").text.begins_with("Provisional"), "saved percentage and provisional summary"):
 		return
 	for item: Dictionary in assessment.items:
 		if item.stage == "reassessment" and not _check(item.earned == 0 and item.get("hazard", "").is_empty() and not str(item).contains("cable"), "missed feedback conceals the hazard"):
 			return
+	reopened._retry_attempt()
+	var retry_save := store.load_checkpoint("student:fixture", "hot-work", reopened._attempt.attempt_id)
+	if not _check(retry_save.get("retry_of_id") == attempt_id and reopened._attempt.stage == "initial" and reopened.identified_hazard_ids().is_empty(), "retry is linked, saved, and starts empty"):
+		return
+	if not _check(store.load_checkpoint("student:fixture", "hot-work", attempt_id).get("assessment") == assessment, "retry preserves the previous assessment"):
+		return
 	reopened.free()
 	var archived := Tutorial.instantiate()
 	if not _check(archived.configure_checkpoint("student:fixture", store, attempt_id), "completed attempt reopens"):
