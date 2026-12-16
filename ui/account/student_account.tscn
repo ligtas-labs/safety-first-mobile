@@ -26,3 +26,10 @@ layout_mode = 2
 [node name="Workspace" parent="." unique_id=1089414096 instance=ExtResource("18")]
 unique_name_in_owner = true
 layout_mode = 2
+[node name="HiracSyncTimer" type="Timer" parent="."]
+wait_time = 30.0
+autostart = true
+
+[node name="HotWorkPicker" type="ConfirmationDialog" parent="."]
+title = "Hot-work tutorial"
+initial_position = 1

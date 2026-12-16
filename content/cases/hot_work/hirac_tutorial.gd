@@ -1,5 +1,10 @@
 extends Node3D
 
+signal exit_requested
+signal attempt_completed
+
+var account_launch := false
+
 const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
 const HiracSession := preload("res://systems/assessment/hirac_session.gd")
 
@@ -54,6 +59,7 @@ func save_checkpoint() -> bool:
 	if _checkpoint_store == null or _attempt.stage == "complete":
 		return true
 	_checkpoint_dirty = not _checkpoint_store.save_checkpoint(_checkpoint_scope, LEVEL_ID, _attempt.checkpoint())
+	_worksheet.show_unsaved(_checkpoint_dirty)
 	return not _checkpoint_dirty
 
 
@@ -109,11 +115,19 @@ func _ready() -> void:
 	_result.close_requested.connect(_close_worksheet)
 	_result.worksheet_requested.connect(_review_result_worksheet)
 	_result.retry_requested.connect(_retry_attempt)
+	_result.get_node("%Leave").visible = account_launch
+	_result.get_node("%Leave").pressed.connect(_request_leave)
 	_worksheet.hazard_requested.connect(_switch_hazard)
 	_worksheet.close_requested.connect(_close_worksheet)
+	_worksheet.retry_save_requested.connect(save_checkpoint)
+	_camera_layer.get_node("LeaveLevel").visible = account_launch
+	_camera_layer.get_node("LeaveLevel").pressed.connect(_request_leave)
+	$WorksheetLayer/LeaveConfirmation.confirmed.connect(func(): exit_requested.emit())
 	if _attempt.stage != "initial":
 		_show_changed_conditions()
 	_update_assessment_action()
+	if account_launch and _attempt.stage == "complete":
+		_open_result.call_deferred()
 
 
 func _apply_worksheet_draft(draft: Dictionary) -> void:
@@ -180,6 +194,7 @@ func _open_worksheet(opener: Button) -> void:
 		for hazard: Dictionary in _attempt.changed_data.hazards:
 			outdated.append(hazard.hazard_id)
 	_worksheet.open(_worksheet_data(), _session.current_draft(), identified_hazard_ids(), _session.priority_state(), outdated)
+	_worksheet.show_unsaved(_checkpoint_dirty)
 	if _session.general_selected or _session.current_draft().is_empty():
 		_show_general()
 
@@ -283,7 +298,11 @@ func _request_submission() -> void:
 	var empty_reassessment: bool = _attempt.stage == "reassessment" and _attempt.active.identified_hazard_ids().is_empty()
 	var gap: Dictionary = _attempt.completion_gap(empty_reassessment)
 	if gap.is_empty():
-		_assessment.show_confirmation(empty_reassessment)
+		var priority := PackedStringArray()
+		for id: StringName in _session.priority_order():
+			var number: int = _session.identified_hazard_ids().find(id) + 1
+			priority.append("Hazard %d" % number)
+		_assessment.show_confirmation(empty_reassessment, priority)
 	else:
 		var message: String = gap.message
 		if gap.has("hazard_id"):
@@ -319,6 +338,7 @@ func _submit_stage() -> void:
 		_assessment.show_transition(_attempt.changed_data.transition_message)
 	else:
 		_open_result()
+		attempt_completed.emit()
 
 
 func _update_assessment_action() -> void:
@@ -335,6 +355,26 @@ func _open_result() -> void:
 	for hazard: Dictionary in _attempt.initial_data.hazards:
 		labels[String(hazard.hazard_id)] = hazard.tab_label
 	var result: Dictionary = _attempt.assessment_result()
+	_add_answer_labels(result)
+	var confirmation: Dictionary = {}
+	var state := ""
+	if _checkpoint_store != null and account_launch and not result.is_empty():
+		state = "pending"
+		for entry: Dictionary in _checkpoint_store.list_checkpoints(_checkpoint_scope, LEVEL_ID):
+			if entry.checkpoint.attempt_id == _attempt.attempt_id:
+				confirmation = entry.receipt.get("assessment", {})
+				state = entry.status
+				break
+	if not confirmation.is_empty():
+		_add_answer_labels(confirmation)
+	_result.open(result, confirmation, labels)
+	if state == "attention":
+		_result.get_node("%Status").text = "Provisional · Upload needs attention"
+	elif state == "pending":
+		_result.get_node("%Status").text = "Provisional · Pending upload"
+
+
+func _add_answer_labels(result: Dictionary) -> void:
 	for item: Dictionary in result.get("items", []):
 		if not item.has("field") or not item.has("hazard"):
 			continue
@@ -345,7 +385,18 @@ func _open_result() -> void:
 			if option.id in choices:
 				names.append(option.label)
 		item["answer_label"] = ", ".join(names)
-	_result.open(result, {}, labels)
+
+
+func refresh_confirmation(attempt_id: String, _assessment_data: Dictionary) -> void:
+	if is_node_ready() and _result.visible and attempt_id == _attempt.attempt_id:
+		_open_result()
+
+
+func _request_leave() -> void:
+	if _checkpoint_dirty:
+		$WorksheetLayer/LeaveConfirmation.popup_centered()
+	else:
+		exit_requested.emit()
 
 
 func _review_result_worksheet(review_initial: bool) -> void:
