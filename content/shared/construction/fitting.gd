@@ -55,6 +55,9 @@ var closeup_active := false
 var inspected_piece: StringName = &"Helmet"
 
 var _dragging := false
+var _touches: Dictionary = {}
+var _prev_pinch_dist := 0.0
+var _haptic_zoom_accum := 0.0
 var _visitor_yaw := DEFAULT_VISITOR_YAW
 var _closeup_yaw := DEFAULT_CLOSEUP_YAW
 var _closeup_pitch := DEFAULT_CLOSEUP_PITCH
@@ -106,21 +109,57 @@ func step_item(delta: int) -> void:
 
 
 func adjust_zoom(delta: float) -> void:
+	var prev_val: float = _closeup_distance if closeup_active else _full_size
 	if closeup_active:
 		_closeup_distance = clampf(_closeup_distance - delta * 0.14, MIN_CLOSEUP_DISTANCE, MAX_CLOSEUP_DISTANCE)
 	else:
 		_full_size = clampf(_full_size - delta * 0.22, MIN_FULL_SIZE, MAX_FULL_SIZE)
+	var new_val: float = _closeup_distance if closeup_active else _full_size
+	_haptic_zoom_accum += absf(new_val - prev_val)
+	if _haptic_zoom_accum >= 0.075:
+		_haptic_zoom_accum = 0.0
+		if OS.has_feature("android") or OS.has_feature("ios"):
+			Input.vibrate_handheld(10)
 	_apply_view()
 
 
 func caption_text() -> String:
 	if not closeup_active:
-		return "Full avatar — Drag to rotate  |  Selected: %s" % LABELS.get(inspected_piece, str(inspected_piece))
-	return "%s — %s" % [LABELS.get(inspected_piece, str(inspected_piece)), DESCRIPTIONS.get(inspected_piece, "Drag to rotate 360°.")]
+		return "Full avatar — Drag to rotate · Pinch to zoom  |  Selected: %s" % LABELS.get(inspected_piece, str(inspected_piece))
+	return "%s — %s (Pinch to zoom)" % [LABELS.get(inspected_piece, str(inspected_piece)), DESCRIPTIONS.get(inspected_piece, "Drag to rotate 360°.")]
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed:
+			_touches[st.index] = st.position
+		else:
+			_touches.erase(st.index)
+		if _touches.size() == 2:
+			var pts: Array = _touches.values()
+			_prev_pinch_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+		else:
+			_prev_pinch_dist = 0.0
+		accept_event()
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		_touches[sd.index] = sd.position
+		if _touches.size() >= 2:
+			var pts: Array = _touches.values()
+			var dist: float = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+			if _prev_pinch_dist > 1.0:
+				var delta_px: float = dist - _prev_pinch_dist
+				adjust_zoom(delta_px * 0.015)
+			_prev_pinch_dist = dist
+		else:
+			_rotate_by(sd.relative)
+		accept_event()
+	elif event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		adjust_zoom((mg.factor - 1.0) * 6.0)
+		accept_event()
+	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = mb.pressed
@@ -134,10 +173,6 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _dragging:
 		var mm := event as InputEventMouseMotion
 		_rotate_by(mm.relative)
-		accept_event()
-	elif event is InputEventScreenDrag:
-		var sd := event as InputEventScreenDrag
-		_rotate_by(sd.relative)
 		accept_event()
 
 

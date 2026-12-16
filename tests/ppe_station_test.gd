@@ -93,11 +93,15 @@ func _run() -> void:
 		next_btn.emit_signal("pressed")
 	check(seen.size() == EXPECTED_PPE.size(), "All 8 PPE models inspectable in close-up view")
 
-	# Zoom controls adjust close-up camera distance.
+	# Pinch-to-zoom replaces zoom buttons in both locker preview and artifact inspect overlay.
+	check(game.inspect_bar.get_node_or_null("Controls/ZoomIn") == null, "ZoomIn button removed from locker InspectBar")
+	check(game.ppe_inspect.get_node_or_null("Hud/BottomBar/Controls/ZoomIn") == null, "ZoomIn button removed from PpeInspectOverlay")
 	var dist_before: float = game.fitting.get_node("Camera").position.z
-	game.inspect_bar.get_node("Controls/ZoomIn").emit_signal("pressed")
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.factor = 1.25
+	game.preview._gui_input(pinch)
 	var dist_after: float = game.fitting.get_node("Camera").position.z
-	check(dist_after < dist_before, "ZoomIn brings close-up camera closer")
+	check(dist_after < dist_before, "Pinch-to-zoom brings close-up camera closer")
 
 	# Return to full avatar view.
 	mode_btn.emit_signal("pressed")

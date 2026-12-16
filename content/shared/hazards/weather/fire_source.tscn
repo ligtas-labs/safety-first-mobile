@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="flame_outer"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.38, 0.05, 0.92)
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="flame_core"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.86, 0.22, 0.95)
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="bin_mat"]
+albedo_color = Color(0.20, 0.22, 0.25, 1)
+roughness = 0.75
+metallic = 0.35
+
+[sub_resource type="CylinderMesh" id="drum_mesh"]
+material = SubResource("bin_mat")
+top_radius = 0.34
+bottom_radius = 0.32
+height = 0.82
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="cone_outer"]
+material = SubResource("flame_outer")
+top_radius = 0.02
+bottom_radius = 0.42
+height = 1.15
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="cone_core"]
+material = SubResource("flame_core")
+top_radius = 0.01
+bottom_radius = 0.24
+height = 0.78
+radial_segments = 10
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1.2, 1.8, 1.2)
+
+[node name="FireSource" type="StaticBody3D"]
+metadata/event_fire = true
+
+[node name="Drum" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.41, 0)
+mesh = SubResource("drum_mesh")
+
+[node name="FlameOuter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("cone_outer")
+cast_shadow = 0
+
+[node name="FlameCore" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.12, 0)
+mesh = SubResource("cone_core")
+cast_shadow = 0
+
+[node name="Glow" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.35, 0)
+light_color = Color(1, 0.56, 0.16, 1)
+light_energy = 2.4
+omni_range = 7.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("hit")

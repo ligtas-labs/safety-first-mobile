@@ -183,8 +183,6 @@ const ALIGN_DISCOVER_DOT := 0.87
 @onready var cue_label: Label = $Hud/CenterReticle/CueLabel
 @onready var detail_title: Label = $Hud/BottomBar/CommentaryCard/TextStack/DetailTitle
 @onready var detail_note: Label = $Hud/BottomBar/CommentaryCard/TextStack/DetailNote
-@onready var zoom_out_button: Button = $Hud/BottomBar/Controls/ZoomOut
-@onready var zoom_in_button: Button = $Hud/BottomBar/Controls/ZoomIn
 @onready var equip_button: Button = $Hud/BottomBar/Controls/EquipButton
 @onready var chime_player: AudioStreamPlayer = $ChimePlayer
 
@@ -194,6 +192,9 @@ var equipped_pieces: Dictionary = {}
 var discovered_details: Dictionary = {}
 
 var _dragging := false
+var _touches: Dictionary = {}
+var _prev_pinch_dist := 0.0
+var _haptic_zoom_accum := 0.0
 var _yaw := DEFAULT_YAW
 var _pitch := DEFAULT_PITCH
 var _distance := DEFAULT_DISTANCE
@@ -206,10 +207,9 @@ func _ready() -> void:
 	prev_button.pressed.connect(step_item.bind(-1))
 	next_button.pressed.connect(step_item.bind(1))
 	close_button.pressed.connect(close_inspect)
-	zoom_out_button.pressed.connect(adjust_zoom.bind(-1.0))
-	zoom_in_button.pressed.connect(adjust_zoom.bind(1.0))
 	equip_button.toggled.connect(_on_equip_toggled)
 	stage_view.gui_input.connect(_on_stage_gui_input)
+	stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_reticle_style = reticle_ring.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	reticle_ring.add_theme_stylebox_override("panel", _reticle_style)
 	_setup_chime_audio()
@@ -224,6 +224,7 @@ func open_item(piece: StringName, equipped_list: Array, allow_equip: bool) -> vo
 	current_piece = piece if ITEMS.has(piece) else &"Helmet"
 	_reset_orbit()
 	visible = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_apply_piece()
 
 
@@ -231,6 +232,9 @@ func close_inspect() -> void:
 	if not visible:
 		return
 	_dragging = false
+	_touches.clear()
+	_prev_pinch_dist = 0.0
+	stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	visible = false
 	closed.emit()
 
@@ -245,7 +249,13 @@ func step_item(delta: int) -> void:
 
 
 func adjust_zoom(delta: float) -> void:
+	var prev_dist := _distance
 	_distance = clampf(_distance - delta * 0.14, MIN_DISTANCE, MAX_DISTANCE)
+	_haptic_zoom_accum += absf(_distance - prev_dist)
+	if _haptic_zoom_accum >= 0.075:
+		_haptic_zoom_accum = 0.0
+		if OS.has_feature("android") or OS.has_feature("ios"):
+			Input.vibrate_handheld(10)
 	_apply_transform()
 
 
@@ -305,7 +315,36 @@ func _apply_transform() -> void:
 
 
 func _on_stage_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed:
+			_touches[st.index] = st.position
+		else:
+			_touches.erase(st.index)
+		if _touches.size() == 2:
+			var pts: Array = _touches.values()
+			_prev_pinch_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+		else:
+			_prev_pinch_dist = 0.0
+		accept_event()
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		_touches[sd.index] = sd.position
+		if _touches.size() >= 2:
+			var pts: Array = _touches.values()
+			var dist: float = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+			if _prev_pinch_dist > 1.0:
+				var delta_px: float = dist - _prev_pinch_dist
+				adjust_zoom(delta_px * 0.015)
+			_prev_pinch_dist = dist
+		else:
+			_rotate_by(sd.relative)
+		accept_event()
+	elif event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		adjust_zoom((mg.factor - 1.0) * 6.0)
+		accept_event()
+	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = mb.pressed
@@ -319,10 +358,6 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _dragging:
 		var mm := event as InputEventMouseMotion
 		_rotate_by(mm.relative)
-		accept_event()
-	elif event is InputEventScreenDrag:
-		var sd := event as InputEventScreenDrag
-		_rotate_by(sd.relative)
 		accept_event()
 
 
@@ -387,7 +422,7 @@ func _evaluate_hotspots() -> void:
 		cue_label.text = "Keep rotating — detail nearby"
 	else:
 		_set_reticle_state("idle")
-		cue_label.text = "Drag to rotate 360°"
+		cue_label.text = "Drag to rotate · Pinch to zoom"
 
 
 func _refresh_progress_and_default_copy() -> void:

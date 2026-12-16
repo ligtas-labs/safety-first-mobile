@@ -94,7 +94,7 @@ func _details(tutorial: bool) -> void:
 		_select_module_tab(false)
 		_update_responsive_hero()
 	if host != null and host.has_method("set_module_detail_title"):
-		host.set_module_detail_title("Hot Work" if tutorial else "Work At Height")
+		host.set_module_detail_title("Hot Work" if tutorial else "Work at Height and Pre-Work Checks")
 	if host != null:
 		host.scroll.set_deferred("scroll_vertical", 0)
 
@@ -135,6 +135,8 @@ func _error() -> void:
 
 
 func _refresh() -> void:
+	if store != null and store.has_method("purge_mismatched_revision"):
+		store.purge_mismatched_revision(Level.level_id, Level.revision)
 	history = store.history(Level.level_id)
 	if history.has(null):
 		_error()
@@ -208,7 +210,7 @@ func _launch(path: String, attempt: Dictionary) -> void:
 	_launching = true
 	var loader: CanvasLayer = LevelLoaderScene.instantiate()
 	loader.get_node("Backdrop/SitePhoto").texture = HEIGHT_BG if path == MAP else HOTWORK_BG
-	loader.get_node("Backdrop/Center/Card/Stack/Title").text = "Work At Height" if path == MAP else "Hot Work Tutorial"
+	loader.get_node("Backdrop/Center/Card/Stack/Title").text = "Work at Height and Pre-Work Checks" if path == MAP else "Hot Work Tutorial"
 	var status_lbl: Label = loader.get_node("Backdrop/BottomDock/Row/Status")
 	var bar_mat: ShaderMaterial = loader.get_node("Backdrop/BottomDock/BarFrame/HazardBar").material as ShaderMaterial
 	status_lbl.text = "Switching to landscape view..."

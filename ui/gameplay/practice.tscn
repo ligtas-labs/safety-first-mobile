@@ -1,6 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://ui/gameplay/site_menu.tscn" id="menu"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/ppe_inspect_overlay.tscn" id="ppe_inspect"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/tpass_minigame.tscn" id="tpass_minigame"]
 [ext_resource type="PackedScene" path="res://ui/debug/dev_debugger.tscn" id="debugger"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/fitting.tscn" id="preview"]
@@ -556,24 +557,6 @@ theme_override_styles/hover = SubResource("btn_secondary_hover")
 theme_override_styles/pressed = SubResource("btn_secondary_hover")
 text = "Next >"
 
-[node name="ZoomOut" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
-custom_minimum_size = Vector2(36, 30)
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
-theme_override_styles/normal = SubResource("btn_secondary")
-theme_override_styles/hover = SubResource("btn_secondary_hover")
-theme_override_styles/pressed = SubResource("btn_secondary_hover")
-text = "-"
-
-[node name="ZoomIn" type="Button" parent="Shade/Card/Body/InspectBar/Controls"]
-custom_minimum_size = Vector2(36, 30)
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
-theme_override_styles/normal = SubResource("btn_secondary")
-theme_override_styles/hover = SubResource("btn_secondary_hover")
-theme_override_styles/pressed = SubResource("btn_secondary_hover")
-text = "+"
-
 [node name="Actions" type="HBoxContainer" parent="Shade/Card/Body"]
 theme_override_constants/separation = 8
 
@@ -628,6 +611,9 @@ theme_override_styles/pressed = SubResource("btn_primary_hover")
 visible = false
 
 [node name="PpeInspect" parent="." instance=ExtResource("ppe_inspect")]
+visible = false
+
+[node name="TpassMinigame" parent="." instance=ExtResource("tpass_minigame")]
 visible = false
 
 [node name="DevDebugger" parent="." instance=ExtResource("debugger")]

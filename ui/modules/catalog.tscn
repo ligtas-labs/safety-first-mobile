@@ -65,7 +65,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountHeading"
 theme_override_font_sizes/font_size = 23
-text = "Work at height"
+text = "Work at Height and Pre-Work Checks"
 autowrap_mode = 3
 
 
@@ -73,7 +73,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountDescription"
 theme_override_font_sizes/font_size = 15
-text = "Inspect the suspended platform and reassess a change on site."
+text = "Equip PPE, collect pre-work tasks at the Site Office, inspect hazards, and respond to urgent site events."
 autowrap_mode = 3
 
 
@@ -90,7 +90,7 @@ theme_override_colors/font_color = Color(0.05,0.32,0.59,1)
 [node name="OpenHeight" type="Button" parent="List/Height"]
 unique_name_in_owner = true
 flat = true
-tooltip_text = "View Work at height details"
+tooltip_text = "View Work at Height and Pre-Work Checks details"
 theme_override_styles/normal = SubResource("clear")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")

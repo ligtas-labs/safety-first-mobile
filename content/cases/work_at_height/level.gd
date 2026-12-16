@@ -6,6 +6,13 @@ const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Changes = preload("res://systems/simulation/changing_hazards.gd")
 const PhotoStore = preload("res://systems/assessment/photo_store.gd")
+const ObjectPoolClass = preload("res://systems/simulation/object_pool.gd")
+const TaskManagerClass = preload("res://systems/simulation/task_manager.gd")
+const HazardManagerClass = preload("res://systems/simulation/hazard_manager.gd")
+const EventsManagerClass = preload("res://systems/simulation/events_manager.gd")
+const SlipperyPuddleScene = preload("res://content/shared/hazards/weather/slippery_puddle.tscn")
+const FireSourceScene = preload("res://content/shared/hazards/weather/fire_source.tscn")
+const QuakeDebrisScene = preload("res://content/shared/hazards/weather/quake_debris.tscn")
 const TaskGuideScene = preload("res://content/shared/construction/task_guide_3d.tscn")
 const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.risk_matrix
 const LADDER := preload("res://content/cases/work_at_height/textures/ladder.jpg")
@@ -18,8 +25,17 @@ const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replac
 @onready var fitting := $Practice/Shade/Card/Body/Fitting/Preview/Stage
 @onready var inspect_bar := $Practice/Shade/Card/Body/InspectBar
 @onready var ppe_inspect := $Practice/PpeInspect
+@onready var tpass_minigame := $Practice/TpassMinigame
 var climb_up := false
 var _inspect_return_mode := ""
+var object_pool: ObjectPool
+var task_manager: TaskManager
+var hazard_manager: HazardManager
+var events_manager: EventsManager
+var _ui_tick := 0.0
+var _quake_rng := RandomNumberGenerator.new()
+var _shake_bases: Dictionary = {}
+var _props_shaken := false
 
 var repository
 var run: Dictionary
@@ -85,6 +101,9 @@ func _set_guide_expanded(expanded: bool) -> void:
 
 
 func _refresh_guide_header() -> void:
+	if task_manager != null:
+		guide_toggle.text = task_manager.header_text(run, guide_expanded, drill)
+		return
 	var arrow := "▾" if guide_expanded else "▸"
 	if not drill.is_empty():
 		guide_toggle.text = "%s  %s drill" % [arrow, drill]
@@ -173,6 +192,20 @@ func _on_debugger_action(action: StringName) -> void:
 			conditions.get_node("Freeze").text = "Crew paused · Tap to resume" if crew_held else "Crew moving · Tap to pause"
 			dev_debugger.set_crew_frozen(crew_held)
 			_hold_crew(crew_held)
+		&"trigger_fire":
+			if events_manager != null:
+				run.entered = true
+				run["office_briefed"] = true
+				_apply_world()
+				events_manager.resolve_event()
+				events_manager.trigger_event("fire")
+		&"trigger_quake":
+			if events_manager != null:
+				run.entered = true
+				run["office_briefed"] = true
+				_apply_world()
+				events_manager.resolve_event()
+				events_manager.trigger_event("earthquake")
 		&"pause":
 			pause_game()
 
@@ -349,6 +382,9 @@ func _show_conditions() -> void:
 # Drills use a temporary yard position. Never write it into an inspection save.
 func _start_drill(kind: String) -> void:
 	if not run.entered or not drill.is_empty(): return
+	_set_workers_evacuating(true)
+	if kind == "Earthquake" and OS.has_feature("android"):
+		Input.vibrate_handheld(220)
 	drill = kind
 	inspection_pose = _player.transform
 	inspection_pitch = _camera.rotation.x
@@ -374,6 +410,7 @@ func _evacuate() -> void:
 
 
 func _end_drill() -> void:
+	_set_workers_evacuating(false)
 	_player.transform = inspection_pose
 	_player.velocity = Vector3.ZERO
 	_camera.rotation.x = inspection_pitch
@@ -419,8 +456,13 @@ func _ready() -> void:
 		var collider = barrier.get_node("Collision")
 		collider.shape = collider.shape.duplicate()
 		collider.shape.size.x = 1.5
+	for prop_name in ["Fence0", "Fence1", "Fence2", "Fence3", "Fence4", "Fence5", "Fire", "Drop"]:
+		var prop := $Site.get_node_or_null(prop_name) as Node3D
+		if prop != null:
+			_shake_bases[prop_name] = prop.position
 	if run.is_empty():
 		run = Generator.start(LEVEL, [])
+	_setup_managers()
 	_bind_menu()
 	for option in gear.get_children():
 		option.toggled.connect(_dress.bind(option.name))
@@ -437,13 +479,22 @@ func _ready() -> void:
 		if actor.has_method("apply_uniform"):
 			actor.apply_uniform(str(run.id).hash())
 	if OS.has_feature("android"):
-		for branch in [$Neighborhood, $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1]:
+		# Mobile 30+ FPS optimization: disable shadow casting on heavy backdrop & net meshes,
+		# tighten shadow distance, and prevent per-frame sky radiance cubemap rebaking.
+		for branch in [$Neighborhood, $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1, $Site/MeshScreenWest, $Site/MeshScreenEast, $Site/MeshScreenBlockwork, $Site/City0, $Site/City1, $Site/City2, $Site/City3]:
+			if branch == null:
+				continue
 			for mesh in branch.find_children("*", "MeshInstance3D", true, false):
 				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if branch is MeshInstance3D:
 				branch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		$Sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		$Sun.directional_shadow_max_distance = 20.0
+		$Sun.directional_shadow_max_distance = 16.0
+		if $Sky.environment != null:
+			$Sky.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			if $Sky.environment.sky != null:
+				$Sky.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+				$Sky.environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var first := Generator.worksheet(LEVEL, run, false, Matrix)
 	var second := Generator.worksheet(LEVEL, run, true, Matrix)
 	_restore_captured_photos(first, "initial")
@@ -482,12 +533,121 @@ func _ready() -> void:
 	_apply_world()
 	if not _save(): return
 	if not run.entered:
-		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left. Read three teal-framed records, photograph six hazards and complete HIRAC. Reassess after one site change.",["Continue"])
+		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left, then report to the Site Office to receive your pre-work inspection tasks.",["Continue"])
 		return
 	if run.state == "reassessment":
 		_dialog("change", "Resume reassessment", "Site conditions changed. Repeat checks and photograph the changed condition. Records remaining: %d" % (3 - run.records.size()), ["Continue"])
 		return
-	_dialog("brief", "Work at height", "Check the office log and two deck records via the right stairs. The west stairs reach floor 2. Photograph hazards, complete HIRAC and submit your decision.", ["Continue"])
+	_dialog("brief", "Work at Height and Pre-Work Checks", "Report to the Site Office for your pre-work tasks, inspect the deck records, photograph hazards, and complete HIRAC.", ["Continue"])
+
+
+func _setup_managers() -> void:
+	object_pool = ObjectPoolClass.new()
+	object_pool.name = "ObjectPool"
+	add_child(object_pool)
+	task_manager = TaskManagerClass.new()
+	task_manager.name = "TaskManager"
+	add_child(task_manager)
+	hazard_manager = HazardManagerClass.new()
+	hazard_manager.name = "HazardManager"
+	add_child(hazard_manager)
+	hazard_manager.setup(object_pool, $Site, SlipperyPuddleScene, FireSourceScene, QuakeDebrisScene)
+	events_manager = EventsManagerClass.new()
+	events_manager.name = "EventsManager"
+	add_child(events_manager)
+	events_manager.configure_for_attempt(str(run.get("id", "attempt")), bool(run.get("urgent_event_done", false)))
+	events_manager.event_started.connect(_on_urgent_event_started)
+	events_manager.event_stage_changed.connect(_on_urgent_event_stage_changed)
+	events_manager.event_resolved.connect(_on_urgent_event_resolved)
+	tpass_minigame.completed.connect(_on_tpass_completed)
+	tpass_minigame.cancelled.connect(_on_tpass_cancelled)
+
+
+func _set_workers_evacuating(evacuate: bool) -> void:
+	var muster_pos := Vector3(-7.0, 0.0, 16.0)
+	for actor in $Site.get_children() + response.get_children():
+		if evacuate and actor.has_method("start_evacuation"):
+			actor.start_evacuation(muster_pos)
+		elif not evacuate and actor.has_method("stop_evacuation"):
+			actor.stop_evacuation()
+
+
+func _set_extinguisher_prop_visible(visible_state: bool) -> void:
+	var ext_prop := $Site/Fire.get_node_or_null("Extinguisher") as Node3D
+	if ext_prop != null:
+		ext_prop.visible = visible_state
+
+
+func _on_urgent_event_started(kind: String, _stage: String) -> void:
+	_set_workers_evacuating(true)
+	if kind == "fire":
+		_set_extinguisher_prop_visible(true)
+		hazard_manager.spawn_fire_at(events_manager.FIRE_POS)
+		task_manager.set_urgent_task(
+			"fire",
+			"Fire Started",
+			"Grab the red fire extinguisher at the Fire Point and use T-PASS.",
+			$Site/Fire.global_position,
+			true
+		)
+		_dialog("brief", "Urgent Event: Site Fire", "A fire has started in the yard! Workers are evacuating. Grab the fire extinguisher at the Fire Point and extinguish it using T-PASS.", ["Respond now"])
+	else:
+		hazard_manager.spawn_quake_debris()
+		task_manager.set_urgent_task(
+			"earthquake",
+			"Earthquake Alert",
+			"Watch for falling debris and evacuate to the green Assembly Point.",
+			events_manager.ASSEMBLY_POS,
+			true
+		)
+		_dialog("brief", "Urgent Event: Earthquake", "Strong shaking detected! Workers are evacuating and debris has fallen. Move safely to the green Assembly Point outside the west gate.", ["Evacuate now"])
+	_refresh_tasks()
+
+
+func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
+	if kind == "fire" and stage == "extinguish":
+		_set_extinguisher_prop_visible(false)
+		task_manager.set_urgent_task(
+			"fire",
+			"Extinguish Fire (T-PASS)",
+			"Approach the flames and interact to run T-PASS.",
+			events_manager.FIRE_POS,
+			true
+		)
+	elif stage == "evacuate":
+		task_manager.set_urgent_task(
+			kind,
+			"Evacuate To Assembly",
+			"Head to the green Assembly Point outside the west gate for headcount.",
+			events_manager.ASSEMBLY_POS,
+			true
+		)
+	_refresh_tasks()
+
+
+func _on_urgent_event_resolved(_kind: String) -> void:
+	run["urgent_event_done"] = true
+	_set_extinguisher_prop_visible(true)
+	task_manager.clear_urgent_task()
+	hazard_manager.clear_fire()
+	_set_workers_evacuating(false)
+	_refresh_tasks()
+	_save()
+
+
+func _on_tpass_completed() -> void:
+	mode = ""
+	hazard_manager.clear_fire()
+	events_manager.complete_tpass()
+	_hold_crew(crew_held)
+	_close_worksheet()
+	_dialog("brief", "Fire Extinguished", "Great T-PASS execution! Now report to the green Assembly Point outside the west gate for crew headcount.", ["Continue"])
+
+
+func _on_tpass_cancelled() -> void:
+	mode = ""
+	_hold_crew(crew_held)
+	_close_worksheet()
 
 
 func _restore_sheet(sheet, saved: Dictionary) -> void:
@@ -532,19 +692,11 @@ func _refresh_tasks() -> void:
 	var count := 0
 	for key in run.photos:
 		if key.begins_with(run.state + "/"): count += 1
-	var lines := PackedStringArray()
-	lines.append("☑ PPE check-in cleared")
-	var record_names := {"Register": "Office log", "Plate": "Unit plate", "Permit": "Work permit"}
+	var total: int = 1 if changed else run.selection.size()
 	for record in [$Site/Register, $Site/Plate, $Site/Permit]:
 		var read: bool = run.records.has(record.get_meta("record"))
-		record.get_node("Highlight").visible = not read
-		lines.append(("%s %s") % ["☑" if read else "☐", record_names.get(str(record.name), str(record.name))])
-	var total: int = 1 if changed else run.selection.size()
-	var photos_done := count >= total and total > 0
-	lines.append(("%s Photos (%d of %d)") % ["☑" if photos_done else "☐", count, total])
-	if run.records.size() == 3 and photos_done:
-		lines.append("☐ Complete HIRAC & submit")
-	objective_label.text = "\n".join(lines)
+		record.get_node("Highlight").visible = not read and (record == $Site/Register or task_manager.is_office_briefed(run))
+	objective_label.text = task_manager.checklist_text(run, count, total, drill)
 	_update_task_guide()
 
 
@@ -557,24 +709,15 @@ func _update_task_guide() -> void:
 	if not drill.is_empty():
 		task_guide.set_target(Vector3(-7.0, 0.0, 16.0))
 		return
-	if not run.entered:
-		task_guide.set_target($Site/Locker.global_position)
-		return
-	# Point to the nearest unread non-hazard record. Once all 3 records are read, hide
-	# the 3D arrow completely (no directional arrow for hazards!).
-	var best_pos := Vector3.ZERO
-	var best_dist := INF
-	var found := false
-	for record in [$Site/Register, $Site/Plate, $Site/Permit]:
-		if run.records.has(record.get_meta("record")):
-			continue
-		var d: float = _player.global_position.distance_squared_to(record.global_position)
-		if d < best_dist:
-			best_dist = d
-			best_pos = record.global_position
-			found = true
-	if found:
-		task_guide.set_target(best_pos)
+	var guide_info: Dictionary = task_manager.compute_guide_target(
+		run,
+		_player.global_position,
+		$Site/Locker.global_position,
+		$Site/Register,
+		[$Site/Plate, $Site/Permit]
+	)
+	if guide_info.active:
+		task_guide.set_target(guide_info.target)
 	else:
 		task_guide.clear_target()
 
@@ -645,6 +788,8 @@ func _inspect_record(target: Node) -> void:
 	if not run.records.has(id):
 		run.records.append(id)
 		run.events.append({"record": id, "stage": run.state})
+	if id == "log" or id == "register":
+		run["office_briefed"] = true
 	_apply_world()
 	if not _save(): return
 	$Practice/Shade/Card/Body/Sign.texture = target.get_node("Paper").texture
@@ -736,8 +881,42 @@ func _process(delta: float) -> void:
 		guide_panel.hide()
 		_update_task_guide()
 		return
-	_update_prompt()
-	_update_task_guide()
+	if events_manager != null:
+		var can_trigger: bool = mode == "" and drill.is_empty() and bool(run.get("entered", false)) \
+			and task_manager.is_office_briefed(run) and not _worksheet.visible and not _assessment.visible
+		events_manager.tick(delta, can_trigger)
+		if events_manager.quake_shake_remaining > 0.0 and _camera != null:
+			var intensity := clampf(events_manager.quake_shake_remaining / 3.6, 0.1, 1.0) * 0.045
+			_camera.h_offset = _quake_rng.randf_range(-intensity, intensity)
+			_camera.v_offset = _quake_rng.randf_range(-intensity, intensity)
+			_props_shaken = true
+			for prop_name in _shake_bases:
+				var prop := $Site.get_node_or_null(str(prop_name)) as Node3D
+				if prop != null:
+					var base_pos: Vector3 = _shake_bases[prop_name]
+					prop.position = base_pos + Vector3(
+						_quake_rng.randf_range(-intensity * 1.4, intensity * 1.4),
+						0.0,
+						_quake_rng.randf_range(-intensity * 1.4, intensity * 1.4)
+					)
+		elif _camera != null and (_camera.h_offset != 0.0 or _camera.v_offset != 0.0 or _props_shaken):
+			_camera.h_offset = 0.0
+			_camera.v_offset = 0.0
+			_props_shaken = false
+			for prop_name in _shake_bases:
+				var prop := $Site.get_node_or_null(str(prop_name)) as Node3D
+				if prop != null:
+					prop.position = _shake_bases[prop_name]
+		if events_manager.active_event != "" and events_manager.event_stage == "evacuate" and mode == "":
+			if _player.position.distance_to(Vector3(-7, 1, 16)) < 2.2:
+				var ev_kind := events_manager.active_event
+				events_manager.resolve_event()
+				_dialog("brief", "Headcount Complete", "Emergency (%s) resolved and all crew accounted for. Resume your inspection and watch for any new hazards." % ev_kind.capitalize(), ["Continue"])
+	_ui_tick += delta
+	if _ui_tick >= 0.08:
+		_ui_tick = 0.0
+		_update_prompt()
+		_update_task_guide()
 	$Practice/Pause.visible = _camera_layer.visible and not _capture_in_progress
 	guide_panel.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped
 	if not $Practice/Pause.visible: return
@@ -886,6 +1065,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if dev_debugger.popup_open: dev_debugger.set_popup_open(false)
 		elif mode == "ppe_inspect": ppe_inspect.close_inspect()
+		elif mode == "tpass": tpass_minigame.close_btn.pressed.emit()
 		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
 		elif mode == "complete": leave.emit("modules", run)
@@ -927,7 +1107,12 @@ func _update_prompt() -> void:
 	var pos: Vector3 = _player.position
 	var focused_record = _player.inspect_ray.get_collider() as Node
 	var sign := _facing_sign()
-	if run.entered and focused_record and focused_record.has_meta("record"):
+	if run.entered and events_manager != null and events_manager.active_event == "fire":
+		if events_manager.event_stage == "grab_extinguisher" and pos.distance_to($Site/Fire.global_position) < 2.6:
+			nearby = "Grab extinguisher"
+		elif events_manager.event_stage == "extinguish" and pos.distance_to(events_manager.FIRE_POS) < 3.4:
+			nearby = "Use extinguisher (T-PASS)"
+	if nearby == "" and run.entered and focused_record and focused_record.has_meta("record"):
 		nearby = "Inspect " + str(focused_record.name).to_lower()
 	elif run.entered and focused_record and focused_record.has_meta("ppe_item"):
 		nearby = "Inspect " + str(focused_record.get_meta("ppe_label", focused_record.get_meta("ppe_item")))
@@ -981,8 +1166,6 @@ func _bind_inspector() -> void:
 	)
 	controls_bar.get_node("PrevItem").pressed.connect(preview.step_item.bind(-1))
 	controls_bar.get_node("NextItem").pressed.connect(preview.step_item.bind(1))
-	controls_bar.get_node("ZoomOut").pressed.connect(preview.adjust_zoom.bind(-1.0))
-	controls_bar.get_node("ZoomIn").pressed.connect(preview.adjust_zoom.bind(1.0))
 	preview.inspected_changed.connect(_refresh_inspector)
 	ppe_inspect.closed.connect(_close_ppe_inspect)
 	ppe_inspect.equip_toggled.connect(_on_ppe_inspect_equip_toggled)
@@ -1054,6 +1237,17 @@ func _interact() -> void:
 		_player._inspect()
 		return
 	match nearby:
+		"Grab extinguisher":
+			events_manager.pickup_extinguisher()
+			_dialog("brief", "Extinguisher Equipped", "Move near the flames in the yard and interact to extinguish the fire using T-PASS.", ["Continue"])
+		"Use extinguisher (T-PASS)":
+			mode = "tpass"
+			_hold_crew(true)
+			_player.set_input_enabled(false)
+			$HUD.hide()
+			_camera_layer.hide()
+			$Practice/Shade.hide()
+			tpass_minigame.open_minigame()
 		"Read sign": _dialog("sign","Site notice","",["Close"])
 		"Find locker": _dialog("record","Gate closed","Use the blue PPE locker left of the entrance.",["Close"])
 		"Equip PPE":
@@ -1094,7 +1288,7 @@ func _equip() -> void:
 	if not run.entered:
 		body.get_node("Message").text = "Still required: " + ", ".join(missing)
 		return
-	_dialog("record","Entry cleared","PPE equipped. Inspect the office log and both deck records. Photograph hazards before completing HIRAC.",["Enter"])
+	_dialog("record","Entry cleared","PPE equipped. Report to the Site Office first to receive your pre-work inspection tasks.",["Enter"])
 
 
 func _begin_climb(up: bool) -> void:
@@ -1157,3 +1351,5 @@ func _set_weather(key: String) -> void:
 	$Atmosphere/Rain.visible = rain
 	$Atmosphere/Rain.emitting = rain
 	$Atmosphere/Lights.visible = rain or key == "evening"
+	if hazard_manager != null:
+		hazard_manager.sync_weather(key)

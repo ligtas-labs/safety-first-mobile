@@ -45,7 +45,7 @@
 [resource]
 script = ExtResource("1")
 level_id = "work_at_height"
-revision = "practice_v2"
+revision = "practice_v3"
 hazards = {
   "equipment": {
     "photos": [ExtResource("Plate")],

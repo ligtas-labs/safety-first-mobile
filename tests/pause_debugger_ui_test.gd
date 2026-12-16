@@ -5,6 +5,7 @@ const SiteMenuScene := preload("res://ui/gameplay/site_menu.tscn")
 const DebuggerScene := preload("res://ui/debug/dev_debugger.tscn")
 const RestartConfirmScene := preload("res://ui/modules/restart_confirm.tscn")
 const LevelLoaderScene := preload("res://ui/shared/level_loader.tscn")
+const TpassScene := preload("res://ui/gameplay/tpass_minigame.tscn")
 
 var failed := false
 
@@ -116,6 +117,29 @@ func _run() -> void:
 	game._show_conditions()
 	check(game.mode == "pause", "_show_conditions blocked outside development")
 
+	# 4b. Verify ObjectPool, TaskManager (office-first), HazardManager (rainy puddles), EventsManager (Fire+T-PASS & Quake), FrontRoad & Extinguisher.
+	game.set_development_mode(true)
+	game._action(0)
+	check(game.object_pool != null and game.task_manager != null and game.hazard_manager != null and game.events_manager != null, "Reusable managers initialized")
+	check(game.get_node_or_null("Neighborhood/FrontRoad") != null, "FrontRoad mounted outside site")
+	check(game.get_node_or_null("Site/Fire/Extinguisher") != null, "3D FireExtinguisher mounted at Fire Point")
+	game._set_weather("rainy")
+	check(game.object_pool.active_count(&"slippery_puddle") >= 2, "Rainy weather spawns pooled slippery puddle hazards")
+	game._set_weather("afternoon")
+	check(game.object_pool.active_count(&"slippery_puddle") == 0, "Dry weather returns slippery puddles to pool")
+	game.dev_debugger.action_requested.emit(&"trigger_fire")
+	check(game.events_manager.active_event == "fire" and game.object_pool.active_count(&"event_fire") == 1, "Fire event spawns pooled fire")
+	check(game.task_manager.has_urgent_task(), "Fire event registers urgent task")
+	game.events_manager.pickup_extinguisher()
+	check(game.events_manager.has_extinguisher and not game.get_node("Site/Fire/Extinguisher").visible, "Picking up extinguisher hides prop")
+	game._on_tpass_completed()
+	check(game.object_pool.active_count(&"event_fire") == 0 and game.events_manager.event_stage == "evacuate", "Completing T-PASS clears fire and transitions to evacuation")
+	game.events_manager.resolve_event()
+	check(game.get_node("Site/Fire/Extinguisher").visible and not game.task_manager.has_urgent_task(), "Resolving event restores extinguisher and clears urgent task")
+	game.dev_debugger.action_requested.emit(&"trigger_quake")
+	check(game.events_manager.active_event == "earthquake" and game.object_pool.active_count(&"quake_debris") >= 1, "Earthquake spawns pooled debris")
+	game.events_manager.resolve_event()
+
 	game.free()
 
 	# 5. Layout fit checks at landscape mobile sizes (844x390 and 640x360).
@@ -163,6 +187,12 @@ func _run() -> void:
 		var c_fg: Color = confirm_btn.get_theme_color("font_color")
 		check(absf(c_bg.get_luminance() - c_fg.get_luminance()) > 0.45, "RestartConfirm primary button has strong contrast")
 		check(loader.get_node("Backdrop/SitePhoto").texture != null, "LevelLoader displays site background image")
+		var tpass: Control = TpassScene.instantiate()
+		vp.add_child(tpass)
+		tpass.open_minigame()
+		await process_frame
+		var tpass_card: Control = tpass.get_node("Center/Card")
+		check(screen.encloses(tpass_card.get_global_rect()), "TpassMinigame fits %s: %s" % [vp_size, tpass_card.get_global_rect()])
 		vp.free()
 
 	print("Pause & debugger UI failed: ", failed)
