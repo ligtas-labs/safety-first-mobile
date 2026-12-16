@@ -44,6 +44,21 @@ func save(run: Dictionary) -> bool:
 	return false
 
 
+func purge_mismatched_revision(level: String, expected_revision: String) -> int:
+	if not db or expected_revision.is_empty():
+		return 0
+	if not db.query_with_bindings("SELECT id, payload FROM practice WHERE owner=? AND level=?", [scope, level]):
+		return 0
+	var stale_ids: Array[String] = []
+	for row in db.query_result:
+		var value = str_to_var(row.payload)
+		if not (value is Dictionary) or str(value.get("revision", "")) != expected_revision:
+			stale_ids.append(str(row.id))
+	for stale_id in stale_ids:
+		db.query_with_bindings("DELETE FROM practice WHERE owner=? AND level=? AND id=?", [scope, level, stale_id])
+	return stale_ids.size()
+
+
 func _write(run: Dictionary) -> bool:
 	return db.query_with_bindings(
 		"INSERT INTO practice VALUES(?,?,?,?,?) ON CONFLICT(owner,level,id) DO UPDATE SET state=excluded.state,payload=excluded.payload",

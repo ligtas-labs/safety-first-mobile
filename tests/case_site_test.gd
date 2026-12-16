@@ -146,10 +146,10 @@ func walk() -> void:
 	await travel(game, Vector2.DOWN, 2, 5.0)
 	check(game._player.position.y < 1.2, "cannot return to yard")
 	var targets := {
+		"Register": Vector3(-5,1,6),
 		"Plate": Vector3(3,4.2,-5.5), "Permit": Vector3(-3,4.2,-5.5),
 		"Platform": Vector3(0,4.2,-5),
-		"Crew": Vector3(0,1,1), "Perimeter": Vector3(-2,1,3),
-		"Register": Vector3(-5,1,6)
+		"Crew": Vector3(0,1,1), "Perimeter": Vector3(-2,1,3)
 	}
 	for name in targets:
 		var target = game.get_node("Site/" + name)

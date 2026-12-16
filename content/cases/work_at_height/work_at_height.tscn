@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://cbd5rddge2j7r" path="res://content/shared/signage/Entrance.png" id="Entrance"]
 [ext_resource type="PackedScene" uid="uid://uk8f12rmslex" path="res://content/cases/work_at_height/models/Facade.glb" id="Facade"]
 [ext_resource type="Texture2D" uid="uid://c475gpd2u8lka" path="res://content/shared/signage/Fire.png" id="Fire"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/FireExtinguisher.glb" id="FireExt"]
 [ext_resource type="Texture2D" uid="uid://7i18hr60yc84" path="res://content/shared/signage/Height.png" id="Height"]
 [ext_resource type="PackedScene" uid="uid://d0861o6s4is8x" path="res://content/shared/construction/models/Ladder.glb" id="Ladder"]
 [ext_resource type="Script" uid="uid://osc1ljkddy22" path="res://content/cases/work_at_height/level.gd" id="level"]
@@ -43,6 +44,7 @@
 [ext_resource type="Texture2D" uid="uid://ccplf1b7tehlh" path="res://content/shared/construction/textures/brown_mud_dry.jpg" id="soil"]
 [ext_resource type="PackedScene" uid="uid://dmhfxjnvy5ist" path="res://content/cases/work_at_height/models/Stair.glb" id="Stair"]
 [ext_resource type="PackedScene" uid="uid://clj3851uhw0jp" path="res://content/shared/construction/models/Shophouses.glb" id="street"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/FrontRoad.glb" id="front_road"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/timber.tscn" id="Timber"]
 [ext_resource type="Texture2D" uid="uid://cc5yonxuqomqn" path="res://content/shared/signage/Traffic.png" id="Traffic"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/practice.tscn" id="ui"]
@@ -64,8 +66,8 @@ shader_parameter/clouds = SubResource("skyNoise")
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
-process_mode = 1
-radiance_size = 2
+process_mode = 2
+radiance_size = 0
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
@@ -430,6 +432,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 mesh = SubResource("terrain")
 
 [node name="Street" parent="Neighborhood" unique_id=335459556 instance=ExtResource("street")]
+
+[node name="FrontRoad" parent="Neighborhood" instance=ExtResource("front_road")]
 
 [node name="Site" type="Node3D" parent="." unique_id=905336429]
 
@@ -1165,6 +1169,9 @@ pixel_size = 0.00188
 double_sided = false
 texture_filter = 5
 texture = ExtResource("Fire")
+
+[node name="Extinguisher" parent="Site/Fire" instance=ExtResource("FireExt")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0.52, 0, 0.16)
 
 [node name="Drop" parent="Site" unique_id=820801633 instance=ExtResource("Notice")]
 transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, -3.2, 0, -1.6)

@@ -30,6 +30,8 @@ func _ready() -> void:
 	actions.get_node("OpenPpe").pressed.connect(_trigger.bind(&"ppe"))
 	actions.get_node("EquipRequired").pressed.connect(_trigger.bind(&"equip_required"))
 	actions.get_node("ToggleFreeze").pressed.connect(_trigger.bind(&"toggle_freeze"))
+	actions.get_node("TriggerFire").pressed.connect(_trigger.bind(&"trigger_fire"))
+	actions.get_node("TriggerQuake").pressed.connect(_trigger.bind(&"trigger_quake"))
 	actions.get_node("OpenPause").pressed.connect(_trigger.bind(&"pause"))
 	_refresh_fps()
 	_refresh_stats()
@@ -74,7 +76,7 @@ func refresh_now() -> void:
 
 func _trigger(action: StringName) -> void:
 	action_requested.emit(action)
-	if action in [&"conditions", &"ppe", &"pause"]:
+	if action in [&"conditions", &"ppe", &"pause", &"trigger_fire", &"trigger_quake"]:
 		set_popup_open(false)
 	else:
 		_refresh_stats()

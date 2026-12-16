@@ -278,7 +278,7 @@ theme_override_styles/panel = SubResource("ReticleRing")
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.76, 0.86, 0.94, 0.85)
 theme_override_font_sizes/font_size = 12
-text = "Drag to rotate 360°"
+text = "Drag to rotate · Pinch to zoom"
 horizontal_alignment = 1
 
 [node name="BottomBar" type="HBoxContainer" parent="Hud"]
@@ -322,20 +322,6 @@ autowrap_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/separation = 6
-
-[node name="ZoomOut" type="Button" parent="Hud/BottomBar/Controls"]
-custom_minimum_size = Vector2(38, 38)
-theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("BtnNormal")
-text = "-"
-
-[node name="ZoomIn" type="Button" parent="Hud/BottomBar/Controls"]
-custom_minimum_size = Vector2(38, 38)
-theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("BtnNormal")
-text = "+"
 
 [node name="EquipButton" type="Button" parent="Hud/BottomBar/Controls"]
 custom_minimum_size = Vector2(106, 38)
