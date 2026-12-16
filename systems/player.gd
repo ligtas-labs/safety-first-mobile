@@ -76,7 +76,7 @@ func set_gloves_equipped(equipped: bool) -> void:
 func enter_slippery_surface() -> void:
 	_slippery_contacts += 1
 	if _slippery_contacts == 1 and controls != null and controls.has_method("show_feedback"):
-		controls.show_feedback("Slippery wet floor — footing slowed!")
+		controls.show_feedback("Slippery surface")
 
 
 func exit_slippery_surface() -> void:

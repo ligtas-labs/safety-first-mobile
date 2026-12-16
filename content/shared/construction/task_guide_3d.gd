@@ -1,37 +1,70 @@
 extends Node3D
-## 3D floor ring around the player with a directional arrow pointing toward the active
-## non-hazard task (PPE station, unread records, or drill assembly point).
-## Hidden automatically when only hazards remain.
+## Follow the next non-hazard objective, using the marked exit and access points.
 
-@onready var arrow_pivot: Node3D = $ArrowPivot
-@onready var arrow_head: MeshInstance3D = $ArrowPivot/ArrowHead
-
-var _has_target := false
-var _target_world := Vector3.ZERO
-var _pulse := 0.0
+var trail: MultiMesh
+var upper_exit: Path3D
+var main_gate: Node3D
+var west_gate: Node3D
 
 
-func set_target(world_pos: Vector3) -> void:
-	_has_target = true
-	_target_world = world_pos
+func _ready() -> void:
+	# Godot duplicates an empty MultiMesh buffer on scene instantiation in headless mode.
+	trail = MultiMesh.new()
+	trail.transform_format = MultiMesh.TRANSFORM_3D
+	trail.mesh = $Trail.multimesh.mesh
+	trail.instance_count = $Trail.multimesh.instance_count
+	trail.visible_instance_count = 0
+	$Trail.multimesh = trail
+
+
+func set_target(destination: Vector3) -> void:
 	visible = true
+	var origin := global_position
+	var points := PackedVector3Array([origin])
+	if origin.y > 0.8 and upper_exit:
+		var curve := upper_exit.curve
+		var nearest := curve.get_closest_offset(upper_exit.to_local(origin))
+		for i in curve.point_count:
+			if curve.get_closest_offset(curve.get_point_position(i)) > nearest + 0.3:
+				var point := upper_exit.to_global(curve.get_point_position(i))
+				if point.z > 10:
+					break
+				points.append(point + Vector3.UP * 0.12)
+	var last := points[points.size() - 1]
+	if main_gate and west_gate:
+		var fence_z := west_gate.global_position.z
+		if last.z > fence_z and destination.z < fence_z:
+			points.append(Vector3(main_gate.global_position.x, 0.12, fence_z + 0.6))
+			points.append(Vector3(main_gate.global_position.x, 0.12, fence_z - 1.5))
+		elif last.z < fence_z and destination.z > fence_z:
+			points.append(Vector3(west_gate.global_position.x, 0.12, fence_z - 1))
+			points.append(Vector3(west_gate.global_position.x, 0.12, fence_z + 0.65))
+	points.append(Vector3(destination.x, 0.12, destination.z))
+	_draw_trail(points)
+
+
+func _draw_trail(points: PackedVector3Array) -> void:
+	var count := 0
+	var travel := 1.0
+	for i in range(1, points.size()):
+		var segment := points[i] - points[i - 1]
+		var direction := segment.normalized()
+		if segment.length() < 0.1:
+			continue
+		var angle := atan2(-direction.x, -direction.z)
+		if i == 1:
+			$ArrowPivot.global_rotation = Vector3(0, angle, 0)
+		var basis := Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, -PI / 2)
+		while travel < segment.length() and count < trail.instance_count:
+			var point := points[i - 1] + direction * travel
+			trail.set_instance_transform(count, global_transform.affine_inverse() * Transform3D(basis, point))
+			count += 1
+			travel += 1.28
+		travel -= segment.length()
+	trail.visible_instance_count = count
+	$ArrowPivot.visible = count == 0
 
 
 func clear_target() -> void:
-	_has_target = false
 	visible = false
-
-
-func _process(delta: float) -> void:
-	if not visible or not _has_target:
-		return
-	var origin := global_position
-	var flat_dir := Vector3(_target_world.x - origin.x, 0.0, _target_world.z - origin.z)
-	if flat_dir.length_squared() < 0.35:
-		arrow_pivot.visible = false
-		return
-	arrow_pivot.visible = true
-	var angle := atan2(-flat_dir.x, -flat_dir.z)
-	arrow_pivot.global_rotation = Vector3(0.0, angle, 0.0)
-	_pulse += delta * 4.2
-	arrow_head.position.z = -0.84 - sin(_pulse) * 0.06
+	trail.visible_instance_count = 0
