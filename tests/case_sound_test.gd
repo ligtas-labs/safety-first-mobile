@@ -28,8 +28,9 @@ func _check() -> void:
 	var bar = load("res://ui/gameplay/cinematic_bar.tscn").instantiate()
 	root.add_child(bar)
 	var clips := []
-	for tag in ["fire", "earthquake"]:
-		for i in 2:
+	var shot_counts := {"fire": 2, "earthquake": 2, "intro": 3}
+	for tag in shot_counts:
+		for i in shot_counts[tag]:
 			var seconds: float = bar.play_line(tag, i)
 			var voice: AudioStreamPlayer = bar.get_node("Voice")
 			assert(voice.bus == &"Dialogue" and voice.stream != null)
