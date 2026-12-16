@@ -35,21 +35,10 @@ func _apply_dark_surface() -> void:
 	sensitivity_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
 	sensitivity_hint.add_theme_color_override("font_color", Color(0.7, 0.78, 0.88, 1.0))
 	reset_button.add_theme_color_override("font_color", Color(0.92, 0.95, 0.98, 1.0))
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.11, 0.15, 0.21, 1.0)
-	normal.set_border_width_all(1)
-	normal.border_color = Color(0.27, 0.35, 0.46, 0.9)
-	normal.set_corner_radius_all(8)
-	normal.content_margin_left = 14.0
-	normal.content_margin_right = 14.0
-	normal.content_margin_top = 10.0
-	normal.content_margin_bottom = 10.0
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.17, 0.23, 0.32, 1.0)
-	hover.border_color = Color(0.95, 0.96, 0.98, 0.9)
-	reset_button.add_theme_stylebox_override("normal", normal)
-	reset_button.add_theme_stylebox_override("hover", hover)
-	reset_button.add_theme_stylebox_override("pressed", hover)
+	for control in [reset_button, $Actions/Captions, $Sound/Channel]:
+		control.add_theme_color_override("font_color", Color("eef5ff"))
+		for state in ["normal", "hover", "pressed", "focus"]:
+			control.add_theme_stylebox_override(state, $Sound/ValueBox.get_theme_stylebox("panel"))
 
 
 func refresh() -> void:

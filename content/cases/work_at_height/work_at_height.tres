@@ -1,4 +1,10 @@
 [gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://systems/simulation/site_document.gd" id="record"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/log.png" id="img_LOG_TEX"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/plate.png" id="img_PLATE"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/permit.png" id="img_PERMIT_TEX"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/replacement.png" id="img_REPLACEMENT"]
+
 [ext_resource type="Script" path="res://systems/simulation/level_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/Plate.jpg" id="Plate"]
 [ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/Permit.jpg" id="Permit"]
@@ -42,8 +48,42 @@
 [ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure0.tres" id="exposure0"]
 [ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure1.tres" id="exposure1"]
 [ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure2.tres" id="exposure2"]
+[sub_resource type="Resource" id="d1"]
+script = ExtResource("record")
+record_id = "log"
+doc_code = "DOC-01"
+category = "SITE OFFICE FILE"
+title = "Daily Induction & Site Log"
+summary = "Active shift headcount, authorized ground zones, and mandatory visitor PPE"
+compliance_notes = PackedStringArray(		"Authorized shift: Facade preparation & suspended platform inspection", "Mandatory PPE: Hard hat, safety boots, hi-vis vest (+ harness on cradle)", "Verify no unauthorized ground work under suspended drop zone")
+attachment_texture = ExtResource("img_LOG_TEX")
+
+[sub_resource type="Resource" id="d2"]
+script = ExtResource("record")
+record_id = "plate"
+doc_code = "DOC-02"
+category = "EQUIPMENT CERTIFICATE"
+title = "Suspended Platform Unit Tag"
+summary = "Registered hoist serial, safe working load (SWL 500 kg), and inspection tag"
+compliance_notes = PackedStringArray(		"Compare registered Unit ID against the physical plate by the deck cradle", "Confirm guardrails, toe-boards, and tie-backs match certified specs", "Report any tag mismatch or uncertified swap immediately in HIRAC")
+attachment_texture = ExtResource("img_PLATE")
+reassessment_texture = ExtResource("img_REPLACEMENT")
+reassessment_note = "Replacement unit delivered on shift change to re-verify serial & load rating!"
+
+[sub_resource type="Resource" id="d3"]
+script = ExtResource("record")
+record_id = "permit"
+doc_code = "DOC-03"
+category = "PERMIT TO WORK"
+title = "Work-at-Height Permit (PTW)"
+summary = "Authorized elevation scope, emergency rescue plan, and simultaneous work limits"
+compliance_notes = PackedStringArray(		"Permit valid for facade work only while perimeter drop zone is barricaded", "Defer work for qualified review if unresolved fall/overlap hazards exist", "Emergency assembly point: Green Assembly sign outside West Gate")
+attachment_texture = ExtResource("img_PERMIT_TEX")
+reassessment_note = "Shift handover requires fresh PTW review before authorizing work"
+
 [resource]
 script = ExtResource("1")
+documents = Array[ExtResource("record")]([SubResource("d1"), SubResource("d2"), SubResource("d3")])
 level_id = "work_at_height"
 revision = "practice_v3"
 hazards = {

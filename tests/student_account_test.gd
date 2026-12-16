@@ -175,9 +175,12 @@ func verify_account_gate() -> void:
 	success = success and fixture.open("fixture-student")
 	catalog.store = fixture
 	catalog._refresh()
-	catalog.current = {"state":"initial","photos":{"initial/a":true,"initial/b":true,"initial/c":true}}
+	catalog.current = {"entered":true,"state":"initial","photos":{"initial/a":true,"initial/b":true,"initial/c":true}}
 	catalog._progress()
-	success = success and catalog.get_node("List/Height/Body/Progress/Meter/Bar").value == 3
+	success = success and catalog.get_node("List/Height/Body/Progress/Meter/Bar").value == 1
+	success = success and catalog.get_node("Details/%Progress/Circle/Count").text == "1 / 6"
+	catalog.current = {"state":"reassessment","records":[]}
+	catalog._progress()
 	success = success and catalog.get_node("Details/%Progress/Circle/Count").text == "3 / 6"
 	catalog._refresh()
 	catalog.get_node("%OpenTutorialCard").pressed.emit()
@@ -200,7 +203,7 @@ func verify_account_gate() -> void:
 		catalog.scene._action(0)
 		await process_frame
 		success = success and screen.visible and catalog.current.get("id") == attempt_id
-		success = success and catalog.get_node("Details/%Play").text == "Resume practice"
+		success = success and catalog.get_node("Details/%Play").text == "Continue case"
 	fixture.db.close_db()
 	fixture.db = null
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture.path))

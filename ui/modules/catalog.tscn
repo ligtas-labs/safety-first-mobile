@@ -25,7 +25,16 @@ theme_override_constants/v_separation = 14
 size_flags_horizontal = 3
 theme_type_variation = &"StudentClassCard"
 
+[node name="OpenHeight" type="Button" parent="List/Height"]
+unique_name_in_owner = true
+flat = true
+tooltip_text = "View Work at Height and Pre-Work Checks details"
+theme_override_styles/normal = SubResource("clear")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+
 [node name="Body" type="VBoxContainer" parent="List/Height"]
+mouse_filter = 2
 theme_override_constants/separation = 10
 
 [node name="Frame" type="VBoxContainer" parent="List/Height/Body"]
@@ -47,7 +56,7 @@ size_flags_horizontal = 0
 [node name="Type" type="Label" parent="List/Height/Body/Row/Badge"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_font_sizes/font_size = 12
-text = "CASE 01"
+text = "Case 1"
 autowrap_mode = 0
 theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
 
@@ -73,33 +82,31 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountDescription"
 theme_override_font_sizes/font_size = 15
-text = "Equip PPE, collect pre-work tasks at the Site Office, inspect hazards, and respond to urgent site events."
+text = "Choose PPE at the blue locker"
 autowrap_mode = 3
 
 
 [node name="Progress" parent="List/Height/Body" instance=ExtResource("progress")]
 
-[node name="Open" type="Label" parent="List/Height/Body"]
-custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 15
-text = "View details  →"
-autowrap_mode = 3
-theme_override_colors/font_color = Color(0.05,0.32,0.59,1)
-
-[node name="OpenHeight" type="Button" parent="List/Height"]
-unique_name_in_owner = true
-flat = true
-tooltip_text = "View Work at Height and Pre-Work Checks details"
-theme_override_styles/normal = SubResource("clear")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
+[node name="Open" type="Button" parent="List/Height/Body"]
+custom_minimum_size = Vector2(0, 44)
+theme_type_variation = &"AccountPrimaryAction"
+text = "Case details"
 
 [node name="TutorialCard" type="PanelContainer" parent="List"]
 size_flags_horizontal = 3
 theme_type_variation = &"StudentClassCard"
 
+[node name="OpenTutorialCard" type="Button" parent="List/TutorialCard"]
+unique_name_in_owner = true
+flat = true
+tooltip_text = "View Hot work details"
+theme_override_styles/normal = SubResource("clear")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+
 [node name="Body" type="VBoxContainer" parent="List/TutorialCard"]
+mouse_filter = 2
 theme_override_constants/separation = 10
 
 [node name="Frame" type="VBoxContainer" parent="List/TutorialCard/Body"]
@@ -121,7 +128,7 @@ size_flags_horizontal = 0
 [node name="Type" type="Label" parent="List/TutorialCard/Body/Row/Badge"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_font_sizes/font_size = 12
-text = "TUTORIAL"
+text = "Tutorial"
 autowrap_mode = 0
 theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
 
@@ -147,25 +154,14 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountDescription"
 theme_override_font_sizes/font_size = 15
-text = "Practice using the camera and HIRAC worksheet."
+text = "Try the camera and HIRAC worksheet"
 autowrap_mode = 3
 
 
-[node name="Open" type="Label" parent="List/TutorialCard/Body"]
-custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 15
-text = "View details  →"
-autowrap_mode = 3
-theme_override_colors/font_color = Color(0.05,0.32,0.59,1)
-
-[node name="OpenTutorialCard" type="Button" parent="List/TutorialCard"]
-unique_name_in_owner = true
-flat = true
-tooltip_text = "View Hot work details"
-theme_override_styles/normal = SubResource("clear")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
+[node name="Open" type="Button" parent="List/TutorialCard/Body"]
+custom_minimum_size = Vector2(0, 44)
+theme_type_variation = &"AccountPrimaryAction"
+text = "Tutorial details"
 
 [node name="Future" type="PanelContainer" parent="List"]
 size_flags_horizontal = 3
@@ -184,7 +180,7 @@ size_flags_horizontal = 0
 [node name="Type" type="Label" parent="List/Future/Body/Row/Badge"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_font_sizes/font_size = 12
-text = "CASE 02"
+text = "Case 2"
 autowrap_mode = 0
 theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
 
