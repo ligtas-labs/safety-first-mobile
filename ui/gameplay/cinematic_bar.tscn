@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://ui/gameplay/dialogue_manager.gd" id="manager"]
 [ext_resource type="Script" path="res://systems/audio/dialogue_line.gd" id="line"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro1.wav" id="intro1"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro2.wav" id="intro2"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro3.wav" id="intro3"]
 [ext_resource type="AudioStream" path="res://assets/audio/fire1.wav" id="fire1"]
 [ext_resource type="AudioStream" path="res://assets/audio/fire2.wav" id="fire2"]
 [ext_resource type="AudioStream" path="res://assets/audio/quake1.wav" id="quake1"]
@@ -9,23 +12,26 @@
 
 [sub_resource type="Resource" id="intro1"]
 script = ExtResource("line")
+voice = ExtResource("intro1")
 speaker = "Site briefing   1 / 3"
 english = "Choose your safety gear at the blue locker on the left"
-filipino = "Piliin ang iyong PPE sa asul na locker sa kaliwa"
+filipino = "Sa asul na locker sa kaliwa, piliin mo yung gamit mo"
 seconds = 3.8
 
 [sub_resource type="Resource" id="intro2"]
 script = ExtResource("line")
+voice = ExtResource("intro2")
 speaker = "Site briefing   2 / 3"
 english = "Read the three records at the site office"
-filipino = "Basahin ang tatlong dokumento sa opisina"
+filipino = "Basahin mo yung tatlong dokumento sa opisina"
 seconds = 3.8
 
 [sub_resource type="Resource" id="intro3"]
 script = ExtResource("line")
+voice = ExtResource("intro3")
 speaker = "Site briefing   3 / 3"
-english = "Inspect the upper floors and east tower, then complete your HIRAC"
-filipino = "Suriin ang mga palapag at tore sa silangan, saka kumpletuhin ang HIRAC"
+english = "Inspect work at height and the east tower, then complete your HIRAC"
+filipino = "Tingnan mo ang trabaho sa taas at sa tore sa silangan, saka mo sagutan yung HIRAC"
 seconds = 3.8
 
 [sub_resource type="Resource" id="fire1"]

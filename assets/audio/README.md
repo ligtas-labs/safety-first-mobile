@@ -15,3 +15,13 @@ These are AI-generated performances made offline using [QnVoice](https://hugging
 Asis, O. P. (2026). *Offline Filipino Speech on iOS with Quantized VoxCPM2* [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24022272](https://doi.org/10.5281/zenodo.24022272)
 
 For retakes, verify the three QnVoice files against the published checksums and use the [pinned voxcpm2-cli](https://github.com/tc-mb/llama.cpp-omni/tree/e0eca9d8f57ac8f5a5ad6191a8007b93436c1e71/tools/omni/voxcpm2). Use the Filipino captions as the scripts. Audition for stress, omitted words and changes in speaker before replacing a file. Listen again after import on a small speaker.
+
+The selected takes use seed 1834, eight diffusion timesteps, guidance 2.0 and streaming synthesis. The emergency direction was “Urgent, alarmed Filipina woman shouting to a group of workers”. The introduction used “Calm Filipina site officer briefing a coworker, confident, conversational”. These prompts describe the intended delivery. The speaker is synthetic.
+
+For example, from the folder containing the verified model files, render the first alert with the following command.
+
+```sh
+voxcpm2-cli --text "(Urgent, alarmed Filipina woman shouting to a group of workers)May sunog, lumabas na kayong lahat!" --reference voice-reference.wav --output fire1-take.wav --stream --steps 115 --timesteps 8 --seed 1834 --cfg 2 voice-language.gguf voice-acoustic.gguf
+```
+
+Keep the raw 48 kHz take outside the game. For these clips we combined two takes for the final briefing, trimmed pauses, rolled off frequencies below 72 Hz, matched spoken levels and faded the ends before exporting to mono PCM. A regenerated take may vary across machines.
