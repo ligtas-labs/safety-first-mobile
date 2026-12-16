@@ -43,14 +43,14 @@ func is_office_briefed(run: Dictionary) -> bool:
 func header_text(run: Dictionary, expanded: bool, drill_name: String = "") -> String:
 	var arrow := "▾" if expanded else "▸"
 	if has_urgent_task():
-		return "%s  URGENT · %s" % [arrow, urgent_title]
+		return "%s  %s" % [arrow, urgent_title]
 	if not drill_name.is_empty():
 		return "%s  %s drill" % [arrow, drill_name]
 	if not run.get("entered", false):
 		return "%s  Check-in" % arrow
 	if not is_office_briefed(run):
 		return "%s  Office window" % arrow
-	return "%s  Tasks · %d/3 files" % [arrow, run.get("records", []).size()]
+	return "%s  Records  %d / 3" % [arrow, run.get("records", []).size()]
 
 
 func checklist_text(run: Dictionary, photo_count: int, total_photos: int, drill_name: String = "") -> String:

@@ -92,7 +92,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/T"]
-text = "T · Twist"
+text = "Twist"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 11
 
@@ -101,7 +101,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/P"]
-text = "P · Pull"
+text = "Pull"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 11
 
@@ -110,7 +110,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/A"]
-text = "A · Aim"
+text = "Aim"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 11
 
@@ -119,7 +119,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/S1"]
-text = "S · Squeeze"
+text = "Squeeze"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 11
 
@@ -128,7 +128,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/S2"]
-text = "S · Sweep"
+text = "Sweep"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 11
 

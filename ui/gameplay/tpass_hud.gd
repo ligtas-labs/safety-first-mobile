@@ -11,20 +11,18 @@ signal aim_changed(norm_xy: Vector2)
 signal squeeze_changed(active: bool)
 signal sweep_pulse(amount: float)
 
-const STEP_TITLES := [
-	"T — TWIST THE PIN",
-	"P — PULL THE PIN",
-	"A — AIM AT BASE OF FIRE",
-	"S — SQUEEZE THE HANDLE",
-	"S — SWEEP SIDE TO SIDE",
-]
+const STEP_TITLES := ["Twist the pin", "Pull the pin", "Aim at the base", "Squeeze the handle", "Sweep side to side"]
 const STEP_HINTS := [
-	"Trace the curved arrow to twist and break the yellow seal.",
-	"Swipe the arrow to pull the safety pin out.",
-	"Drag reticle onto the base of the burning planks.",
-	"Press & hold the screen to squeeze the lever and discharge foam.",
-	"Swipe side-to-side across the base of the flames until out!",
+	"Trace the arc clockwise",
+	"Slide the pin to the left",
+	"Move the crosshair into the green ring",
+	"Hold to spray and keep your finger down",
+	"Drag across the fire while holding to spray",
 ]
+
+var joystick: Control
+var _aim_finger := -1
+var _sweep_edge := 0
 
 @onready var step_pills: HBoxContainer = $TopBar/StepPills
 @onready var close_btn: Button = $TopBar/CloseBtn
@@ -39,22 +37,21 @@ var _dragging := false
 var _holding := false
 var _aim_pos := Vector2(0.32, 0.34)
 var _sweep_pos := Vector2(0.5, 0.62)
-var _sweep_dir := 0
 var _last_haptic_bucket := -1
 var _time := 0.0
 
 
 func _ready() -> void:
 	close_btn.pressed.connect(func():
-		visible = false
-		_active = false
-		squeeze_changed.emit(false)
+		close_minigame()
 		cancelled.emit()
 	)
 	_refresh_ui()
 
 
 func open_minigame() -> void:
+	_aim_finger = -1
+	_sweep_edge = 0
 	step = 0
 	progress = 0.0
 	_active = true
@@ -62,7 +59,6 @@ func open_minigame() -> void:
 	_holding = false
 	_aim_pos = Vector2(0.32, 0.34)
 	_sweep_pos = Vector2(0.5, 0.62)
-	_sweep_dir = 0
 	_last_haptic_bucket = -1
 	visible = true
 	_refresh_ui()
@@ -70,11 +66,18 @@ func open_minigame() -> void:
 
 
 func close_minigame() -> void:
+	_aim_finger = -1
 	visible = false
 	_active = false
 	_dragging = false
 	_holding = false
 	squeeze_changed.emit(false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _active:
+		_aim_finger = -1
+		_handle_press(false, Vector2.ZERO)
 
 
 func _haptic(ms: int) -> void:
@@ -143,7 +146,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	if step == 3 and _holding:
-		progress = minf(1.0, progress + delta * 0.85)
+		progress = minf(1.0, progress + delta * 1.6)
 		_tick_haptic(int(progress * 8.0), 22)
 		progress_bar.value = progress * 100.0
 		if progress >= 1.0:
@@ -159,10 +162,20 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		_handle_press(st.pressed, st.position)
+		if st.pressed and not st.canceled:
+			if _aim_finger >= 0 or (joystick and joystick.get_global_rect().has_point(st.position + global_position)):
+				return
+			_aim_finger = st.index
+		elif st.index == _aim_finger:
+			_aim_finger = -1
+		else:
+			return
+		_handle_press(st.pressed and not st.canceled, st.position)
 		accept_event()
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag
+		if sd.index != _aim_finger or not _dragging:
+			return
 		_handle_drag(sd.position, sd.relative)
 		accept_event()
 	elif event is InputEventMouseButton:
@@ -190,22 +203,24 @@ func _handle_press(pressed: bool, pos: Vector2) -> void:
 
 
 func _handle_drag(pos: Vector2, rel: Vector2) -> void:
-	if size.x <= 1.0 or size.y <= 1.0:
+	if not _dragging or size.x <= 1.0 or size.y <= 1.0:
 		return
 	match step:
 		0: # Twist curved osu! arrow right over the held 3D pin
-			var center := Vector2(size.x * 0.56, size.y * 0.52)
+			var center := Vector2(size.x * 0.61, size.y * 0.43)
 			var dist := pos.distance_to(center)
-			if dist > 18.0 and dist < 175.0:
-				progress = clampf(progress + rel.length() / 220.0, 0.0, 1.0)
+			var radius := minf(size.x, size.y) * 0.22
+			if absf(dist - radius) < radius * 0.72:
+				var turn := (pos - rel - center).angle_to(pos - center)
+				progress = clampf(progress + clampf(turn, 0, 0.6) / PI, 0.0, 1.0)
 				twist_changed.emit(progress)
 				_tick_haptic(int(progress * 6.0), 14)
 				progress_bar.value = progress * 100.0
 				if progress >= 1.0:
 					_advance_step()
 		1: # Pull pin horizontally
-			if absf(rel.x) > 0.5:
-				progress = clampf(progress + absf(rel.x) / (size.x * 0.34), 0.0, 1.0)
+			if rel.x < -0.25:
+				progress = clampf(progress + absf(rel.x) / (size.x * 0.28), 0.0, 1.0)
 				pull_changed.emit(progress)
 				_tick_haptic(int(progress * 5.0), 16)
 				progress_bar.value = progress * 100.0
@@ -214,16 +229,13 @@ func _handle_drag(pos: Vector2, rel: Vector2) -> void:
 		2: # Aim at base of the live 3D fire (center-lower screen)
 			_update_aim(pos)
 		4: # Sweep side-to-side across base of fire while discharging foam!
-			squeeze_changed.emit(true)
 			_sweep_pos = Vector2(clampf(pos.x / size.x, 0.14, 0.86), clampf(pos.y / size.y, 0.35, 0.78))
 			aim_changed.emit(Vector2((_sweep_pos.x - 0.5) * 2.0, (_sweep_pos.y - 0.58) * 1.4))
-			if absf(rel.x) > 2.0:
-				var dir := 1 if rel.x > 0.0 else -1
-				var bonus := 1.45 if (_sweep_dir != 0 and dir != _sweep_dir) else 1.0
-				_sweep_dir = dir
-				var delta_p := (absf(rel.x) / (size.x * 2.15)) * bonus
-				progress = clampf(progress + delta_p, 0.0, 1.0)
-				sweep_pulse.emit(delta_p * 1.7)
+			var edge := -1 if _sweep_pos.x < 0.39 else (1 if _sweep_pos.x > 0.61 else 0)
+			if edge != 0 and edge != _sweep_edge and absf(_sweep_pos.y - 0.62) < 0.15:
+				_sweep_edge = edge
+				progress += 0.25
+				sweep_pulse.emit(0.42)
 				_tick_haptic(int(progress * 10.0), 18)
 				progress_bar.value = progress * 100.0
 				if progress >= 1.0:
@@ -249,7 +261,7 @@ func _draw() -> void:
 	match step:
 		0:
 			# Translucent osu!-style curved Twist arrow over the live 3D extinguisher pin!
-			var c := Vector2(w * 0.56, h * 0.52)
+			var c := Vector2(w * 0.61, h * 0.43)
 			var rad := minf(w, h) * 0.22
 			var start_a := -PI * 0.85
 			var end_a := PI * 0.35

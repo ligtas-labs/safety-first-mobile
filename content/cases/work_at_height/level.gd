@@ -553,6 +553,9 @@ func _ready() -> void:
 	_player.contextual_interact = _try_contextual_interact
 	task_guide = TaskGuideScene.instantiate()
 	_player.add_child(task_guide)
+	task_guide.main_gate = $Site/Gate
+	task_guide.west_gate = response.get_node("WestDoor")
+	task_guide.upper_exit = response.get_node("UpperExit")
 	_camera_layer.get_node("Title").position.x = 124
 	_camera_layer.documents_requested.connect(_open_document_folder)
 	_camera_layer.extinguisher_selected.connect(_on_extinguisher_slot_toggled)
@@ -635,11 +638,10 @@ func _setup_managers() -> void:
 	tpass_minigame.aim_changed.connect(func(xy: Vector2): held_extinguisher.set_aim_offset(xy))
 	tpass_minigame.squeeze_changed.connect(func(on: bool):
 		held_extinguisher.set_squeezing(on)
-		var spray := get_node("/root/AudioManager/spray")
 		if on:
-			spray.play()
+			get_node("/root/AudioManager").cue("spray")
 		else:
-			spray.stop()
+			get_node("/root/AudioManager/spray").stop()
 	)
 	tpass_minigame.sweep_pulse.connect(_on_tpass_sweep_pulse)
 
@@ -928,7 +930,7 @@ func _on_urgent_event_started(kind: String, _stage: String) -> void:
 		event_banner.show_event(
 			"fire",
 			"FIRE ALARM · FLAMMABLE PLANKS IGNITED",
-			"Workers are evacuating! Grab the extinguisher at Fire Point and use T-PASS before planks collapse."
+			"Collect the extinguisher at the fire point"
 		)
 		if DisplayServer.get_name() != "headless":
 			_play_fire_cinematic()
@@ -945,8 +947,8 @@ func _on_urgent_event_started(kind: String, _stage: String) -> void:
 		)
 		event_banner.show_event(
 			"earthquake",
-			"EARTHQUAKE ALERT · DUCK, COVER & HOLD",
-			"Building shaking & rubble fell! Evacuate to Assembly Point, then photograph new debris hazards."
+			"Earthquake",
+			"After shaking stops, go to the assembly point"
 		)
 		if DisplayServer.get_name() != "headless":
 			_play_quake_cinematic()
@@ -970,8 +972,8 @@ func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
 		)
 		event_banner.show_event(
 			"fire",
-			"EXTINGUISHER READY · USE T-PASS",
-			"Walk near the burning wood planks and tap Interact to twist, pull, aim, squeeze & sweep!"
+			"Extinguisher ready",
+			"Approach the planks and tap Interact"
 		)
 	elif stage == "evacuate":
 		if equippable_manager != null:
@@ -1005,7 +1007,14 @@ func _on_urgent_event_resolved(_kind: String) -> void:
 	_save()
 
 
+func _leave_tpass() -> void:
+	_controls.movement_only = false
+	_controls.inspect_button.visible = _controls.inspection_enabled
+	_player.set_input_enabled(true)
+
+
 func _on_tpass_completed() -> void:
+	_leave_tpass()
 	mode = ""
 	_set_held_extinguisher_visible(false)
 	if dev_debugger != null:
@@ -1017,12 +1026,13 @@ func _on_tpass_completed() -> void:
 	_close_worksheet()
 	event_banner.show_event(
 		"fire",
-		"FIRE EXTINGUISHED",
-		"Great T-PASS execution! Head to the green Assembly Point outside the west gate for headcount."
+		"Fire out",
+		"Go to the assembly point outside the west gate"
 	)
 
 
 func _on_tpass_cancelled() -> void:
+	_leave_tpass()
 	get_node("/root/AudioManager/spray").stop()
 	mode = ""
 	if held_extinguisher != null:
@@ -1295,6 +1305,14 @@ func _at_muster() -> bool:
 
 
 func _process(delta: float) -> void:
+	if mode == "tpass":
+		var offset: Vector3 = events_manager.FIRE_POS - _player.global_position
+		var distance := Vector2(offset.x, offset.z).length()
+		if distance > 0.1:
+			_player.rotation.y = atan2(-offset.x, -offset.z)
+			_camera.rotation.x = -atan2(_camera.global_position.y - 0.15, distance) + 0.17
+		if distance > 5.0:
+			tpass_minigame.close_btn.pressed.emit()
 	if not drill.is_empty():
 		$Practice/Pause.visible = mode == ""
 		guide_panel.visible = mode == ""
@@ -1329,7 +1347,7 @@ func _process(delta: float) -> void:
 				events_manager.resolve_event()
 				event_banner.show_event(
 					ev_kind,
-					"HEADCOUNT COMPLETE",
+					"Headcount complete",
 					"Emergency (%s) resolved and crew accounted for. Resume inspection & photograph any new event hazards." % ev_kind.capitalize(),
 					5.5
 				)
@@ -1339,7 +1357,7 @@ func _process(delta: float) -> void:
 		_update_prompt()
 		_update_task_guide()
 	$Practice/Pause.visible = _camera_layer.visible and not _capture_in_progress
-	guide_panel.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped
+	guide_panel.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped and not event_banner.visible
 	if not $Practice/Pause.visible: return
 	checkpoint_time += delta
 	if checkpoint_time > 5:
@@ -1748,6 +1766,8 @@ func _refresh_inspector(piece: StringName, closeup: bool) -> void:
 
 
 func _dress(enabled: bool, piece: StringName) -> void:
+	if mode == "locker":
+		get_node("/root/AudioManager").cue("gear")
 	preview.set_piece_equipped(piece, enabled)
 	preview.set_inspected_piece(piece)
 	_refresh_ppe_equipped_badge()
@@ -1767,9 +1787,11 @@ func _interact() -> void:
 			events_manager.pickup_extinguisher()
 		"Use extinguisher (T-PASS)":
 			mode = "tpass"
-			_hold_crew(true)
-			_player.set_input_enabled(false)
-			$HUD.hide()
+			_player.set_input_enabled(true)
+			_controls.movement_only = true
+			_controls.inspect_button.hide()
+			tpass_minigame.joystick = _controls.base
+			$HUD.show()
 			_camera_layer.hide()
 			$Practice/Shade.hide()
 			event_banner.hide()

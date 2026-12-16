@@ -23,12 +23,19 @@ albedo_color = Color(1, 0.82, 0.24, 0.92)
 material = SubResource("ArrowMat")
 size = Vector3(0.28, 0.34, 0.045)
 
+[sub_resource type="MultiMesh" id="path"]
+transform_format = 1
+mesh = SubResource("ArrowMesh")
+instance_count = 16
+visible_instance_count = 0
+
 [node name="TaskGuide3D" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86, 0)
 visible = false
 script = ExtResource("script")
 
 [node name="Ring" type="MeshInstance3D" parent="."]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 0.14, 0, 0, 0, 1, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("RingMesh")
@@ -39,3 +46,7 @@ mesh = SubResource("RingMesh")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, -0.84)
 cast_shadow = 0
 mesh = SubResource("ArrowMesh")
+
+[node name="Trail" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("path")
