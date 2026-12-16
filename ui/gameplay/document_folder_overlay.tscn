@@ -1,0 +1,295 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/gameplay/document_folder_overlay.gd" id="script"]
+
+[sub_resource type="SystemFont" id="bold_font"]
+font_weight = 700
+
+[sub_resource type="StyleBoxFlat" id="binder_shell"]
+bg_color = Color(0.08, 0.12, 0.18, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.72, 0.22, 0.92)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="paper_page"]
+bg_color = Color(0.96, 0.94, 0.89, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.72, 0.60, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="update_alert"]
+bg_color = Color(0.99, 0.90, 0.68, 1)
+border_width_left = 3
+border_color = Color(0.86, 0.44, 0.06, 1)
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="tab_idle"]
+bg_color = Color(0.14, 0.20, 0.29, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.32, 0.42, 0.56, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="tab_active"]
+bg_color = Color(0.95, 0.72, 0.16, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="btn_nav"]
+bg_color = Color(0.14, 0.21, 0.31, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.54, 0.68, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="btn_primary"]
+bg_color = Color(0.99, 0.72, 0.10, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[node name="DocumentFolderOverlay" type="Control"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.04, 0.08, 0.74)
+
+[node name="Center" type="CenterContainer" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Binder" type="PanelContainer" parent="Backdrop/Center"]
+custom_minimum_size = Vector2(612, 336)
+theme_override_styles/panel = SubResource("binder_shell")
+
+[node name="Stack" type="VBoxContainer" parent="Backdrop/Center/Binder"]
+theme_override_constants/separation = 6
+
+[node name="TopBar" type="MarginContainer" parent="Backdrop/Center/Binder/Stack"]
+
+[node name="Row" type="HBoxContainer" parent="Backdrop/Center/Binder/Stack/TopBar"]
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
+size_flags_horizontal = 3
+text = "SITE OFFICE DOCUMENTS · COMPLIANCE BINDER"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.80, 0.24, 1)
+
+[node name="PageCounter" type="Label" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
+text = "Page 1 of 3"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
+
+[node name="CloseBtn" type="Button" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
+custom_minimum_size = Vector2(32, 26)
+text = "✕"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_styles/normal = SubResource("btn_nav")
+theme_override_styles/hover = SubResource("btn_nav")
+theme_override_styles/pressed = SubResource("btn_nav")
+
+[node name="TabsRow" type="HBoxContainer" parent="Backdrop/Center/Binder/Stack"]
+theme_override_constants/separation = 6
+
+[node name="Tab0" type="Button" parent="Backdrop/Center/Binder/Stack/TabsRow"]
+size_flags_horizontal = 3
+toggle_mode = true
+text = "○ 1. Daily Log"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.06, 0.09, 0.14, 1)
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_idle")
+theme_override_styles/pressed = SubResource("tab_active")
+theme_override_styles/hover_pressed = SubResource("tab_active")
+
+[node name="Tab1" type="Button" parent="Backdrop/Center/Binder/Stack/TabsRow"]
+size_flags_horizontal = 3
+toggle_mode = true
+text = "○ 2. Unit Cert"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.06, 0.09, 0.14, 1)
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_idle")
+theme_override_styles/pressed = SubResource("tab_active")
+theme_override_styles/hover_pressed = SubResource("tab_active")
+
+[node name="Tab2" type="Button" parent="Backdrop/Center/Binder/Stack/TabsRow"]
+size_flags_horizontal = 3
+toggle_mode = true
+text = "○ 3. Work Permit"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.06, 0.09, 0.14, 1)
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_idle")
+theme_override_styles/pressed = SubResource("tab_active")
+theme_override_styles/hover_pressed = SubResource("tab_active")
+
+[node name="Spread" type="HBoxContainer" parent="Backdrop/Center/Binder/Stack"]
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="LeftPage" type="PanelContainer" parent="Backdrop/Center/Binder/Stack/Spread"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.05
+theme_override_styles/panel = SubResource("paper_page")
+
+[node name="LeftStack" type="VBoxContainer" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage"]
+theme_override_constants/separation = 5
+
+[node name="CodeBadge" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
+text = "DOC-01 · SITE OFFICE FILE"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.68, 0.36, 0.04, 1)
+
+[node name="DocTitle" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
+text = "Site Daily Induction Log"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.10, 0.14, 0.20, 1)
+autowrap_mode = 3
+
+[node name="Summary" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
+custom_minimum_size = Vector2(1, 0)
+text = "Compare signed entries against live site conditions."
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.22, 0.26, 0.32, 1)
+autowrap_mode = 3
+
+[node name="Notes" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
+custom_minimum_size = Vector2(1, 0)
+size_flags_vertical = 3
+text = "• Check crew compliance"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.14, 0.18, 0.24, 1)
+autowrap_mode = 3
+
+[node name="UpdateBox" type="PanelContainer" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
+visible = false
+theme_override_styles/panel = SubResource("update_alert")
+
+[node name="UpdateText" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/UpdateBox"]
+custom_minimum_size = Vector2(1, 0)
+text = "SHIFT UPDATE"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.45, 0.20, 0.02, 1)
+autowrap_mode = 3
+
+[node name="RightPage" type="PanelContainer" parent="Backdrop/Center/Binder/Stack/Spread"]
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("paper_page")
+
+[node name="SheetFrame" type="MarginContainer" parent="Backdrop/Center/Binder/Stack/Spread/RightPage"]
+
+[node name="SheetImage" type="TextureRect" parent="Backdrop/Center/Binder/Stack/Spread/RightPage/SheetFrame"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BottomBar" type="MarginContainer" parent="Backdrop/Center/Binder/Stack"]
+
+[node name="Row" type="HBoxContainer" parent="Backdrop/Center/Binder/Stack/BottomBar"]
+theme_override_constants/separation = 8
+
+[node name="PrevBtn" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
+custom_minimum_size = Vector2(96, 30)
+text = "◀ Prev Page"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.94, 0.96, 0.99, 1)
+theme_override_styles/normal = SubResource("btn_nav")
+theme_override_styles/hover = SubResource("btn_nav")
+theme_override_styles/pressed = SubResource("btn_nav")
+
+[node name="StatusLabel" type="Label" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
+size_flags_horizontal = 3
+horizontal_alignment = 1
+text = "Reviewed 1 of 3 files"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="NextBtn" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
+custom_minimum_size = Vector2(96, 30)
+text = "Next Page ▶"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.06, 0.09, 0.14, 1)
+theme_override_styles/normal = SubResource("btn_primary")
+theme_override_styles/hover = SubResource("btn_primary")
+theme_override_styles/pressed = SubResource("btn_primary")

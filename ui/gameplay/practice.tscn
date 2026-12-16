@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://ui/gameplay/ppe_inspect_overlay.tscn" id="ppe_inspect"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass_hud"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/cinematic_bar.tscn" id="cinematic_bar"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/document_folder_overlay.tscn" id="document_folder"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/event_banner.tscn" id="event_banner"]
 [ext_resource type="PackedScene" path="res://ui/debug/dev_debugger.tscn" id="debugger"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
@@ -409,6 +410,9 @@ visible = false
 visible = false
 
 [node name="CinematicBar" parent="." instance=ExtResource("cinematic_bar")]
+visible = false
+
+[node name="DocumentFolder" parent="." instance=ExtResource("document_folder")]
 visible = false
 
 [node name="DevDebugger" parent="." instance=ExtResource("debugger")]

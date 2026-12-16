@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://content/shared/hazards/weather/wet_wiring_spark.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="puddle_mat"]
+transparency = 1
+albedo_color = Color(0.14, 0.28, 0.42, 0.62)
+roughness = 0.08
+metallic = 0.25
+
+[sub_resource type="StandardMaterial3D" id="box_mat"]
+albedo_color = Color(0.28, 0.31, 0.36, 1)
+roughness = 0.52
+metallic = 0.35
+
+[sub_resource type="StandardMaterial3D" id="cable_mat"]
+albedo_color = Color(0.95, 0.68, 0.08, 1)
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="bare_copper"]
+albedo_color = Color(0.84, 0.44, 0.16, 1)
+metallic = 0.85
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="spark_mat"]
+shading_mode = 0
+albedo_color = Color(0.68, 0.92, 1.0, 1)
+billboard_mode = 1
+
+[sub_resource type="CylinderMesh" id="puddle_mesh"]
+material = SubResource("puddle_mat")
+top_radius = 0.95
+bottom_radius = 1.02
+height = 0.02
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="junction_box"]
+material = SubResource("box_mat")
+size = Vector3(0.42, 0.26, 0.28)
+
+[sub_resource type="TorusMesh" id="cable_coil"]
+material = SubResource("cable_mat")
+inner_radius = 0.22
+outer_radius = 0.32
+rings = 14
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="exposed_lead"]
+material = SubResource("bare_copper")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.16
+
+[sub_resource type="QuadMesh" id="spark_quad"]
+material = SubResource("spark_mat")
+size = Vector2(0.055, 0.055)
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1.5, 0.8, 1.5)
+
+[node name="WetWiringSpark" type="StaticBody3D"]
+script = ExtResource("script")
+metadata/hazard_id = &"wet_wiring"
+metadata/rain_hazard = true
+
+[node name="Puddle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.012, 0)
+mesh = SubResource("puddle_mesh")
+cast_shadow = 0
+
+[node name="JunctionBox" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18, 0.13, -0.06)
+rotation_degrees = Vector3(0, 18, 0)
+mesh = SubResource("junction_box")
+
+[node name="CableCoil" type="MeshInstance3D" parent="."]
+position = Vector3(0.24, 0.05, 0.12)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("cable_coil")
+
+[node name="LeadA" type="MeshInstance3D" parent="."]
+position = Vector3(0.04, 0.11, 0.02)
+rotation_degrees = Vector3(0, 0, -68)
+mesh = SubResource("exposed_lead")
+
+[node name="LeadB" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 0.09, -0.04)
+rotation_degrees = Vector3(18, 0, -52)
+mesh = SubResource("exposed_lead")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+position = Vector3(0.06, 0.14, 0.0)
+amount = 14
+lifetime = 0.42
+explosiveness = 0.65
+mesh = SubResource("spark_quad")
+direction = Vector3(0, 1, 0)
+spread = 78.0
+gravity = Vector3(0, -4.5, 0)
+initial_velocity_min = 1.1
+initial_velocity_max = 2.6
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+
+[node name="ArcLight" type="OmniLight3D" parent="."]
+position = Vector3(0.06, 0.22, 0.0)
+light_color = Color(0.55, 0.85, 1.0, 1)
+light_energy = 1.8
+omni_range = 3.2
+shadow_enabled = false
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.35, 0)
+shape = SubResource("hit")

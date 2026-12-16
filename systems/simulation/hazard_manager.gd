@@ -1,9 +1,12 @@
 class_name HazardManager
 extends Node
-## Reusable pooled hazard manager for weather-driven slippery hazards and post-event hazards
-## (burning flammable planks + earthquake fallen masonry debris), including HIRAC definitions.
+## Reusable pooled hazard manager for:
+## 1) Rainy weather hazards: slippery wet floors (`slippery_floor`) + sparking wet wiring (`wet_wiring`)
+## 2) Special event hazards: burning flammable planks (`event_fire`) + earthquake masonry debris (`quake_debris`)
+## Edit SLIPPERY_SPOTS, WET_WIRING_SPOTS, and DEBRIS_SPOTS below to relocate pooled hazards.
 
 const POOL_SLIPPERY := &"slippery_puddle"
+const POOL_WET_WIRING := &"wet_wiring"
 const POOL_FIRE := &"event_fire"
 const POOL_DEBRIS := &"quake_debris"
 
@@ -11,6 +14,11 @@ const SLIPPERY_SPOTS := [
 	Vector3(-2.4, 0.02, 5.2),
 	Vector3(3.6, 0.02, 2.8),
 	Vector3(1.2, 3.22, -5.8),
+]
+
+const WET_WIRING_SPOTS := [
+	Vector3(9.2, 0.02, 5.4),
+	Vector3(-4.4, 0.02, 1.4),
 ]
 
 const DEBRIS_SPOTS := [
@@ -23,11 +31,20 @@ var site_root: Node3D
 var rain_active := false
 
 
-func setup(object_pool: ObjectPool, parent_site: Node3D, slippery_scene: PackedScene, fire_scene: PackedScene, debris_scene: PackedScene) -> void:
+func setup(
+	object_pool: ObjectPool,
+	parent_site: Node3D,
+	slippery_scene: PackedScene,
+	fire_scene: PackedScene,
+	debris_scene: PackedScene,
+	wet_wiring_scene: PackedScene = null
+) -> void:
 	pool = object_pool
 	site_root = parent_site
 	if slippery_scene != null:
 		pool.register_pool(POOL_SLIPPERY, slippery_scene, site_root, SLIPPERY_SPOTS.size())
+	if wet_wiring_scene != null:
+		pool.register_pool(POOL_WET_WIRING, wet_wiring_scene, site_root, WET_WIRING_SPOTS.size())
 	if fire_scene != null:
 		pool.register_pool(POOL_FIRE, fire_scene, site_root, 1)
 	if debris_scene != null:
@@ -40,9 +57,12 @@ func sync_weather(weather: String) -> void:
 		return
 	rain_active = is_rain
 	pool.release_all(POOL_SLIPPERY)
+	pool.release_all(POOL_WET_WIRING)
 	if is_rain:
 		for pos in SLIPPERY_SPOTS:
 			pool.acquire(POOL_SLIPPERY, Transform3D(Basis.IDENTITY, pos))
+		for pos in WET_WIRING_SPOTS:
+			pool.acquire(POOL_WET_WIRING, Transform3D(Basis.IDENTITY, pos))
 
 
 func spawn_fire_at(pos: Vector3) -> Node3D:
@@ -83,6 +103,106 @@ func clear_quake_debris() -> void:
 
 
 static func build_event_hazard_entry(kind: String) -> Dictionary:
+	if kind == "slippery_floor":
+		return {
+			"hazard_id": &"slippery_floor",
+			"tab_label": "Slippery Floor",
+			"work_activity": "Rainy-weather yard & deck inspection",
+			"hazard": "Standing rainwater on walkways and deck slab",
+			"existing_control": "Small warning cone only",
+			"possible_harm": "Slip, fall, or sprain injury",
+			"photos": [],
+			"hazard_options": [
+				{"id": "choice_0", "label": "Standing rainwater on walkways and deck slab"},
+				{"id": "choice_1", "label": "No conflict observed"},
+				{"id": "choice_2", "label": "Dry concrete paving"},
+			],
+			"possible_harm_options": [
+				{"id": "choice_0", "label": "Slip, fall, or sprain injury"},
+				{"id": "choice_1", "label": "Sun glare"},
+				{"id": "choice_2", "label": "Noise fatigue"},
+			],
+			"existing_control_options": [
+				{"id": "choice_0", "label": "Small warning cone only"},
+				{"id": "choice_1", "label": "Full anti-slip matting & drainage"},
+				{"id": "choice_2", "label": "Covered enclosed walkway"},
+			],
+			"exposed_group_options": [
+				{"id": "choice_0", "label": "Ground crew"},
+				{"id": "choice_1", "label": "Elevated crew"},
+				{"id": "choice_2", "label": "Visitors"},
+			],
+			"control_options": [
+				{
+					"id": "choice_0",
+					"label": "Drain puddles, add anti-slip mats & restrict slick zones",
+					"reasons": [
+						{"id": "choice_0", "label": "Wet surfaces increase slip & fall risk"},
+						{"id": "choice_1", "label": "Work schedule is urgent"},
+						{"id": "choice_2", "label": "Rain stops quickly"},
+					],
+				},
+				{
+					"id": "choice_1",
+					"label": "Continue work without drainage",
+					"reasons": [
+						{"id": "choice_0", "label": "Wet surfaces increase slip & fall risk"},
+						{"id": "choice_1", "label": "Work schedule is urgent"},
+						{"id": "choice_2", "label": "Rain stops quickly"},
+					],
+				},
+			],
+		}
+	if kind == "wet_wiring":
+		return {
+			"hazard_id": &"wet_wiring",
+			"tab_label": "Wet Wiring",
+			"work_activity": "Rainy-weather electrical check",
+			"hazard": "Exposed wet electrical outlet & sparking power cables",
+			"existing_control": "None observed",
+			"possible_harm": "Electric shock, electrocution, or arc burns",
+			"photos": [],
+			"hazard_options": [
+				{"id": "choice_0", "label": "Exposed wet electrical outlet & sparking power cables"},
+				{"id": "choice_1", "label": "No conflict observed"},
+				{"id": "choice_2", "label": "Weatherproof elevated cable tray"},
+			],
+			"possible_harm_options": [
+				{"id": "choice_0", "label": "Electric shock, electrocution, or arc burns"},
+				{"id": "choice_1", "label": "Mild dust"},
+				{"id": "choice_2", "label": "Noise fatigue"},
+			],
+			"existing_control_options": [
+				{"id": "choice_0", "label": "None observed"},
+				{"id": "choice_1", "label": "GFCI breaker & waterproof enclosure"},
+				{"id": "choice_2", "label": "Locked-out de-energized circuit"},
+			],
+			"exposed_group_options": [
+				{"id": "choice_0", "label": "Ground crew"},
+				{"id": "choice_1", "label": "Electricians"},
+				{"id": "choice_2", "label": "Visitors"},
+			],
+			"control_options": [
+				{
+					"id": "choice_0",
+					"label": "Isolate power (LOTO), elevate cables & install GFCI cover",
+					"reasons": [
+						{"id": "choice_0", "label": "Water conducts electricity and sparks cause shock/fire"},
+						{"id": "choice_1", "label": "Work schedule is urgent"},
+						{"id": "choice_2", "label": "Cable looks insulated"},
+					],
+				},
+				{
+					"id": "choice_1",
+					"label": "Keep using wet outlet",
+					"reasons": [
+						{"id": "choice_0", "label": "Water conducts electricity and sparks cause shock/fire"},
+						{"id": "choice_1", "label": "Work schedule is urgent"},
+						{"id": "choice_2", "label": "Cable looks insulated"},
+					],
+				},
+			],
+		}
 	if kind == "quake_debris":
 		return {
 			"hazard_id": &"quake_debris",
@@ -164,20 +284,20 @@ static func build_event_hazard_entry(kind: String) -> Dictionary:
 		"control_options": [
 			{
 				"id": "choice_0",
-				"label": "Remove flammables & secure fire watch",
+				"label": "Isolate flammables, inspect char & maintain fire watch",
 				"reasons": [
-					{"id": "choice_0", "label": "Re-ignition and structural char risk"},
+					{"id": "choice_0", "label": "Smoldering material can re-ignite"},
 					{"id": "choice_1", "label": "Work schedule is urgent"},
-					{"id": "choice_2", "label": "Area is already clear"},
+					{"id": "choice_2", "label": "Flames are small"},
 				],
 			},
 			{
 				"id": "choice_1",
 				"label": "Resume hot work immediately",
 				"reasons": [
-					{"id": "choice_0", "label": "Re-ignition and structural char risk"},
+					{"id": "choice_0", "label": "Smoldering material can re-ignite"},
 					{"id": "choice_1", "label": "Work schedule is urgent"},
-					{"id": "choice_2", "label": "Area is already clear"},
+					{"id": "choice_2", "label": "Flames are small"},
 				],
 			},
 		],

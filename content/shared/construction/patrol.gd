@@ -1,7 +1,10 @@
 extends CharacterBody3D
 
-## Patrol worker with obstacle-safe waypoint evacuation (EvacRun) and earthquake Duck, Cover & Hold (DuckCover).
+## Patrol worker with editable Path3D patrol/evacuation routes, obstacle-safe evacuation (EvacRun),
+## and earthquake Duck, Cover & Hold (DuckCover).
 @export var distance := 6.5
+@export var patrol_path: NodePath = NodePath("")
+@export var evacuation_path: NodePath = NodePath("")
 @onready var animator := $Walker.find_child("AnimationPlayer", true, false) as AnimationPlayer
 @onready var origin := global_position
 @onready var _home_walker_yaw: float = $Walker.rotation.y
@@ -11,13 +14,26 @@ var _turn_tween: Tween
 var state := "patrol"  # "patrol", "duck_cover", "evacuating", "mustered"
 var _waypoints: Array[Vector3] = []
 var _wp_index := 0
+var _patrol_points: Array[Vector3] = []
+var _patrol_idx := 1
 var _duck_timer := 0.0
 var _evac_after_duck := false
 var _muster_target := Vector3(-7.6, 0.0, 15.8)
 
 
 func _ready() -> void:
+	_load_patrol_points()
 	_play_loop("Walk", 1.0)
+
+
+func _load_patrol_points() -> void:
+	_patrol_points.clear()
+	if not patrol_path.is_empty():
+		var pnode := get_node_or_null(patrol_path) as Path3D
+		if pnode != null and pnode.curve != null and pnode.curve.point_count >= 2:
+			for i in pnode.curve.point_count:
+				_patrol_points.append(pnode.to_global(pnode.curve.get_point_position(i)))
+			_patrol_idx = 1
 
 
 func _play_loop(anim_name: String, speed: float = 1.0) -> void:
@@ -36,6 +52,14 @@ func _build_safe_exit_path(muster_slot: Vector3) -> Array[Vector3]:
 	# Upper-deck patrols stay on the upper slab (never clip through guardrails/walls).
 	if global_position.y > 1.5:
 		return []
+	if not evacuation_path.is_empty():
+		var enode := get_node_or_null(evacuation_path) as Path3D
+		if enode != null and enode.curve != null and enode.curve.point_count >= 2:
+			var custom: Array[Vector3] = []
+			for i in enode.curve.point_count:
+				custom.append(enode.to_global(enode.curve.get_point_position(i)))
+			custom[custom.size() - 1] = Vector3(muster_slot.x, global_position.y, muster_slot.z)
+			return custom
 	var y := global_position.y
 	var path: Array[Vector3] = []
 	if global_position.z < 12.2:
@@ -134,13 +158,25 @@ func _physics_process(delta: float) -> void:
 	if turning:
 		return
 	var destination := origin + global_basis.x * (distance if forward else 0.0)
+	if _patrol_points.size() >= 2:
+		destination = _patrol_points[clampi(_patrol_idx, 0, _patrol_points.size() - 1)]
 	var remaining := destination - global_position
-	if remaining.length_squared() > 0.001:
+	remaining.y = 0.0
+	if remaining.length_squared() > 0.01:
 		var contact := move_and_collide(remaining.limit_length(1.3 * delta))
 		if not contact:
 			return
+	# Advance to next waypoint if multi-point Path3D, else turn around at endpoints or obstacle.
+	if _patrol_points.size() >= 2 and remaining.length_squared() <= 0.01:
+		var next_idx := _patrol_idx + (1 if forward else -1)
+		if next_idx >= 0 and next_idx < _patrol_points.size():
+			_patrol_idx = next_idx
+			_face_world_dir((_patrol_points[_patrol_idx] - global_position).normalized(), 1.0)
+			return
 	# Turn away instead of pushing the player or sliding off the patrol line.
 	forward = not forward
+	if _patrol_points.size() >= 2:
+		_patrol_idx = clampi(_patrol_idx + (1 if forward else -1), 0, _patrol_points.size() - 1)
 	turning = true
 	if animator != null:
 		animator.pause()

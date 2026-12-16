@@ -36,7 +36,7 @@ func configure_for_attempt(attempt_id: String, already_triggered: bool = false) 
 	auto_event_kind = "fire" if (rng.randi() % 2 == 0) else "earthquake"
 
 
-func tick(delta: float, can_auto_trigger: bool) -> void:
+func tick(delta: float, can_auto_trigger: bool, weather_allows_events: bool = true) -> void:
 	if quake_shake_remaining > 0.0:
 		quake_shake_remaining = maxf(0.0, quake_shake_remaining - delta)
 		_quake_vibe_timer -= delta
@@ -44,15 +44,17 @@ func tick(delta: float, can_auto_trigger: bool) -> void:
 			_quake_vibe_timer = 0.28
 			if OS.has_feature("android"):
 				Input.vibrate_handheld(140)
-	if not active_event.is_empty() or has_triggered_auto or not can_auto_trigger:
+	if not active_event.is_empty() or has_triggered_auto or not can_auto_trigger or not weather_allows_events:
 		return
 	elapsed_since_briefing += delta
 	if elapsed_since_briefing >= trigger_delay:
 		trigger_event(auto_event_kind)
 
 
-func trigger_event(kind: String) -> void:
+func trigger_event(kind: String, force_debug: bool = false) -> void:
 	if not active_event.is_empty():
+		return
+	if has_triggered_auto and not force_debug:
 		return
 	has_triggered_auto = true
 	active_event = kind
