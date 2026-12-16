@@ -1,6 +1,7 @@
 class_name HazardManager
 extends Node
-## Reusable pooled hazard manager for weather-driven slippery hazards and post-event hazards.
+## Reusable pooled hazard manager for weather-driven slippery hazards and post-event hazards
+## (burning flammable planks + earthquake fallen masonry debris), including HIRAC definitions.
 
 const POOL_SLIPPERY := &"slippery_puddle"
 const POOL_FIRE := &"event_fire"
@@ -46,7 +47,21 @@ func sync_weather(weather: String) -> void:
 
 func spawn_fire_at(pos: Vector3) -> Node3D:
 	pool.release_all(POOL_FIRE)
-	return pool.acquire(POOL_FIRE, Transform3D(Basis.IDENTITY, pos))
+	var fire_node := pool.acquire(POOL_FIRE, Transform3D(Basis.IDENTITY, pos))
+	if fire_node != null and fire_node.has_method("reset_fire"):
+		fire_node.reset_fire()
+	return fire_node
+
+
+func active_fire_node() -> Node3D:
+	var list: Array = pool.active_nodes(POOL_FIRE)
+	return list[0] as Node3D if not list.is_empty() else null
+
+
+func extinguish_fire() -> void:
+	var fire_node := active_fire_node()
+	if fire_node != null and fire_node.has_method("apply_extinguish"):
+		fire_node.apply_extinguish(99.0)
 
 
 func clear_fire() -> void:
@@ -65,3 +80,105 @@ func spawn_quake_debris() -> Array:
 
 func clear_quake_debris() -> void:
 	pool.release_all(POOL_DEBRIS)
+
+
+static func build_event_hazard_entry(kind: String) -> Dictionary:
+	if kind == "quake_debris":
+		return {
+			"hazard_id": &"quake_debris",
+			"tab_label": "Quake Debris",
+			"work_activity": "Post-earthquake site check",
+			"hazard": "Fallen concrete debris & exposed rebar",
+			"existing_control": "None observed",
+			"possible_harm": "Struck-by or trip injury",
+			"photos": [],
+			"hazard_options": [
+				{"id": "choice_0", "label": "Fallen concrete debris & exposed rebar"},
+				{"id": "choice_1", "label": "No conflict observed"},
+				{"id": "choice_2", "label": "Routine material staging"},
+			],
+			"possible_harm_options": [
+				{"id": "choice_0", "label": "Struck-by or trip injury"},
+				{"id": "choice_1", "label": "Noise fatigue"},
+				{"id": "choice_2", "label": "Mild dust"},
+			],
+			"existing_control_options": [
+				{"id": "choice_0", "label": "None observed"},
+				{"id": "choice_1", "label": "Full exclusion zone"},
+				{"id": "choice_2", "label": "Structural sign-off"},
+			],
+			"exposed_group_options": [
+				{"id": "choice_0", "label": "Ground crew"},
+				{"id": "choice_1", "label": "Elevated crew"},
+				{"id": "choice_2", "label": "Visitors"},
+			],
+			"control_options": [
+				{
+					"id": "choice_0",
+					"label": "Barricade drop zone & inspect structure",
+					"reasons": [
+						{"id": "choice_0", "label": "Post-quake structural risk remains"},
+						{"id": "choice_1", "label": "Work schedule is urgent"},
+						{"id": "choice_2", "label": "Debris is harmless"},
+					],
+				},
+				{
+					"id": "choice_1",
+					"label": "Continue work without clearing",
+					"reasons": [
+						{"id": "choice_0", "label": "Post-quake structural risk remains"},
+						{"id": "choice_1", "label": "Work schedule is urgent"},
+						{"id": "choice_2", "label": "Debris is harmless"},
+					],
+				},
+			],
+		}
+	return {
+		"hazard_id": &"event_fire",
+		"tab_label": "Fire Damage",
+		"work_activity": "Post-fire yard check",
+		"hazard": "Ignited wood planks beside flammable solvent",
+		"existing_control": "Portable fire extinguisher",
+		"possible_harm": "Burns and smoke inhalation",
+		"photos": [],
+		"hazard_options": [
+			{"id": "choice_0", "label": "Ignited wood planks beside flammable solvent"},
+			{"id": "choice_1", "label": "No conflict observed"},
+			{"id": "choice_2", "label": "Routine timber storage"},
+		],
+		"possible_harm_options": [
+			{"id": "choice_0", "label": "Burns and smoke inhalation"},
+			{"id": "choice_1", "label": "Minor bruise"},
+			{"id": "choice_2", "label": "Sun glare"},
+		],
+		"existing_control_options": [
+			{"id": "choice_0", "label": "Portable fire extinguisher"},
+			{"id": "choice_1", "label": "Fireproof storage cabinet"},
+			{"id": "choice_2", "label": "None observed"},
+		],
+		"exposed_group_options": [
+			{"id": "choice_0", "label": "Ground crew"},
+			{"id": "choice_1", "label": "Elevated crew"},
+			{"id": "choice_2", "label": "Visitors"},
+		],
+		"control_options": [
+			{
+				"id": "choice_0",
+				"label": "Remove flammables & secure fire watch",
+				"reasons": [
+					{"id": "choice_0", "label": "Re-ignition and structural char risk"},
+					{"id": "choice_1", "label": "Work schedule is urgent"},
+					{"id": "choice_2", "label": "Area is already clear"},
+				],
+			},
+			{
+				"id": "choice_1",
+				"label": "Resume hot work immediately",
+				"reasons": [
+					{"id": "choice_0", "label": "Re-ignition and structural char risk"},
+					{"id": "choice_1", "label": "Work schedule is urgent"},
+					{"id": "choice_2", "label": "Area is already clear"},
+				],
+			},
+		],
+	}

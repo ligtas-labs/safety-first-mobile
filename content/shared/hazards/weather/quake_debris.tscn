@@ -27,7 +27,8 @@ height = 1.2
 size = Vector3(1.5, 0.65, 1.3)
 
 [node name="QuakeDebris" type="StaticBody3D"]
-metadata/hazard_id = "objects"
+metadata/hazard_id = &"quake_debris"
+metadata/event_debris = true
 
 [node name="BlockA" type="MeshInstance3D" parent="."]
 position = Vector3(-0.22, 0.13, 0.1)

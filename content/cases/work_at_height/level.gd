@@ -10,6 +10,7 @@ const ObjectPoolClass = preload("res://systems/simulation/object_pool.gd")
 const TaskManagerClass = preload("res://systems/simulation/task_manager.gd")
 const HazardManagerClass = preload("res://systems/simulation/hazard_manager.gd")
 const EventsManagerClass = preload("res://systems/simulation/events_manager.gd")
+const CinematicManagerClass = preload("res://systems/simulation/cinematic_camera_manager.gd")
 const SlipperyPuddleScene = preload("res://content/shared/hazards/weather/slippery_puddle.tscn")
 const FireSourceScene = preload("res://content/shared/hazards/weather/fire_source.tscn")
 const QuakeDebrisScene = preload("res://content/shared/hazards/weather/quake_debris.tscn")
@@ -20,22 +21,28 @@ const GLOVES := preload("res://content/shared/construction/grip.tres")
 const PLATE := preload("res://content/cases/work_at_height/textures/plate.png")
 const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replacement.png")
 
-@onready var gear := $Practice/Shade/Card/Body/Fitting/Gear
-@onready var preview := $Practice/Shade/Card/Body/Fitting/Preview
-@onready var fitting := $Practice/Shade/Card/Body/Fitting/Preview/Stage
-@onready var inspect_bar := $Practice/Shade/Card/Body/InspectBar
+@onready var ppe_station := $Practice/PpeStation
+@onready var gear := $Practice/PpeStation/Layout/Fitting/Gear
+@onready var preview := $Practice/PpeStation/Layout/Fitting/Preview
+@onready var fitting := $Practice/PpeStation/Layout/Fitting/Preview/Stage
+@onready var inspect_bar := $Practice/PpeStation/Layout/InspectBar/Row
 @onready var ppe_inspect := $Practice/PpeInspect
 @onready var tpass_minigame := $Practice/TpassMinigame
+@onready var event_banner := $Practice/EventBanner
+@onready var cinematic_bar := $Practice/CinematicBar
+@onready var held_extinguisher := $Player/Camera3D/HeldExtinguisher
 var climb_up := false
 var _inspect_return_mode := ""
 var object_pool: ObjectPool
 var task_manager: TaskManager
 var hazard_manager: HazardManager
 var events_manager: EventsManager
+var cinematic_manager: CinematicCameraManager
 var _ui_tick := 0.0
 var _quake_rng := RandomNumberGenerator.new()
 var _shake_bases: Dictionary = {}
 var _props_shaken := false
+var _facade_wobble_t := 0.0
 
 var repository
 var run: Dictionary
@@ -194,6 +201,7 @@ func _on_debugger_action(action: StringName) -> void:
 			_hold_crew(crew_held)
 		&"trigger_fire":
 			if events_manager != null:
+				dev_debugger.set_popup_open(false)
 				run.entered = true
 				run["office_briefed"] = true
 				_apply_world()
@@ -201,6 +209,7 @@ func _on_debugger_action(action: StringName) -> void:
 				events_manager.trigger_event("fire")
 		&"trigger_quake":
 			if events_manager != null:
+				dev_debugger.set_popup_open(false)
 				run.entered = true
 				run["office_briefed"] = true
 				_apply_world()
@@ -307,7 +316,7 @@ func _refresh_progress_panel() -> void:
 	for key in run.get("photos", {}):
 		if str(key).begins_with(prefix):
 			photo_count += 1
-	var total_hazards: int = 1 if changed else run.get("selection", {}).size()
+	var total_hazards: int = _total_stage_hazards()
 	var identified_count := 0
 	if _attempt != null and _attempt.active != null:
 		var state: Dictionary = _attempt.active.priority_state()
@@ -382,7 +391,7 @@ func _show_conditions() -> void:
 # Drills use a temporary yard position. Never write it into an inspection save.
 func _start_drill(kind: String) -> void:
 	if not run.entered or not drill.is_empty(): return
-	_set_workers_evacuating(true)
+	_set_workers_evacuating(true, kind == "Earthquake")
 	if kind == "Earthquake" and OS.has_feature("android"):
 		Input.vibrate_handheld(220)
 	drill = kind
@@ -497,6 +506,13 @@ func _ready() -> void:
 				$Sky.environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var first := Generator.worksheet(LEVEL, run, false, Matrix)
 	var second := Generator.worksheet(LEVEL, run, true, Matrix)
+	for dyn_kind in run.get("dynamic_hazards", []):
+		var dyn_entry := HazardManagerClass.build_event_hazard_entry(str(dyn_kind))
+		var dyn_id: StringName = dyn_entry.hazard_id
+		if first.hazards.all(func(h): return h.get("hazard_id") != dyn_id):
+			first.hazards.append(dyn_entry)
+		if second.hazards.all(func(h): return h.get("hazard_id") != dyn_id):
+			second.hazards.append(dyn_entry.duplicate(true))
 	_restore_captured_photos(first, "initial")
 	_restore_captured_photos(second, "reassessment")
 	_attempt = Attempt.new(first, second)
@@ -530,9 +546,16 @@ func _ready() -> void:
 	_worksheet.priority_move_requested.connect(func(_id, _direction): _save())
 	_worksheet.rating_order_requested.connect(_save)
 	_worksheet.draft_changed.connect(func(_draft): _save())
+	_restore_dynamic_event_hazards()
 	_apply_world()
 	if not _save(): return
 	if not run.entered:
+		var is_new_attempt: bool = not bool(run.get("intro_seen", false))
+		run["intro_seen"] = true
+		_save()
+		if is_new_attempt and DisplayServer.get_name() != "headless":
+			_play_intro_cinematic()
+			return
 		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left, then report to the Site Office to receive your pre-work inspection tasks.",["Continue"])
 		return
 	if run.state == "reassessment":
@@ -559,16 +582,192 @@ func _setup_managers() -> void:
 	events_manager.event_started.connect(_on_urgent_event_started)
 	events_manager.event_stage_changed.connect(_on_urgent_event_stage_changed)
 	events_manager.event_resolved.connect(_on_urgent_event_resolved)
+	cinematic_manager = CinematicManagerClass.new()
+	cinematic_manager.name = "CinematicCameraManager"
+	add_child(cinematic_manager)
+	cinematic_manager.setup(self, cinematic_bar)
+	cinematic_manager.cinematic_started.connect(_on_cinematic_started)
+	cinematic_manager.cinematic_finished.connect(_on_cinematic_finished)
 	tpass_minigame.completed.connect(_on_tpass_completed)
 	tpass_minigame.cancelled.connect(_on_tpass_cancelled)
+	tpass_minigame.twist_changed.connect(func(p: float): held_extinguisher.set_twist_progress(p))
+	tpass_minigame.pull_changed.connect(func(p: float): held_extinguisher.set_pull_progress(p))
+	tpass_minigame.aim_changed.connect(func(xy: Vector2): held_extinguisher.set_aim_offset(xy))
+	tpass_minigame.squeeze_changed.connect(func(on: bool): held_extinguisher.set_squeezing(on))
+	tpass_minigame.sweep_pulse.connect(_on_tpass_sweep_pulse)
 
 
-func _set_workers_evacuating(evacuate: bool) -> void:
-	var muster_pos := Vector3(-7.0, 0.0, 16.0)
+func _sync_event_banner_visibility(allow: bool) -> void:
+	if event_banner == null:
+		return
+	event_banner.visible = allow and not event_banner.theme_kind.is_empty()
+
+
+func _open_worksheet(opener: Button) -> void:
+	super(opener)
+	_sync_event_banner_visibility(false)
+
+
+func _open_assessment(opener: Button) -> void:
+	super(opener)
+	_sync_event_banner_visibility(false)
+
+
+func _close_worksheet() -> void:
+	super()
+	_sync_event_banner_visibility(mode == "")
+
+
+func _on_cinematic_started(_tag: String) -> void:
+	if _player != null:
+		_player.set_input_enabled(false)
+	$HUD.hide()
+	_camera_layer.hide()
+	$Practice/Pause.hide()
+	guide_panel.hide()
+	_sync_event_banner_visibility(false)
+	if dev_debugger != null:
+		dev_debugger.set_popup_open(false)
+		dev_debugger.visible = false
+
+
+func _on_cinematic_finished(tag: String, _skipped: bool) -> void:
+	if dev_debugger != null:
+		dev_debugger.visible = development_mode
+	if tag == "intro" and not run.entered:
+		_dialog("brief", "Visitor check-in", "Choose PPE at the blue locker on the left, then report to the Site Office to receive your pre-work inspection tasks.", ["Continue"])
+		return
+	if mode == "" and not _worksheet.visible and not _assessment.visible:
+		$HUD.show()
+		_camera_layer.show()
+		if _player != null:
+			_player.set_input_enabled(true)
+		$Practice/Pause.visible = true
+		guide_panel.visible = not _camera_layer.camera_equipped
+		_sync_event_banner_visibility(true)
+
+
+func _play_intro_cinematic() -> void:
+	var shots: Array = [
+		{
+			"from_pos": Vector3(-7.5, 4.6, 20.5),
+			"to_pos": Vector3(5.5, 3.8, 17.8),
+			"look_from": Vector3(-2.5, 1.4, 13.0),
+			"look_to": Vector3(-2.5, 1.6, 8.0),
+			"duration": 2.4,
+		},
+		{
+			"from_pos": Vector3(6.8, 4.8, 9.2),
+			"to_pos": Vector3(-4.2, 5.2, 5.6),
+			"look_from": Vector3(-7.5, 1.6, 2.5),
+			"look_to": Vector3(0.5, 4.6, -9.2),
+			"duration": 2.5,
+		},
+		{
+			"from_pos": Vector3(2.5, 2.4, 15.2),
+			"to_pos": Vector3(0.0, 1.65, 16.5),
+			"look_from": Vector3(0.0, 1.8, 6.0),
+			"look_to": Vector3(-2.4, 1.4, 12.8),
+			"duration": 1.6,
+		},
+	]
+	cinematic_manager.play_sequence("intro", shots, _camera, "WORK AT HEIGHT & PRE-WORK CHECKS · SITE OVERVIEW")
+
+
+func _play_fire_cinematic() -> void:
+	var fp: Vector3 = events_manager.FIRE_POS
+	var shots: Array = [
+		{
+			"from_pos": fp + Vector3(3.8, 2.6, 4.4),
+			"to_pos": fp + Vector3(2.2, 1.8, 3.0),
+			"look_from": fp + Vector3(0.0, 0.9, 0.0),
+			"look_to": fp + Vector3(0.0, 0.8, 0.0),
+			"duration": 2.2,
+		},
+		{
+			"from_pos": Vector3(-7.6, 2.4, 7.6),
+			"to_pos": Vector3(-8.4, 1.9, 6.4),
+			"look_from": $Site/Fire.global_position + Vector3(0.3, 1.0, 0.0),
+			"look_to": $Site/Fire.global_position + Vector3(0.3, 0.9, 0.0),
+			"duration": 1.6,
+		},
+	]
+	cinematic_manager.play_sequence("fire", shots, _camera, "FIRE ALARM · FLAMMABLE MATERIALS IGNITED", "fire")
+
+
+func _play_quake_cinematic() -> void:
+	var shots: Array = [
+		{
+			"from_pos": Vector3(2.0, 2.6, 9.8),
+			"to_pos": Vector3(0.5, 3.2, 7.8),
+			"look_from": Vector3(0.0, 5.2, -10.5),
+			"look_to": Vector3(0.0, 4.4, -10.5),
+			"duration": 1.8,
+			"shake": 0.09,
+		},
+		{
+			"from_pos": Vector3(-1.5, 2.5, 4.8),
+			"to_pos": Vector3(2.4, 2.0, 6.8),
+			"look_from": Vector3(-1.8, 0.4, -3.2),
+			"look_to": Vector3(3.2, 0.8, 5.5),
+			"duration": 1.8,
+			"shake": 0.07,
+		},
+	]
+	cinematic_manager.play_sequence("earthquake", shots, _camera, "EARTHQUAKE · DUCK, COVER & HOLD", "earthquake")
+
+
+func _register_dynamic_event_hazard(kind: String) -> void:
+	var list: Array = run.get("dynamic_hazards", [])
+	if not list.has(kind):
+		list.append(kind)
+		run["dynamic_hazards"] = list
+	if _attempt != null:
+		_attempt.add_dynamic_hazard(HazardManagerClass.build_event_hazard_entry(kind))
+
+
+func _restore_dynamic_event_hazards() -> void:
+	for kind in run.get("dynamic_hazards", []):
+		var kind_str := str(kind)
+		if _attempt != null:
+			_attempt.add_dynamic_hazard(HazardManagerClass.build_event_hazard_entry(kind_str))
+		if kind_str == "quake_debris" and hazard_manager != null:
+			hazard_manager.spawn_quake_debris()
+		elif kind_str == "event_fire" and hazard_manager != null and events_manager != null:
+			hazard_manager.spawn_fire_at(events_manager.FIRE_POS)
+			hazard_manager.extinguish_fire()
+
+
+func _total_stage_hazards() -> int:
+	if _attempt != null and not _attempt.current_data().is_empty():
+		return _attempt.current_data().get("hazards", []).size()
+	if run.get("state", "initial") == "reassessment":
+		return 1
+	return run.get("selection", {}).size()
+
+
+func _set_workers_evacuating(evacuate: bool, duck_first: bool = false) -> void:
+	var slots := [
+		Vector3(-7.6, 0.0, 15.8),
+		Vector3(-6.2, 0.0, 15.9),
+		Vector3(-7.0, 0.0, 16.5),
+	]
+	var slot_idx := 0
 	for actor in $Site.get_children() + response.get_children():
-		if evacuate and actor.has_method("start_evacuation"):
-			actor.start_evacuation(muster_pos)
-		elif not evacuate and actor.has_method("stop_evacuation"):
+		if actor is Node3D and not actor.visible:
+			continue
+		if evacuate:
+			var slot: Vector3 = slots[slot_idx % slots.size()]
+			var uses_yard_slot: bool = actor is Node3D and actor.global_position.y <= 1.5 and actor.name != "Engineer"
+			if duck_first and actor.has_method("start_duck_cover"):
+				actor.start_duck_cover(true, 4.2, slot)
+				if uses_yard_slot:
+					slot_idx += 1
+			elif actor.has_method("start_evacuation"):
+				actor.start_evacuation(slot)
+				if uses_yard_slot:
+					slot_idx += 1
+		elif actor.has_method("stop_evacuation"):
 			actor.stop_evacuation()
 
 
@@ -578,11 +777,30 @@ func _set_extinguisher_prop_visible(visible_state: bool) -> void:
 		ext_prop.visible = visible_state
 
 
+func _set_held_extinguisher_visible(visible_state: bool) -> void:
+	if held_extinguisher != null:
+		held_extinguisher.visible = visible_state
+		if visible_state:
+			held_extinguisher.reset_pose()
+		else:
+			held_extinguisher.set_squeezing(false)
+	var hands := _player.get_node_or_null("Camera3D/Hands") as Node3D
+	if hands != null:
+		hands.visible = not visible_state and not _camera_layer.camera_equipped
+
+
+func _on_tpass_sweep_pulse(amount: float) -> void:
+	var fire_node := hazard_manager.active_fire_node()
+	if fire_node != null and fire_node.has_method("apply_extinguish"):
+		fire_node.apply_extinguish(amount)
+
+
 func _on_urgent_event_started(kind: String, _stage: String) -> void:
-	_set_workers_evacuating(true)
 	if kind == "fire":
+		_set_workers_evacuating(true, false)
 		_set_extinguisher_prop_visible(true)
 		hazard_manager.spawn_fire_at(events_manager.FIRE_POS)
+		_register_dynamic_event_hazard("event_fire")
 		task_manager.set_urgent_task(
 			"fire",
 			"Fire Started",
@@ -590,31 +808,53 @@ func _on_urgent_event_started(kind: String, _stage: String) -> void:
 			$Site/Fire.global_position,
 			true
 		)
-		_dialog("brief", "Urgent Event: Site Fire", "A fire has started in the yard! Workers are evacuating. Grab the fire extinguisher at the Fire Point and extinguish it using T-PASS.", ["Respond now"])
+		event_banner.show_event(
+			"fire",
+			"FIRE ALARM · FLAMMABLE PLANKS IGNITED",
+			"Workers are evacuating! Grab the extinguisher at Fire Point and use T-PASS before planks collapse."
+		)
+		if DisplayServer.get_name() != "headless":
+			_play_fire_cinematic()
 	else:
+		_set_workers_evacuating(true, true)
 		hazard_manager.spawn_quake_debris()
+		_register_dynamic_event_hazard("quake_debris")
 		task_manager.set_urgent_task(
 			"earthquake",
 			"Earthquake Alert",
-			"Watch for falling debris and evacuate to the green Assembly Point.",
+			"Duck, Cover & Hold, then evacuate to Assembly Point. Photograph new debris hazards.",
 			events_manager.ASSEMBLY_POS,
 			true
 		)
-		_dialog("brief", "Urgent Event: Earthquake", "Strong shaking detected! Workers are evacuating and debris has fallen. Move safely to the green Assembly Point outside the west gate.", ["Evacuate now"])
+		event_banner.show_event(
+			"earthquake",
+			"EARTHQUAKE ALERT · DUCK, COVER & HOLD",
+			"Building shaking & rubble fell! Evacuate to Assembly Point, then photograph new debris hazards."
+		)
+		if DisplayServer.get_name() != "headless":
+			_play_quake_cinematic()
 	_refresh_tasks()
+	_save()
 
 
 func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
 	if kind == "fire" and stage == "extinguish":
 		_set_extinguisher_prop_visible(false)
+		_set_held_extinguisher_visible(true)
 		task_manager.set_urgent_task(
 			"fire",
 			"Extinguish Fire (T-PASS)",
-			"Approach the flames and interact to run T-PASS.",
+			"Approach the burning planks and tap Interact to run T-PASS.",
 			events_manager.FIRE_POS,
 			true
 		)
+		event_banner.show_event(
+			"fire",
+			"EXTINGUISHER READY · USE T-PASS",
+			"Walk near the burning wood planks and tap Interact to twist, pull, aim, squeeze & sweep!"
+		)
 	elif stage == "evacuate":
+		_set_held_extinguisher_visible(false)
 		task_manager.set_urgent_task(
 			kind,
 			"Evacuate To Assembly",
@@ -628,8 +868,10 @@ func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
 func _on_urgent_event_resolved(_kind: String) -> void:
 	run["urgent_event_done"] = true
 	_set_extinguisher_prop_visible(true)
+	_set_held_extinguisher_visible(false)
+	event_banner.dismiss()
 	task_manager.clear_urgent_task()
-	hazard_manager.clear_fire()
+	hazard_manager.extinguish_fire()
 	_set_workers_evacuating(false)
 	_refresh_tasks()
 	_save()
@@ -637,15 +879,28 @@ func _on_urgent_event_resolved(_kind: String) -> void:
 
 func _on_tpass_completed() -> void:
 	mode = ""
-	hazard_manager.clear_fire()
+	_set_held_extinguisher_visible(false)
+	if dev_debugger != null:
+		dev_debugger.visible = development_mode
+	hazard_manager.extinguish_fire()
 	events_manager.complete_tpass()
 	_hold_crew(crew_held)
 	_close_worksheet()
-	_dialog("brief", "Fire Extinguished", "Great T-PASS execution! Now report to the green Assembly Point outside the west gate for crew headcount.", ["Continue"])
+	event_banner.show_event(
+		"fire",
+		"FIRE EXTINGUISHED",
+		"Great T-PASS execution! Head to the green Assembly Point outside the west gate for headcount."
+	)
 
 
 func _on_tpass_cancelled() -> void:
 	mode = ""
+	if held_extinguisher != null:
+		held_extinguisher.set_squeezing(false)
+	if dev_debugger != null:
+		dev_debugger.visible = development_mode
+	if events_manager != null and events_manager.active_event == "fire":
+		event_banner.show()
 	_hold_crew(crew_held)
 	_close_worksheet()
 
@@ -692,7 +947,7 @@ func _refresh_tasks() -> void:
 	var count := 0
 	for key in run.photos:
 		if key.begins_with(run.state + "/"): count += 1
-	var total: int = 1 if changed else run.selection.size()
+	var total: int = _total_stage_hazards()
 	for record in [$Site/Register, $Site/Plate, $Site/Permit]:
 		var read: bool = run.records.has(record.get_meta("record"))
 		record.get_node("Highlight").visible = not read and (record == $Site/Register or task_manager.is_office_briefed(run))
@@ -727,12 +982,19 @@ func _aimed_hazard_id() -> StringName:
 	var id := super()
 	if run.state == "reassessment" and id != &"":
 		var target = _capture_ray.get_collider()
-		if target.get_meta("variant", -1) != run.variant: return &""
+		var is_event_hazard: bool = target != null and (
+			target.has_meta("event_debris") or target.has_meta("event_fire") or id in [&"quake_debris", &"event_fire"]
+		)
+		if not is_event_hazard and target.get_meta("variant", -1) != run.variant:
+			return &""
 	return id
 
 
 func _set_camera_hands(equipped: bool) -> void:
 	super(equipped)
+	if held_extinguisher != null and events_manager != null and events_manager.has_extinguisher:
+		held_extinguisher.visible = not equipped
+		$Player/Camera3D/Hands.visible = false
 	_controls.inspection_enabled = not equipped
 	_controls.inspect_button.visible = not equipped
 
@@ -753,6 +1015,7 @@ func _take_photo() -> void:
 func _set_capture_chrome_visible(visible_state: bool) -> void:
 	$Practice/Pause.visible = visible_state
 	guide_panel.visible = visible_state and not _camera_layer.camera_equipped
+	_sync_event_banner_visibility(visible_state)
 	if task_guide != null and not visible_state:
 		task_guide.clear_target()
 	if dev_debugger != null:
@@ -834,8 +1097,16 @@ func _finish_transition() -> void:
 	else:
 		var missed := PackedStringArray()
 		for id in _attempt.evidence().initial.missed:
-			var asset = LEVEL.variants.get(run.selection[id].id)
-			missed.append(asset.fields.hazard if asset else LEVEL.hazards[id].hazard)
+			if run.selection.has(id):
+				var asset = LEVEL.variants.get(run.selection[id].id)
+				missed.append(asset.fields.hazard if asset else LEVEL.hazards[id].hazard)
+			else:
+				var fallback_name := str(id)
+				for entry in _attempt.initial_data.get("hazards", []):
+					if entry.get("hazard_id") == id:
+						fallback_name = str(entry.get("hazard", fallback_name))
+						break
+				missed.append(fallback_name)
 		var choices := PackedStringArray()
 		for event in run.events:
 			if event.has("decision"): choices.append(event.decision)
@@ -881,37 +1152,30 @@ func _process(delta: float) -> void:
 		guide_panel.hide()
 		_update_task_guide()
 		return
+	if cinematic_manager != null and cinematic_manager.is_playing:
+		# Keep earthquake wobble/props visibly shaking during the seismic cinematic!
+		if events_manager != null and events_manager.quake_shake_remaining > 0.0:
+			events_manager.tick(delta, false)
+			_apply_quake_world_shake(delta)
+		return
 	if events_manager != null:
 		var can_trigger: bool = mode == "" and drill.is_empty() and bool(run.get("entered", false)) \
 			and task_manager.is_office_briefed(run) and not _worksheet.visible and not _assessment.visible
 		events_manager.tick(delta, can_trigger)
-		if events_manager.quake_shake_remaining > 0.0 and _camera != null:
-			var intensity := clampf(events_manager.quake_shake_remaining / 3.6, 0.1, 1.0) * 0.045
-			_camera.h_offset = _quake_rng.randf_range(-intensity, intensity)
-			_camera.v_offset = _quake_rng.randf_range(-intensity, intensity)
-			_props_shaken = true
-			for prop_name in _shake_bases:
-				var prop := $Site.get_node_or_null(str(prop_name)) as Node3D
-				if prop != null:
-					var base_pos: Vector3 = _shake_bases[prop_name]
-					prop.position = base_pos + Vector3(
-						_quake_rng.randf_range(-intensity * 1.4, intensity * 1.4),
-						0.0,
-						_quake_rng.randf_range(-intensity * 1.4, intensity * 1.4)
-					)
+		if events_manager.quake_shake_remaining > 0.0:
+			_apply_quake_world_shake(delta)
 		elif _camera != null and (_camera.h_offset != 0.0 or _camera.v_offset != 0.0 or _props_shaken):
-			_camera.h_offset = 0.0
-			_camera.v_offset = 0.0
-			_props_shaken = false
-			for prop_name in _shake_bases:
-				var prop := $Site.get_node_or_null(str(prop_name)) as Node3D
-				if prop != null:
-					prop.position = _shake_bases[prop_name]
+			_clear_quake_world_shake()
 		if events_manager.active_event != "" and events_manager.event_stage == "evacuate" and mode == "":
 			if _player.position.distance_to(Vector3(-7, 1, 16)) < 2.2:
 				var ev_kind := events_manager.active_event
 				events_manager.resolve_event()
-				_dialog("brief", "Headcount Complete", "Emergency (%s) resolved and all crew accounted for. Resume your inspection and watch for any new hazards." % ev_kind.capitalize(), ["Continue"])
+				event_banner.show_event(
+					ev_kind,
+					"HEADCOUNT COMPLETE",
+					"Emergency (%s) resolved and crew accounted for. Resume inspection & photograph any new event hazards." % ev_kind.capitalize(),
+					5.5
+				)
 	_ui_tick += delta
 	if _ui_tick >= 0.08:
 		_ui_tick = 0.0
@@ -926,13 +1190,51 @@ func _process(delta: float) -> void:
 		_save()
 
 
+func _apply_quake_world_shake(delta: float) -> void:
+	_facade_wobble_t += delta
+	var ratio := clampf(events_manager.quake_shake_remaining / 3.6, 0.12, 1.0)
+	var intensity := ratio * 0.045
+	if _camera != null:
+		_camera.h_offset = _quake_rng.randf_range(-intensity, intensity)
+		_camera.v_offset = _quake_rng.randf_range(-intensity, intensity)
+	_props_shaken = true
+	var facade := $Site.get_node_or_null("Facade") as Node3D
+	if facade != null:
+		facade.rotation_degrees.z = sin(_facade_wobble_t * 28.0) * 0.85 * ratio
+	for prop_name in _shake_bases:
+		var prop := $Site.get_node_or_null(str(prop_name)) as Node3D
+		if prop != null:
+			var base_pos: Vector3 = _shake_bases[prop_name]
+			prop.position = base_pos + Vector3(
+				_quake_rng.randf_range(-intensity * 1.5, intensity * 1.5),
+				0.0,
+				_quake_rng.randf_range(-intensity * 1.5, intensity * 1.5)
+			)
+
+
+func _clear_quake_world_shake() -> void:
+	if _camera != null:
+		_camera.h_offset = 0.0
+		_camera.v_offset = 0.0
+	_props_shaken = false
+	var facade := $Site.get_node_or_null("Facade") as Node3D
+	if facade != null:
+		facade.rotation_degrees.z = 0.0
+	for prop_name in _shake_bases:
+		var prop := $Site.get_node_or_null(str(prop_name)) as Node3D
+		if prop != null:
+			prop.position = _shake_bases[prop_name]
+
+
 func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	if dev_debugger != null and dev_debugger.popup_open:
 		dev_debugger.set_popup_open(false)
 	mode = kind
 	$Practice/Interact.hide()
 	$Practice/Menu.hide()
+	ppe_station.hide()
 	sign_overlay.hide()
+	_sync_event_banner_visibility(false)
 	_hold_crew(crew_held or kind != "brief")
 	var picture_only := kind == "sign" or (kind == "record" and text.is_empty())
 	if picture_only:
@@ -943,14 +1245,11 @@ func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 		$Practice/Shade.hide()
 		sign_overlay.show()
 		return
-	body.get_node("Fitting").visible = kind in ["locker","outfit"]
-	inspect_bar.visible = kind in ["locker","outfit"]
 	var picture := kind == "ladder"
 	body.get_node("Sign").visible = picture
 	body.get_node("Message").visible = not picture
 	var modal_card: PanelContainer = $Practice/Shade/Card
-	var wide_modal := kind in ["locker", "outfit"]
-	modal_card.custom_minimum_size = Vector2(592, 0) if wide_modal else Vector2(380, 0)
+	modal_card.custom_minimum_size = Vector2(380, 0)
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
@@ -1039,7 +1338,11 @@ func _action(index: int) -> void:
 				return
 	mode = ""
 	$Practice/Menu.hide()
+	ppe_station.hide()
+	fitting.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	sign_overlay.hide()
+	if dev_debugger != null:
+		dev_debugger.visible = development_mode
 	_hold_crew(crew_held)
 	$Practice/Shade.hide()
 	_close_worksheet()
@@ -1063,7 +1366,8 @@ func _notification(what: int) -> void:
 			if _capture_in_progress: _save()
 			else: pause_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if dev_debugger.popup_open: dev_debugger.set_popup_open(false)
+		if cinematic_manager != null and cinematic_manager.is_playing: cinematic_manager.skip()
+		elif dev_debugger.popup_open: dev_debugger.set_popup_open(false)
 		elif mode == "ppe_inspect": ppe_inspect.close_inspect()
 		elif mode == "tpass": tpass_minigame.close_btn.pressed.emit()
 		elif climbing: _end_climb(true)
@@ -1166,6 +1470,9 @@ func _bind_inspector() -> void:
 	)
 	controls_bar.get_node("PrevItem").pressed.connect(preview.step_item.bind(-1))
 	controls_bar.get_node("NextItem").pressed.connect(preview.step_item.bind(1))
+	controls_bar.get_node("EquipAction").pressed.connect(_equip)
+	controls_bar.get_node("CloseAction").pressed.connect(_action.bind(1))
+	ppe_station.get_node("Layout/TopBar/Row/CloseTop").pressed.connect(_action.bind(1))
 	preview.inspected_changed.connect(_refresh_inspector)
 	ppe_inspect.closed.connect(_close_ppe_inspect)
 	ppe_inspect.equip_toggled.connect(_on_ppe_inspect_equip_toggled)
@@ -1180,6 +1487,8 @@ func _open_ppe_inspect(piece: StringName, return_mode: String = "") -> void:
 	$Practice/Interact.hide()
 	$Practice/Shade.hide()
 	$Practice/Menu.hide()
+	ppe_station.hide()
+	_sync_event_banner_visibility(false)
 	_hold_crew(true)
 	_player.set_input_enabled(false)
 	$HUD.hide()
@@ -1225,6 +1534,9 @@ func _refresh_inspector(_piece: StringName, closeup: bool) -> void:
 	controls_bar.get_node("PrevItem").visible = closeup
 	controls_bar.get_node("NextItem").visible = closeup
 	inspect_bar.get_node("Caption").text = preview.caption_text()
+	if gear != null and "show_lines" in gear:
+		gear.show_lines = not closeup
+		gear.queue_redraw()
 
 
 func _dress(enabled: bool, piece: StringName) -> void:
@@ -1239,7 +1551,6 @@ func _interact() -> void:
 	match nearby:
 		"Grab extinguisher":
 			events_manager.pickup_extinguisher()
-			_dialog("brief", "Extinguisher Equipped", "Move near the flames in the yard and interact to extinguish the fire using T-PASS.", ["Continue"])
 		"Use extinguisher (T-PASS)":
 			mode = "tpass"
 			_hold_crew(true)
@@ -1247,6 +1558,16 @@ func _interact() -> void:
 			$HUD.hide()
 			_camera_layer.hide()
 			$Practice/Shade.hide()
+			event_banner.hide()
+			if dev_debugger != null:
+				dev_debugger.visible = false
+			_set_held_extinguisher_visible(true)
+			# Aim player view directly toward the real 3D burning wood planks in front of them!
+			var to_fire: Vector3 = events_manager.FIRE_POS - _player.global_position
+			to_fire.y = 0.0
+			if to_fire.length() > 0.2:
+				_player.rotation.y = atan2(-to_fire.x, -to_fire.z)
+				_camera.rotation.x = -0.18
 			tpass_minigame.open_minigame()
 		"Read sign": _dialog("sign","Site notice","",["Close"])
 		"Find locker": _dialog("record","Gate closed","Use the blue PPE locker left of the entrance.",["Close"])
@@ -1259,6 +1580,8 @@ func _interact() -> void:
 
 
 func _open_locker() -> void:
+	if dev_debugger != null and dev_debugger.popup_open:
+		dev_debugger.set_popup_open(false)
 	for option in gear.get_children():
 		option.mouse_filter = Control.MOUSE_FILTER_IGNORE if run.entered else Control.MOUSE_FILTER_STOP
 		option.focus_mode = Control.FOCUS_NONE if run.entered else Control.FOCUS_ALL
@@ -1266,10 +1589,23 @@ func _open_locker() -> void:
 	preview.set_closeup_mode(false)
 	var first_item: StringName = StringName(run.ppe[0]) if not run.ppe.is_empty() else &"Helmet"
 	preview.set_inspected_piece(first_item)
-	if run.entered:
-		_dialog("outfit","Equipped PPE","Your gear for this visit. Use Close-up view to inspect each PPE model.",["Close"])
-	else:
-		_dialog("locker","PPE station","Select inspection gear or open Close-up view to inspect each PPE model.",["Equip and check","Cancel"])
+	mode = "outfit" if run.entered else "locker"
+	$Practice/Interact.hide()
+	$Practice/Menu.hide()
+	$Practice/Shade.hide()
+	sign_overlay.hide()
+	_sync_event_banner_visibility(false)
+	_hold_crew(true)
+	_player.set_input_enabled(false)
+	$HUD.hide()
+	_camera_layer.hide()
+	var controls_bar := inspect_bar.get_node("Controls")
+	controls_bar.get_node("EquipAction").visible = not run.entered
+	controls_bar.get_node("CloseAction").text = "Close" if run.entered else "Cancel"
+	ppe_station.get_node("Layout/TopBar/Row/Title").text = "EQUIPPED PPE" if run.entered else "PPE CHECK-IN STATION"
+	if dev_debugger != null:
+		dev_debugger.visible = false
+	ppe_station.show()
 	fitting.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
@@ -1286,8 +1622,10 @@ func _equip() -> void:
 	if not _save(): return
 	_apply_world()
 	if not run.entered:
-		body.get_node("Message").text = "Still required: " + ", ".join(missing)
+		inspect_bar.get_node("Caption").text = "Still required: " + ", ".join(missing)
 		return
+	ppe_station.hide()
+	fitting.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_dialog("record","Entry cleared","PPE equipped. Report to the Site Office first to receive your pre-work inspection tasks.",["Enter"])
 
 

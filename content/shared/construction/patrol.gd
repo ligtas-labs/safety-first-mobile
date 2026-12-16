@@ -7,6 +7,7 @@ extends CharacterBody3D
 @onready var _home_walker_yaw: float = $Walker.rotation.y
 var forward := true
 var turning := false
+var _turn_tween: Tween
 var state := "patrol"  # "patrol", "duck_cover", "evacuating", "mustered"
 var _waypoints: Array[Vector3] = []
 var _wp_index := 0
@@ -53,8 +54,15 @@ func _build_safe_exit_path(muster_slot: Vector3) -> Array[Vector3]:
 	return path
 
 
-func start_duck_cover(then_evacuate: bool = false, hold_seconds: float = 4.2, muster_slot: Vector3 = Vector3(-7.6, 0.0, 15.8)) -> void:
+func _cancel_turn() -> void:
+	if _turn_tween != null and _turn_tween.is_valid():
+		_turn_tween.kill()
+	_turn_tween = null
 	turning = false
+
+
+func start_duck_cover(then_evacuate: bool = false, hold_seconds: float = 4.2, muster_slot: Vector3 = Vector3(-7.6, 0.0, 15.8)) -> void:
+	_cancel_turn()
 	state = "duck_cover"
 	_duck_timer = hold_seconds
 	_evac_after_duck = then_evacuate and global_position.y <= 1.5
@@ -63,7 +71,7 @@ func start_duck_cover(then_evacuate: bool = false, hold_seconds: float = 4.2, mu
 
 
 func start_evacuation(target: Vector3 = Vector3(-7.6, 0.0, 15.8)) -> void:
-	turning = false
+	_cancel_turn()
 	_muster_target = target
 	_waypoints = _build_safe_exit_path(target)
 	_wp_index = 0
@@ -78,8 +86,8 @@ func start_evacuation(target: Vector3 = Vector3(-7.6, 0.0, 15.8)) -> void:
 
 
 func stop_evacuation() -> void:
+	_cancel_turn()
 	state = "patrol"
-	turning = false
 	_waypoints.clear()
 	_wp_index = 0
 	_evac_after_duck = false
@@ -136,9 +144,9 @@ func _physics_process(delta: float) -> void:
 	turning = true
 	if animator != null:
 		animator.pause()
-	var turn := create_tween().set_trans(Tween.TRANS_SINE)
-	turn.tween_property($Walker, "rotation:y", PI, 0.65).as_relative()
-	await turn.finished
+	_turn_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_turn_tween.tween_property($Walker, "rotation:y", PI, 0.65).as_relative()
+	await _turn_tween.finished
 	if state == "patrol" and animator != null:
 		animator.play()
 	turning = false

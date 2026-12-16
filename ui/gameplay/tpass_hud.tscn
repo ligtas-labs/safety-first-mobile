@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/gameplay/tpass_hud.gd" id="script"]
+
+[sub_resource type="SystemFont" id="bold_font"]
+font_weight = 700
+
+[sub_resource type="StyleBoxFlat" id="pill_style"]
+bg_color = Color(0.82, 0.16, 0.10, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.26, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="close_btn"]
+bg_color = Color(0.10, 0.14, 0.22, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.78, 0.24, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+
+[sub_resource type="StyleBoxFlat" id="bottom_card"]
+bg_color = Color(0.04, 0.07, 0.12, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.44, 0.12, 0.92)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="prog_bg"]
+bg_color = Color(0.14, 0.18, 0.26, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="prog_fill"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="TpassHud" type="Control"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("script")
+
+[node name="TopBar" type="HBoxContainer" parent="."]
+anchor_right = 1.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="StepPills" type="HBoxContainer" parent="TopBar"]
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="T" type="PanelContainer" parent="TopBar/StepPills"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pill_style")
+
+[node name="L" type="Label" parent="TopBar/StepPills/T"]
+text = "T · Twist"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+
+[node name="P" type="PanelContainer" parent="TopBar/StepPills"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pill_style")
+
+[node name="L" type="Label" parent="TopBar/StepPills/P"]
+text = "P · Pull"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+
+[node name="A" type="PanelContainer" parent="TopBar/StepPills"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pill_style")
+
+[node name="L" type="Label" parent="TopBar/StepPills/A"]
+text = "A · Aim"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+
+[node name="S1" type="PanelContainer" parent="TopBar/StepPills"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pill_style")
+
+[node name="L" type="Label" parent="TopBar/StepPills/S1"]
+text = "S · Squeeze"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+
+[node name="S2" type="PanelContainer" parent="TopBar/StepPills"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pill_style")
+
+[node name="L" type="Label" parent="TopBar/StepPills/S2"]
+text = "S · Sweep"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 11
+
+[node name="CloseBtn" type="Button" parent="TopBar"]
+custom_minimum_size = Vector2(36, 36)
+text = "✕"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
+theme_override_styles/normal = SubResource("close_btn")
+theme_override_styles/hover = SubResource("close_btn")
+theme_override_styles/pressed = SubResource("close_btn")
+
+[node name="BottomHint" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -84.0
+offset_right = 220.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("bottom_card")
+
+[node name="Stack" type="VBoxContainer" parent="BottomHint"]
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="StepTitle" type="Label" parent="BottomHint/Stack"]
+horizontal_alignment = 1
+text = "T — TWIST THE PIN"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
+
+[node name="StepHint" type="Label" parent="BottomHint/Stack"]
+horizontal_alignment = 1
+text = "Trace the curved arrow to twist and break the yellow seal."
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.90, 0.95, 0.99, 1)
+
+[node name="Progress" type="ProgressBar" parent="BottomHint/Stack"]
+custom_minimum_size = Vector2(0, 8)
+show_percentage = false
+theme_override_styles/background = SubResource("prog_bg")
+theme_override_styles/fill = SubResource("prog_fill")

@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[sub_resource type="SystemFont" id="bold_font"]
+font_weight = 700
+
+[sub_resource type="StyleBoxFlat" id="skip_btn"]
+bg_color = Color(0.99, 0.72, 0.08, 0.96)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="skip_hover"]
+bg_color = Color(1, 0.84, 0.34, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[node name="CinematicBar" type="Control"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="ColorRect" parent="."]
+anchor_right = 1.0
+offset_bottom = 44.0
+color = Color(0.02, 0.03, 0.05, 0.88)
+
+[node name="Row" type="HBoxContainer" parent="TopBar"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_right = -18.0
+alignment = 1
+
+[node name="ShotTitle" type="Label" parent="TopBar/Row"]
+size_flags_horizontal = 3
+text = "SITE OVERVIEW"
+vertical_alignment = 1
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.82, 0.32, 1)
+
+[node name="SkipButton" type="Button" parent="TopBar/Row"]
+size_flags_vertical = 4
+custom_minimum_size = Vector2(92, 30)
+text = "Skip ▸▸"
+theme_override_fonts/font = SubResource("bold_font")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("skip_btn")
+theme_override_styles/hover = SubResource("skip_hover")
+theme_override_styles/pressed = SubResource("skip_hover")
+
+[node name="BottomBar" type="ColorRect" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -36.0
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.05, 0.88)
+
+[node name="Hint" type="Label" parent="BottomBar"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "Cinematic preview — tap Skip to resume control"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 0.88)
