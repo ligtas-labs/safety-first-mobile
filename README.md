@@ -134,22 +134,30 @@ Auth, onboarding, Classes, and Account follow device rotation on Android. The ho
 
 ## Build an Android APK in GitHub Actions
 
-Open **Actions → Build Android APK → Run workflow** and select a trusted branch containing the workflow. The build uses the Android Auth Debug preset, restricted to ARM64 because the pinned SQLite library does not support ARM32.
+The **Build Android APK** workflow exports an ARM64 APK using the `Android Auth Debug` preset (ARM32 is disabled because the pinned SQLite extension ships ARM64 only).
 
-- For a packaging and Drive test, select **smoke_test**. The APK uses example endpoints and cannot sign in. Label it as a smoke test in the publisher's changes field.
-- For sign-in testing, leave **smoke_test** off. Set the four public repository variables under **Settings → Secrets and variables → Actions → Variables**. Use `SAFETY_FIRST_AUTH_URL`, `SAFETY_FIRST_CLIENT_ID`, `SAFETY_FIRST_API_ORIGIN` and `SAFETY_FIRST_WEB_ORIGIN` from the same environment described above. Never supply private credentials.
+- **Merges to `development`:** Automatically builds in **dev mode** (`--export-debug`, `OS.is_debug_build() == true`) and uploads the APK to Google Drive.
+- **Merges to `main`:** Automatically builds in **release mode** (`--export-release`, `OS.is_debug_build() == false` — dev mode disabled) and uploads the APK to Google Drive.
+- **Pull requests into `development` or `main`:** Builds an APK artifact on every commit (`android-dev-apk` for PRs into `development`, `android-release-apk` for PRs into `main`) without auto-uploading to Drive. Copy the `build_run_id` from the job summary into **Publish Android build to Drive** whenever you want to publish a PR build.
+- **Manual run (`Actions → Build Android APK → Run workflow`):** Optionally specify a `ref` (branch, tag, or commit SHA), choose `build_mode` (`auto`, `dev`, or `release`), toggle `upload_to_drive`, add tester `changes`, or enable `smoke_test` (packaging-only with example endpoints).
 
-Each run uses a temporary debug signing key. Use a clean test device or profile. Installing over another build may fail, and uninstalling deletes local saves. Verified App Links require an approved certificate. Pull requests into development changing the build workflow or native build script run a packaging check with example settings and skip artifact upload.
+### Required GitHub configuration
+
+1. **Auth endpoints (Repository Variables under Settings → Secrets and variables → Actions → Variables):**
+   - Set `SAFETY_FIRST_AUTH_URL`, `SAFETY_FIRST_CLIENT_ID`, `SAFETY_FIRST_API_ORIGIN`, and `SAFETY_FIRST_WEB_ORIGIN` (the same four public values from `auth-client.local.json`).
+   - Optionally set `SAFETY_FIRST_PROD_AUTH_URL`, `SAFETY_FIRST_PROD_CLIENT_ID`, `SAFETY_FIRST_PROD_API_ORIGIN`, and `SAFETY_FIRST_PROD_WEB_ORIGIN` if `release` builds should point to separate production endpoints. Never store private credentials in variables.
+2. **Signing keystore (Optional Repository Secrets under Settings → Secrets and variables → Actions → Secrets):**
+   - Set `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, and `ANDROID_KEYSTORE_PASSWORD` so CI builds match the signing certificate registered in `/.well-known/assetlinks.json` (required for verified Android App Links and installing updates over an existing APK without uninstalling).
+   - Optionally set `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_KEYSTORE_ALIAS`, and `ANDROID_RELEASE_KEYSTORE_PASSWORD` to use a separate signing key for `release` builds.
+   - If no keystore secrets are configured, CI signs with a temporary key (installing over another build may fail and App Links will not verify).
 
 ## Publish Android artifacts to Drive
 
-The **Publish Android build to Drive** workflow copies a completed APK artifact to the Safety First Mobile Builds folder. It writes `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` and `CHANGES.md`. The date comes from the source run in UTC. The notes include the source branch and commit and either the supplied tester summary or the commit message.
+The **Publish Android build to Drive** workflow copies an APK artifact to the Safety First Mobile Builds folder at `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` alongside `CHANGES.md`.
 
-1. In GitHub, configure the `mobile-builds` environment. Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9`. Add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`, authorized by an account that can add files to the folder. Keep the config out of Git and CI logs.
-2. Run **Build Android APK** as described above. After it succeeds, copy the numeric build run ID from its summary. The `android-debug-apk` artifact contains one signed APK and expires after 14 days.
-3. Run **Publish Android build to Drive** from development with that ID as `build_run_id` and `android-debug-apk` as `artifact_name`. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
-
-The publisher copies the build artifact. Configure an appropriate signing key in the build workflow if testers need to install over an existing APK or use verified Android App Links.
+1. In GitHub, configure the `mobile-builds` environment (ensure `development` and `main`, plus any branches used for manual runs, are allowed by its deployment branch policy). Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9` and add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`. Keep the config out of Git and CI logs.
+2. Merges to `development` and `main` (and manual builds with `upload_to_drive` checked) invoke this workflow automatically after the APK build succeeds.
+3. To manually publish any previous build (including a PR commit build), open **Actions → Publish Android build to Drive → Run workflow**, paste the numeric `build_run_id` from the build summary (leaving `artifact_name` blank auto-detects the single APK artifact), and optionally enter a tester summary in `changes`.
 
 The General tab above the hazard tabs compares identified hazards. Rated hazards default to descending likelihood × severity score; equal scores keep discovery order. Chevron buttons select a manual order, and Use rating order restores automatic sorting. Incomplete hazards remain visible with Enter ratings. Ranking is held by the current session independently of hazard discovery order. New eligible hazards append in manual mode; changes to complete ratings preserve the chosen manual order.
 
