@@ -16,12 +16,26 @@ func _initialize() -> void:
 	if not _check(restored.active.current_draft() == draft, "same selected hazard and partial answers"):
 		return
 
+	var field: Dictionary = restored.worksheet_field("initial", Case.SPARK_HAZARD_ID, "exposed_group_ids")
+	if not _check(field.editable and field.value.is_empty() and field.options.size() >= 2, "shared field read"):
+		return
+	var groups := [field.options[0].id, field.options[1].id]
+	if not _check(restored.edit_field("initial", Case.SPARK_HAZARD_ID, "exposed_group_ids", groups), "shared multi-select edit"):
+		return
+	if not _check(restored.edit_field("initial", Case.SPARK_HAZARD_ID, "exposed_group_ids", [groups[0]]), "shared multi-select replacement"):
+		return
+	restored = Attempt.restore(Case.DATA, Case.reassessment_data(), _round_trip(restored))
+	if not _check(restored.active.current_draft().exposed_group_ids == [groups[0]], "shared edit survives restore"):
+		return
+
 	Fixture.fill(restored.active, Case.DATA, Case.SPARK_HAZARD_ID)
 	restored.complete()
 	restored = Attempt.restore(Case.DATA, Case.reassessment_data(), _round_trip(restored))
 	if not _check(restored != null and restored.stage == "reassessment", "reassessment resumes"):
 		return
 	if not _check(restored.initial.read_only and restored.active.identified_hazard_ids().is_empty(), "initial locked and reassessment empty"):
+		return
+	if not _check(not restored.edit_field("initial", Case.SPARK_HAZARD_ID, "exposed_group_ids", []), "shared edit respects stage lock"):
 		return
 	var evidence: Dictionary = restored.evidence().initial
 	restored.complete(true)

@@ -123,3 +123,89 @@ static func restore(data: Dictionary, changed: Dictionary, saved: Dictionary) ->
 	if saved.stage == "complete" and not attempt.complete(true).is_empty():
 		return null
 	return attempt
+
+
+
+## View and edit the same answer from the worksheet or another level interaction.
+func worksheet_field(worksheet_stage: String, hazard_id: StringName, field: String) -> Dictionary:
+	var draft := _stage_draft(worksheet_stage, hazard_id)
+	if draft.is_empty() or not draft.has(field) or field == "hazard_id":
+		return {}
+	var options := _field_options(worksheet_stage, draft, field)
+	return {
+		"value": draft[field],
+		"options": options.duplicate(true),
+		"editable": worksheet_stage == stage and not active.read_only and not options.is_empty(),
+	}
+
+
+func edit_field(worksheet_stage: String, hazard_id: StringName, field: String, value: Variant) -> bool:
+	var current := worksheet_field(worksheet_stage, hazard_id, field)
+	if not current.get("editable", false):
+		return false
+	var draft := _stage_draft(worksheet_stage, hazard_id)
+	if field == "control_option_id" and value != draft[field]:
+		draft.control_reason_id = null
+	draft[field] = value
+	return apply_worksheet_draft(worksheet_stage, draft)
+
+
+func apply_worksheet_draft(worksheet_stage: String, proposed: Dictionary) -> bool:
+	if worksheet_stage != stage or active.read_only:
+		return false
+	var hazard_id: StringName = proposed.get("hazard_id", &"")
+	var draft := _stage_draft(worksheet_stage, hazard_id)
+	if draft.is_empty():
+		return false
+	for field: String in draft:
+		if field == "hazard_id":
+			continue
+		if not proposed.has(field) or not _valid_field(
+			field, proposed[field], _field_options(worksheet_stage, proposed, field)
+		):
+			return false
+		draft[field] = proposed[field]
+	active.update_draft(draft)
+	return true
+
+
+func _stage_draft(worksheet_stage: String, hazard_id: StringName) -> Dictionary:
+	if worksheet_stage == "initial":
+		return initial.draft_for(hazard_id)
+	if worksheet_stage == "reassessment" and stage != "initial":
+		return active.draft_for(hazard_id)
+	return {}
+
+
+func _field_options(worksheet_stage: String, draft: Dictionary, field: String) -> Array:
+	var data := initial_data if worksheet_stage == "initial" else changed_data
+	if field in ["likelihood_id", "severity_id"]:
+		return data.rating_options.map(func(id: int) -> Dictionary: return {"id": id, "label": str(id)})
+	for hazard: Dictionary in data.hazards:
+		if hazard.hazard_id != draft.hazard_id:
+			continue
+		if field == "control_reason_id":
+			for measure: Dictionary in hazard.get("control_options", []):
+				if measure.id == draft.get("control_option_id"):
+					return measure.get("reasons", [])
+			return []
+		if field == "exposed_group_ids":
+			return hazard.get("exposed_group_options", [])
+		return hazard.get(field.trim_suffix("_option_id") + "_options", [])
+	return []
+
+
+func _valid_field(field: String, value: Variant, options: Array) -> bool:
+	var ids := options.map(func(option: Dictionary) -> Variant: return option.id)
+	if field == "exposed_group_ids":
+		if value is not Array:
+			return false
+		var seen := {}
+		for id: Variant in value:
+			if id not in ids or seen.has(id):
+				return false
+			seen[id] = true
+		return true
+	if field in ["likelihood_id", "severity_id"]:
+		return value is int and (value == 0 or value in ids)
+	return value == null or value in ids
