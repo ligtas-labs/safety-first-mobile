@@ -1,5 +1,6 @@
 extends PanelContainer
 
+const Progress = preload("res://systems/simulation/case_progress.gd")
 const Repository = preload("res://systems/attempts/attempt_repository.gd")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
@@ -23,6 +24,8 @@ var _launching := false
 
 func _ready() -> void:
 	%OpenHeight.pressed.connect(_details.bind(false))
+	$List/Height/Body/Open.pressed.connect(_open_case)
+	$List/TutorialCard/Body/Open.pressed.connect(_details.bind(true))
 	%OpenTutorialCard.pressed.connect(_details.bind(true))
 	$Details/%Play.pressed.connect(_play)
 	$Details/%Restart.pressed.connect(func(): $Confirm.show())
@@ -83,6 +86,13 @@ func _list() -> void:
 		host.scroll.set_deferred("scroll_vertical", list_scroll)
 
 
+func _open_case() -> void:
+	if current.is_empty():
+		_details(false)
+	else:
+		_play()
+
+
 func _details(tutorial: bool) -> void:
 	list_scroll = host.scroll.scroll_vertical if host != null else 0
 	for name in ["Title", "Description", "Manual", "Guest"]:
@@ -109,19 +119,17 @@ func _select_module_tab(show_history: bool) -> void:
 
 
 func _progress() -> void:
-	var count := 0
-	var total: int = Level.hazard_count
-	var changed: bool = current.get("state", "") == "reassessment"
-	if changed:
-		total = 1
-	if current:
-		for key in current.photos:
-			if key.begins_with(current.state + "/"):
-				count += 1
-	$List/Height/Body/Row/State.text = "In progress" if current else "Practice"
+	var latest: Dictionary = current
+	if current.is_empty() and history and history[0] != null and history[0].state == "complete":
+		latest = history[0]
+	var count := Progress.completed(latest)
+	var total := Progress.TASKS.size() - 1
+	$List/Height/Body/Row/State.text = "Completed" if count == total else ("In progress" if current else "Practice")
+	$List/Height/Body/Summary.text = Progress.next_task(latest)
+	$List/Height/Body/Open.text = "Continue case" if current else "Case details"
 	for meter in [$List/Height/Body/Progress, $Details/%Progress]:
 		meter.get_node("Circle/Count").text = "%d / %d" % [count, total]
-		meter.get_node("Meter/Caption").text = "Change photographed" if changed else "Hazards photographed"
+		meter.get_node("Meter/Caption").text = "Case milestones"
 		meter.get_node("Meter/Bar").max_value = total
 		meter.get_node("Meter/Bar").value = count
 
@@ -146,11 +154,11 @@ func _refresh() -> void:
 		current = history[0]
 	$Details/%Play.disabled = false
 	$Details/%Restart.visible = not current.is_empty()
-	$Details/%Play.text = "Start practice" if current.is_empty() else "Resume practice"
-	$Details/%HistoryTab.text = "Attempt History (%d)" % history.size() if not history.is_empty() else "Attempt History"
+	$Details/%Play.text = "Start practice" if current.is_empty() else "Continue case"
+	$Details/%HistoryTab.text = "Attempt history (%d)" % history.size() if not history.is_empty() else "Attempt history"
 	$Details/%Status.text = "Local practice"
 	if current:
-		$Details/%Status.text = "%s · %d of 3 records read" % [current.state.capitalize(), current.records.size()]
+		$Details/%Status.text = Progress.next_task(current)
 		if current.revision != Level.revision:
 			$Details/%Status.text = "Earlier layout archived. Start a new practice."
 			current = {}
@@ -171,12 +179,7 @@ func _populate_history() -> void:
 		var state_label := "Completed" if state_str == "complete" else ("Reassessment" if state_str == "reassessment" else "In Progress")
 		card.get_node("Stack/Header/StatePill/StateLabel").text = state_label
 		card.get_node("Stack/Header/Timestamp").text = str(item.get("started", "")).replace("T", " ") + " UTC"
-		var photo_count := 0
-		for key in item.get("photos", {}):
-			if str(key).begins_with(state_str + "/") or state_str == "complete":
-				photo_count += 1
-		var records_count: int = item.get("records", []).size()
-		card.get_node("Stack/Metrics").text = "%d photos captured · %d of 3 records read" % [photo_count, records_count]
+		card.get_node("Stack/Metrics").text = "%d of 6 milestones" % Progress.completed(item)
 		var decisions := PackedStringArray()
 		for event in item.get("events", []):
 			if event.has("decision"):

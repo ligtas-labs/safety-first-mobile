@@ -2,6 +2,7 @@ extends "res://systems/simulation/hirac_bridge.gd"
 
 signal leave(action: String, previous: Dictionary)
 
+const Progress = preload("res://systems/simulation/case_progress.gd")
 const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Changes = preload("res://systems/simulation/changing_hazards.gd")
@@ -13,18 +14,14 @@ const EventsManagerClass = preload("res://systems/simulation/events_manager.gd")
 const CinematicManagerClass = preload("res://systems/simulation/cinematic_camera_manager.gd")
 const EquippableManagerClass = preload("res://systems/simulation/equippable_manager.gd")
 const ConditionsManagerClass = preload("res://systems/simulation/conditions_manager.gd")
-const SiteDocumentClass = preload("res://systems/simulation/site_document.gd")
 const SlipperyPuddleScene = preload("res://content/shared/hazards/weather/slippery_puddle.tscn")
 const WetWiringScene = preload("res://content/shared/hazards/weather/wet_wiring_spark.tscn")
 const FireSourceScene = preload("res://content/shared/hazards/weather/fire_source.tscn")
 const QuakeDebrisScene = preload("res://content/shared/hazards/weather/quake_debris.tscn")
 const TaskGuideScene = preload("res://content/shared/construction/task_guide_3d.tscn")
 const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.risk_matrix
-const LADDER := preload("res://content/cases/work_at_height/textures/ladder.jpg")
 const GLOVES := preload("res://content/shared/construction/grip.tres")
-const LOG_TEX := preload("res://content/cases/work_at_height/textures/log.png")
 const PLATE := preload("res://content/cases/work_at_height/textures/plate.png")
-const PERMIT_TEX := preload("res://content/cases/work_at_height/textures/permit.png")
 const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replacement.png")
 
 const LADDERS := [
@@ -110,7 +107,7 @@ func _bind_menu() -> void:
 	$Practice/SignOverlay/Center/SignHolder/CloseSign.pressed.connect(func(): _action(0))
 	conditions.get_node("Freeze").toggled.connect(func(held: bool):
 		crew_held = held
-		conditions.get_node("Freeze").text = "Crew paused · Tap to resume" if held else "Crew moving · Tap to pause"
+		conditions.get_node("Freeze").text = "Resume crew" if held else "Pause crew"
 		dev_debugger.set_crew_frozen(held)
 	)
 	for button in conditions.get_node("Drills").get_children():
@@ -135,7 +132,7 @@ func _refresh_guide_header() -> void:
 	elif not run.get("entered", false):
 		guide_toggle.text = "%s  Check-in guide" % arrow
 	else:
-		guide_toggle.text = "%s  Tasks · %d of 3" % [arrow, run.get("records", []).size()]
+		guide_toggle.text = "%s  Tasks   %d of 3" % [arrow, run.get("records", []).size()]
 
 
 func set_development_mode(enabled: bool) -> void:
@@ -214,7 +211,7 @@ func _on_debugger_action(action: StringName) -> void:
 		&"toggle_freeze":
 			crew_held = not crew_held
 			conditions.get_node("Freeze").set_pressed_no_signal(crew_held)
-			conditions.get_node("Freeze").text = "Crew paused · Tap to resume" if crew_held else "Crew moving · Tap to pause"
+			conditions.get_node("Freeze").text = "Resume crew" if crew_held else "Pause crew"
 			dev_debugger.set_crew_frozen(crew_held)
 			_hold_crew(crew_held)
 		&"trigger_fire":
@@ -287,8 +284,7 @@ func _show_pause() -> void:
 	_sync_folder_tabs("MenuTab")
 	menu.get_node("Top/Heading").text = "Menu"
 	menu.get_node("Main").show()
-	menu.get_node("Main/SummaryCard/Summary").text = "%s · %d of 3 records · %s" % [
-		("Inspection" if run.state == "initial" else "Reassessment") if run.entered else "Check-In", run.records.size(), run.weather.capitalize()]
+	menu.get_node("Main/SummaryCard/Summary").text = Progress.next_task(run)
 	conditions.hide()
 	settings_panel.hide()
 	progress_panel.hide()
@@ -339,7 +335,7 @@ func _refresh_progress_panel() -> void:
 			stage_label = "Initial Inspection"
 	var weather_label := str(run.get("weather", "afternoon")).capitalize()
 	progress_panel.get_node("Metrics/StageTile/Box/StageValue").text = stage_label
-	progress_panel.get_node("Metrics/StageTile/Box/WeatherValue").text = "%s · %s" % [
+	progress_panel.get_node("Metrics/StageTile/Box/WeatherValue").text = "%s    %s" % [
 		weather_label, "Site entry cleared" if run.get("entered", false) else "At visitor gate"]
 
 	var photo_count := 0
@@ -355,9 +351,7 @@ func _refresh_progress_panel() -> void:
 	progress_panel.get_node("Metrics/HazardsTile/Box/HazardsValue").text = "%d of %d photographed" % [photo_count, total_hazards]
 	progress_panel.get_node("Metrics/HazardsTile/Box/HiracValue").text = "HIRAC: %d of %d identified" % [identified_count, total_hazards]
 
-	var total_milestones: int = 1 + 3 + maxi(total_hazards, 1)
-	var done_milestones: int = (1 if run.get("entered", false) else 0) + mini(run.get("records", []).size(), 3) + mini(photo_count, total_hazards)
-	var pct := roundi(100.0 * float(done_milestones) / float(total_milestones))
+	var pct := roundi(100.0 * Progress.completed(run) / (Progress.TASKS.size() - 1))
 	progress_panel.get_node("ProgressCard/BarStack/Row/Percent").text = "%d%%" % pct
 	progress_panel.get_node("ProgressCard/BarStack/OverallBar").value = float(pct)
 
@@ -378,7 +372,7 @@ func _refresh_progress_panel() -> void:
 		var btn := gear.get_node_or_null(str(id)) as Button
 		ppe_names.append(btn.text if btn != null else str(id))
 	progress_panel.get_node("Details/PpeTile/Box/PpeStatus").text = (
-		"Cleared · %d equipped" % ppe_list.size() if run.get("entered", false) else "Required at blue locker"
+		"Cleared with %d items" % ppe_list.size() if run.get("entered", false) else "Required at blue locker"
 	)
 	progress_panel.get_node("Details/PpeTile/Box/PpeItems").text = (
 		", ".join(ppe_names) if not ppe_names.is_empty() else "No gear equipped yet"
@@ -391,7 +385,7 @@ func _show_exit_confirm() -> void:
 	sign_overlay.hide()
 	$Practice/Menu.show()
 	folder_tabs.hide()
-	menu.get_node("Top/Heading").text = "Save And Exit"
+	menu.get_node("Top/Heading").text = "Save and exit"
 	menu.get_node("Main").hide()
 	conditions.hide()
 	settings_panel.hide()
@@ -637,7 +631,7 @@ func _setup_managers() -> void:
 	cinematic_manager.setup(self, cinematic_bar)
 	cinematic_manager.cinematic_started.connect(_on_cinematic_started)
 	cinematic_manager.cinematic_finished.connect(_on_cinematic_finished)
-	case_documents = _build_case_documents()
+	case_documents = LEVEL.documents.duplicate()
 	document_folder.document_viewed.connect(_on_document_viewed)
 	document_folder.closed.connect(_on_document_folder_closed)
 	tpass_minigame.completed.connect(_on_tpass_completed)
@@ -654,57 +648,6 @@ func _setup_managers() -> void:
 			spray.stop()
 	)
 	tpass_minigame.sweep_pulse.connect(_on_tpass_sweep_pulse)
-
-
-func _build_case_documents() -> Array[SiteDocument]:
-	if not LEVEL.documents.is_empty():
-		return LEVEL.documents.duplicate()
-	var docs: Array[SiteDocument] = []
-	var d1 := SiteDocumentClass.new()
-	d1.record_id = "log"
-	d1.doc_code = "DOC-01"
-	d1.category = "SITE OFFICE FILE"
-	d1.title = "Daily Induction & Site Log"
-	d1.summary = "Active shift headcount, authorized ground zones, and mandatory visitor PPE."
-	d1.compliance_notes = PackedStringArray([
-		"Authorized shift: Facade preparation & suspended platform inspection.",
-		"Mandatory PPE: Hard hat, safety boots, hi-vis vest (+ harness on cradle).",
-		"Verify no unauthorized ground work under suspended drop zone.",
-	])
-	d1.attachment_texture = LOG_TEX
-	docs.append(d1)
-
-	var d2 := SiteDocumentClass.new()
-	d2.record_id = "plate"
-	d2.doc_code = "DOC-02"
-	d2.category = "EQUIPMENT CERTIFICATE"
-	d2.title = "Suspended Platform Unit Tag"
-	d2.summary = "Registered hoist serial, safe working load (SWL 500 kg), and inspection tag."
-	d2.compliance_notes = PackedStringArray([
-		"Compare registered Unit ID against the physical plate by the deck cradle.",
-		"Confirm guardrails, toe-boards, and tie-backs match certified specs.",
-		"Report any tag mismatch or uncertified swap immediately in HIRAC.",
-	])
-	d2.attachment_texture = PLATE
-	d2.reassessment_texture = REPLACEMENT
-	d2.reassessment_note = "Replacement unit delivered on shift change — re-verify serial & load rating!"
-	docs.append(d2)
-
-	var d3 := SiteDocumentClass.new()
-	d3.record_id = "permit"
-	d3.doc_code = "DOC-03"
-	d3.category = "PERMIT TO WORK"
-	d3.title = "Work-at-Height Permit (PTW)"
-	d3.summary = "Authorized elevation scope, emergency rescue plan, and simultaneous work limits."
-	d3.compliance_notes = PackedStringArray([
-		"Permit valid for facade work only while perimeter drop zone is barricaded.",
-		"Defer work for qualified review if unresolved fall/overlap hazards exist.",
-		"Emergency assembly point: Green Assembly sign outside West Gate.",
-	])
-	d3.attachment_texture = PERMIT_TEX
-	d3.reassessment_note = "Shift handover requires fresh PTW review before authorizing work."
-	docs.append(d3)
-	return docs
 
 
 func _open_document_folder() -> void:
@@ -1727,10 +1670,10 @@ func _refresh_ppe_equipped_badge() -> void:
 			req_done += 1
 	var req_total: int = LEVEL.required_ppe.size()
 	if req_done >= req_total:
-		badge.text = "✓ Ready (%d/%d required)" % [req_done, req_total]
+		badge.text = "Ready   %d / %d" % [req_done, req_total]
 		badge.add_theme_color_override("font_color", Color(0.34, 0.94, 0.62, 1.0))
 	else:
-		badge.text = "Required: %d/%d" % [req_done, req_total]
+		badge.text = "Required   %d / %d" % [req_done, req_total]
 		badge.add_theme_color_override("font_color", Color(1.0, 0.82, 0.34, 1.0))
 
 
@@ -1796,7 +1739,7 @@ func _refresh_inspector(piece: StringName, closeup: bool) -> void:
 	var is_on: bool = gear_btn != null and gear_btn.button_pressed
 	var item_label: String = str(preview.LABELS.get(piece, String(piece)))
 	toggle_btn.set_pressed_no_signal(is_on)
-	toggle_btn.text = ("✓ %s" % item_label) if is_on else ("☐ Equip %s" % item_label)
+	toggle_btn.text = ("✓ %s" % item_label) if is_on else ("Equip %s" % item_label)
 	inspect_bar.get_node("Caption").text = preview.caption_text()
 	_refresh_ppe_equipped_badge()
 	if gear != null and "show_lines" in gear:
@@ -1873,7 +1816,7 @@ func _open_locker() -> void:
 	var controls_bar := inspect_bar.get_node("Controls")
 	controls_bar.get_node("EquipAction").visible = not run.entered
 	controls_bar.get_node("CloseAction").text = "Close" if run.entered else "Cancel"
-	ppe_station.get_node("Layout/TopBar/Row/Title").text = "EQUIPPED PPE" if run.entered else "PPE CHECK-IN STATION"
+	ppe_station.get_node("Layout/TopBar/Row/Title").text = "Your equipment" if run.entered else "Choose PPE"
 	if dev_debugger != null:
 		dev_debugger.visible = false
 	ppe_station.show()

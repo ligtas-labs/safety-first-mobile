@@ -275,6 +275,7 @@ theme_override_styles/hover_pressed = SubResource("tab_active")
 text = "Settings"
 
 [node name="Spacer" type="Control" parent="Center/Shell/FolderTabs"]
+visible = false
 size_flags_horizontal = 3
 mouse_filter = 2
 
@@ -292,8 +293,8 @@ theme_override_colors/icon_hover_color = Color(1, 0.9, 0.55, 1)
 theme_override_colors/icon_pressed_color = Color(0.05, 0.08, 0.13, 1)
 theme_override_colors/icon_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
 theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("tab_progress_idle")
-theme_override_styles/hover = SubResource("tab_progress_hover")
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_hover")
 theme_override_styles/pressed = SubResource("tab_active")
 theme_override_styles/hover_pressed = SubResource("tab_active")
 text = "Case Progress"
@@ -332,7 +333,7 @@ theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
 
 [node name="Resume" type="Button" parent="Center/Shell/Card/Stack/Main"]
-text = "Resume Inspection"
+text = "Resume inspection"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 46)
 theme_override_fonts/font = SubResource("font_bold")
@@ -344,7 +345,7 @@ theme_override_styles/hover = SubResource("btn_primary_hover")
 theme_override_styles/pressed = SubResource("btn_primary_hover")
 
 [node name="Exit" type="Button" parent="Center/Shell/Card/Stack/Main"]
-text = "Save And Exit"
+text = "Save and exit"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 42)
 theme_override_font_sizes/font_size = 14
@@ -374,7 +375,7 @@ theme_override_constants/separation = 5
 
 [node name="Label" type="Label" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack/Row"]
 size_flags_horizontal = 3
-text = "OVERALL CASE PROGRESS"
+text = "Case milestones"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
@@ -403,7 +404,7 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile/Box"]
-text = "CURRENT STAGE"
+text = "Current stage"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
@@ -425,7 +426,7 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile/Box"]
-text = "HAZARDS & HIRAC"
+text = "Hazards and HIRAC"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
@@ -450,7 +451,7 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/RecordsTile/Box"]
-text = "SITE RECORDS"
+text = "Site records"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
@@ -467,7 +468,7 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile/Box"]
-text = "PPE CHECK-IN"
+text = "PPE check"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
@@ -490,7 +491,7 @@ theme_override_constants/separation = 12
 theme_override_styles/panel = SubResource("inset_tile")
 
 [node name="Copy" type="Label" parent="Center/Shell/Card/Stack/ExitConfirm/Notice"]
-text = "Your inspection progress, photos, and HIRAC draft are saved locally. You can resume this attempt anytime from Modules."
+text = "Your photos and HIRAC draft stay on this device. Continue from Modules"
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
 autowrap_mode = 3
@@ -499,7 +500,7 @@ autowrap_mode = 3
 theme_override_constants/separation = 10
 
 [node name="Confirm" type="Button" parent="Center/Shell/Card/Stack/ExitConfirm/Actions"]
-text = "Save And Exit"
+text = "Save and exit"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 14
@@ -510,7 +511,7 @@ theme_override_styles/hover = SubResource("btn_danger_hover")
 theme_override_styles/pressed = SubResource("btn_danger_hover")
 
 [node name="Cancel" type="Button" parent="Center/Shell/Card/Stack/ExitConfirm/Actions"]
-text = "Keep Inspecting"
+text = "Keep inspecting"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 44)
 theme_override_fonts/font = SubResource("font_bold")

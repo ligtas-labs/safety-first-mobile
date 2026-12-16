@@ -28,14 +28,14 @@ const LABELS := {
 }
 
 const DESCRIPTIONS := {
-	&"Helmet": "Impact protection — check shell, brim, and suspension.",
-	&"Boots": "Toe & sole protection — check tread and ankle support.",
-	&"Vest": "High-visibility strips — keep fastened and visible.",
-	&"Gloves": "Grip & cut protection — inspect cuffs and coated palms.",
-	&"Glasses": "Clear eye shield — check wraparound lens and temples.",
-	&"Earplugs": "Hearing protection — check cups and headband seal.",
-	&"Mask": "Respiratory filter — inspect facepiece seal and straps.",
-	&"Harness": "Fall arrest straps — check D-ring, buckles, and webbing.",
+	&"Helmet": "Check shell, brim, and suspension",
+	&"Boots": "Check tread and ankle support",
+	&"Vest": "Keep fastened and visible",
+	&"Gloves": "Inspect cuffs and coated palms",
+	&"Glasses": "Check wraparound lens and temples",
+	&"Earplugs": "Check cups and headband seal",
+	&"Mask": "Inspect facepiece seal and straps",
+	&"Harness": "Check D-ring, buckles, and webbing",
 }
 
 const DEFAULT_VISITOR_YAW := -22.0
@@ -80,6 +80,7 @@ func _ready() -> void:
 
 func apply_uniform(seed_value: int) -> void:
 	var profile := Variation.generate("Visitor", seed_value, "locker")
+	profile.skin_tone = get_node("/root/SettingsManager").skin_tone_color()
 	profile.gloves = visitor.get_node("Gloves").visible
 	profile.boots = visitor.get_node("Boots").visible
 	Appearance.apply_profile(visitor, profile)
@@ -141,8 +142,8 @@ func adjust_zoom(delta: float) -> void:
 
 func caption_text() -> String:
 	if not closeup_active:
-		return "Drag avatar to rotate · Tap Close-up to zoom selected PPE  |  %s" % LABELS.get(inspected_piece, str(inspected_piece))
-	return "%s — %s (Drag to rotate · Pinch to zoom)" % [LABELS.get(inspected_piece, str(inspected_piece)), DESCRIPTIONS.get(inspected_piece, "Drag to rotate 360°.")]
+		return LABELS.get(inspected_piece, str(inspected_piece))
+	return DESCRIPTIONS.get(inspected_piece, "")
 
 
 func _gui_input(event: InputEvent) -> void:

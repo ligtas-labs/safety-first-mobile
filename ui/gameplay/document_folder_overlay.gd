@@ -30,6 +30,11 @@ var _swiping := false
 
 func _ready() -> void:
 	close_btn.pressed.connect(close_binder)
+	%Enlarge.pressed.connect(func():
+		%RecordImage.texture = sheet_preview.texture
+		$FullRecord.show()
+	)
+	$FullRecord.pressed.connect($FullRecord.hide)
 	prev_btn.pressed.connect(func(): step_page(-1))
 	next_btn.pressed.connect(func(): step_page(1))
 	$Backdrop.gui_input.connect(_on_backdrop_input)
@@ -49,6 +54,7 @@ func open_binder(docs: Array[SiteDocument], already_viewed: Array, reassessment:
 
 
 func close_binder() -> void:
+	$FullRecord.hide()
 	if not visible:
 		return
 	visible = false
@@ -73,7 +79,7 @@ func show_page(index: int) -> void:
 		viewed_ids.append(doc.record_id)
 		document_viewed.emit(doc.record_id)
 	page_counter.text = "Page %d of %d" % [current_index + 1, documents.size()]
-	doc_code_label.text = "%s · %s" % [doc.doc_code, doc.category]
+	doc_code_label.text = "%s     %s" % [doc.doc_code, doc.category]
 	doc_title_label.text = doc.title
 	doc_summary_label.text = doc.summary
 	var bullets := PackedStringArray()
@@ -83,14 +89,14 @@ func show_page(index: int) -> void:
 	var show_update := is_reassessment and not doc.reassessment_note.is_empty()
 	update_box.visible = show_update
 	if show_update:
-		update_label.text = "SHIFT UPDATE: " + doc.reassessment_note
+		update_label.text = "Shift update   " + doc.reassessment_note
 	if is_reassessment and doc.reassessment_texture != null:
 		sheet_preview.texture = doc.reassessment_texture
 	else:
 		sheet_preview.texture = doc.attachment_texture
 	prev_btn.disabled = current_index <= 0
 	next_btn.disabled = current_index >= documents.size() - 1
-	status_label.text = "Reviewed %d of %d files · Swipe or tap Next to flip" % [viewed_ids.size(), documents.size()]
+	status_label.text = "%d of %d reviewed" % [viewed_ids.size(), documents.size()]
 	_refresh_tabs()
 
 
@@ -102,8 +108,8 @@ func _refresh_tabs() -> void:
 		if i < documents.size():
 			var d: SiteDocument = documents[i]
 			btn.visible = true
-			var mark := "✓ " if viewed_ids.has(d.record_id) else "○ "
-			btn.text = "%s%d. %s" % [mark, i + 1, d.title.split(" ")[0]]
+			var mark := "✓ " if viewed_ids.has(d.record_id) else ""
+			btn.text = mark + str({"log": "Daily log", "plate": "Unit tag", "permit": "Permit"}.get(d.record_id, d.title))
 			btn.set_pressed_no_signal(i == current_index)
 		else:
 			btn.visible = false
