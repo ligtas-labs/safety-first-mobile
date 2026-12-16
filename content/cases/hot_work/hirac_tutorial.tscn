@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://content/cases/hot_work/walkway_box.tscn" id="12"]
 
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/assessment_panel.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/assessment_result.tscn" id="14"]
 
 [sub_resource type="Environment" id="WorkshopEnvironment"]
 background_mode = 1
@@ -326,20 +327,4 @@ position = Vector3(2.65, 0.35, 2.2)
 
 [node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]
 
-[node name="Preview" type="CanvasLayer" parent="."]
-layer = 3
-[node name="Exit" type="Button" parent="Preview"]
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 106.0
-offset_bottom = 48.0
-text = "Modules"
-
-[node name="Goal" type="Label" parent="Preview"]
-offset_left = 14.0
-offset_top = 55.0
-offset_right = 245.0
-offset_bottom = 102.0
-theme_override_colors/font_outline_color = Color(0,0,0,1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 14
+[node name="AssessmentResult" parent="WorksheetLayer" instance=ExtResource("14")]

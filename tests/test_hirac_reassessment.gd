@@ -156,7 +156,7 @@ func _run() -> void:
 	fill(tutorial._session, tutorial._attempt.changed_data, Case.CABLE_HAZARD_ID)
 	submit(tutorial)
 	assert(tutorial._attempt.stage == "complete")
-	tutorial._assessment.get_node("%Resume").pressed.emit()
+	tutorial._result.get_node("%Close").pressed.emit()
 	tutorial.get_node("CameraLayer/ItemSelector/OpenReassessment").pressed.emit()
 	assert(tutorial._worksheet.read_only)
 	tutorial._worksheet.get_node("%Close").pressed.emit()

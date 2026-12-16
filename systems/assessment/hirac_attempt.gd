@@ -3,6 +3,7 @@ extends RefCounted
 const Session = preload("res://systems/assessment/hirac_session.gd")
 const Assessment = preload("res://systems/assessment/hirac_assessment.gd")
 var attempt_id: String
+var retry_of_id := ""
 var initial
 var active
 var initial_data: Dictionary
@@ -112,6 +113,7 @@ func checkpoint() -> Dictionary:
 	var saved := {
 		"format": 1,
 		"attempt_id": attempt_id,
+		"retry_of_id": retry_of_id,
 		"stage": stage,
 		"initial_version": initial_data.fixture_version,
 		"reassessment_version": changed_data.fixture_version,
@@ -146,6 +148,7 @@ static func restore(data: Dictionary, changed: Dictionary, saved: Dictionary, ru
 		return null
 	var attempt = new(data, changed)
 	attempt.attempt_id = saved.attempt_id
+	attempt.retry_of_id = saved.get("retry_of_id", "")
 	if not attempt.initial.restore_checkpoint(saved.initial):
 		return null
 	if saved.stage != "initial":
@@ -163,6 +166,14 @@ static func restore(data: Dictionary, changed: Dictionary, saved: Dictionary, ru
 
 func copy_for_submission() -> RefCounted:
 	return restore(initial_data, changed_data, checkpoint(), _rubric)
+
+
+func corrective_retry() -> RefCounted:
+	if stage != "complete":
+		return null
+	var retry = new(initial_data, changed_data, _rubric)
+	retry.retry_of_id = attempt_id
+	return retry
 
 
 ## View and edit the same answer from the worksheet or another level interaction.

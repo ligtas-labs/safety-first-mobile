@@ -27,6 +27,8 @@ static func grade(criteria: Array, worksheets: Dictionary) -> Dictionary:
 		else:
 			details["id"] = item.id
 			details["hazard"] = hazard
+			if criterion.has("field"):
+				details["field"] = criterion.field
 			details["feedback"] = _feedback(criterion, worksheet)
 		items.append(details)
 	assessment["items"] = items

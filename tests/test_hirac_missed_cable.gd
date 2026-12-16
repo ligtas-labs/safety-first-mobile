@@ -79,11 +79,11 @@ func _run() -> void:
 	assert(evidence.reassessment.missed.is_empty())
 	assert(evidence.initial.drafts[Case.SPARK_HAZARD_ID] == initial_answers)
 	assert(evidence.reassessment.drafts[Case.CABLE_HAZARD_ID] == reassessment_answers)
-	panel.get_node("%Resume").pressed.emit()
+	tutorial._result.get_node("%Close").pressed.emit()
 	await physics_frame
 	await process_frame
 	var shutter: Button = hud.get_node("TakePhoto")
-	assert(shutter.disabled and submit.disabled)
+	assert(shutter.disabled and not submit.disabled)
 	hud.get_node("ItemSelector/EmptyHands").pressed.emit()
 	camera.pressed.emit()
 	await physics_frame
