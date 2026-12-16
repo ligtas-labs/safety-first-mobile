@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://cit4ve40a85rj"]
 
 [sub_resource type="AudioEffectCompressor" id="effects"]
 resource_name = "Make room for dialogue"
