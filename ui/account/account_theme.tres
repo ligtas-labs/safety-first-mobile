@@ -531,6 +531,8 @@ shadow_color = Color(0.04, 0.14, 0.26, 0.12)
 shadow_size = 5
 shadow_offset = Vector2(0, 2)
 
+[sub_resource type="StyleBoxEmpty" id="transparent_nav"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jww12"]
 content_margin_left = 2.0
 content_margin_top = 2.0
@@ -578,6 +580,9 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="flush"]
+bg_color = Color(0.976, 0.98, 0.988, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uccg4"]
 content_margin_left = 4.0
 content_margin_top = 4.0
@@ -602,16 +607,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="flush"]
-bg_color = Color(0.976, 0.98, 0.988, 1)
-
-[sub_resource type="StyleBoxEmpty" id="transparent_nav"]
-
 [resource]
-StudentWorkspace/base_type = &"PanelContainer"
-StudentWorkspace/styles/panel = SubResource("flush")
-StudentDock/base_type = &"PanelContainer"
-StudentDock/styles/panel = SubResource("dock")
 default_font = ExtResource("1_2es0n")
 default_font_size = 16
 AccountBrand/base_type = &"PanelContainer"
@@ -713,6 +709,8 @@ StudentBadge/base_type = &"PanelContainer"
 StudentBadge/styles/panel = SubResource("StyleBoxFlat_student_badge")
 StudentClassCard/base_type = &"PanelContainer"
 StudentClassCard/styles/panel = SubResource("StyleBoxFlat_md1b2")
+StudentDock/base_type = &"PanelContainer"
+StudentDock/styles/panel = SubResource("dock")
 StudentNav/base_type = &"PanelContainer"
 StudentNav/styles/panel = SubResource("transparent_nav")
 StudentNavTab/base_type = &"Button"
@@ -724,6 +722,8 @@ StudentNavTab/styles/normal = SubResource("StyleBoxFlat_hn7ux")
 StudentNavTab/styles/pressed = SubResource("StyleBoxFlat_kigrg")
 StudentWordmark/base_type = &"PanelContainer"
 StudentWordmark/styles/panel = SubResource("StyleBoxFlat_wordmark")
+StudentWorkspace/base_type = &"PanelContainer"
+StudentWorkspace/styles/panel = SubResource("flush")
 VScrollBar/styles/grabber = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_uccg4")
