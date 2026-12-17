@@ -37,6 +37,8 @@ const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replac
 @onready var cinematic_bar := $Practice/CinematicBar
 @onready var document_folder := $Practice/DocumentFolder
 @onready var held_extinguisher := $Player/Camera3D/HeldExtinguisher
+var warming_up := false
+var _intro_pending := false
 var climb_up := false
 var active_ladder_index := 0
 var _inspect_return_mode := ""
@@ -512,7 +514,7 @@ func _ready() -> void:
 	if OS.has_feature("android"):
 		# Mobile 30+ FPS optimization: disable shadow casting on heavy backdrop & net meshes,
 		# tighten shadow distance, and prevent per-frame sky radiance cubemap rebaking.
-		for branch in [$Neighborhood, $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1, $Site/MeshScreenWest, $Site/MeshScreenEast, $Site/MeshScreenBack, $Site/MeshScreenBlockwork, $Site/City0, $Site/City1, $Site/City2, $Site/City3]:
+		for branch in [$Neighborhood, response.get_node("Roadside"), $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1, $Site/MeshScreenWest, $Site/MeshScreenWest2, $Site/MeshScreenEast, $Site/MeshScreenBack, $Site/MeshScreenBlockwork, $Site/City0, $Site/City1, $Site/City2, $Site/City3]:
 			if branch == null:
 				continue
 			for mesh in branch.find_children("*", "MeshInstance3D", true, false):
@@ -582,7 +584,10 @@ func _ready() -> void:
 		run["intro_seen"] = true
 		_save()
 		if is_new_attempt and DisplayServer.get_name() != "headless":
-			_play_intro_cinematic()
+			if warming_up:
+				_intro_pending = true
+			else:
+				_play_intro_cinematic()
 			return
 		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left, then visit the Site Office window to collect your compliance files & tasks.",["Continue"])
 		return
@@ -745,6 +750,14 @@ func _on_cinematic_finished(tag: String, _skipped: bool) -> void:
 		$Practice/Pause.visible = true
 		guide_panel.visible = not _camera_layer.camera_equipped
 		_sync_event_banner_visibility(true)
+
+
+func finish_warmup() -> void:
+	warming_up = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+	if _intro_pending:
+		_intro_pending = false
+		_play_intro_cinematic()
 
 
 func _play_intro_cinematic() -> void:

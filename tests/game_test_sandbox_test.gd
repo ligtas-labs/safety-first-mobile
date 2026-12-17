@@ -20,6 +20,14 @@ func _check() -> void:
 	assert(not helmet.visible)
 	sandbox._inspect_target(sandbox.get_node("Equipment/PPE/Items/Helmet"))
 	assert(helmet.visible)
+	sandbox.player.position = Vector3(13.79, 1.01, 3)
+	for frame in 5:
+		await physics_frame
+	assert(sandbox.player.is_on_slippery_surface())
+	sandbox.player.position = Vector3(13.79, 1.01, 6)
+	for frame in 5:
+		await physics_frame
+	assert(not sandbox.player.is_on_slippery_surface())
 	sandbox.set_weather(2)
 	assert(sandbox.conditions.current_id == "evening")
 	sandbox.set_weather(1)

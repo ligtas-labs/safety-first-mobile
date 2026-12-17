@@ -219,7 +219,7 @@ func _launch(path: String, attempt: Dictionary) -> void:
 	fallback_lbl.text = "Work at Height and Pre-Work Checks" if path == MAP else "Hot Work Tutorial"
 	var status_lbl: Label = loader.get_node("Backdrop/BottomDock/Row/Status")
 	var bar_mat: ShaderMaterial = loader.get_node("Backdrop/BottomDock/BarFrame/HazardBar").material as ShaderMaterial
-	status_lbl.text = "Switching to landscape view..."
+	status_lbl.text = "Switching to landscape"
 	if bar_mat != null:
 		bar_mat.set_shader_parameter("progress", 0.20)
 	host.get_parent().add_child(loader)
@@ -229,7 +229,7 @@ func _launch(path: String, attempt: Dictionary) -> void:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 		for _i in range(3):
 			await get_tree().process_frame
-	status_lbl.text = "Loading inspection site..."
+	status_lbl.text = "Loading inspection site"
 	if bar_mat != null:
 		bar_mat.set_shader_parameter("progress", 0.55)
 	await get_tree().process_frame
@@ -239,19 +239,29 @@ func _launch(path: String, attempt: Dictionary) -> void:
 	var packed := ResourceLoader.load(path) as PackedScene
 	if bar_mat != null:
 		bar_mat.set_shader_parameter("progress", 0.92)
-	status_lbl.text = "Starting simulation..."
+	status_lbl.text = "Starting simulation"
 	await get_tree().process_frame
+	_finish_launch(packed, attempt, path == MAP)
+	# Let the renderer upload meshes and compile materials under the loader.
+	# Start the briefing clock and audio only after the first draws finish.
+	if path == MAP and is_instance_valid(scene):
+		for frame in 3:
+			await RenderingServer.frame_post_draw
+		if is_instance_valid(scene):
+			scene.finish_warmup()
 	_launching = false
-	_finish_launch(packed, attempt)
 	if is_instance_valid(loader):
 		loader.queue_free()
 
 
-func _finish_launch(packed: PackedScene, attempt: Dictionary) -> void:
+func _finish_launch(packed: PackedScene, attempt: Dictionary, warm_up := false) -> void:
 	if not packed:
 		$Details/%Status.text = "Level unavailable. Your progress is preserved."
 		return
 	scene = packed.instantiate()
+	if warm_up:
+		scene.warming_up = true
+		scene.process_mode = Node.PROCESS_MODE_DISABLED
 	back_default = get_tree().quit_on_go_back
 	get_tree().quit_on_go_back = false
 	host.hide()

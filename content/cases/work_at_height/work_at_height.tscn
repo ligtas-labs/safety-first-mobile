@@ -52,17 +52,11 @@
 [ext_resource type="PackedScene" uid="uid://dr3o0n3v78vwj" path="res://content/shared/construction/worker.tscn" id="Worker"]
 [ext_resource type="Shader" uid="uid://d11vdpbi6p5wb" path="res://content/shared/construction/shaders/yard.gdshader" id="yard"]
 
-[sub_resource type="FastNoiseLite" id="cumulus"]
-noise_type = 3
-frequency = 0.009
-
-[sub_resource type="NoiseTexture2D" id="skyNoise"]
-noise = SubResource("cumulus")
-seamless = true
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/cloud_noise.png" id="cloudNoise"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("daylight")
-shader_parameter/clouds = SubResource("skyNoise")
+shader_parameter/clouds = ExtResource("cloudNoise")
 shader_parameter/wind_speed = 0.009
 
 [sub_resource type="Sky" id="sky"]
