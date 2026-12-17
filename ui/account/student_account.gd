@@ -100,10 +100,16 @@ func _ready() -> void:
 					child.pressed.connect(open_student_destination.bind(str(child.name)))
 	_new_attempt_button = $HotWorkPicker.add_button("Start new", true, "new")
 	$HotWorkPicker.confirmed.connect(_open_hot_work.bind(false))
+	$DiscardHotWork.confirmed.connect(_open_hot_work.bind(true))
+	$DiscardHotWork.close_requested.connect($DiscardHotWork.hide)
 	$HotWorkPicker.custom_action.connect(func(action: StringName):
 		if action == &"new":
 			$HotWorkPicker.hide()
-			_open_hot_work(true))
+			if _chosen_checkpoint.stage == "complete":
+				_open_hot_work(true)
+			else:
+				$DiscardHotWork.popup_centered()
+				$DiscardHotWork.get_cancel_button().grab_focus())
 	$HiracSyncTimer.timeout.connect(_sync_hot_work)
 	detail_bar.get_node("Row/Back").pressed.connect(close_detail_screen)
 	connect_screen_actions()
@@ -461,7 +467,7 @@ func _choose_hot_work() -> void:
 		return
 	var finished: bool = _chosen_checkpoint.stage == "complete"
 	$HotWorkPicker.ok_button_text = "Review assessment" if finished else "Resume"
-	_new_attempt_button.text = "Start new" if finished else "Discard draft and start over"
+	_new_attempt_button.text = "Start new" if finished else "Start over"
 	$HotWorkPicker.dialog_text = "Review the last assessment or start a new attempt." if finished else (
 		"Resume with your saved answers, or discard this unfinished attempt and start over."
 	)
