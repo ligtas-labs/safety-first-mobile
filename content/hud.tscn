@@ -64,6 +64,55 @@ texture = ExtResource("5_uo2fv")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Crosshair" type="Control" parent="MobileControls/InspectButton"]
+modulate = Color(1, 1, 1, 0.65)
+top_level = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.0
+offset_top = -7.0
+offset_right = 7.0
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VerticalOutline" type="ColorRect" parent="MobileControls/InspectButton/Crosshair"]
+layout_mode = 0
+offset_left = 5.0
+offset_right = 9.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.035, 0.055, 0.08, 0.82)
+
+[node name="HorizontalOutline" type="ColorRect" parent="MobileControls/InspectButton/Crosshair"]
+layout_mode = 0
+offset_top = 5.0
+offset_right = 14.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(0.035, 0.055, 0.08, 0.82)
+
+[node name="Vertical" type="ColorRect" parent="MobileControls/InspectButton/Crosshair"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 8.0
+offset_bottom = 13.0
+mouse_filter = 2
+
+[node name="Horizontal" type="ColorRect" parent="MobileControls/InspectButton/Crosshair"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 6.0
+offset_right = 13.0
+offset_bottom = 8.0
+mouse_filter = 2
+
 [node name="Feedback" type="Label" parent="MobileControls" unique_id=932496412]
 layout_mode = 0
 offset_right = 40.0
