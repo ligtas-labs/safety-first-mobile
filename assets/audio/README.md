@@ -1,6 +1,6 @@
 # Site audio
 
-The original effects use 22.05 kHz mono audio. Short cues use WAV. Ambience, spray and rumble use crossfaded Ogg Vorbis loops.
+See the [audio manifest](MANIFEST.md) for the 53 updated files and the [field recording credits](RECORDINGS.md) for sources. The game plays these files locally. No speech service or network connection is needed.
 
 ## Swap a sound in Godot
 
@@ -12,6 +12,14 @@ The original effects use 22.05 kHz mono audio. Short cues use WAV. Ambience, spr
 Use short mono WAV files with looping off for clicks and steps. Both the player and workers use `step` with a little pitch variation. Use seamless Ogg Vorbis with Loop enabled in Import for `rain`, `site`, `fire`, `spray` and `quake`. Keep those loops separate from one-shot clips. Spatial players under `Spatial` are playback slots, so leave their streams empty.
 
 The noisy equipment has its own spatial player. Open `content/shared/hazards/exposure/exposure2.tscn` and replace **Motor → Stream** with a looping mono Ogg Vorbis file. **Unit Size** and **Max Distance** control the audible range. It uses the Effects bus. The included six-second motor recording is synthesized from harmonics, a pulsing mechanical rattle and filtered noise.
+
+## Nearby voices and hazards
+
+Open `systems/audio/site_voices.tscn` and select **Voices**. Drag mono WAV files into the officer, worker, shift, fire, earthquake or cough arrays. The player follows the speaker. The room inside the site office uses the indoor actor. In the sandbox, approach the Safety Officer in the crew row. Increase **Greeting Chance** to 1 for quick auditions and restore 0.09 before saving. The first roll is after six seconds.
+
+The usual range is 4.5 m. Greetings have a 40–65 second global cooldown and an 85–140 second cooldown per person. A worker within 7 m of the player may call out while evacuating. At most two workers speak per event, one after another. Calls wait through cinematics and shaking. The player and crew near a visible dust plume have independent 8–15 second cough cooldowns.
+
+For electrical audio, open `content/shared/hazards/electric_spark.tscn`. Replace **HazardSound** with a hum loop or **Zap** with a short arc. For hot work use `content/shared/hazards/flame_crackle.tscn`. Hazard loops stop when hidden or outside the listening radius.
 
 ## Site officer
 
@@ -27,12 +35,4 @@ Asis, O. P. (2026). *Offline Filipino Speech on iOS with Quantized VoxCPM2* [Pre
 
 For retakes, verify the three QnVoice files against the published checksums and use the [pinned voxcpm2-cli](https://github.com/tc-mb/llama.cpp-omni/tree/e0eca9d8f57ac8f5a5ad6191a8007b93436c1e71/tools/omni/voxcpm2). Use the Filipino captions as the scripts. Audition for stress, omitted words and changes in speaker before replacing a file. Listen again after import on a small speaker.
 
-The selected takes use seed 1834, eight diffusion timesteps, guidance 2.0 and streaming synthesis. The emergency direction was “Urgent, alarmed Filipina woman shouting to a group of workers”. The introduction used “Calm Filipina site officer briefing a coworker, confident, conversational”. These prompts describe the intended delivery. The speaker is synthetic.
-
-For example, from the folder containing the verified model files, render the first alert with the following command.
-
-```sh
-voxcpm2-cli --text "(Urgent, alarmed Filipina woman shouting to a group of workers)May sunog, lumabas na kayong lahat!" --reference voice-reference.wav --output fire1-take.wav --stream --steps 115 --timesteps 8 --seed 1834 --cfg 2 voice-language.gguf voice-acoustic.gguf
-```
-
-Keep the raw 48 kHz take outside the game. For these clips we combined two takes for the final briefing, trimmed pauses, rolled off frequencies below 72 Hz, matched spoken levels and faded the ends before exporting to mono PCM. A regenerated take may vary across machines.
+The site officer gives an upbeat orientation, speaks more quietly in the office and projects over the emergency sounds. The crew alternates between casual greetings and calls across the yard. The different voices use synthetic performances only. We selected individual takes for pronunciation, delivery and pacing. For new takes, start from the manifest script and use a short direction in parentheses before the line. Render at 48 kHz, check the full phrase, roll off below 72 Hz, resample to 24 kHz and check peaks again after editing.

@@ -49,6 +49,7 @@ func _ready() -> void:
 	tpass.cancelled.connect(_end_drill)
 	dialogue.get_node("SkipButton").pressed.connect(_stop_dialogue)
 	events.configure_for_attempt("sandbox", true)
+	sound.get_node("Voices").setup(player, $Crew.get_children(), events, dialogue)
 	reset()
 
 
@@ -125,7 +126,7 @@ func set_weather(index: int) -> void:
 		$Ground/Surface.mesh.material, $Atmosphere/Rain, $Atmosphere/Lights)
 	$Hazards/weather1.set_rainfall(preset.is_rainy)
 	$Hazards/electrical2.set_rainfall(preset.is_rainy)
-	sound.weather(preset.is_rainy)
+	sound.weather(preset.is_rainy, preset.condition_id)
 
 
 func set_motion(index: int) -> void:

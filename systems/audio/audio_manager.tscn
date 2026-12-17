@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://systems/audio/site_voices.tscn" id="voices"]
 [ext_resource type="Script" path="res://systems/audio/audio_manager.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/audio/alarm.wav" id="alarm"]
 [ext_resource type="AudioStream" path="res://assets/audio/click.wav" id="click"]
@@ -104,6 +105,8 @@ stream = ExtResource("step")
 bus = &"Effects"
 volume_db = -10.0
 process_mode = 1
+
+[node name="Voices" parent="." instance=ExtResource("voices")]
 
 [node name="Spatial" type="Node" parent="."]
 process_mode = 1
