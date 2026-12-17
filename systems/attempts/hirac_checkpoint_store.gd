@@ -1,6 +1,7 @@
 extends RefCounted
 ## A versioned local draft is separate from the disposable account cache.
 
+const Receipt = preload("res://systems/assessment/hirac_receipt.gd")
 const CREATE := """CREATE TABLE IF NOT EXISTS hirac_checkpoints (
 	owner_scope TEXT NOT NULL,
 	level_id TEXT NOT NULL,
@@ -72,24 +73,38 @@ func list_checkpoints(scope: String, level_id: String) -> Array:
 		return []
 	var entries: Array = []
 	if db.query_with_bindings(
-		"""SELECT c.checkpoint, s.status, s.receipt FROM hirac_checkpoints AS c
+		"""SELECT c.attempt_id, c.checkpoint, s.status, s.receipt FROM hirac_checkpoints AS c
 		LEFT JOIN hirac_sync AS s USING (owner_scope, level_id, attempt_id)
 		WHERE c.owner_scope = ? AND c.level_id = ? ORDER BY c.rowid""",
 		[scope, level_id]
 	):
-		for row: Dictionary in db.query_result:
+		var rows: Array = db.query_result
+		for row: Dictionary in rows:
 			var checkpoint: Variant = bytes_to_var(row.checkpoint)
 			if checkpoint is Dictionary:
+				var receipt: Variant = {} if row.receipt == null else bytes_to_var(row.receipt)
+				if row.status == "confirmed" and not Receipt.matches(receipt, checkpoint, true):
+					# Only reopen this exact invalid receipt. A concurrent repair must win.
+					db.query_with_bindings(
+						"""UPDATE hirac_sync SET status = 'pending', receipt = ?
+						WHERE owner_scope = ? AND level_id = ? AND attempt_id = ?
+						AND status = 'confirmed' AND receipt = ?""",
+						[var_to_bytes({}), scope, level_id, row.attempt_id, row.receipt]
+					)
+					row.status = "pending"
+					receipt = {}
 				entries.append({
 					"checkpoint": checkpoint,
 					"status": row.status if row.status != null else "pending",
-					"receipt": {} if row.receipt == null else bytes_to_var(row.receipt),
+					"receipt": receipt if receipt is Dictionary else {},
 				})
 	db.close_db()
 	return entries
 
 
 func record_sync(scope: String, level_id: String, attempt_id: String, status: String, receipt: Dictionary) -> bool:
+	if status == "confirmed" and not Receipt.matches(receipt, load_checkpoint(scope, level_id, attempt_id)):
+		return false
 	var db := _open(scope, level_id)
 	if db == null:
 		return false

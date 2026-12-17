@@ -12,6 +12,7 @@ class FakeTransport extends Node:
 	var scope := "student-fixture"
 	var lose_first_reply := true
 	var response_status := 0
+	var assessment := {}
 	var calls: Array[Dictionary] = []
 
 	func cache_scope() -> String:
@@ -25,8 +26,8 @@ class FakeTransport extends Node:
 			lose_first_reply = false
 			return {"status": response_status, "data": null}
 		return {"status": 200, "data": {
-			"clientAttemptId": body.clientAttemptId, "attemptId": "server-" + body.clientAttemptId,
-			"assessment": {"status": "confirmed", "overall_rating": 2.5, "passes": false},
+			"clientAttemptId": body.clientAttemptId, "attemptId": Attempt._new_attempt_id(),
+			"assessment": JSON.parse_string(JSON.stringify(assessment)),
 		}}
 
 
@@ -49,10 +50,30 @@ func _run() -> void:
 	await sync.flush(client, store)
 	if not _check(client.calls.size() == 1 and store.list_checkpoints(client.scope, LEVEL)[0].status == "pending", "a lost reply keeps the original pending"):
 		return
+	client.assessment = {"status": "confirmed"}
 	await sync.flush(client, store)
-	if not _check(client.calls.size() == 3 and client.calls[0] == client.calls[1], "retry sends the original payload"):
+	if not _check(client.calls.size() == 2 and store.list_checkpoints(client.scope, LEVEL)[0].status == "pending", "incomplete receipt cannot release a retry"):
 		return
-	if not _check(client.calls[2].retryOfClientAttemptId == first.attempt_id, "parent is acknowledged before retry"):
+	var valid := first.assessment_result()
+	valid.status = "confirmed"
+	for issue in ["missing total", "foreign hazard", "malformed item", "wrong rating", "extra credit", "invalid field type"]:
+		client.assessment = valid.duplicate(true)
+		match issue:
+			"missing total": client.assessment.erase("overall_rating")
+			"foreign hazard": client.assessment.items[0].hazard = Case.CABLE_HAZARD_ID
+			"malformed item": client.assessment.items[0] = {}
+			"wrong rating": client.assessment.overall_rating = 0
+			"extra credit": client.assessment.items[0].earned = 99
+			"invalid field type": client.assessment.items[2].field = {}
+		await sync.flush(client, store)
+		if not _check(store.list_checkpoints(client.scope, LEVEL)[0].status == "pending", issue):
+			return
+	var original_calls := client.calls.size()
+	client.assessment = valid
+	await sync.flush(client, store)
+	if not _check(client.calls.size() == original_calls + 2 and client.calls[0] == client.calls[original_calls], "retry sends the original payload"):
+		return
+	if not _check(client.calls.back().retryOfClientAttemptId == first.attempt_id, "parent is acknowledged before retry"):
 		return
 	var entries: Array = store.list_checkpoints(client.scope, LEVEL)
 	if not _check(entries[0].status == "confirmed" and entries[1].status == "confirmed", "receipts are saved"):
@@ -61,7 +82,7 @@ func _run() -> void:
 		return
 	client.scope = "different-student"
 	await sync.flush(client, store)
-	if not _check(client.calls.size() == 3 and store.list_checkpoints(client.scope, LEVEL).is_empty(), "another learner cannot read or upload these attempts"):
+	if not _check(client.calls.size() == original_calls + 2 and store.list_checkpoints(client.scope, LEVEL).is_empty(), "another learner cannot read or upload these attempts"):
 		return
 	client.scope = "expired-session"
 	client.lose_first_reply = true
