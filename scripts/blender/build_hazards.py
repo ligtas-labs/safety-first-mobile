@@ -6,6 +6,7 @@ vertex-coloured mesh and a common atlas, including its markings and fasteners.
 from math import cos, sin, pi, tau, radians
 from pathlib import Path
 from random import Random
+import sys
 import bpy
 import numpy as np
 from mathutils import Vector, Euler
@@ -46,7 +47,11 @@ def surface_atlas():
     tex.save()
 
 
-surface_atlas()
+# Pass individual model names after -- to update a subset.
+targets = set(sys.argv[sys.argv.index("--")+1:]) if "--" in sys.argv else set()
+if not targets:
+    surface_atlas()
+
 black, dark, steel, silver = '17202a','344452','85969d','c7d3d4'
 gold, red, white, blue = 'ffb611','dc3020','fff3db','147683'
 pine = ['e3aa68','cf8e52','d49a5a','ebba78','bd8755']
@@ -139,6 +144,10 @@ def label(text,x,d,z,width,height,col):
 
 
 def export(name):
+    if targets and name not in targets:
+        for array in (verts,faces,coords,shades):
+            array.clear()
+        return
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts,[],faces)
     mesh.update()
@@ -362,50 +371,139 @@ for x in [-.73,.73]:
 
 export('access2')
 
-def placard(x, d, wording):
-    for side in [-1,1]:
-        post(x+side*.35,d,0,1.58,.021,dark)
-        box((x+side*.35,d,.025),(.14,.36,.05),steel)
-    box((x,d,1.365),(.93,.039,.542),black)
-    box((x,d+.022,1.365),(.899,.009,.51),white)
-    box((x,d+.031,1.475),(.863,.012,.249),red)
-    label('DANGER',x,d+.04,1.474,.75,.17,white)
-    label(wording,x,d+.031,1.23,.779,.109,black)
+def worn_metal():
+    # Wrapped drum paint below the UV strips used for cabinet faces and decals.
+    gen = np.random.default_rng(2026)
+    y,x = np.mgrid[:512,:1024]
+    def clouds(w,h):
+        field = gen.normal(size=(h,w))
+        sx,sy = x*w/1024, y*h/512
+        a,b = sx.astype(int),sy.astype(int)
+        u,v = sx-a,sy-b
+        return sum(field[(b+j)%h,(a+i)%w]*(u if i else 1-u)*(v if j else 1-v)
+                   for i in (0,1) for j in (0,1))
+    pitting = gen.normal(size=x.shape)
+    streaks = clouds(296,9)
+    grime = .36*clouds(20,10)+.16*clouds(73,45)+.13*clouds(180,85)
+    base = .92 + .13*grime + .046*streaks + .056*pitting
+    base -= .28*np.exp(-y/29) + .10*np.exp(-abs(y-251)/11)
+    pixels = np.ones((512,1024,4),dtype=np.float32)
+    pixels[:,:,:3] = base[:,:,None]
+    oxidation = grime + pitting*.14 + .65*np.exp(-y/28) + .32*np.exp(-abs(y-251)/11)
+    for seam in (9,80,171,245):
+        oxidation += .8*np.exp(-abs(y-seam)/5)
+    pixels[oxidation>.91,:3] *= (.77,.35,.18)
+    pixels[(oxidation>1.28) & (y<256),:3] = (.94,.8,.57)
+    for _ in range(820):
+        px,py = gen.integers(0,1024),gen.integers(0,380)
+        seq = np.arange(gen.integers(3,36))
+        rows = (py + seq*gen.uniform(-.42,.42)).astype(int)
+        pixels[rows,(px+seq)%1024,:3] *= gen.uniform(.21,.76)
+    pixels[488:,:,:] = 1
+    tex = bpy.data.images.new('Paint wear',1024,512,alpha=False)
+    tex.pixels.foreach_set(np.clip(pixels,0,1).ravel())
+    tex.filepath_raw = str(ART/'worn_metal.png')
+    tex.file_format = 'PNG'
+    tex.save()
 
 
-def flammable(x,d,z):
-    box((x,d,z),(.134,.008,.134),white,tilt=45)
-    box((x,d+.006,z),(.112,.008,.112),red,tilt=45)
-    for dx,h in [(-.023,.034),(0,.057),(.021,.025)]:
-        face([(x+dx+.018,d+.012,z-.023),(x+dx-.018,d+.012,z-.023),
-              (x+dx+.006,d+.012,z+h)],white)
-    box((x,d+.013,z-.03),(.067,.004,.014),white)
+def icon(x,d,z,size,points,color):
+    # A flat decal facing +depth, with a consistent front winding.
+    from mathutils.geometry import tessellate_polygon
+    outline = [Vector((u,v,0)) for u,v in points]
+    for tri in tessellate_polygon([outline]):
+        a,b,c = (outline[k] for k in tri)
+        if (b-a).cross(c-a).z > 0:
+            b,c = c,b
+        face([(x+p.x*size,d,z+p.y*size) for p in (a,b,c)],color)
 
 
-placard(-.62,-.39,'HOT WORK')
-for x,d in [(-.81,.14),(-.39,.22),(-.3,-.21)]:
-    box((x,d,.231),(.36,.339,.462),'b34c24',bevel=.025)
-    for z in [.018,.452]:
-        box((x,d,z),(.367,.348,.027),silver)
-    post(x-.098,d,.46,.055,.052,black)
-    line([(x,d,.46),(x,d,.526),(x+.12,d,.526),(x+.12,d,.46)],.013,steel)
-    box((x,d+.17,.25),(.315,.008,.278),white)
-    label('SOLVENT',x,d+.181,.342,.268,.056,black)
-    flammable(x,d+.18,.207)
-for x in [.16,.89]:
-    for d in [-.24,.24]:
-        post(x,d,0,.762,.027,dark)
-    tube((x,-.24,.22),(x,.24,.22),.022,steel)
-box((.525,0,.79),(.98,.69,.072),dark)
-box((.5,.11,.86),(.85,.18,.067),steel)
-# Disc cutter, guard, handle and motor.
-tube((.39,.08,1.023),(.39,.235,1.023),.185,black,24)
-tube((.39,.234,1.023),(.39,.252,1.023),.153,silver,24)
-tube((.39,.252,1.023),(.39,.267,1.023),.039,dark)
-tube((.39,.08,1.023),(.82,.04,1.12),.107,red,14)
-line([(.55,.07,1.12),(.67,.05,1.274),(.88,.04,1.26),(.85,.04,1.13)],.033,dark)
+def flammable(x,d,z,size):
+    box((x,d,z),(size,.009,size),red,tilt=45)
+    box((x,d+.006,z),(.84*size,.007,.84*size),white,tilt=45)
+    icon(x,d+.012,z,size,[(-.03,.4),(.105,.245),(.14,.067),(.218,.16),
+        (.26,-.02),(.215,-.16),(.11,-.24),(-.1,-.24),(-.224,-.15),
+        (-.26,-.031),(-.17,.19),(-.13,.035),(-.034,.205)],black)
+    icon(x,d+.014,z,size,[(0,.06),(-.09,-.16),(-.045,-.237),(.055,-.237),(.082,-.14)],white)
+    box((x,d+.012,z-.295*size),(.56*size,.005,.057*size),black)
+
+
+def wrap_decal(start,x,d):
+    # Project the sticker and its ink onto the cylinder rather than a tangent card.
+    for i in range(start,len(verts)):
+        u,v,h = verts[i]
+        r = -v-d
+        a = (u-x)/.287
+        verts[i] = (x+r*sin(a),-d-r*cos(a),h)
+
+
+def drum(x,d,paint,contents):
+    # Rolled steel shell with raised rolling hoops and recessed lid.
+    rings = [(0,.287),(.019,.295),(.03,.284),(.258,.284),(.27,.296),(.287,.296),
+             (.303,.284),(.583,.284),(.598,.296),(.615,.296),(.63,.284),
+             (.849,.284),(.858,.296),(.879,.296),(.884,.283)]
+    for j,((z,r),(h,t)) in enumerate(zip(rings,rings[1:])):
+        tint = silver if j in (0,4,8,12) else (dark if j in (3,7) else paint)
+        for i in range(40):
+            pts,uv = [],[]
+            for k,v,radius in [(i,z,r),(i+1,z,r),(i+1,h,t),(i,h,t)]:
+                a = k*tau/40
+                pts.append((x+sin(a)*radius,d-cos(a)*radius,v))
+                uv.append((k/40,.003+v*.553))
+            face(pts,tint,uv)
+    post(x,d,.85,.012,.283,paint,40)
+    for sign in (-1,1):
+        post(x+sign*.18,d,.862,.014,.048,black,16)
+        post(x+sign*.18,d,.872,.012,.04,silver,8)
+        box((x+sign*.18,d,.885),(.049,.01,.005),dark)
+    start = len(verts)
+    for i in range(12):
+        box((x+(i-5.5)*.031,d+.285,.446),(.0315,.006,.252),white,bevel=0)
+    label(contents,x,d+.295,.488,.303,.076,black)
+    for i in range(12):
+        box((x+(i-5.5)*.028,d+.292,.388),(.0285,.006,.085),red,bevel=0)
+    label('FLAMMABLE',x,d+.302,.389,.302,.051,white)
+    wrap_decal(start,x,d)
+    flammable(x,d+.288,.731,.172)
+
+
+def warning(x,d,word):
+    for s in (-1,1):
+        post(x+s*.41,d,0,1.56,.023,dark)
+        box((x+s*.41,d,.028),(.159,.31,.056),steel)
+    box((x,d,1.324),(1.05,.039,.555),black)
+    box((x,d+.022,1.324),(1.018,.012,.523),white)
+    flammable(x-.302,d+.031,1.324,.298)
+    box((x+.197,d+.033,1.437),(.595,.014,.202),red)
+    label('FLAMMABLE',x+.197,d+.044,1.434,.559,.118,white)
+    label(word,x+.197,d+.037,1.218,.534,.14,black)
+
+
+if not targets or targets.intersection({'fire0','fire2','electrical0','electrical1'}):
+    worn_metal()
+warning(-.48,-.312,'SOLVENT')
+drum(-.663,.101,'287ead','SOLVENT')
+drum(-.06,-.096,'3595a7','SOLVENT')
+# A bench-mounted cut-off saw with a steel stock clamp.
+for x in (.337,.925):
+    for d in (-.23,.23):
+        post(x,d,0,.69,.027,dark)
+    tube((x,-.23,.225),(x,.23,.225),.024,steel)
+box((.631,0,.716),(.743,.612,.064),steel)
+box((.63,.01,.777),(.618,.438,.065),dark)
+box((.6,.138,.846),(.734,.087,.071),silver)
+tube((.507,-.021,1.068),(.507,.16,1.068),.193,dark,32)
+tube((.507,.15,1.068),(.507,.173,1.068),.175,'6b7475',32)
+tube((.507,.174,1.068),(.507,.19,1.068),.051,silver,16)
+tube((.507,.19,1.068),(.507,.21,1.068),.024,black,6)
+for j in range(17):
+    a = j*pi/16
+    tube((.507+.12*cos(a),.176,1.068+.12*sin(a)),
+         (.507+.12*cos(a),.181,1.068+.12*sin(a)),.009,black,6)
+line([(.865,-.048,.803),(.866,-.048,1.098),(.542,-.048,1.082)],.067,red)
+line([(.53,.01,1.224),(.58,.01,1.332),(.808,.01,1.332),(.86,.01,1.128)],.027,black)
+box((.828,.137,.87),(.064,.2,.123),dark)
 export('fire0')
-
 box((0,-.39,.95),(1.45,.093,1.9),dark)
 box((0,-.325,1.006),(1.317,.045,1.67),red)
 box((0,-.293,1.64),(1.216,.02,.285),white)
@@ -424,24 +522,32 @@ crate(.42,.336,0,.875,1.03,.537)
 crate(-.514,.292,0,.89,.865,.56)
 export('fire1')
 
-placard(.56,-.346,'IGNITION SOURCE')
-for x,d in [(-.753,-.092),(-.58,.242),(-.18,.274)]:
-    box((x,d,.27),(.353,.24,.533),red,bevel=.042)
-    for s in [-1,1]:
-        box((x,d+.115,.198),(.305,.024,.033),'aa2414',tilt=s*43)
-    box((x,d+.121,.415),(.29,.01,.097),white)
-    label('FUEL',x,d+.131,.414,.24,.068,black)
-    flammable(x,d+.142,.205)
-    line([(x-.077,d,.51),(x-.041,d,.618),(x+.107,d,.618),(x+.149,d,.51)],.022,red)
-    post(x-.115,d,.532,.064,.045,black)
-# Open flame on a portable gas torch.
-post(.42,.065,.014,.469,.179,blue,24)
-tube((.42,.065,.48),(.42,.065,.566),.179,blue,24,.052)
-post(.42,.065,.558,.12,.039,'bd8733')
-for z in [.034,.449]:
-    post(.42,.065,z,.031,.191,dark,20)
-tube((.42,.065,.641),(.126,.065,.796),.022,silver)
-tube((.19,.065,.764),(.074,.065,.827),.049,dark)
+warning(-.48,-.32,'FUEL')
+drum(-.65,.052,'c6321a','FUEL')
+drum(-.043,-.166,'aa2117','FUEL')
+box((.014,.31,.261),(.346,.212,.518),red,bevel=.034)
+for s in [-1,1]:
+    box((.014,.416,.166),(.306,.023,.032),'8d1c0d',tilt=s*39)
+box((.014,.421,.402),(.287,.013,.1),white)
+label('FUEL',.014,.431,.401,.232,.071,black)
+line([(-.056,.31,.483),(-.021,.31,.614),(.119,.31,.614),(.158,.31,.482)],.023,red)
+post(-.1,.31,.519,.064,.04,black)
+# Radiant jobsite heater. The element sits behind the steel grille.
+for x in (.39,.88):
+    box((x,0,.047),(.091,.55,.094),dark)
+    post(x,0,.09,.45,.028,black)
+box((.635,0,.46),(.638,.319,.664),gold,bevel=.034)
+box((.635,.158,.46),(.576,.032,.59),black,bevel=.012)
+box((.635,.178,.462),(.511,.019,.46),'56190e')
+for z in (.305,.457,.609):
+    box((.635,.195,z),(.453,.022,.085),'f4460a')
+    box((.635,.21,z),(.432,.017,.028),'ffcf47')
+for k in range(10):
+    post(.39+.055*k,.235,.213,.49,.007,steel,6)
+for z in (.226,.38,.532,.694):
+    tube((.371,.234,z),(.9,.234,z),.007,steel,6)
+line([(.487,0,.788),(.502,0,.893),(.759,0,.893),(.78,0,.788)],.022,black)
+label('HOT',.635,.18,.737,.118,.041,white)
 export('fire2')
 
 
@@ -531,3 +637,147 @@ for side in [-1,1]:
         box((x,d,.022),(.127,.102,.044),black)
 tube((-.59,-.158,.145),(.59,-.158,.145),.026,steel)
 export('Bench')
+
+
+def bolt_sign(x,d,z,w):
+    icon(x,d,z,w,[(-.54,-.416),(.54,-.416),(0,.505)],black)
+    icon(x,d+.003,z,w,[(-.45,-.36),(.45,-.36),(0,.413)],gold)
+    icon(x,d+.006,z,w,[(0,.26),(-.137,-.07),(.009,-.037),(-.041,-.301),
+                        (.165,.074),(.011,.023),(.11,.26)],black)
+
+
+def wire(points,r,color):
+    # Rounded changes of direction, including the hanging section of the lead.
+    curve = [Vector(p) for p in points]
+    for _ in range(2):
+        curve = [curve[0]]+[a.lerp(b,t) for a,b in zip(curve,curve[1:]) for t in (.25,.75)]+[curve[-1]]
+    axis = (curve[1]-curve[0]).orthogonal().normalized()
+    last = []
+    for i,center in enumerate(curve):
+        tangent = (curve[min(i+1,len(curve)-1)]-curve[max(0,i-1)]).normalized()
+        normal = tangent.cross(axis).normalized()
+        axis = normal.cross(tangent)
+        ring = [center+r*(axis*cos(a*tau/10)+normal*sin(a*tau/10)) for a in range(10)]
+        if last:
+            for k in range(10):
+                face([last[k-1],last[k],ring[k],ring[k-1]],color)
+        else:
+            face(ring[::-1],color)
+        last = ring
+    face(last,color)
+
+
+copper = 'ee8c41'
+# A site extension reel and the split outer jacket of a heavy trailing lead.
+for d in (-.153,.15):
+    line([(-.946,d,.032),(-.347,d,.032),(-.487,d,.621),(-.797,d,.621),(-.946,d,.032)],.022,dark)
+tube((-.64,-.21,.354),(-.64,.18,.354),.256,'ec720e',32)
+for j in range(7):
+    d = -.19+.05*j
+    tube((-.64,d,.354),(-.64,d+.039,.354),.261,gold,32)
+for d in (-.227,.197):
+    tube((-.64,d,.354),(-.64,d+.032,.354),.301,dark,32)
+tube((-.64,.23,.354),(-.64,.255,.354),.207,red,24)
+for side in (-1,1):
+    for z in (.268,.44):
+        x = -.64+side*.088
+        tube((x,.255,z),(x,.281,z),.066,black,14)
+        for k in (-1,1):
+            tube((x+k*.022,.281,z),(x+k*.022,.287,z),.008,steel,8)
+line([(-.871,0,.357),(-.871,0,.783),(-.409,0,.783),(-.409,0,.45)],.02,dark)
+tube((-.8,0,.784),(-.48,0,.784),.032,black)
+# The raised loops hold the torn section clear of the ground, in front of a dark support.
+for x in (-.35,.72):
+    box((x,-.04,.044),(.101,.514,.088),dark)
+    post(x,-.041,.063,.979,.027,steel)
+box((.187,-.051,.718),(1.12,.085,.57),dark,bevel=.023)
+post(.185,-.081,.93,.27,.036,steel)
+box((.185,-.028,1.151),(.655,.046,.358),'e9e5ca')
+bolt_sign(.185,.002,1.19,.257)
+label('DANGER',.185,.006,1.014,.379,.056,red)
+wire([(-.49,.014,.49),(-.375,.087,.719),(-.391,.085,1.066),(-.269,.072,1.096),(-.175,.098,.799),(-.08,.11,.751)],.039,gold)
+wire([(.437,.111,.746),(.596,.091,.771),(.737,.059,1.122),(.877,.04,.975),(.87,.155,.131),
+      (.712,.313,.04),(.28,.419,.039),(-.122,.362,.04)],.039,gold)
+tube((-.119,.36,.043),(-.238,.36,.043),.047,black)
+for d in (.337,.383):
+    tube((-.238,d,.043),(-.292,d,.043),.007,copper)
+for x,sign in [(-.104,1),(.461,-1)]:
+    tube((x,.11,.75),(x+.044*sign,.11,.75),.043,'9a460d')
+    for j in range(4):
+        tube((x,.11,.75),(x+.086*sign,.119,.751+(j-1.5)*.047),.011,gold)
+for i,tint in enumerate(['dc3331','48a3ec','56b25a']):
+    z = .75 + (i-1)*.12
+    wire([(-.068,.119,.75),(.049,.13,z),(.112,.137,z)],.017,tint)
+    wire([(.274,.137,z),(.327,.13,z),(.439,.112,.75)],.017,tint)
+    if i == 2:
+        tube((.11,.137,z),(.276,.137,z),.012,copper)
+        continue
+    # Broken copper strands should not have an identical cut on both sides.
+    fray = Random(145+i)
+    for side in (-1,1):
+        x = .107 if side > 0 else .275
+        for j in range(6):
+            end = x+side*fray.uniform(.047,.106)
+            rise = fray.uniform(-.057,.046)
+            bend = (x+.035*side,.141+fray.uniform(-.008,.008),z+rise*.23)
+            line([(x,.137,z),bend,(end,.153,z+rise)],.004,copper,6)
+export('electrical0')
+
+
+# Open distribution cabinet with recessed backplate, hinged door and exposed terminals.
+for x in (-.231,.47):
+    box((x,0,.029),(.184,.58,.058),dark)
+    box((x,-.087,.304),(.077,.09,.586),steel)
+    for d in (-.231,.223):
+        post(x,d,.059,.019,.023,silver,6)
+box((.12,-.161,1.065),(.896,.184,1.34),'66747c',bevel=.03)
+box((.12,-.061,1.065),(.808,.032,1.228),black)
+for x in (-.298,.538):
+    box((x,.017,1.065),(.055,.245,1.34),silver)
+for z in (.429,1.702):
+    box((.12,.017,z),(.889,.244,.061),silver)
+box((.12,.002,1.777),(.949,.39,.049),dark)
+for z in (.563,1.04,1.589):
+    post(-.344,.153,z-.066,.132,.031,steel)
+# Rotate the entire door assembly about the vertical hinge.
+hinge = Vector((-.343,.144,0))
+pivot = len(verts)
+box((-.753,.154,1.066),(.832,.048,1.279),'a2b2b9',bevel=.015)
+box((-.753,.186,1.066),(.781,.021,1.221),dark)
+box((-.753,.206,1.066),(.733,.026,1.172),'b4bec1')
+box((-.754,.221,1.219),(.533,.015,.654),white)
+bolt_sign(-.756,.235,1.256,.435)
+box((-.753,.235,1.008),(.508,.013,.116),red)
+label('DANGER',-.753,.249,1.009,.455,.082,white)
+for j in range(6):
+    box((-.752,.224,.584+j*.041),(.51,.025,.018),dark)
+box((-1.078,.235,1.056),(.048,.055,.19),black)
+for i in range(pivot,len(verts)):
+    x,y,z = verts[i]
+    pt = hinge + Euler((0,0,radians(-46))).to_matrix() @ (Vector((x,-y,z))-hinge)
+    verts[i] = (pt.x,-pt.y,pt.z)
+# Supply tails, exposed copper bars, two rows of individual breakers.
+box((.12,.002,.106),(.661,.196,.204),dark)
+for j,tint in enumerate(['ca2620','f0af16','2a80ae',silver]):
+    x = -.105+.15*j
+    post(x,.014,1.435,.234,.023,tint)
+    box((x,.03,1.433),(.078,.074,.094),copper)
+    tube((x,.07,1.433),(x,.088,1.433),.021,silver,6)
+    post(x,.021,1.287,.103,.017,copper)
+    wire([(x,.032,.834),(x-.029,.053,.687),(x,.055,.517),(x,0,.313),(x-.056,.005,.181)],.022,tint)
+    post(x,0,.35,.068,.037,dark)
+for z in (.896,1.202):
+    box((.115,-.013,z),(.696,.056,.163),steel)
+    for j in range(6):
+        x = -.154+.108*j
+        box((x,.056,z),(.098,.128,.226),'e2e2d7')
+        box((x,.127,z),(.074,.023,.09),black)
+        box((x,.151,z+.018*(1 if j%3 else -1)),(.062,.038,.029),red if j<2 else dark)
+        for sign in (-1,1):
+            tube((x,.121,z+sign*.081),(x,.132,z+sign*.081),.012,steel,8)
+        post(x,.039,z-.193,.083,.012,'e66c30' if j%2 else '2883bb')
+for k in range(3):
+    x = .442+.022*k
+    wire([(x,.045,1.562),(x,.091,1.103),(x-.075,.222,.651),(.239-.083*k,.197,.582)],.011,[red,gold,'36a2eb'][k])
+    tube((.239-.083*k,.197,.582),(.21-.083*k,.206,.517),.009,copper)
+export('electrical1')

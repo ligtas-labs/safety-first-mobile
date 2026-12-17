@@ -1,10 +1,21 @@
 [gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/hazards/worn_metal.tres" id="finish"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical0.glb" id="model"]
+
 [sub_resource type="BoxShape3D" id="hit"]
-size = Vector3(1.7,1.45,1.05)
+size = Vector3(1.89, 1.32, 0.72)
+
 [node name="electrical0" type="StaticBody3D"]
 metadata/hazard_id = "electrical"
+
 [node name="Art" parent="." instance=ExtResource("model")]
+
+[node name="electrical0" parent="Art" index="0"]
+material_override = ExtResource("finish")
+
 [node name="Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0,0.725,0)
+position = Vector3(-0.035, 0.66, 0.098)
 shape = SubResource("hit")
+
+[editable path="Art"]
