@@ -7,6 +7,7 @@ extends StaticBody3D
 var _tracked_bodies: Array[Node] = []
 var _age := 2.0
 var _step := Vector3.INF
+@onready var half_size: Vector2 = $Puddle.mesh.size * 0.5
 @onready var water: ShaderMaterial = $Puddle.get_active_material(0)
 
 
@@ -14,6 +15,10 @@ func _ready() -> void:
 	slip_zone.body_entered.connect(_on_body_entered)
 	slip_zone.body_exited.connect(_on_body_exited)
 	visibility_changed.connect(_on_visibility_changed)
+
+
+func set_rainfall(enabled: bool) -> void:
+	water.set_shader_parameter("rainfall", enabled)
 
 
 func _process(delta: float) -> void:
@@ -26,7 +31,7 @@ func _process(delta: float) -> void:
 	if point.distance_squared_to(_step) > 0.45:
 		_step = point
 		_age = 0
-		water.set_shader_parameter("step_point", Vector2(point.x, point.z) / 1.3)
+		water.set_shader_parameter("step_point", Vector2(point.x, point.z) / half_size)
 
 
 func _on_body_entered(body: Node) -> void:

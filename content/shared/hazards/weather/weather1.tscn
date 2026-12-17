@@ -1,10 +1,45 @@
 [gd_scene format=3]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/weather1.glb" id="model"]
-[sub_resource type="BoxShape3D" id="hit"]
-size = Vector3(1.7,0.12,1.05)
+
+[ext_resource type="Script" path="res://content/shared/hazards/weather/slippery_puddle.gd" id="slip"]
+[ext_resource type="Shader" path="res://content/shared/hazards/weather/rainwater.gdshader" id="water"]
+
+[sub_resource type="ShaderMaterial" id="surface"]
+resource_local_to_scene = true
+shader = ExtResource("water")
+shader_parameter/rainfall = false
+
+[sub_resource type="PlaneMesh" id="film"]
+material = SubResource("surface")
+size = Vector2(3.2, 2.1)
+
+[sub_resource type="BoxShape3D" id="photo"]
+size = Vector3(2.48, 0.08, 1.54)
+
+[sub_resource type="CapsuleShape3D" id="wet"]
+radius = 0.76
+height = 2.64
+
 [node name="weather1" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("slip")
 metadata/hazard_id = "weather"
-[node name="Art" parent="." instance=ExtResource("model")]
+
+[node name="Puddle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.012, 0)
+mesh = SubResource("film")
+cast_shadow = 0
+
 [node name="Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0,0.06,0)
-shape = SubResource("hit")
+position = Vector3(0, 0.04, 0)
+shape = SubResource("photo")
+
+[node name="SlipZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="SlipZone"]
+rotation_degrees = Vector3(0, 0, 90)
+position = Vector3(0, 0.38, 0)
+shape = SubResource("wet")

@@ -2,21 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw3tokl15f2t6"
-path.s3tc="res://.godot/imported/ppe0_0.jpg-4a96714920c52f1952ac00f7ae44ad96.s3tc.ctex"
-path.etc2="res://.godot/imported/ppe0_0.jpg-4a96714920c52f1952ac00f7ae44ad96.etc2.ctex"
+uid="uid://8gobosqc2kve"
+path.s3tc="res://.godot/imported/pressure_wave.png-3a9f91834e03d0958fbe55665858c125.s3tc.ctex"
+path.etc2="res://.godot/imported/pressure_wave.png-3a9f91834e03d0958fbe55665858c125.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "42016b871c320065a32a91c6a023ea83"
-}
 
 [deps]
 
-source_file="res://content/shared/hazards/ppe/ppe0_0.jpg"
-dest_files=["res://.godot/imported/ppe0_0.jpg-4a96714920c52f1952ac00f7ae44ad96.s3tc.ctex", "res://.godot/imported/ppe0_0.jpg-4a96714920c52f1952ac00f7ae44ad96.etc2.ctex"]
+source_file="res://content/shared/hazards/exposure/pressure_wave.png"
+dest_files=["res://.godot/imported/pressure_wave.png-3a9f91834e03d0958fbe55665858c125.s3tc.ctex", "res://.godot/imported/pressure_wave.png-3a9f91834e03d0958fbe55665858c125.etc2.ctex"]
 
 [params]
 

@@ -103,7 +103,7 @@ func jump(index: int) -> void:
 	var stop: Marker3D = $Stops.get_child(index)
 	player.global_transform = stop.global_transform
 	player.velocity = Vector3.ZERO
-	player.camera.rotation = Vector3(-0.48 if stop.name == &"Wiring" else -0.2, 0, 0)
+	player.camera.rotation = Vector3(-0.48 if stop.name in [&"Wiring", &"Walkway"] else -0.2, 0, 0)
 	hint.text = "Aim at a model and tap Inspect"
 	if stop.name == &"Equipment":
 		hint.text = "Inspect items on the rack to change the worker’s PPE"
@@ -127,6 +127,7 @@ func set_weather(index: int) -> void:
 	$Tools/Bar/Actions/Weather.select(index)
 	var preset = conditions.apply_to_scene(WEATHER[index], $Sun, $Environment,
 		$Ground/Surface.mesh.material, $Atmosphere/Rain, $Atmosphere/Lights)
+	$Hazards/weather1.set_rainfall(preset.is_rainy)
 	sound.weather(preset.is_rainy)
 
 

@@ -11,6 +11,8 @@ The original effects use 22.05 kHz mono audio. Short cues use WAV. Ambience, spr
 
 Use short mono WAV files with looping off for clicks and steps. Both the player and workers use `step` with a little pitch variation. Use seamless Ogg Vorbis with Loop enabled in Import for `rain`, `site`, `fire`, `spray` and `quake`. Keep those loops separate from one-shot clips. Spatial players under `Spatial` are playback slots, so leave their streams empty.
 
+The noisy equipment has its own spatial player. Open `content/shared/hazards/exposure/exposure2.tscn` and replace **Motor → Stream** with a looping mono Ogg Vorbis file. **Unit Size** and **Max Distance** control the audible range. It uses the Effects bus. The included six-second motor recording is synthesized from harmonics, a pulsing mechanical rattle and filtered noise.
+
 ## Site officer
 
 Open `ui/gameplay/cinematic_bar.tscn` and select its root. Expand a sequence and select a line. Each entry follows one camera shot. Edit the two captions, assign a voice file and adjust the gain, minimum screen time and pause after playback. Use **Preview line** with either caption language. The game defaults to English captions. Both languages use the same Filipino recording.
