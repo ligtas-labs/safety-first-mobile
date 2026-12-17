@@ -31,6 +31,8 @@ func _check() -> void:
 	sandbox.set_weather(2)
 	assert(sandbox.conditions.current_id == "evening")
 	sandbox.set_weather(1)
+	for pad in sandbox.get_node("Pads").get_children():
+		assert(pad.get_node("Caption").visibility_range_begin > 2)
 	for key in ["Rain", "Earthquake", "Assembly", "Fire"]:
 		sandbox.player.global_position = sandbox.get_node("Pads/" + key).global_position + Vector3.UP
 		for i in 5:
