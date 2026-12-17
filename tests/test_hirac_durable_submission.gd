@@ -72,6 +72,19 @@ func _run() -> void:
 	if not _check(store.load_checkpoint("student:fixture", "hot-work", attempt_id).get("assessment") == assessment, "retry preserves the previous assessment"):
 		return
 	reopened.free()
+	# Simulate a confirmation saved before the client checked the returned worksheet.
+	var invalid := assessment.duplicate(true)
+	invalid.status = "confirmed"
+	invalid.items[0].hazard = Case.CABLE_HAZARD_ID
+	var receipt := {"assessment": invalid, "clientAttemptId": attempt_id, "attemptId": Attempt._new_attempt_id()}
+	var db = ClassDB.instantiate("SQLite")
+	db.path = path
+	if not _check(db.open_db() and db.query_with_bindings(
+		"INSERT INTO hirac_sync VALUES (?, ?, ?, ?, ?)",
+		["student:fixture", "hot-work", attempt_id, "confirmed", var_to_bytes(receipt)]
+	), "seed incompatible historical receipt"):
+		return
+	db.close_db()
 	var resumed := Tutorial.instantiate()
 	resumed.account_launch = true
 	if not _check(resumed.configure_checkpoint("student:fixture", store, retry_save.attempt_id), "retry resumes offline"):
@@ -83,11 +96,16 @@ func _run() -> void:
 	Fixture.fill(resumed._attempt.active, Case.DATA, Case.CABLE_HAZARD_ID)
 	var before: Dictionary = resumed._attempt.checkpoint()
 	previous.pressed.emit()
+	var recovered: Array = store.list_checkpoints("student:fixture", "hot-work")
+	if not _check(recovered[0].status == "pending" and recovered[0].checkpoint.assessment == assessment, "invalid stored confirmation reopens pending with original grade"):
+		return
 	for status in ["Provisional", "Confirmed"]:
 		if status == "Confirmed":
 			var confirmed: Dictionary = assessment.duplicate(true)
 			confirmed.status = "confirmed"
-			store.record_sync("student:fixture", "hot-work", attempt_id, "confirmed", {"assessment": confirmed})
+			store.record_sync("student:fixture", "hot-work", attempt_id, "confirmed", {
+				"clientAttemptId": attempt_id, "attemptId": Attempt._new_attempt_id(), "assessment": confirmed,
+			})
 			resumed.refresh_confirmation(attempt_id, confirmed)
 		if not _check(resumed._result.visible and resumed._result.get_node("%Status").text.begins_with(status) and not resumed._result.get_node("%Retry").is_visible_in_tree(), "parent opens read-only with its own status"):
 			return

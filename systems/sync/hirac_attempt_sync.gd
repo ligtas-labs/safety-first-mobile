@@ -38,10 +38,12 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 		var reply: Dictionary = await client.api(PATH, HTTPClient.METHOD_POST, _payload(saved, device))
 		if client.cache_scope() != scope:
 			return
-		if reply.status == 200 and _valid_receipt(reply.data, id):
+		if reply.status == 200 and reply.data is Dictionary:
 			if store.record_sync(scope, LEVEL, id, "confirmed", reply.data):
 				acknowledged[id] = true
 				confirmation_saved.emit(id, reply.data.assessment)
+			else:
+				return
 		elif reply.status == 401:
 			if store.record_sync(scope, LEVEL, id, "pending", {"code": "sign_in_required"}):
 				confirmation_saved.emit(id, {})
@@ -61,12 +63,6 @@ func _eligible(saved: Dictionary) -> bool:
 	return (saved.get("stage") == "complete" and saved.get("format") == 2
 		and not saved.get("assessment", {}).is_empty() and saved.get("started_unix", 0) > 0
 		and saved.get("completed_unix", 0) >= saved.started_unix)
-
-
-func _valid_receipt(receipt: Variant, id: String) -> bool:
-	return (receipt is Dictionary and receipt.get("clientAttemptId") == id
-		and receipt.get("attemptId") is String and receipt.get("assessment") is Dictionary
-		and receipt.assessment.get("status") == "confirmed")
 
 
 func _payload(saved: Dictionary, device: String) -> Dictionary:

@@ -376,8 +376,9 @@ func _open_result(previous: RefCounted = null) -> void:
 		state = "pending"
 		for entry: Dictionary in _checkpoint_store.list_checkpoints(_checkpoint_scope, LEVEL_ID):
 			if entry.checkpoint.attempt_id == _displayed_attempt.attempt_id:
-				confirmation = entry.receipt.get("assessment", {})
 				state = entry.status
+				if state == "confirmed":
+					confirmation = entry.receipt.assessment.duplicate(true)
 				code = entry.receipt.get("code", "")
 				break
 	if not confirmation.is_empty():
@@ -411,6 +412,8 @@ func _add_answer_labels(result: Dictionary) -> void:
 		if not item.has("field") or not item.has("hazard"):
 			continue
 		var field: Dictionary = _displayed_attempt.worksheet_field(item.stage, StringName(item.hazard), item.field)
+		if field.is_empty():
+			continue
 		var choices: Array = field.get("value", []) if field.get("value") is Array else [field.get("value")]
 		var names := PackedStringArray()
 		var best := PackedStringArray()
@@ -430,6 +433,8 @@ func _add_answer_labels(result: Dictionary) -> void:
 			item["best_label"] = ", ".join(best) if field.value is Array else " or ".join(best)
 		if item.field == "severity_id":
 			var likelihood: Dictionary = _displayed_attempt.worksheet_field(item.stage, StringName(item.hazard), "likelihood_id")
+			if likelihood.is_empty():
+				continue
 			var data: Dictionary = _displayed_attempt.initial_data if item.stage == "initial" else _displayed_attempt.changed_data
 			var risk := RiskAssessment.evaluate(likelihood.value, field.value, data.risk_matrix)
 			if not risk.is_empty():
