@@ -49,6 +49,29 @@ func _run() -> void:
 	await process_frame
 	screen._choose_hot_work()
 	screen.get_node("HotWorkPicker").custom_action.emit(&"new")
+	var confirm := screen.get_node_or_null("DiscardHotWork")
+	if not _check(confirm != null and confirm.visible and screen._tutorial == null, "start over waits for confirmation"):
+		return
+	confirm.get_cancel_button().pressed.emit()
+	await process_frame
+	if not _check(not confirm.visible and screen._tutorial == null, "cancel closes the discard prompt"):
+		return
+	screen._choose_hot_work()
+	screen.get_node("HotWorkPicker").custom_action.emit(&"new")
+	confirm.close_requested.emit()
+	await process_frame
+	if not _check(not confirm.visible and screen._tutorial == null, "closing the prompt leaves the draft alone"):
+		return
+	screen._choose_hot_work()
+	screen.get_node("HotWorkPicker").hide()
+	screen.get_node("HotWorkPicker").confirmed.emit()
+	if not _check(screen._tutorial._attempt.attempt_id == first_id and screen._tutorial._session.current_draft() == answer, "cancel preserves the original draft"):
+		return
+	screen._tutorial._request_leave()
+	await process_frame
+	screen._choose_hot_work()
+	screen.get_node("HotWorkPicker").custom_action.emit(&"new")
+	confirm.get_ok_button().pressed.emit()
 	if not _check(screen._tutorial._attempt.attempt_id != first_id and screen._tutorial._session.identified_hazard_ids().is_empty(), "start over begins a new blank attempt"):
 		return
 	if not _check(screen._hirac_store.load_checkpoint(screen.client.cache_scope(), "hot-work", first_id).is_empty(), "old draft is discarded"):
