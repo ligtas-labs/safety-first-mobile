@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://content/shared/hazards/electric_spark.tscn" id="sound"]
 [ext_resource type="Material" path="res://content/shared/hazards/worn_metal.tres" id="finish"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical0.glb" id="model"]
 
@@ -17,5 +18,8 @@ material_override = ExtResource("finish")
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(-0.035, 0.66, 0.098)
 shape = SubResource("hit")
+
+[node name="HazardSound" parent="." instance=ExtResource("sound")]
+position = Vector3(0, 0.66, 0)
 
 [editable path="Art"]

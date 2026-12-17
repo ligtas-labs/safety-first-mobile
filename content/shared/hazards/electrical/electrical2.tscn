@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/electric_spark.tscn" id="sound"]
 [ext_resource type="Material" path="res://content/shared/hazards/site_surfaces.tres" id="finish"]
 
 [ext_resource type="Script" path="res://content/shared/hazards/weather/slippery_puddle.gd" id="slip"]
@@ -52,5 +53,8 @@ position = Vector3(0.06, 0, 0)
 
 [node name="electrical2" parent="Art" index="0"]
 material_override = ExtResource("finish")
+
+[node name="HazardSound" parent="." instance=ExtResource("sound")]
+position = Vector3(0, 0.12, 0)
 
 [editable path="Art"]

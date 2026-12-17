@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://content/shared/hazards/electric_spark.tscn" id="sound"]
 [ext_resource type="Material" path="res://content/shared/hazards/worn_metal.tres" id="finish"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical1.glb" id="model"]
 
@@ -25,5 +26,8 @@ shape = SubResource("hit")
 position = Vector3(-0.61, 1.066, 0.47)
 rotation_degrees = Vector3(0, 46, 0)
 shape = SubResource("door")
+
+[node name="HazardSound" parent="." instance=ExtResource("sound")]
+position = Vector3(0, 1, 0)
 
 [editable path="Art"]

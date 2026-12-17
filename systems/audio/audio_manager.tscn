@@ -23,7 +23,7 @@ script = ExtResource("script")
 [node name="alarm" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("alarm")
 bus = &"Effects"
-volume_db = -15.0
+volume_db = -18.0
 process_mode = 1
 
 [node name="click" type="AudioStreamPlayer" parent="."]
@@ -36,7 +36,7 @@ process_mode = 3
 [node name="fire" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("fire")
 bus = &"Ambience"
-volume_db = -3.0
+volume_db = -7.0
 process_mode = 1
 
 [node name="gear" type="AudioStreamPlayer" parent="."]
@@ -60,7 +60,7 @@ process_mode = 3
 [node name="quake" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("quake")
 bus = &"Effects"
-volume_db = -7.0
+volume_db = -10.0
 process_mode = 1
 
 [node name="rain" type="AudioStreamPlayer" parent="."]
@@ -84,7 +84,7 @@ process_mode = 1
 [node name="splash" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("splash")
 bus = &"Effects"
-volume_db = -3.0
+volume_db = -9.0
 process_mode = 1
 
 [node name="spray" type="AudioStreamPlayer" parent="."]
@@ -102,7 +102,7 @@ process_mode = 1
 [node name="step" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("step")
 bus = &"Effects"
-volume_db = -6.0
+volume_db = -10.0
 process_mode = 1
 
 [node name="Spatial" type="Node" parent="."]
