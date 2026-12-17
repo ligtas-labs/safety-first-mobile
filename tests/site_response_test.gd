@@ -66,13 +66,37 @@ func _check() -> void:
 	hud._handle_press(true, center)
 	hud._handle_drag(center, Vector2(-hud.size.x * 0.32, 0))
 	assert(hud.step == 2)
-	hud._handle_press(true, hud.size * Vector2(0.5, 0.62))
+	var fire = game.hazard_manager.active_fire_node()
+	var base: Vector3 = fire.flames_root.global_position
+	var target: Vector2 = game._camera.unproject_position(base)
+	hud._handle_press(true, target)
+	assert(hud.step == 2, "Tapping the fire bypassed hose aiming")
+	var sprayer = game.held_extinguisher.foam_particles
+	var tip: Vector2 = game._camera.unproject_position(sprayer.global_position)
+	hud._handle_press(true, tip)
+	hud._handle_drag(target, target - tip)
 	assert(hud.step == 3)
-	hud._handle_press(true, center)
+	assert((-sprayer.global_basis.z).dot(sprayer.global_position.direction_to(base)) > 0.999)
+	hud._handle_press(true, target)
 	hud._process(0.7)
-	assert(hud.step == 4)
-	for x in [0.3, 0.7, 0.3, 0.7]:
-		hud._handle_drag(hud.size * Vector2(x, 0.62), Vector2(40, 0))
+	assert(hud.step == 4 and sprayer.emitting)
+	var width: float = game._camera.unproject_position(base + game._camera.global_basis.x * 0.5).x - target.x
+	var initial_heat: float = fire.intensity
+	hud._handle_drag(target + Vector2(width, -width * 2), Vector2.RIGHT)
+	assert(fire.intensity == initial_heat)
+	hud._handle_drag(target, Vector2.DOWN)
+	var left := target - Vector2.RIGHT * width
+	hud._handle_drag(left, left - target)
+	assert(fire.intensity < initial_heat and hud.visible)
+	var remaining: float = fire.intensity
+	hud._handle_drag(left, Vector2.LEFT)
+	assert(fire.intensity == remaining)
+	for side in [1, -1, 1]:
+		hud._handle_drag(target + Vector2.RIGHT * width * side, Vector2.RIGHT * width * 2 * side)
+		assert(hud.visible == (not fire.is_extinguished), "Fire and sweep finished on different gestures")
+		if fire.is_extinguished:
+			break
+	assert(fire.is_extinguished and not sprayer.emitting)
 	assert(game.events_manager.event_stage == "evacuate")
 	assert(not game._controls.movement_only and not hud.visible)
 	game.events_manager.resolve_event()
@@ -91,5 +115,46 @@ func _check() -> void:
 	assert(game.events_manager.active_event.is_empty())
 	assert(not game._props_shaken and game._camera.h_offset == 0 and game._camera.v_offset == 0)
 	game.free()
+	if not await _sandbox_sweeps():
+		quit(1)
+		return
 	print("Site response passed")
 	quit()
+
+
+func _sandbox_sweeps() -> bool:
+	var sandbox = load("res://gyms/game_test_sandbox.tscn").instantiate()
+	root.add_child(sandbox)
+	var hud = sandbox.tpass
+	var fire = sandbox.get_node("Fire")
+	for heat in [0.3, 1.65]:
+		sandbox.reset()
+		await physics_frame
+		await physics_frame
+		sandbox.player.position = Vector3(-4, 1, 4)
+		for i in 6:
+			await physics_frame
+		assert(hud.visible)
+		fire.intensity = heat
+		hud.step = 1
+		hud._advance_step()
+		var target: Vector2 = hud._target()
+		hud._handle_press(true, hud._tip())
+		hud._handle_drag(target, target - hud._tip())
+		var lever: Vector2 = hud._project(sandbox.held.top_lever.global_position)
+		hud._handle_press(true, lever)
+		hud._process(0.7)
+		var width: float = hud._width() * 1.1
+		var strokes := 0
+		for side in [-1, 1, -1, 1]:
+			strokes += 1
+			hud._handle_drag(lever + Vector2.RIGHT * width * side, Vector2.RIGHT * width * side)
+			assert(hud.visible == fire.flames_root.visible)
+			if fire.is_extinguished:
+				break
+		assert(strokes == (1 if heat == 0.3 else 4))
+		assert(fire.is_extinguished and sandbox.events.event_stage == "evacuate")
+		assert(not sandbox.held.foam_particles.emitting)
+	sandbox.queue_free()
+	await process_frame
+	return true

@@ -110,7 +110,8 @@ func _sync_visuals() -> void:
 	if flames_root != null:
 		flames_root.scale = Vector3(0.85 + 0.35 * scale_f, 0.72 + 0.52 * scale_f, 0.85 + 0.35 * scale_f)
 	if _flame_mat != null:
-		_flame_mat.set_shader_parameter("intensity", scale_f)
+		# Keep the last flame visible until the sweep that puts it out.
+		_flame_mat.set_shader_parameter("intensity", maxf(0.48, scale_f))
 	if glow != null:
 		var pulse := 1.0 + 0.16 * sin(_flicker_t * 14.0)
 		glow.light_energy = 2.6 * scale_f * pulse

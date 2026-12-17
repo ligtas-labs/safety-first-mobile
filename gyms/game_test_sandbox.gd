@@ -44,11 +44,7 @@ func _ready() -> void:
 	for pad in $Pads.get_children():
 		pad.body_entered.connect(_entered.bind(pad.name))
 	tpass.joystick = controls.base
-	tpass.twist_changed.connect(held.set_twist_progress)
-	tpass.pull_changed.connect(held.set_pull_progress)
-	tpass.aim_changed.connect(held.set_aim_offset)
 	tpass.squeeze_changed.connect(_spray)
-	tpass.sweep_pulse.connect($Fire.apply_extinguish)
 	tpass.completed.connect(_finished_spray)
 	tpass.cancelled.connect(_end_drill)
 	dialogue.get_node("SkipButton").pressed.connect(_stop_dialogue)
@@ -206,7 +202,7 @@ func _entered(body: Node, pad: StringName) -> void:
 			controls.movement_only = true
 			controls.inspect_button.hide()
 			$Tools.hide()
-			tpass.open_minigame()
+			tpass.open_minigame($Fire, held)
 		else:
 			$Debris.process_mode = Node.PROCESS_MODE_INHERIT
 			$Debris.show()
@@ -230,7 +226,6 @@ func _aim_at_fire() -> void:
 
 
 func _spray(active: bool) -> void:
-	held.set_squeezing(active)
 	if active:
 		sound.cue("spray")
 	else:
@@ -257,7 +252,6 @@ func _stow() -> void:
 
 func _finished_spray() -> void:
 	_stow()
-	$Fire.apply_extinguish(99.0)
 	events.complete_tpass()
 	hint.text = "Walk to the green assembly point"
 

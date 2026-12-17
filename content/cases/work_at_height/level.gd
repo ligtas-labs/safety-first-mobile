@@ -638,17 +638,12 @@ func _setup_managers() -> void:
 	document_folder.closed.connect(_on_document_folder_closed)
 	tpass_minigame.completed.connect(_on_tpass_completed)
 	tpass_minigame.cancelled.connect(_on_tpass_cancelled)
-	tpass_minigame.twist_changed.connect(func(p: float): held_extinguisher.set_twist_progress(p))
-	tpass_minigame.pull_changed.connect(func(p: float): held_extinguisher.set_pull_progress(p))
-	tpass_minigame.aim_changed.connect(func(xy: Vector2): held_extinguisher.set_aim_offset(xy))
 	tpass_minigame.squeeze_changed.connect(func(on: bool):
-		held_extinguisher.set_squeezing(on)
 		if on:
 			get_node("/root/AudioManager").cue("spray")
 		else:
 			get_node("/root/AudioManager/spray").stop()
 	)
-	tpass_minigame.sweep_pulse.connect(_on_tpass_sweep_pulse)
 
 
 func _open_document_folder() -> void:
@@ -919,12 +914,6 @@ func _set_held_extinguisher_visible(visible_state: bool) -> void:
 		hands.visible = not visible_state and not _camera_layer.camera_equipped
 
 
-func _on_tpass_sweep_pulse(amount: float) -> void:
-	var fire_node := hazard_manager.active_fire_node()
-	if fire_node != null and fire_node.has_method("apply_extinguish"):
-		fire_node.apply_extinguish(amount)
-
-
 func _on_urgent_event_started(kind: String, _stage: String) -> void:
 	run["urgent_event_triggered"] = true
 	if kind == "fire":
@@ -1035,7 +1024,6 @@ func _on_tpass_completed() -> void:
 	if dev_debugger != null:
 		dev_debugger.visible = development_mode
 	get_node("/root/AudioManager").stop_fire()
-	hazard_manager.extinguish_fire()
 	events_manager.complete_tpass()
 	_hold_crew(crew_held)
 	_close_worksheet()
@@ -1822,7 +1810,7 @@ func _interact() -> void:
 			if to_fire.length() > 0.2:
 				_player.rotation.y = atan2(-to_fire.x, -to_fire.z)
 				_camera.rotation.x = -0.18
-			tpass_minigame.open_minigame()
+			tpass_minigame.open_minigame(hazard_manager.active_fire_node(), held_extinguisher)
 		"Read sign": _dialog("sign","Site notice","",["Close"])
 		"Find locker": _dialog("record","Gate closed","Use the blue PPE locker left of the entrance.",["Close"])
 		"Equip PPE":
