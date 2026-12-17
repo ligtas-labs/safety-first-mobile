@@ -31,7 +31,7 @@ var _neutral_shutter_style: StyleBox
 @onready var _extinguisher_slot: Button = $ItemSelector/Extinguisher
 @onready var _bottom_margin: float = -$ItemSelector.offset_bottom
 @onready var _buttons: Array[Button] = [
-	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot, _documents_slot, _extinguisher_slot,
+	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot, $PreviousResult,
 ]
 
 
