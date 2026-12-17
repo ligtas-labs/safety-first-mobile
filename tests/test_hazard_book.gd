@@ -25,7 +25,21 @@ func run() -> void:
 		return
 	check(book.find_ids("  DeBr ", "") == PackedStringArray(["walkway"]), "partial")
 	check(book.find_ids("obstructs", "") == PackedStringArray(["carrying"]), "description")
-	check(book.find_ids("  ", "Physical").size() == 3, "category")
+	var counts := {"Physical": 12, "Electrical": 4, "Chemical": 3, "Ergonomic": 1}
+	check(book.find_ids("", "").size() == 20, "20 hazards")
+	for category in counts:
+		check(category in book.CATEGORIES, "category tab " + category)
+		check(book.find_ids("  ", category).size() == counts[category], category)
+	check(book.find_ids(" kUrYeNtE ", "Electrical").size() == 4, "Filipino electrical search")
+	check(book.find_ids("alikabok", "Chemical").has("paint_dust"), "Filipino dust search")
+	book.get_node("%Tabs").get_child(book.CATEGORIES.find("Electrical")).pressed.emit()
+	var visible_ids := PackedStringArray()
+	for card in book.get_node("%ActivityGrid").get_children():
+		if card.visible:
+			visible_ids.append(book.Entries.DATA[str(card.name)].id)
+	check(visible_ids == PackedStringArray(["damaged_cable", "power_lines", "grounding", "welding"]), "Electrical tab")
+	book.get_node("%ClearFilters").pressed.emit()
+	var seen := {}
 	check(book.find_ids("scraps", "") == PackedStringArray(["walkway"]), "keywords")
 	book.filter_entries("", "Empty")
 	check(book.get_node("%EmptyResults").text == "No hazards in this category.", "category empty")
@@ -53,7 +67,11 @@ func run() -> void:
 		var detail = book.get_node("%Detail")
 		check(detail.get_node("%HazardName").text == entry.name, "correct title")
 		check(detail.get_node("%Figure/Image").texture.resource_path.ends_with(entry.id + ".webp"), "image")
-		check(detail.get_node("%Sources").get_child_count() == 2, "manual and DOLE-OSHC")
+		check(not seen.has(entry.id), "unique hazard " + entry.id)
+		seen[entry.id] = true
+		for field in ["name", "description", "people", "harm", "control"]:
+			check(not entry[field].strip_edges().is_empty(), entry.id + " " + field)
+		check(entry.sources.size() > 0 and detail.get_node("%Sources").get_child_count() == entry.sources.size(), "references")
 		check(not entry.has("practice"), "dictionary only")
 		if not detail.has_method("turn_page"):
 			check(false, "missing page turn")
@@ -66,7 +84,11 @@ func run() -> void:
 		await create_timer(0.5).timeout
 		check(detail.get_node("%Guidance").visible and not detail.get_node("%Overview").visible, "single turn")
 		check(detail.get_node("%Figure").get_global_rect() == fixed, "fixed left page")
-		check("DOLE-OSHC" in detail.get_node("%Sources").get_child(0).get_node("Citation").text, "source credit")
+		for i in entry.sources.size():
+			var citation = detail.get_node("%Sources").get_child(i).get_node("Citation").text
+			check(entry.sources[i].title in citation and entry.sources[i].locator in citation, "source locator")
+			if entry.sources[i].has("url"):
+				check("DOLE-OSHC" in citation, "source credit")
 		var figure = detail.get_node("%Figure")
 		if not figure.has_node("Clip"):
 			check(false, "missing offline construction clip")
