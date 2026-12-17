@@ -1129,6 +1129,15 @@ rotation_degrees = Vector3(0,0,0)
 position = Vector3(13, 1.01, 5.6)
 rotation_degrees = Vector3(0,0,0)
 
+[node name="Walkway" type="Marker3D" parent="Stops"]
+position = Vector3(26.25, 1.01, -17.4)
+
+[node name="Dust" type="Marker3D" parent="Stops"]
+position = Vector3(21, 1.01, -16.8)
+
+[node name="Noise" type="Marker3D" parent="Stops"]
+position = Vector3(21, 1.01, -24.8)
+
 [node name="Tools" type="CanvasLayer" parent="."]
 layer = 4
 
@@ -1148,7 +1157,7 @@ theme_override_colors/font_color = Color(1,0.8,0.27,1)
 
 [node name="Area" type="OptionButton" parent="Tools/Bar/Actions"]
 custom_minimum_size = Vector2(0, 42)
-item_count = 9
+item_count = 12
 popup/item_0/text = "Drills"
 popup/item_0/id = 0
 popup/item_1/text = "Water"
@@ -1167,6 +1176,12 @@ popup/item_7/text = "Traffic"
 popup/item_7/id = 7
 popup/item_8/text = "Wiring"
 popup/item_8/id = 8
+popup/item_9/text = "Walkway"
+popup/item_9/id = 9
+popup/item_10/text = "Dust"
+popup/item_10/id = 10
+popup/item_11/text = "Noise"
+popup/item_11/id = 11
 
 [node name="Weather" type="OptionButton" parent="Tools/Bar/Actions"]
 custom_minimum_size = Vector2(0, 42)

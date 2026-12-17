@@ -1,10 +1,128 @@
 [gd_scene format=3]
+
 [ext_resource type="PackedScene" path="res://content/shared/hazards/exposure/exposure2.glb" id="model"]
+[ext_resource type="Texture2D" path="res://content/shared/hazards/exposure/pressure_wave.png" id="wave"]
+[ext_resource type="Script" path="res://content/shared/hazards/exposure/equipment_motor.gd" id="playback"]
+[ext_resource type="AudioStream" path="res://assets/audio/motor.ogg" id="motor"]
+
 [sub_resource type="BoxShape3D" id="hit"]
-size = Vector3(1.7,1.45,1.05)
+size = Vector3(1.28, 0.92, 0.82)
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.11, 0.14, 0.17, 1)
+metallic = 0.42
+roughness = 0.63
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+albedo_color = Color(1, 0.64, 0.07, 1)
+emission_enabled = true
+emission = Color(1, 0.47, 0.035, 1)
+
+[sub_resource type="BoxMesh" id="base"]
+material = SubResource("steel")
+size = Vector3(1.32, 0.095, 0.84)
+
+[sub_resource type="BoxMesh" id="post"]
+material = SubResource("steel")
+size = Vector3(0.061, 0.85, 0.061)
+
+[sub_resource type="BoxMesh" id="rail"]
+material = SubResource("steel")
+size = Vector3(0.072, 0.072, 0.87)
+
+[sub_resource type="BoxMesh" id="panel"]
+material = SubResource("steel")
+size = Vector3(0.4, 0.115, 0.042)
+
+[sub_resource type="BoxMesh" id="indicator"]
+material = SubResource("amber")
+size = Vector3(0.10, 0.034, 0.016)
+
+[sub_resource type="StandardMaterial3D" id="sound"]
+shading_mode = 0
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("wave")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="arcs"]
+material = SubResource("sound")
+size = Vector2(1.0, 1.0)
+
+[sub_resource type="Gradient" id="attenuate"]
+offsets = PackedFloat32Array(0, 0.15, 0.6, 1)
+colors = PackedColorArray(1, 0.92, 0.65, 0, 1, 0.95, 0.72, 1, 1, 0.76, 0.1, 0.96, 1, 0.39, 0.025, 0)
+
+[sub_resource type="Curve" id="expand"]
+_data = [Vector2(0, 0.26), 0.74, 0.74, 0, 0, Vector2(1, 1), 0.74, 0.74, 0, 0]
+point_count = 2
+
 [node name="exposure2" type="StaticBody3D"]
 metadata/hazard_id = "exposure"
-[node name="Art" parent="." instance=ExtResource("model")]
+
 [node name="Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0,0.725,0)
+position = Vector3(0, 0.46, 0)
 shape = SubResource("hit")
+
+[node name="Art" parent="." instance=ExtResource("model")]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0)
+mesh = SubResource("base")
+
+[node name="Post0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.607, 0.48, -0.37)
+mesh = SubResource("post")
+
+[node name="Post1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.607, 0.48, 0.37)
+mesh = SubResource("post")
+
+[node name="Post2" type="MeshInstance3D" parent="."]
+position = Vector3(0.607, 0.48, -0.37)
+mesh = SubResource("post")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
+position = Vector3(0.607, 0.48, 0.37)
+mesh = SubResource("post")
+
+[node name="LeftRail" type="MeshInstance3D" parent="."]
+position = Vector3(-0.607, 0.89, 0)
+mesh = SubResource("rail")
+
+[node name="RightRail" type="MeshInstance3D" parent="."]
+position = Vector3(0.607, 0.89, 0)
+mesh = SubResource("rail")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+position = Vector3(0.29, 0.747, 0.37)
+mesh = SubResource("panel")
+
+[node name="Power" type="MeshInstance3D" parent="Panel"]
+position = Vector3(0.099, 0, 0.023)
+mesh = SubResource("indicator")
+
+[node name="Motor" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 0.52, 0.17)
+stream = ExtResource("motor")
+script = ExtResource("playback")
+bus = &"Effects"
+volume_db = -3.0
+max_db = -1.0
+unit_size = 2.4
+max_distance = 14.0
+
+[node name="SoundWaves" type="CPUParticles3D" parent="."]
+position = Vector3(0, 1.23, 0)
+cast_shadow = 0
+amount = 4
+lifetime = 1.05
+preprocess = 1.05
+fixed_fps = 30
+mesh = SubResource("arcs")
+gravity = Vector3(0, 0, 0)
+scale_amount_min = 2.45
+scale_amount_max = 2.45
+scale_amount_curve = SubResource("expand")
+color_ramp = SubResource("attenuate")

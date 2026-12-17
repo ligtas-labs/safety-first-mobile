@@ -2,21 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cimhiv000j1ie"
-path.s3tc="res://.godot/imported/ppe1_CharSkinTex.png-7b010df72090a5da1841001938ece9f8.s3tc.ctex"
-path.etc2="res://.godot/imported/ppe1_CharSkinTex.png-7b010df72090a5da1841001938ece9f8.etc2.ctex"
+uid="uid://doyo7siqshipm"
+path.s3tc="res://.godot/imported/dust_wisp.png-4854353a5aa45d1f157b2806ed81b88a.s3tc.ctex"
+path.etc2="res://.godot/imported/dust_wisp.png-4854353a5aa45d1f157b2806ed81b88a.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "377a48fb78d2f52a557ed9ab2f94f7f9"
-}
 
 [deps]
 
-source_file="res://content/shared/hazards/ppe/ppe1_CharSkinTex.png"
-dest_files=["res://.godot/imported/ppe1_CharSkinTex.png-7b010df72090a5da1841001938ece9f8.s3tc.ctex", "res://.godot/imported/ppe1_CharSkinTex.png-7b010df72090a5da1841001938ece9f8.etc2.ctex"]
+source_file="res://content/shared/hazards/exposure/dust_wisp.png"
+dest_files=["res://.godot/imported/dust_wisp.png-4854353a5aa45d1f157b2806ed81b88a.s3tc.ctex", "res://.godot/imported/dust_wisp.png-4854353a5aa45d1f157b2806ed81b88a.etc2.ctex"]
 
 [params]
 
