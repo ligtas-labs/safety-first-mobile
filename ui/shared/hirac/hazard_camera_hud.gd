@@ -26,7 +26,7 @@ var _neutral_shutter_style: StyleBox
 @onready var _camera_slot: Button = $ItemSelector/Camera
 @onready var _bottom_margin: float = -$ItemSelector.offset_bottom
 @onready var _buttons: Array[Button] = [
-	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot,
+	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot, $PreviousResult,
 ]
 
 

@@ -72,6 +72,34 @@ func _run() -> void:
 	if not _check(store.load_checkpoint("student:fixture", "hot-work", attempt_id).get("assessment") == assessment, "retry preserves the previous assessment"):
 		return
 	reopened.free()
+	var resumed := Tutorial.instantiate()
+	resumed.account_launch = true
+	if not _check(resumed.configure_checkpoint("student:fixture", store, retry_save.attempt_id), "retry resumes offline"):
+		return
+	root.add_child(resumed)
+	var previous := resumed.get_node_or_null("CameraLayer/PreviousResult")
+	if not _check(previous != null and previous.visible, "retry offers previous feedback"):
+		return
+	Fixture.fill(resumed._attempt.active, Case.DATA, Case.CABLE_HAZARD_ID)
+	var before: Dictionary = resumed._attempt.checkpoint()
+	previous.pressed.emit()
+	for status in ["Provisional", "Confirmed"]:
+		if status == "Confirmed":
+			var confirmed: Dictionary = assessment.duplicate(true)
+			confirmed.status = "confirmed"
+			store.record_sync("student:fixture", "hot-work", attempt_id, "confirmed", {"assessment": confirmed})
+			resumed.refresh_confirmation(attempt_id, confirmed)
+		if not _check(resumed._result.visible and resumed._result.get_node("%Status").text.begins_with(status) and not resumed._result.get_node("%Retry").is_visible_in_tree(), "parent opens read-only with its own status"):
+			return
+		var labels := PackedStringArray()
+		for label in resumed._result.find_children("*", "Label", true, false):
+			labels.append(label.text)
+		if not _check("\n".join(labels).contains("Your answer · 3"), "parent feedback uses its saved choices"):
+			return
+	resumed._result.get_node("%Close").pressed.emit()
+	if not _check(resumed._attempt.checkpoint() == before and not resumed._result.visible, "return preserves the active retry"):
+		return
+	resumed.free()
 	var archived := Tutorial.instantiate()
 	if not _check(archived.configure_checkpoint("student:fixture", store, attempt_id), "completed attempt reopens"):
 		return

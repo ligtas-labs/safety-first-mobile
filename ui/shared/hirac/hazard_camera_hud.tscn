@@ -267,6 +267,16 @@ theme = ExtResource("3")
 theme_type_variation = &"WorksheetButton"
 text = "Leave level"
 
+[node name="PreviousResult" type="Button" parent="."]
+visible = false
+offset_left = 12.0
+offset_top = 62.0
+offset_right = 152.0
+offset_bottom = 106.0
+theme = ExtResource("3")
+theme_type_variation = &"WorksheetButton"
+text = "Previous result"
+
 [node name="SubmitAssessment" type="Button" parent="."]
 anchor_left = 1.0
 anchor_right = 1.0

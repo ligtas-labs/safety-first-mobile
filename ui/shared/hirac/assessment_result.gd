@@ -29,7 +29,9 @@ func _ready() -> void:
 	%ConfirmRetry.confirmed.connect(func(): retry_requested.emit())
 
 
-func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Dictionary) -> void:
+func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Dictionary, previous := false) -> void:
+	$Paper/Content/Header/Title.text = "Previous assessment" if previous else "Assessment"
+	$Paper/Content/Actions.visible = not previous
 	_provisional = provisional
 	_result = provisional if confirmed.is_empty() else confirmed
 	_hazard_labels = hazard_labels

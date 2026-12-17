@@ -16,6 +16,7 @@ const LEVEL_ID := "hot-work"
 var _attempt = Attempt.new(HotWorkCase.DATA, HotWorkCase.reassessment_data(), Rubric.package())
 var _session = _attempt.active
 var _reviewing := false
+var _displayed_attempt: RefCounted
 var _worksheet_opener: Button
 var _capture_in_progress := false
 var _checkpoint_scope := ""
@@ -123,6 +124,7 @@ func _ready() -> void:
 	_worksheet.retry_save_requested.connect(save_checkpoint)
 	_camera_layer.get_node("LeaveLevel").visible = account_launch
 	_camera_layer.get_node("LeaveLevel").pressed.connect(_request_leave)
+	$CameraLayer/PreviousResult.pressed.connect(_open_previous_result)
 	$WorksheetLayer/LeaveConfirmation.confirmed.connect(func(): exit_requested.emit())
 	if _attempt.stage != "initial":
 		_show_changed_conditions()
@@ -209,6 +211,7 @@ func _switch_hazard(hazard_id: StringName) -> void:
 
 
 func _close_worksheet() -> void:
+	_displayed_attempt = null
 	_reviewing = false
 	_session = _attempt.active
 	_worksheet.hide()
@@ -344,18 +347,31 @@ func _submit_stage() -> void:
 
 func _update_assessment_action() -> void:
 	_camera_layer.set_assessment_available(_attempt.stage != "complete", _attempt.stage == "complete")
+	$CameraLayer/PreviousResult.visible = _checkpoint_store != null and not _attempt.retry_of_id.is_empty()
 
 
-func _open_result() -> void:
+func _open_previous_result() -> void:
+	var saved: Dictionary = _checkpoint_store.load_checkpoint(_checkpoint_scope, LEVEL_ID, _attempt.retry_of_id)
+	var parent := Attempt.restore(HotWorkCase.DATA, HotWorkCase.reassessment_data(), saved, Rubric.package())
+	if parent == null or parent.stage != "complete" or parent.attempt_id != _attempt.retry_of_id:
+		_open_assessment($CameraLayer/PreviousResult)
+		_assessment.show_notice("Previous result unavailable", "The original assessment could not be opened. Your retry is still available.")
+		return
+	_worksheet_opener = $CameraLayer/PreviousResult
+	_open_result(parent)
+
+
+func _open_result(previous: RefCounted = null) -> void:
+	_displayed_attempt = previous if previous != null else _attempt
 	_assessment.hide()
 	_worksheet.hide()
 	$HUD.hide()
 	_camera_layer.hide()
 	_player.set_input_enabled(false)
 	var labels := {}
-	for hazard: Dictionary in _attempt.initial_data.hazards:
+	for hazard: Dictionary in _displayed_attempt.initial_data.hazards:
 		labels[String(hazard.hazard_id)] = hazard.tab_label
-	var result: Dictionary = _attempt.assessment_result()
+	var result: Dictionary = _displayed_attempt.assessment_result()
 	_add_answer_labels(result)
 	var confirmation: Dictionary = {}
 	var state := ""
@@ -363,14 +379,14 @@ func _open_result() -> void:
 	if _checkpoint_store != null and account_launch and not result.is_empty():
 		state = "pending"
 		for entry: Dictionary in _checkpoint_store.list_checkpoints(_checkpoint_scope, LEVEL_ID):
-			if entry.checkpoint.attempt_id == _attempt.attempt_id:
+			if entry.checkpoint.attempt_id == _displayed_attempt.attempt_id:
 				confirmation = entry.receipt.get("assessment", {})
 				state = entry.status
 				code = entry.receipt.get("code", "")
 				break
 	if not confirmation.is_empty():
 		_add_answer_labels(confirmation)
-	_result.open(result, confirmation, labels)
+	_result.open(result, confirmation, labels, previous != null)
 	if state == "attention":
 		_result.get_node("%Status").text = "Provisional · Needs attention\n" + _upload_guidance(code)
 	elif state == "pending" and code == "sign_in_required":
@@ -398,7 +414,7 @@ func _add_answer_labels(result: Dictionary) -> void:
 	for item: Dictionary in result.get("items", []):
 		if not item.has("field") or not item.has("hazard"):
 			continue
-		var field: Dictionary = _attempt.worksheet_field(item.stage, StringName(item.hazard), item.field)
+		var field: Dictionary = _displayed_attempt.worksheet_field(item.stage, StringName(item.hazard), item.field)
 		var choices: Array = field.get("value", []) if field.get("value") is Array else [field.get("value")]
 		var names := PackedStringArray()
 		var best := PackedStringArray()
@@ -417,16 +433,16 @@ func _add_answer_labels(result: Dictionary) -> void:
 		if item.earned != null and item.earned < item.possible and not best.is_empty():
 			item["best_label"] = ", ".join(best) if field.value is Array else " or ".join(best)
 		if item.field == "severity_id":
-			var likelihood: Dictionary = _attempt.worksheet_field(item.stage, StringName(item.hazard), "likelihood_id")
-			var data: Dictionary = _attempt.initial_data if item.stage == "initial" else _attempt.changed_data
+			var likelihood: Dictionary = _displayed_attempt.worksheet_field(item.stage, StringName(item.hazard), "likelihood_id")
+			var data: Dictionary = _displayed_attempt.initial_data if item.stage == "initial" else _displayed_attempt.changed_data
 			var risk := RiskAssessment.evaluate(likelihood.value, field.value, data.risk_matrix)
 			if not risk.is_empty():
 				item["risk_label"] = "%d × %d = %d · %s risk" % [likelihood.value, field.value, risk.score, risk.label]
 
 
 func refresh_confirmation(attempt_id: String, _assessment_data: Dictionary) -> void:
-	if is_node_ready() and _result.visible and attempt_id == _attempt.attempt_id:
-		_open_result()
+	if is_node_ready() and _result.visible and attempt_id == _displayed_attempt.attempt_id:
+		_open_result(null if _displayed_attempt == _attempt else _displayed_attempt)
 
 
 func _request_leave() -> void:
