@@ -21,7 +21,7 @@ boot_splash/bg_color=Color(0.918, 0.945, 0.976, 1)
 boot_splash/stretch_mode=0
 boot_splash/image="res://ui/shared/branding/safety-first-boot-mark.png"
 config/icon="res://ui/shared/branding/safety-first-icon.png"
-run/main_scene.simulation_lab="res://gyms/site_lab.tscn"
+run/main_scene.sandbox="res://gyms/game_test_sandbox.tscn"
 
 [autoload]
 
@@ -35,6 +35,9 @@ window/size/viewport_height=640
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=6
+window/handheld/orientation.sandbox=4
+window/size/viewport_width.sandbox=960
+window/size/viewport_height.sandbox=540
 
 [editor_plugins]
 

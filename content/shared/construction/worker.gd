@@ -45,6 +45,11 @@ func _play_loop(clip: String, speed := 1.0) -> void:
 	animator.play(clip, 0.16 if animator.is_playing() else 0.0)
 
 
+func preview_motion(clip: String) -> void:
+	if animator.has_animation(clip):
+		_play_loop(clip)
+
+
 func _resume_work() -> void:
 	state = "idle"
 	_play_loop(idle_clip)
