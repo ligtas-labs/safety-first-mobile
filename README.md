@@ -153,6 +153,8 @@ The **Build Android APK** workflow exports an ARM64 APK using the `Android Auth 
 
 ## Publish Android artifacts to Drive
 
+Each new build stores `build-metadata.json` beside the APK. The Drive folder and release notes use the selected ref, checked-out commit (the merge commit for PR builds), and build mode. For older artifacts without metadata, manual publishing uses the workflow run's branch and commit. Rebuild older ref overrides before publishing to avoid a misleading label.
+
 The **Publish Android build to Drive** workflow copies an APK artifact to the Safety First Mobile Builds folder at `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` alongside `CHANGES.md`.
 
 1. In GitHub, configure the `mobile-builds` environment (ensure `development` and `main`, plus any branches used for manual runs, are allowed by its deployment branch policy). Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9` and add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`. Keep the config out of Git and CI logs.

@@ -104,13 +104,23 @@ jobs:
             sha="$INPUT_SHA"
             build_date=$(date -u +%Y-%m-%d)
           fi
-          safe_branch=$(printf '%s' "$branch" | tr -c 'a-zA-Z0-9._-' '-')
           mapfile -d '' apks < <(find downloaded -type f -name '*.apk' -print0)
           if [[ "${#apks[@]}" -ne 1 ]]; then
             echo 'The artifact must contain exactly one APK.' >&2
             exit 1
           fi
-          if [[ -n "$INPUT_BUILD_MODE" ]]; then
+          metadata="$(dirname -- "${apks[0]}")/build-metadata.json"
+          if [[ -f "$metadata" ]]; then
+            jq -se '
+              length == 1 and (.[0] |
+                (.branch | type == "string" and length > 0 and . != "." and . != ".." and (test("[[:cntrl:]]") | not)) and
+                (.sha | test("^[0-9a-f]{40}$") and length == 40) and
+                (.mode == "dev" or .mode == "release"))
+            ' "$metadata" > /dev/null
+            branch=$(jq -r '.branch' "$metadata")
+            sha=$(jq -r '.sha' "$metadata")
+            build_mode=$(jq -r '.mode' "$metadata")
+          elif [[ -n "$INPUT_BUILD_MODE" ]]; then
             build_mode="$INPUT_BUILD_MODE"
           elif [[ "$ARTIFACT_NAME ${apks[0]}" == *release* ]]; then
             build_mode='release'
@@ -119,6 +129,7 @@ jobs:
           else
             build_mode='unspecified'
           fi
+          safe_branch=$(printf '%s' "$branch" | tr -c 'a-zA-Z0-9._-' '-')
           mkdir -p upload
           cp -- "${apks[0]}" upload/Safety-First.apk
           gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq .commit.message > commit-message.txt

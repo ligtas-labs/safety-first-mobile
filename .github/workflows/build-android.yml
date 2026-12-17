@@ -70,25 +70,22 @@ jobs:
           INPUT_BUILD_MODE: ${{ inputs.build_mode }}
           PR_HEAD_REF: ${{ github.head_ref }}
           PR_BASE_REF: ${{ github.base_ref }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           set -euo pipefail
+          sha="$(git rev-parse HEAD)"
           is_fork_pr='false'
           if [[ "$EVENT_NAME" == 'pull_request' ]]; then
             branch="$PR_HEAD_REF"
-            sha="$PR_HEAD_SHA"
             default_branch="$PR_BASE_REF"
             if [[ "$PR_HEAD_REPO" != "$GITHUB_REPOSITORY" ]]; then
               is_fork_pr='true'
             fi
           elif [[ "$EVENT_NAME" == 'push' ]]; then
             branch="$GITHUB_REF_NAME"
-            sha="$GITHUB_SHA"
             default_branch="$GITHUB_REF_NAME"
           else
             branch="${INPUT_REF:-$GITHUB_REF_NAME}"
-            sha="$(git rev-parse HEAD)"
             default_branch="$branch"
           fi
 
@@ -99,6 +96,9 @@ jobs:
           else
             build_mode='dev'
           fi
+
+          jq -n --arg branch "$branch" --arg sha "$sha" --arg mode "$build_mode" \
+            '{branch: $branch, sha: $sha, mode: $mode}' > "$RUNNER_TEMP/build-metadata.json"
 
           artifact_name="android-${build_mode}-apk"
           base_version=$(sed -nE 's|^config/version="([^"]+)"$|\1|p' project.godot | head -n 1)
@@ -291,7 +291,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.meta.outputs.artifact_name }}
-          path: ${{ runner.temp }}/Safety-First.apk
+          path: |
+            ${{ runner.temp }}/Safety-First.apk
+            ${{ runner.temp }}/build-metadata.json
           if-no-files-found: error
           retention-days: 14
 
