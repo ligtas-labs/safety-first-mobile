@@ -354,20 +354,36 @@ func _open_result() -> void:
 	_add_answer_labels(result)
 	var confirmation: Dictionary = {}
 	var state := ""
+	var code := ""
 	if _checkpoint_store != null and account_launch and not result.is_empty():
 		state = "pending"
 		for entry: Dictionary in _checkpoint_store.list_checkpoints(_checkpoint_scope, LEVEL_ID):
 			if entry.checkpoint.attempt_id == _attempt.attempt_id:
 				confirmation = entry.receipt.get("assessment", {})
 				state = entry.status
+				code = entry.receipt.get("code", "")
 				break
 	if not confirmation.is_empty():
 		_add_answer_labels(confirmation)
 	_result.open(result, confirmation, labels)
 	if state == "attention":
-		_result.get_node("%Status").text = "Provisional · Upload needs attention"
+		_result.get_node("%Status").text = "Provisional · Needs attention\n" + _upload_guidance(code)
+	elif state == "pending" and code == "sign_in_required":
+		_result.get_node("%Status").text = "Provisional · Pending upload\nSign in again with this account to resume."
 	elif state == "pending":
 		_result.get_node("%Status").text = "Provisional · Pending upload"
+
+
+func _upload_guidance(code: String) -> String:
+	match code:
+		"attempt_payload_conflict":
+			return "A different submission already uses this attempt ID. Keep the saved result and contact support."
+		"retry_parent_unavailable":
+			return "The original attempt is unavailable. Ask your instructor to check its sync status."
+		"incomplete_answer", "missing_stage":
+			return "The saved worksheet is incomplete. Review both worksheets and start a new attempt."
+		_:
+			return "The server rejected this upload (%s). Keep this result and report the code to support." % code
 
 
 func _add_answer_labels(result: Dictionary) -> void:

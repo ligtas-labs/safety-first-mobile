@@ -11,6 +11,7 @@ const LEVEL := "hot-work"
 class FakeTransport extends Node:
 	var scope := "student-fixture"
 	var lose_first_reply := true
+	var response_status := 0
 	var calls: Array[Dictionary] = []
 
 	func cache_scope() -> String:
@@ -22,7 +23,7 @@ class FakeTransport extends Node:
 		calls.append(body.duplicate(true))
 		if lose_first_reply:
 			lose_first_reply = false
-			return {"status": 0, "data": null}
+			return {"status": response_status, "data": null}
 		return {"status": 200, "data": {
 			"clientAttemptId": body.clientAttemptId, "attemptId": "server-" + body.clientAttemptId,
 			"assessment": {"status": "confirmed", "overall_rating": 2.5, "passes": false},
@@ -61,6 +62,18 @@ func _run() -> void:
 	client.scope = "different-student"
 	await sync.flush(client, store)
 	if not _check(client.calls.size() == 3 and store.list_checkpoints(client.scope, LEVEL).is_empty(), "another learner cannot read or upload these attempts"):
+		return
+	client.scope = "expired-session"
+	client.lose_first_reply = true
+	client.response_status = 401
+	if not _finish(Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package()), store, client.scope):
+		return
+	await sync.flush(client, store)
+	var pending: Dictionary = store.list_checkpoints(client.scope, LEVEL)[0]
+	if not _check(pending.status == "pending" and pending.receipt.code == "sign_in_required", "expired session keeps actionable pending status"):
+		return
+	await sync.flush(client, store)
+	if not _check(store.list_checkpoints(client.scope, LEVEL)[0].status == "confirmed", "valid session replaces sign-in guidance"):
 		return
 	DirAccess.remove_absolute(store.path)
 	client.queue_free()
