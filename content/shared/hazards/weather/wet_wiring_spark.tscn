@@ -28,7 +28,7 @@ roughness = 0.25
 
 [sub_resource type="StandardMaterial3D" id="spark_mat"]
 shading_mode = 0
-albedo_color = Color(0.68, 0.92, 1.0, 1)
+albedo_color = Color(0.74, 0.94, 1.0, 1)
 billboard_mode = 1
 
 [sub_resource type="PlaneMesh" id="puddle_mesh"]
@@ -54,7 +54,7 @@ height = 0.16
 
 [sub_resource type="QuadMesh" id="spark_quad"]
 material = SubResource("spark_mat")
-size = Vector2(0.055, 0.055)
+size = Vector2(0.013, 0.067)
 
 [sub_resource type="BoxShape3D" id="hit"]
 size = Vector3(0.95, 0.39, 0.67)
@@ -91,8 +91,8 @@ mesh = SubResource("exposed_lead")
 
 [node name="Sparks" type="CPUParticles3D" parent="."]
 position = Vector3(0.06, 0.14, 0.0)
-amount = 14
-lifetime = 0.42
+amount = 21
+lifetime = 0.29
 explosiveness = 0.65
 mesh = SubResource("spark_quad")
 direction = Vector3(0, 1, 0)
