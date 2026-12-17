@@ -75,6 +75,21 @@ func _check() -> void:
 		hud._handle_drag(hud.size * Vector2(x, 0.62), Vector2(40, 0))
 	assert(game.events_manager.event_stage == "evacuate")
 	assert(not game._controls.movement_only and not hud.visible)
+	game.events_manager.resolve_event()
+	game.events_manager.trigger_event("earthquake", true)
+	game.cinematic_manager.skip()
+	game._player.position = Vector3(0, 1, 10)
+	var aftershock := false
+	for i in 150:
+		game._process(.05)
+		if i > 80 and game.events_manager.quake_shake_remaining > 0:
+			aftershock = true
+			break
+	assert(aftershock and game._props_shaken)
+	game._player.position = Vector3(-7, 1, 16)
+	game._process(.01)
+	assert(game.events_manager.active_event.is_empty())
+	assert(not game._props_shaken and game._camera.h_offset == 0 and game._camera.v_offset == 0)
 	game.free()
 	print("Site response passed")
 	quit()
