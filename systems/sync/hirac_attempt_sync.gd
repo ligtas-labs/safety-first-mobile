@@ -42,6 +42,10 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 			if store.record_sync(scope, LEVEL, id, "confirmed", reply.data):
 				acknowledged[id] = true
 				confirmation_saved.emit(id, reply.data.assessment)
+		elif reply.status == 401:
+			if store.record_sync(scope, LEVEL, id, "pending", {"code": "sign_in_required"}):
+				confirmation_saved.emit(id, {})
+			return
 		elif reply.status in [400, 409, 413, 422]:
 			var code: String = reply.data.get("code", "submission_rejected") if reply.data is Dictionary else "submission_rejected"
 			if code == "hirac_version_unavailable":
