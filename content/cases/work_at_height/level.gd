@@ -990,7 +990,9 @@ func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
 	_refresh_tasks()
 
 
-func _on_urgent_event_resolved(_kind: String) -> void:
+func _on_urgent_event_resolved(kind: String) -> void:
+	if kind == "earthquake":
+		_clear_quake_world_shake()
 	run["urgent_event_done"] = true
 	run["urgent_event_triggered"] = true
 	if equippable_manager != null:
@@ -1328,9 +1330,12 @@ func _process(delta: float) -> void:
 		return
 	if cinematic_manager != null and cinematic_manager.is_playing:
 		# Keep earthquake wobble/props visibly shaking during the seismic cinematic!
-		if events_manager != null and events_manager.quake_shake_remaining > 0.0:
+		if events_manager != null and events_manager.active_event == "earthquake":
 			events_manager.tick(delta, false)
-			_apply_quake_world_shake(delta)
+			if events_manager.quake_shake_remaining > 0:
+				_apply_quake_world_shake(delta)
+			elif _props_shaken:
+				_clear_quake_world_shake()
 		return
 	if events_manager != null:
 		var can_trigger: bool = mode == "" and drill.is_empty() and bool(run.get("entered", false)) \

@@ -1,4 +1,4 @@
-extends StaticBody3D
+extends "res://content/shared/hazards/weather/slippery_puddle.gd"
 ## Rainy-weather sparking wet electrical outlet / exposed cable hazard.
 ## Emits periodic blue-white electric sparks + flickering arc light while active.
 
@@ -8,6 +8,7 @@ var _t := 0.0
 
 
 func _process(delta: float) -> void:
+	super(delta)
 	if not visible:
 		return
 	_t += delta

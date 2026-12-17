@@ -6,6 +6,15 @@
 
 [ext_resource type="Material" path="res://content/shared/construction/road_dust.tres" id="dust"]
 
+[sub_resource type="BoxShape3D" id="mixer"]
+size = Vector3(7.15, 3.45, 2.5)
+
+[sub_resource type="BoxShape3D" id="pickup"]
+size = Vector3(4.9, 1.84, 2)
+
+[sub_resource type="BoxShape3D" id="tipper"]
+size = Vector3(7.3, 3.26, 2.55)
+
 [node name="Fleet" type="Node3D"]
 
 [node name="Mixer" parent="." instance=ExtResource("ConcreteMixer")]
@@ -35,6 +44,30 @@ rotation_degrees = Vector3(0, -90, 0)
 
 [node name="SitePickup" parent="Delivery" index="0"]
 material_overlay = ExtResource("dust")
+
+[node name="Body" type="StaticBody3D" parent="Mixer"]
+
+[node name="Hull" type="CollisionShape3D" parent="Mixer/Body"]
+position = Vector3(0, 1.73, 0)
+shape = SubResource("mixer")
+
+[node name="Body" type="StaticBody3D" parent="Pickup"]
+
+[node name="Hull" type="CollisionShape3D" parent="Pickup/Body"]
+position = Vector3(0, 0.92, 0)
+shape = SubResource("pickup")
+
+[node name="Body" type="StaticBody3D" parent="Truck"]
+
+[node name="Hull" type="CollisionShape3D" parent="Truck/Body"]
+position = Vector3(0, 1.63, 0)
+shape = SubResource("tipper")
+
+[node name="Body" type="StaticBody3D" parent="Delivery"]
+
+[node name="Hull" type="CollisionShape3D" parent="Delivery/Body"]
+position = Vector3(0, 0.92, 0)
+shape = SubResource("pickup")
 
 [editable path="Mixer"]
 [editable path="Pickup"]
