@@ -1,3 +1,4 @@
+@tool
 extends PhysicsBody3D
 ## Shared by stationary crew, walking crew and the posed inspection subjects.
 ## Paths belong to the map. The rig faces local +Z and has no root travel.
@@ -25,6 +26,20 @@ var _evac_after_duck := false
 
 
 func _ready() -> void:
+	# The seated head moves below the standing bounds of the separate PPE meshes.
+	if idle_clip == "Rest":
+		for part in model.get_children():
+			if part is MeshInstance3D:
+				part.extra_cull_margin = 0.6
+	if Engine.is_editor_hint():
+		set_physics_process(false)
+		if not missing_piece.is_empty():
+			model.get_node(NodePath(missing_piece)).hide()
+		if idle_clip == "Rest":
+			animator.play(idle_clip)
+			animator.seek(0.0, true)
+			animator.pause()
+		return
 	if has_node("Bench"):
 		$Bench.top_level = true
 	apply_uniform()

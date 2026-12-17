@@ -1915,9 +1915,10 @@ func _set_weather(key: String) -> void:
 		$Atmosphere/Lights
 	)
 	run.weather = preset.condition_id
-	var walkway := $Site.get_node_or_null("weather")
-	if walkway != null and walkway.has_method("set_rainfall"):
-		walkway.set_rainfall(preset.is_rainy)
+	for group in ["weather", "electrical"]:
+		var surface := $Site.get_node_or_null(group)
+		if surface != null and surface.has_method("set_rainfall"):
+			surface.set_rainfall(preset.is_rainy)
 	response.get_node("RainShelter").visible = preset.is_rainy
 	get_node("/root/AudioManager").weather(preset.is_rainy)
 	for option in conditions.get_node("Options").get_children():

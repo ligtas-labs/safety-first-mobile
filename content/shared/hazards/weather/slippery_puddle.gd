@@ -27,7 +27,7 @@ func _process(delta: float) -> void:
 		water.set_shader_parameter("age", _age)
 	if _tracked_bodies.is_empty():
 		return
-	var point := to_local(_tracked_bodies[0].global_position)
+	var point: Vector3 = $Puddle.to_local(_tracked_bodies[0].global_position)
 	if point.distance_squared_to(_step) > 0.45:
 		_step = point
 		_age = 0
