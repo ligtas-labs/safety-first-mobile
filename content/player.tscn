@@ -3,9 +3,17 @@
 [ext_resource type="Script" uid="uid://q2kyc2aetc0e" path="res://systems/player.gd" id="1_g2els"]
 [ext_resource type="PackedScene" uid="uid://d2nvhqsubatev" path="res://assets/character/player_character.glb" id="2_character"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/held_extinguisher.tscn" id="3_ext"]
+[ext_resource type="PackedScene" uid="uid://c86tx6wdwrspc" path="res://assets/character/player_shadow.glb" id="4_shadow"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vdmms"]
 radius = 0.35
+
+[sub_resource type="CylinderMesh" id="Extinguisher_silhouette"]
+top_radius = 0.07
+bottom_radius = 0.078
+height = 0.425
+radial_segments = 8
+rings = 0
 
 [sub_resource type="AnimationNodeAnimation" id="Animation_idle"]
 animation = &"lower_idle"
@@ -55,13 +63,24 @@ target_position = Vector3(0, 0, -2.5)
 [node name="Hands" type="Node3D" parent="Camera3D" unique_id=1104806638]
 top_level = true
 
+[node name="ArmPlacement" type="Node3D" parent="Camera3D/Hands"]
+
 [node name="HeldExtinguisher" parent="Camera3D" instance=ExtResource("3_ext")]
 visible = false
 
 [node name="Character" type="Node3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -1.14, 0.045)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -1.14, 0.14)
 
 [node name="PlayerCharacter" parent="Character" instance=ExtResource("2_character")]
+
+[node name="Shadow" parent="Character" instance=ExtResource("4_shadow")]
+visible = false
+
+[node name="TankShadow" type="MeshInstance3D" parent="Character"]
+visible = false
+position = Vector3(-0.26, 1.56, 0.71)
+cast_shadow = 3
+mesh = SubResource("Extinguisher_silhouette")
 
 [node name="HandPlacement" type="RemoteTransform3D" parent="Character"]
 remote_path = NodePath("../../Camera3D/Hands")
