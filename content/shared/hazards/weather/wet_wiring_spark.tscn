@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://content/shared/hazards/electric_spark.tscn" id="sound"]
 [ext_resource type="Script" path="res://content/shared/hazards/weather/wet_wiring_spark.gd" id="script"]
 
 [ext_resource type="Shader" path="res://content/shared/hazards/weather/rainwater.gdshader" id="water"]
@@ -122,3 +123,6 @@ monitorable = false
 [node name="Shape" type="CollisionShape3D" parent="SlipZone"]
 position = Vector3(0, 0.7, 0)
 shape = SubResource("zone")
+
+[node name="HazardSound" parent="." instance=ExtResource("sound")]
+position = Vector3(0, 0.14, 0)

@@ -41,7 +41,6 @@ func _on_body_entered(body: Node) -> void:
 		if not _tracked_bodies.has(body):
 			_step = Vector3.INF
 			_tracked_bodies.append(body)
-			get_node("/root/AudioManager").at("splash", body.global_position)
 			body.enter_slippery_surface()
 
 

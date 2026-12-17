@@ -74,6 +74,9 @@ func set_gloves_equipped(equipped: bool) -> void:
 
 
 func enter_slippery_surface() -> void:
+	if _slippery_contacts == 0:
+		_stride = 0.0
+		get_node("/root/AudioManager").at("splash", global_position)
 	_slippery_contacts += 1
 	if _slippery_contacts == 1 and controls != null and controls.has_method("show_feedback"):
 		controls.show_feedback("Slippery surface")

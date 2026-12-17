@@ -35,7 +35,7 @@ size = Vector2(0.028, 0.024)
 offsets = PackedFloat32Array(0, 0.16, 0.6, 1)
 colors = PackedColorArray(0.75, 0.56, 0.32, 0, 0.96, 0.77, 0.48, 1, 1, 0.91, 0.7, 0.82, 1, 0.93, 0.77, 0)
 
-[node name="exposure1" type="StaticBody3D"]
+[node name="exposure1" type="StaticBody3D" groups=["dust_plumes"]]
 collision_layer = 2
 collision_mask = 0
 metadata/hazard_id = "exposure"
