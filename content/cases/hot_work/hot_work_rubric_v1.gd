@@ -37,8 +37,8 @@ const INITIAL_WORKBENCH := {
 	],
 	"control_option_id": [
 		["move_cardboard",3,"Removing cardboard from spark exposure addresses the source of this ignition risk."],
-		["replace_storage",2,"Suitable closed storage can shield cardboard. Removing it from spark exposure is stronger here."],
-		["extend_spark_screen",1,"A suitably placed screen can intercept sparks. The cardboard remains nearby and coverage matters."],
+		["replace_storage",2,"Engineering control. Closed storage shields cardboard, but the loose cardboard can be moved clear of the sparks to eliminate this exposure."],
+		["extend_spark_screen",1,"Engineering control. Screen coverage can leave gaps. Moving the loose cardboard clear of the sparks eliminates this exposure."],
 	],
 	"control_reason_id": [
 		["distance",3,"You explained how moving cardboard reduces ignition and burn risk."],
@@ -80,8 +80,8 @@ const INITIAL_WALKWAY := {
 	],
 	"control_option_id": [
 		["reroute_cable",3,"Routing the cable clear of the walking route removes the obstruction."],
-		["fit_cable_cover",2,"A suitable cover can reduce snagging. Rerouting clears the route of the crossing."],
-		["close_and_divert",1,"An effective closure and a clear alternate route can reduce exposure. The obstruction remains in the original route."],
+		["fit_cable_cover",2,"Engineering control. A cover reduces snagging. The movable extension cable can be routed clear of the walkway to eliminate the crossing."],
+		["close_and_divert",1,"Administrative control. A diversion depends on walkers following it. Rerouting the movable extension cable eliminates the crossing for everyone."],
 	],
 	"control_reason_id": [
 		["route",3,"You explained how rerouting prevents feet catching on the cable."],
@@ -123,8 +123,8 @@ const REASSESSMENT_WALKWAY := {
 	],
 	"control_option_id": [
 		["reroute_cable",3,"Clearing the box restores clearance. Rerouting removes the cable from the walkway."],
-		["fit_cable_cover",2,"A suitable cover reduces snagging. The box still reduces the walking space."],
-		["close_and_divert",1,"A diversion reduces exposure while in use. The cable and narrowed route still need attention before reopening."],
+		["fit_cable_cover",2,"Engineering control. A cover reduces snagging but leaves little room beside the box. Moving the box and rerouting the loose cable restores clearance and eliminates the crossing."],
+		["close_and_divert",1,"Administrative control. Diversion only protects walkers during closure. The box and cable can be moved clear to eliminate the obstruction before reopening."],
 	],
 	"control_reason_id": [
 		["clear_and_reroute",3,"You explained how the measure restores clearance and removes the trip obstruction."],

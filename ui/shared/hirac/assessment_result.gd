@@ -47,16 +47,51 @@ func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Diction
 	%Outcome.text = _summary(_result)
 	%Changes.visible = changed
 	_clear(%Areas)
+	%SummaryScroll.scroll_vertical = 0
+	if _result.get("overall_rating", 3) < 3:
+		_label(%Areas, "Overall rating must reach 3.")
 	for area: String in AREA_LABELS:
 		var ratings: Dictionary = _result.get("area_ratings", {})
 		if not ratings.has(area):
 			continue
 		var percentages: Dictionary = _result.get("area_percentages", {})
 		var percentage := " · %.1f%%" % percentages[area] if percentages.has(area) else ""
-		_label(%Areas, "%s\n%s / 4%s" % [AREA_LABELS[area], ratings[area], percentage])
+		_add_area(area, ratings[area], percentage)
 	show()
 	_show_tab("changes" if changed else "initial")
 	%Close.grab_focus()
+
+
+func _add_area(area: String, rating: int, percentage: String) -> void:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.theme_type_variation = &"WorksheetButton"
+	button.custom_minimum_size.y = 48
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.text = "%s\n%d / 4%s" % [AREA_LABELS[area], rating, percentage]
+	%Areas.add_child(button)
+	var lines := PackedStringArray()
+	var points := 0.0
+	for item: Dictionary in _result.get("items", []):
+		if item.get("area") != area or item.earned == null:
+			continue
+		var fraction: float = float(item.earned) / item.possible
+		points += fraction
+		lines.append("%s · %s\n%s · %.1f%%" % [_group(item), item.label, _points(item), 100 * fraction])
+	var details := Label.new()
+	details.theme_type_variation = &"WorksheetText"
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.text = "%.2f points / %d items\n\n%s" % [points, lines.size(), "\n\n".join(lines)]
+	details.hide()
+	%Areas.add_child(details)
+	var summary := button.text
+	button.text = summary + "\nShow details"
+	button.toggled.connect(func(expanded: bool):
+		details.visible = expanded
+		button.text = summary + ("\nHide details" if expanded else "\nShow details")
+	)
+	if rating < 2:
+		_label(%Areas, "%s must reach rating 2." % AREA_LABELS[area])
 
 
 func _show_tab(tab: String) -> void:
@@ -89,6 +124,10 @@ func _show_tab(tab: String) -> void:
 		var choice: String = item.get("answer_label", "")
 		if not choice.is_empty() and item.has("hazard"):
 			explanation = "Your answer · " + choice + "\n" + explanation
+		if item.has("best_label"):
+			explanation += "\nBest answer · %s (%d/%d)" % [item.best_label, item.possible, item.possible]
+		if item.has("risk_label"):
+			explanation += "\n" + item.risk_label
 		_card("%s · %s" % [item.label, _points(item)], explanation)
 		shown = true
 	if not shown:
