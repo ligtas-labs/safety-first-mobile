@@ -162,14 +162,14 @@ theme_override_constants/separation = 4
 
 [node name="StepTitle" type="Label" parent="BottomHint/Stack"]
 horizontal_alignment = 1
-text = "T — TWIST THE PIN"
+text = "Twist the pin"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
 
 [node name="StepHint" type="Label" parent="BottomHint/Stack"]
 horizontal_alignment = 1
-text = "Trace the curved arrow to twist and break the yellow seal."
+text = "Trace the arc clockwise"
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.90, 0.95, 0.99, 1)
 

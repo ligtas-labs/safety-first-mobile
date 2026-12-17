@@ -33,7 +33,7 @@ metallic = 0.25
 [sub_resource type="StandardMaterial3D" id="foam_mat"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.94, 0.97, 1.0, 0.78)
+albedo_color = Color(0.94, 0.97, 1.0, 0.55)
 billboard_mode = 1
 
 [sub_resource type="CylinderMesh" id="tank_mesh"]
@@ -92,10 +92,31 @@ radial_segments = 8
 
 [sub_resource type="CylinderMesh" id="hose_mesh"]
 material = SubResource("dark_metal")
-top_radius = 0.012
-bottom_radius = 0.024
-height = 0.16
+top_radius = 0.043
+bottom_radius = 0.021
+height = 0.125
 radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="rubber"]
+material = SubResource("dark_metal")
+top_radius = 0.013
+bottom_radius = 0.013
+height = 1.0
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="fitting"]
+material = SubResource("brass_neck")
+top_radius = 0.021
+bottom_radius = 0.021
+height = 0.044
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="rim"]
+material = SubResource("pin_yellow")
+top_radius = 0.0435
+bottom_radius = 0.042
+height = 0.011
+radial_segments = 14
 
 [sub_resource type="SphereMesh" id="foam_puff"]
 material = SubResource("foam_mat")
@@ -170,24 +191,95 @@ rotation_degrees = Vector3(0, 0, 90)
 mesh = SubResource("pin_stem")
 cast_shadow = 0
 
-[node name="Nozzle" type="Node3D" parent="Rig"]
-position = Vector3(-0.055, 0.395, -0.08)
+[node name="Coupling" type="MeshInstance3D" parent="Rig"]
+position = Vector3(-0.038, 0.398, -0.012)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("fitting")
+cast_shadow = 0
 
-[node name="Horn" type="MeshInstance3D" parent="Rig/Nozzle"]
-rotation_degrees = Vector3(84, 0, 0)
+[node name="Hose" type="Node3D" parent="."]
+visible = false
+
+[node name="Link0" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link1" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link2" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link3" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link4" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link5" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link6" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link7" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link8" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link9" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link10" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Link11" type="MeshInstance3D" parent="Hose"]
+mesh = SubResource("rubber")
+cast_shadow = 0
+
+[node name="Nozzle" type="Node3D" parent="."]
+visible = false
+position = Vector3(-0.29, -0.188, -0.46)
+
+[node name="Collar" type="MeshInstance3D" parent="Nozzle"]
+rotation_degrees = Vector3(-90, 0, 0)
+mesh = SubResource("fitting")
+cast_shadow = 0
+
+[node name="Horn" type="MeshInstance3D" parent="Nozzle"]
+position = Vector3(0, 0, -0.082)
+rotation_degrees = Vector3(-90, 0, 0)
 mesh = SubResource("hose_mesh")
 cast_shadow = 0
 
-[node name="FoamSpray" type="CPUParticles3D" parent="Rig/Nozzle"]
-position = Vector3(0, 0.01, -0.09)
+[node name="Rim" type="MeshInstance3D" parent="Nozzle"]
+position = Vector3(0, 0, -0.14)
+rotation_degrees = Vector3(-90, 0, 0)
+mesh = SubResource("rim")
+cast_shadow = 0
+
+[node name="FoamSpray" type="CPUParticles3D" parent="Nozzle"]
+position = Vector3(0, 0, -0.15)
 emitting = false
-amount = 28
-lifetime = 0.55
+amount = 42
+lifetime = 0.28
 mesh = SubResource("foam_puff")
-direction = Vector3(0, -0.14, -1)
-spread = 11.0
-gravity = Vector3(0, -1.6, 0)
-initial_velocity_min = 4.4
-initial_velocity_max = 6.2
-scale_amount_min = 0.45
-scale_amount_max = 1.65
+direction = Vector3(0, 0, -1)
+spread = 2.25
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 10.0
+scale_amount_min = 0.26
+scale_amount_max = 0.55
+cast_shadow = 0
