@@ -11,8 +11,12 @@ config_version=5
 [application]
 
 config/name="Safety First"
+config/description="Scenario-based construction safety learning app for hazard identification, risk assessment, and control (HIRAC) practice."
+config/version="0.1.0"
 run/main_scene="res://app/main.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
+run/max_fps=60
 boot_splash/bg_color=Color(0.918, 0.945, 0.976, 1)
 boot_splash/stretch_mode=0
 boot_splash/image="res://ui/shared/branding/safety-first-boot-mark.png"
