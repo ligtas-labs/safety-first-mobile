@@ -510,6 +510,7 @@ func _ready() -> void:
 	for actor in $Site.get_children() + response.get_children():
 		if actor.has_method("apply_uniform"):
 			actor.apply_uniform(str(run.id).hash())
+	get_node("/root/AudioManager/Voices").setup($Player, $Site.get_children() + response.get_children(), events_manager, cinematic_bar)
 	_set_weather(run.get("weather","afternoon"))
 	if OS.has_feature("android"):
 		# Mobile 30+ FPS optimization: disable shadow casting on heavy backdrop & net meshes,
@@ -1920,7 +1921,7 @@ func _set_weather(key: String) -> void:
 		if surface != null and surface.has_method("set_rainfall"):
 			surface.set_rainfall(preset.is_rainy)
 	response.get_node("RainShelter").visible = preset.is_rainy
-	get_node("/root/AudioManager").weather(preset.is_rainy)
+	get_node("/root/AudioManager").weather(preset.is_rainy, preset.condition_id)
 	for option in conditions.get_node("Options").get_children():
 		option.set_pressed_no_signal(str(option.name).to_lower() == preset.condition_id)
 	if hazard_manager != null:

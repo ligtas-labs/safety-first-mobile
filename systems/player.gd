@@ -154,6 +154,10 @@ func _inspect() -> void:
 		controls.show_feedback("Aim at a nearby object to inspect it.")
 
 
+func is_input_enabled() -> bool:
+	return _input_enabled
+
+
 func set_input_enabled(enabled: bool) -> void:
 	_input_enabled = enabled
 	velocity = Vector3.ZERO

@@ -68,13 +68,15 @@ func stop_fire() -> void:
 	$spray.stop()
 
 
-func weather(wet: bool) -> void:
+func weather(wet: bool, condition := "") -> void:
+	$Voices.set_condition(condition)
 	$site.stop()
 	$rain.stop()
 	cue("rain" if wet else "site")
 
 
 func leave_site() -> void:
+	$Voices.clear()
 	for source in $Spatial.get_children():
 		source.stop()
 	for clip in [$site, $rain, $spray, $quake, $alarm]:
