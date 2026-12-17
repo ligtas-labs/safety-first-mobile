@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hazard_book/hazard_figure.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="badge"]
+bg_color = Color(0.04, 0.09, 0.13, 0.92)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxEmpty" id="clear"]
+
+[node name="Figure" type="AspectRatioContainer" ]
+script = ExtResource("1")
+unique_name_in_owner = true
+size_flags_horizontal = 3
+ratio = 1.77778
+custom_minimum_size = Vector2(0, 115)
+
+[node name="Image" type="TextureRect" parent="." ]
+unique_name_in_owner = true
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Clip" type="VideoStreamPlayer" parent="."]
+visible = false
+expand = true
+mouse_filter = 2
+
+[node name="Play" type="Button" parent="."]
+flat = true
+alignment = 0
+theme_override_styles/hover = SubResource("clear")
+theme_override_styles/pressed = SubResource("clear")
+text = ""
+tooltip_text = "Play construction site simulation"
+
+[node name="Badge" type="Label" parent="Play"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = -31.0
+offset_bottom = -5.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("badge")
+text = "▶  Simulation · 3s"

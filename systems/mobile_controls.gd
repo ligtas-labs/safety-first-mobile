@@ -17,14 +17,18 @@ var last_look_position := Vector2.ZERO
 @onready var inspect_button: TextureRect = $InspectButton
 @onready var feedback: Label = $Feedback
 @onready var joystick_zone: Control = $JoystickZone
+@onready var open_book_button: Button = $OpenBook
+@onready var hazard_book = $"../HazardBook"
 
+var book_is_open := false
 
 func _ready() -> void:
 	inspect_button.visible = inspection_enabled
 	# Touch ownership is handled here, while actual buttons retain GUI input.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for child in find_children("*", "Control", true, false):
-		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not child is BaseButton:
+			child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for texture_rect in [base, knob, inspect_button]:
 		texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -45,6 +49,10 @@ func _ready() -> void:
 	resized.connect(_layout_controls)
 	visibility_changed.connect(_reset_touches)
 	_layout_controls()
+	
+	open_book_button.pressed.connect(_open_hazard_book)
+	hazard_book.closed.connect(_close_hazard_book)
+	hazard_book.hide()
 
 
 func _layout_controls() -> void:
@@ -64,12 +72,14 @@ func _layout_controls() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _input_enabled or not is_visible_in_tree():
+	if book_is_open or not _input_enabled or not is_visible_in_tree():
 		return
 	if event is InputEventScreenTouch:
 		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 
 		if event.pressed and not event.canceled:
+			if open_book_button.is_visible_in_tree() and open_book_button.get_rect().has_point(point):
+				return
 			for control in reserved_controls:
 				if control.is_visible_in_tree() and control.get_global_rect().has_point(event.position):
 					return
@@ -134,3 +144,15 @@ func show_feedback(message: String) -> void:
 func set_input_enabled(enabled: bool) -> void:
 	_input_enabled = enabled
 	_reset_touches()
+
+
+func _open_hazard_book() -> void:
+	book_is_open = true
+	hide()
+	hazard_book.open_book()
+
+
+func _close_hazard_book() -> void:
+	book_is_open = false
+	show()
+	open_book_button.grab_focus()
