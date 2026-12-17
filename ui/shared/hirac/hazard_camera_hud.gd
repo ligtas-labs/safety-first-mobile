@@ -26,7 +26,7 @@ var _neutral_shutter_style: StyleBox
 @onready var _camera_slot: Button = $ItemSelector/Camera
 @onready var _bottom_margin: float = -$ItemSelector.offset_bottom
 @onready var _buttons: Array[Button] = [
-	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot,
+	capture_button, _worksheet_button, _reassessment_button, _submit_button, _empty_slot, _camera_slot, $PreviousResult,
 ]
 
 
@@ -63,8 +63,11 @@ func restore_focus(opener: Button) -> void:
 		_worksheet_button.grab_focus()
 
 
-func set_assessment_available(available: bool) -> void:
-	_submit_button.disabled = not available
+func set_assessment_available(available: bool, result_available := false) -> void:
+	_submit_button.disabled = not available and not result_available
+	_submit_button.text = "Results" if result_available else "Submit"
+	_submit_button.tooltip_text = "Review assessment result" if result_available else "Submit assessment"
+	_submit_button.accessibility_name = _submit_button.tooltip_text
 	capture_button.disabled = not available
 	if not available:
 		set_hazard_in_frame(false)

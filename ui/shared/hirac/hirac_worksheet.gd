@@ -6,6 +6,7 @@ signal general_requested
 signal priority_move_requested(hazard_id: StringName, direction: int)
 signal rating_order_requested
 signal close_requested
+signal retry_save_requested
 var read_only := false
 
 const RiskAssessment := preload("res://systems/assessment/risk_assessment.gd")
@@ -65,6 +66,7 @@ func _ready() -> void:
 	]:
 		control.hide()
 	_close.pressed.connect(func() -> void: close_requested.emit())
+	%RetrySave.pressed.connect(func() -> void: retry_save_requested.emit())
 	_hazard_option.item_selected.connect(_option_selected.bind(_hazard_option, "hazard_option_id"))
 	_harm_option.item_selected.connect(_option_selected.bind(_harm_option, "possible_harm_option_id"))
 	_existing.item_selected.connect(_option_selected.bind(_existing, "existing_control_option_id"))
@@ -83,6 +85,10 @@ func _ready() -> void:
 	%GeneralSheet.rating_order_requested.connect(func() -> void: rating_order_requested.emit())
 	%GeneralSheet.ratings_requested.connect(_general_ratings_requested)
 	resized.connect(_update_layout)
+
+
+func show_unsaved(unsaved: bool) -> void:
+	%RetrySave.visible = unsaved and not read_only
 
 
 ## The level supplies local case data and owns the drafts. Hazard IDs must be unique in the case.
