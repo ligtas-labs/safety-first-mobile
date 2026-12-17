@@ -17,6 +17,16 @@ func _check() -> void:
 			return
 		var effect := AudioServer.get_bus_effect(index, 0) as AudioEffectCompressor
 		assert(effect != null and effect.sidechain == &"Dialogue")
+	var foot: AudioStreamPlayer = audio.get_node("step")
+	var original := foot.stream
+	foot.stream = audio.get_node("click").stream
+	foot.pitch_scale = 0.75
+	audio.at("step", Vector3.ZERO)
+	var source: AudioStreamPlayer3D = audio.get_node("Spatial/Source0")
+	assert(source.stream == foot.stream and source.bus == &"Effects")
+	assert(absf(source.pitch_scale - foot.pitch_scale) < 0.08)
+	foot.stream = original
+	foot.pitch_scale = 1.0
 	var settings := root.get_node("SettingsManager")
 	var path := "user://sound-test-%d.cfg" % OS.get_process_id()
 	settings.reload(path)

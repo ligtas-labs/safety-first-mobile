@@ -28,6 +28,7 @@ process_mode = 1
 
 [node name="click" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("click")
+max_polyphony = 3
 bus = &"Interface"
 volume_db = -11.0
 process_mode = 3
@@ -101,7 +102,7 @@ process_mode = 1
 [node name="step" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("step")
 bus = &"Effects"
-volume_db = -3.0
+volume_db = -6.0
 process_mode = 1
 
 [node name="Spatial" type="Node" parent="."]
