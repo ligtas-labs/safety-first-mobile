@@ -1,10 +1,16 @@
 [gd_scene format=3]
+[ext_resource type="Material" path="res://content/shared/hazards/site_surfaces.tres" id="finish"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/objects/objects1.glb" id="model"]
 [sub_resource type="BoxShape3D" id="hit"]
-size = Vector3(1.7,2.55,1.05)
+size = Vector3(2.45, 2.8, 1.22)
 [node name="objects1" type="StaticBody3D"]
 metadata/hazard_id = "objects"
 [node name="Art" parent="." instance=ExtResource("model")]
 [node name="Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0,1.275,0)
+position = Vector3(0, 1.4, 0)
 shape = SubResource("hit")
+
+[node name="objects1" parent="Art" index="0"]
+material_override = ExtResource("finish")
+
+[editable path="Art"]

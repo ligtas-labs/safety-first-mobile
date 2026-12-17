@@ -124,6 +124,7 @@ func set_weather(index: int) -> void:
 	var preset = conditions.apply_to_scene(WEATHER[index], $Sun, $Environment,
 		$Ground/Surface.mesh.material, $Atmosphere/Rain, $Atmosphere/Lights)
 	$Hazards/weather1.set_rainfall(preset.is_rainy)
+	$Hazards/electrical2.set_rainfall(preset.is_rainy)
 	sound.weather(preset.is_rainy)
 
 

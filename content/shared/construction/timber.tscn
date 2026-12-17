@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Material" path="res://content/shared/hazards/site_surfaces.tres" id="finish"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Timber.glb" id="Timber"]
 [sub_resource type="BoxShape3D" id="Access"]
 size = Vector3(1.85, 1, 1.2)
@@ -7,3 +8,8 @@ size = Vector3(1.85, 1, 1.2)
 shape = SubResource("Access")
 position = Vector3(0,0.5,0)
 [node name="Model" parent="." instance=ExtResource("Timber")]
+
+[node name="Timber" parent="Model" index="0"]
+material_override = ExtResource("finish")
+
+[editable path="Model"]
