@@ -11,6 +11,7 @@ const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
 
 const Attempt = preload("res://systems/assessment/hirac_attempt.gd")
 const Rubric = preload("res://content/cases/hot_work/hot_work_rubric_v1.gd")
+const RiskAssessment = preload("res://systems/assessment/risk_assessment.gd")
 const CheckpointStore = preload("res://systems/attempts/hirac_checkpoint_store.gd")
 const LEVEL_ID := "hot-work"
 var _attempt = Attempt.new(HotWorkCase.DATA, HotWorkCase.reassessment_data(), Rubric.package())
@@ -387,16 +388,36 @@ func _upload_guidance(code: String) -> String:
 
 
 func _add_answer_labels(result: Dictionary) -> void:
+	var criteria := {}
+	for criterion in Rubric.criteria():
+		criteria[criterion.id] = criterion
 	for item: Dictionary in result.get("items", []):
 		if not item.has("field") or not item.has("hazard"):
 			continue
 		var field: Dictionary = _attempt.worksheet_field(item.stage, StringName(item.hazard), item.field)
 		var choices: Array = field.get("value", []) if field.get("value") is Array else [field.get("value")]
 		var names := PackedStringArray()
+		var best := PackedStringArray()
+		var criterion: Dictionary = criteria.get(item.get("id", ""), {})
+		var scores: Dictionary = criterion.get("scores", {})
 		for option: Dictionary in field.get("options", []):
 			if option.id in choices:
 				names.append(option.label)
+			var id := str(option.id)
+			if item.has("best_option_ids"):
+				if id in item.best_option_ids:
+					best.append(option.label)
+			elif scores.get(id, 0) == item.possible or id in criterion.get("sets", [[]])[0]:
+				best.append(option.label)
 		item["answer_label"] = ", ".join(names)
+		if item.earned != null and item.earned < item.possible and not best.is_empty():
+			item["best_label"] = ", ".join(best) if field.value is Array else " or ".join(best)
+		if item.field == "severity_id":
+			var likelihood: Dictionary = _attempt.worksheet_field(item.stage, StringName(item.hazard), "likelihood_id")
+			var data: Dictionary = _attempt.initial_data if item.stage == "initial" else _attempt.changed_data
+			var risk := RiskAssessment.evaluate(likelihood.value, field.value, data.risk_matrix)
+			if not risk.is_empty():
+				item["risk_label"] = "%d × %d = %d · %s risk" % [likelihood.value, field.value, risk.score, risk.label]
 
 
 func refresh_confirmation(attempt_id: String, _assessment_data: Dictionary) -> void:

@@ -53,6 +53,13 @@ func _run() -> void:
 		return
 	if not _check(assessment.area_ratings.reassessment == 1 and not assessment.passes, "omissions affect the saved result"):
 		return
+	var feedback := PackedStringArray()
+	for label in reopened._result.find_children("*", "Label", true, false):
+		feedback.append(label.text)
+	var text := "\n".join(feedback)
+	for expected in ["Your answer · 3", "Best answer · 4 (3/3)", "3 × 4 = 12 · High risk", "Reassessment must reach rating 2."]:
+		if not _check(text.contains(expected), "debrief shows " + expected):
+			return
 	if not _check(assessment.area_percentages.reassessment == 0.0 and reopened._result.get_node("%Status").text.begins_with("Provisional"), "saved percentage and provisional summary"):
 		return
 	for item: Dictionary in assessment.items:
