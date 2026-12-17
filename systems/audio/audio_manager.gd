@@ -3,6 +3,7 @@ extends Node
 
 @onready var settings := get_node("/root/SettingsManager")
 var cursor := 0
+var _pitch := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -23,23 +24,33 @@ func _mix() -> void:
 
 
 func _bind_button(node: Node) -> void:
-	if node is BaseButton and not node.button_down.is_connected($click.play):
-		node.button_down.connect($click.play)
+	if node is BaseButton and not node.button_down.is_connected(_click):
+		node.button_down.connect(_click)
+
+
+func _click() -> void:
+	cue("click")
 
 
 func cue(key: String) -> void:
-	if DisplayServer.get_name() != "headless":
-		get_node(key).play()
+	var clip := get_node(key) as AudioStreamPlayer
+	if clip.stream != null and DisplayServer.get_name() != "headless":
+		clip.play()
 
 
 func at(key: String, point: Vector3) -> void:
 	var source: AudioStreamPlayer3D = $Spatial.get_child(1 + cursor)
 	cursor = (cursor + 1) % ($Spatial.get_child_count() - 1)
 	_place(source, get_node(key), point)
-	source.pitch_scale = randf_range(0.92, 1.08)
 
 
 func _place(source: AudioStreamPlayer3D, clip: AudioStreamPlayer, point: Vector3) -> void:
+	if clip.stream == null:
+		source.stop()
+		return
+	source.pitch_scale = clip.pitch_scale
+	if source != $Spatial/SourceBlaze:
+		source.pitch_scale *= _pitch.randf_range(0.945, 1.055)
 	source.stream = clip.stream
 	source.bus = clip.bus
 	source.volume_db = clip.volume_db

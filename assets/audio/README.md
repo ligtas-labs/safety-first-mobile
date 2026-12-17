@@ -2,6 +2,15 @@
 
 The original effects use 22.05 kHz mono audio. Short cues use WAV. Ambience, spray and rumble use crossfaded Ogg Vorbis loops.
 
+## Swap a sound in Godot
+
+1. Copy your file into `assets/audio/` or another imported folder inside the project. Give it a new filename so the original stays available.
+2. Open `systems/audio/audio_manager.tscn`. Pick the player named for the sound, such as `click`, `step`, `splash` or `rain`.
+3. Drag the file from FileSystem onto **Stream** in the Inspector. Leave the player name and bus alone. Adjust **Volume dB** and **Pitch Scale** on that same node.
+4. Save and rerun the scene. In Game Test Sandbox, walk across dry ground and through the water or press a toolbar button. Drag back the original stream to undo. Re-export to test the change on Android.
+
+Use short mono WAV files with looping off for clicks and steps. Both the player and workers use `step` with a little pitch variation. Use seamless Ogg Vorbis with Loop enabled in Import for `rain`, `site`, `fire`, `spray` and `quake`. Keep those loops separate from one-shot clips. Spatial players under `Spatial` are playback slots, so leave their streams empty.
+
 ## Site officer
 
 Open `ui/gameplay/cinematic_bar.tscn` and select its root. Expand a sequence and select a line. Each entry follows one camera shot. Edit the two captions, assign a voice file and adjust the gain, minimum screen time and pause after playback. Use **Preview line** with either caption language. The game defaults to English captions. Both languages use the same Filipino recording.
