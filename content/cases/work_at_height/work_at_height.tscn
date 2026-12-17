@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://4ljtk7la3pvu"]
 
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/response.tscn" id="response"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="7"]
@@ -13,8 +12,6 @@
 [ext_resource type="PackedScene" path="res://content/shared/construction/board.tscn" id="Board"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/case.tscn" id="Case"]
 [ext_resource type="Shader" uid="uid://botl1ukecyxml" path="res://content/shared/construction/shaders/screen.gdshader" id="cloth"]
-[ext_resource type="Shader" path="res://content/shared/construction/shaders/safety_net.gdshader" id="safety_net"]
-[ext_resource type="Shader" path="res://content/shared/construction/shaders/wire_fence.gdshader" id="wire_fence"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/cradle.tscn" id="Cradle"]
 [ext_resource type="Shader" uid="uid://bhdt0765klb0b" path="res://content/shared/construction/shaders/day.gdshader" id="daylight"]
@@ -22,35 +19,36 @@
 [ext_resource type="Texture2D" uid="uid://cbd5rddge2j7r" path="res://content/shared/signage/Entrance.png" id="Entrance"]
 [ext_resource type="PackedScene" uid="uid://uk8f12rmslex" path="res://content/cases/work_at_height/models/Facade.glb" id="Facade"]
 [ext_resource type="Texture2D" uid="uid://c475gpd2u8lka" path="res://content/shared/signage/Fire.png" id="Fire"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/FireExtinguisher.glb" id="FireExt"]
+[ext_resource type="PackedScene" uid="uid://c2yt7m72t4t6q" path="res://content/shared/construction/models/FireExtinguisher.glb" id="FireExt"]
+[ext_resource type="PackedScene" uid="uid://bh6a2xmn8lvex" path="res://content/shared/construction/models/FrontRoad.glb" id="front_road"]
 [ext_resource type="Texture2D" uid="uid://7i18hr60yc84" path="res://content/shared/signage/Height.png" id="Height"]
 [ext_resource type="PackedScene" uid="uid://d0861o6s4is8x" path="res://content/shared/construction/models/Ladder.glb" id="Ladder"]
 [ext_resource type="Script" uid="uid://osc1ljkddy22" path="res://content/cases/work_at_height/level.gd" id="level"]
 [ext_resource type="PackedScene" uid="uid://jak7c4eo8wuw" path="res://content/shared/construction/models/Locker.glb" id="Locker"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="PpeDisplay"]
-[ext_resource type="Texture2D" uid="uid://ct7awoiw7l4ug" path="res://content/cases/work_at_height/textures/log.png" id="log"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/notice_board.tscn" id="Notice"]
+[ext_resource type="Script" uid="uid://c30oxescau2h3" path="res://content/shared/construction/npc_path.gd" id="npc_path"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/office.tscn" id="Office"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/patrol.tscn" id="patrol"]
-[ext_resource type="Script" path="res://content/shared/construction/npc_path.gd" id="npc_path"]
-[ext_resource type="Texture2D" uid="uid://b3luhq1i65t3" path="res://content/cases/work_at_height/textures/permit.png" id="permit"]
 [ext_resource type="Texture2D" uid="uid://8e8naigfqibr" path="res://content/cases/work_at_height/textures/plate.png" id="plate"]
 [ext_resource type="Texture2D" uid="uid://jibfuhp2lj7o" path="res://content/shared/signage/Power.png" id="Power"]
 [ext_resource type="Texture2D" uid="uid://q5ctxkg85wjd" path="res://content/shared/signage/PPE.png" id="PPE"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="PpeDisplay"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/rail.tscn" id="Rail"]
 [ext_resource type="PackedScene" uid="uid://d4cykopwbrdm4" path="res://content/cases/work_at_height/models/Rail.glb" id="RailMesh"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/relief.tscn" id="relief"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/response.tscn" id="response"]
+[ext_resource type="Shader" uid="uid://0u55t6ujhv5b" path="res://content/shared/construction/shaders/safety_net.gdshader" id="safety_net"]
 [ext_resource type="PackedScene" uid="uid://dylpiiosylreg" path="res://content/shared/construction/models/SiteSteel.glb" id="SiteSteel"]
 [ext_resource type="PackedScene" uid="uid://wa2uqug8hkyx" path="res://content/cases/work_at_height/models/Skyline.glb" id="Skyline"]
 [ext_resource type="Texture2D" uid="uid://bx7222eck4pob" path="res://content/shared/construction/textures/concrete_floor_02.jpg" id="slab"]
 [ext_resource type="Texture2D" uid="uid://ccplf1b7tehlh" path="res://content/shared/construction/textures/brown_mud_dry.jpg" id="soil"]
 [ext_resource type="PackedScene" uid="uid://dmhfxjnvy5ist" path="res://content/cases/work_at_height/models/Stair.glb" id="Stair"]
 [ext_resource type="PackedScene" uid="uid://clj3851uhw0jp" path="res://content/shared/construction/models/Shophouses.glb" id="street"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/FrontRoad.glb" id="front_road"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/timber.tscn" id="Timber"]
 [ext_resource type="Texture2D" uid="uid://cc5yonxuqomqn" path="res://content/shared/signage/Traffic.png" id="Traffic"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/practice.tscn" id="ui"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/atmosphere.tscn" id="weather"]
+[ext_resource type="Shader" uid="uid://bimnkwh5ctqya" path="res://content/shared/construction/shaders/wire_fence.gdshader" id="wire_fence"]
 [ext_resource type="PackedScene" uid="uid://dr3o0n3v78vwj" path="res://content/shared/construction/worker.tscn" id="Worker"]
 [ext_resource type="Shader" uid="uid://d11vdpbi6p5wb" path="res://content/shared/construction/shaders/yard.gdshader" id="yard"]
 
@@ -65,6 +63,7 @@ seamless = true
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("daylight")
 shader_parameter/clouds = SubResource("skyNoise")
+shader_parameter/wind_speed = 0.009
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
@@ -176,12 +175,12 @@ size = Vector3(0.65, 3, 0.65)
 material = ExtResource("column")
 size = Vector3(0.65, 3, 0.65)
 
+[sub_resource type="BoxShape3D" id="Back"]
+size = Vector3(25, 4, 0.25)
+
 [sub_resource type="ShaderMaterial" id="wire_fence_mat"]
 render_priority = 0
 shader = ExtResource("wire_fence")
-
-[sub_resource type="BoxShape3D" id="Back"]
-size = Vector3(25, 4.0, 0.25)
 
 [sub_resource type="BoxMesh" id="mBack"]
 material = SubResource("wire_fence_mat")
@@ -308,14 +307,14 @@ size = Vector3(5.4, 1.1, 0.1)
 [sub_resource type="BoxShape3D" id="Rail_1_15"]
 size = Vector3(2.7, 1.1, 0.1)
 
+[sub_resource type="BoxShape3D" id="Rail_WestHalf"]
+size = Vector3(1.3, 1.1, 0.1)
+
 [sub_resource type="BoxShape3D" id="Rail_3_3"]
 size = Vector3(3.6, 1.1, 0.1)
 
 [sub_resource type="BoxShape3D" id="Rail_2_8"]
 size = Vector3(2.4, 1.1, 0.1)
-
-[sub_resource type="BoxShape3D" id="Rail_WestHalf"]
-size = Vector3(1.3, 1.1, 0.1)
 
 [sub_resource type="BoxShape3D" id="TowerPostShape"]
 size = Vector3(0.11, 9.7, 0.11)
@@ -325,18 +324,18 @@ material = SubResource("yellow")
 size = Vector3(0.11, 9.7, 0.11)
 
 [sub_resource type="BoxShape3D" id="TowerPostMidShape"]
-size = Vector3(0.10, 6.5, 0.10)
+size = Vector3(0.1, 6.5, 0.1)
 
 [sub_resource type="BoxMesh" id="mTowerPostMid"]
 material = SubResource("yellow")
-size = Vector3(0.10, 6.5, 0.10)
+size = Vector3(0.1, 6.5, 0.1)
 
 [sub_resource type="BoxShape3D" id="TowerPostLowShape"]
-size = Vector3(0.10, 3.3, 0.10)
+size = Vector3(0.1, 3.3, 0.1)
 
 [sub_resource type="BoxMesh" id="mTowerPostLow"]
 material = SubResource("yellow")
-size = Vector3(0.10, 3.3, 0.10)
+size = Vector3(0.1, 3.3, 0.1)
 
 [sub_resource type="ShaderMaterial" id="net"]
 render_priority = 0
@@ -368,37 +367,31 @@ subdivide_depth = 4
 
 [sub_resource type="Curve3D" id="CurveYardPatrol"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -8.0, 0.0, 8.87, 0, 0, 0, 0, 0, 0, -1.5, 0.0, 8.87),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -8, 0, 8.87, 0, 0, 0, 0, 0, 0, -1.5, 0, 8.87),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
 
 [sub_resource type="Curve3D" id="CurveYardEvac"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -6.5, 0.0, 8.87, 0, 0, 0, 0, 0, 0, -7.0, 0.0, 10.2, 0, 0, 0, 0, 0, 0, -7.0, 0.0, 13.0, 0, 0, 0, 0, 0, 0, -7.6, 0.0, 15.8),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -6.5, 0, 8.87, 0, 0, 0, 0, 0, 0, -7, 0, 10.2, 0, 0, 0, 0, 0, 0, -7, 0, 13, 0, 0, 0, 0, 0, 0, -7.6, 0, 15.8),
 "tilts": PackedFloat32Array(0, 0, 0, 0)
 }
 point_count = 4
 
 [sub_resource type="Curve3D" id="CurveFloorPatrol"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 8.0, 6.4, -13.5, 0, 0, 0, 0, 0, 0, -5.0, 6.4, -13.5),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 8, 6.4, -13.5, 0, 0, 0, 0, 0, 0, -5, 6.4, -13.5),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
 
 [sub_resource type="Curve3D" id="CurveCrewEvac"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0.0, 0.0, -2.0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 9.6, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 12.8, 0, 0, 0, 0, 0, 0, -1.8, 0.0, 15.4, 0, 0, 0, 0, 0, 0, -6.2, 0.0, 15.9),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -2, 0, 0, 0, 0, 0, 0, 0, 0, 9.6, 0, 0, 0, 0, 0, 0, 0, 0, 12.8, 0, 0, 0, 0, 0, 0, -1.8, 0, 15.4, 0, 0, 0, 0, 0, 0, -6.2, 0, 15.9),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
 point_count = 5
-
-[sub_resource type="BoxShape3D" id="RearWestBlocker"]
-size = Vector3(5.2, 6.2, 0.5)
-
-[sub_resource type="BoxShape3D" id="RearEastBlocker"]
-size = Vector3(0.5, 5.2, 12.4)
 
 [sub_resource type="BoxShape3D" id="RearFence"]
 size = Vector3(30.8, 5, 0.3)
@@ -406,6 +399,12 @@ size = Vector3(30.8, 5, 0.3)
 [sub_resource type="BoxMesh" id="mRearFence"]
 material = SubResource("fence")
 size = Vector3(30.8, 5, 0.3)
+
+[sub_resource type="BoxShape3D" id="RearWestBlocker"]
+size = Vector3(5.2, 6.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="RearEastBlocker"]
+size = Vector3(0.5, 5.2, 12.4)
 
 [sub_resource type="BoxShape3D" id="CraneReturn"]
 size = Vector3(5.8, 5, 0.3)
@@ -482,11 +481,11 @@ mesh = SubResource("terrain")
 
 [node name="Street" parent="Neighborhood" unique_id=335459556 instance=ExtResource("street")]
 
-[node name="FrontRoad" parent="Neighborhood" instance=ExtResource("front_road")]
+[node name="FrontRoad" parent="Neighborhood" unique_id=1398272581 instance=ExtResource("front_road")]
 
 [node name="Site" type="Node3D" parent="." unique_id=905336429]
 
-[node name="Response" parent="Site" instance=ExtResource("response")]
+[node name="Response" parent="Site" unique_id=1455182560 instance=ExtResource("response")]
 
 [node name="Ground" type="StaticBody3D" parent="Site" unique_id=1869080942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -3.5)
@@ -673,17 +672,15 @@ shape = SubResource("Back")
 [node name="Mesh" type="MeshInstance3D" parent="Site/Back" unique_id=1459998177]
 mesh = SubResource("mBack")
 
-[node name="GateSignLeft" type="Sprite3D" parent="Site/Back"]
-transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -4.4, 0.1, -0.10)
+[node name="GateSignLeft" type="Sprite3D" parent="Site/Back" unique_id=1257850429]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -4.4, 0.1, -0.1)
 pixel_size = 0.0018
-double_sided = true
 texture_filter = 5
 texture = ExtResource("Entrance")
 
-[node name="GateSignRight" type="Sprite3D" parent="Site/Back"]
-transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 4.4, 0.1, -0.10)
+[node name="GateSignRight" type="Sprite3D" parent="Site/Back" unique_id=1511949925]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 4.4, 0.1, -0.1)
 pixel_size = 0.0018
-double_sided = true
 texture_filter = 5
 texture = ExtResource("Traffic")
 
@@ -1027,19 +1024,19 @@ shape = SubResource("Locker")
 
 [node name="Model" parent="Site/Locker" unique_id=128182311 instance=ExtResource("Locker")]
 
-[node name="Display" parent="Site/Locker" instance=ExtResource("PpeDisplay")]
+[node name="Display" parent="Site/Locker" unique_id=1504725153 instance=ExtResource("PpeDisplay")]
 
 [node name="Ladder" type="StaticBody3D" parent="Site" unique_id=335284429]
-transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 6.36, 3.2, -7.0)
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 6.36, 3.2, -7)
 
-[node name="Bottom" type="Marker3D" parent="Site/Ladder"]
-position = Vector3(0, 1.01, 0.66)
+[node name="Bottom" type="Marker3D" parent="Site/Ladder" unique_id=1686559052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 0.66)
 
-[node name="Lip" type="Marker3D" parent="Site/Ladder"]
-position = Vector3(0, 4.21, 0.66)
+[node name="Lip" type="Marker3D" parent="Site/Ladder" unique_id=1002032910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.21, 0.66)
 
-[node name="Top" type="Marker3D" parent="Site/Ladder"]
-position = Vector3(0, 4.21, -0.69)
+[node name="Top" type="Marker3D" parent="Site/Ladder" unique_id=1280529183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.21, -0.69)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/Ladder" unique_id=1569637756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.625, 0)
@@ -1051,72 +1048,72 @@ shape = SubResource("Ladder")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.76, -0.09)
 shape = SubResource("Lip")
 
-[node name="Badge" type="Label3D" parent="Site/Ladder"]
-position = Vector3(0, 2.2, 0.16)
+[node name="Badge" type="Label3D" parent="Site/Ladder" unique_id=1504937372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.16)
 pixel_size = 0.0028
+modulate = Color(1, 0.88, 0.34, 1)
 text = "TOWER · FLOOR 2 ↑"
 font_size = 34
-modulate = Color(1, 0.88, 0.34, 1)
 outline_size = 8
 
-[node name="Ladder2" type="StaticBody3D" parent="Site"]
+[node name="Ladder2" type="StaticBody3D" parent="Site" unique_id=634085337]
 transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 8.16, 6.4, -5.8)
 
-[node name="Bottom" type="Marker3D" parent="Site/Ladder2"]
-position = Vector3(0, 1.01, 0.71)
+[node name="Bottom" type="Marker3D" parent="Site/Ladder2" unique_id=41310275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 0.71)
 
-[node name="Lip" type="Marker3D" parent="Site/Ladder2"]
-position = Vector3(0, 4.21, 0.71)
+[node name="Lip" type="Marker3D" parent="Site/Ladder2" unique_id=1455337140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.21, 0.71)
 
-[node name="Top" type="Marker3D" parent="Site/Ladder2"]
-position = Vector3(0, 4.21, -0.69)
+[node name="Top" type="Marker3D" parent="Site/Ladder2" unique_id=355353361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.21, -0.69)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Ladder2"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Ladder2" unique_id=1945278198]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.625, 0)
 shape = SubResource("Ladder")
 
-[node name="Model" parent="Site/Ladder2" instance=ExtResource("Ladder")]
+[node name="Model" parent="Site/Ladder2" unique_id=1022536375 instance=ExtResource("Ladder")]
 
-[node name="WalkOffStop" type="CollisionShape3D" parent="Site/Ladder2"]
+[node name="WalkOffStop" type="CollisionShape3D" parent="Site/Ladder2" unique_id=2003529102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.76, -0.09)
 shape = SubResource("Lip")
 
-[node name="Badge" type="Label3D" parent="Site/Ladder2"]
-position = Vector3(0, 2.2, 0.16)
+[node name="Badge" type="Label3D" parent="Site/Ladder2" unique_id=340821174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.16)
 pixel_size = 0.0028
+modulate = Color(1, 0.88, 0.34, 1)
 text = "FLOOR 3 ↑"
 font_size = 34
-modulate = Color(1, 0.88, 0.34, 1)
 outline_size = 8
 
-[node name="Ladder3" type="StaticBody3D" parent="Site"]
-transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 9.76, 9.6, -7.0)
+[node name="Ladder3" type="StaticBody3D" parent="Site" unique_id=1352027261]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 9.76, 9.6, -7)
 
-[node name="Bottom" type="Marker3D" parent="Site/Ladder3"]
-position = Vector3(0, 1.01, 0.71)
+[node name="Bottom" type="Marker3D" parent="Site/Ladder3" unique_id=321559857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 0.71)
 
-[node name="Lip" type="Marker3D" parent="Site/Ladder3"]
-position = Vector3(0, 4.21, 0.71)
+[node name="Lip" type="Marker3D" parent="Site/Ladder3" unique_id=1178539559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.21, 0.71)
 
-[node name="Top" type="Marker3D" parent="Site/Ladder3"]
-position = Vector3(0, 4.21, -0.79)
+[node name="Top" type="Marker3D" parent="Site/Ladder3" unique_id=1614124804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.21, -0.79)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Ladder3"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Ladder3" unique_id=701025374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.625, 0)
 shape = SubResource("Ladder")
 
-[node name="Model" parent="Site/Ladder3" instance=ExtResource("Ladder")]
+[node name="Model" parent="Site/Ladder3" unique_id=1666323582 instance=ExtResource("Ladder")]
 
-[node name="WalkOffStop" type="CollisionShape3D" parent="Site/Ladder3"]
+[node name="WalkOffStop" type="CollisionShape3D" parent="Site/Ladder3" unique_id=1025335315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.76, -0.09)
 shape = SubResource("Lip")
 
-[node name="Badge" type="Label3D" parent="Site/Ladder3"]
-position = Vector3(0, 2.2, 0.16)
+[node name="Badge" type="Label3D" parent="Site/Ladder3" unique_id=318228451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.16)
 pixel_size = 0.0028
+modulate = Color(1, 0.88, 0.34, 1)
 text = "TOP DECK · FLOOR 4 ↑"
 font_size = 34
-modulate = Color(1, 0.88, 0.34, 1)
 outline_size = 8
 
 [node name="Walkway" type="StaticBody3D" parent="Site" unique_id=1456877242]
@@ -1128,22 +1125,22 @@ shape = SubResource("Walkway")
 [node name="Model" type="MeshInstance3D" parent="Site/Walkway" unique_id=261662627]
 mesh = SubResource("mWalkway")
 
-[node name="TowerDeck3" type="StaticBody3D" parent="Site"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 9.5, -6.45)
+[node name="TowerDeck3" type="StaticBody3D" parent="Site" unique_id=772414748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 9.5, -6.45)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerDeck3"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerDeck3" unique_id=529006979]
 shape = SubResource("TowerDeck3Shape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerDeck3"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerDeck3" unique_id=1775310825]
 mesh = SubResource("mTowerDeck3")
 
-[node name="TowerDeck4" type="StaticBody3D" parent="Site"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 12.7, -6.45)
+[node name="TowerDeck4" type="StaticBody3D" parent="Site" unique_id=956112140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12.7, -6.45)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerDeck4"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerDeck4" unique_id=1766892968]
 shape = SubResource("TowerDeck4Shape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerDeck4"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerDeck4" unique_id=626412681]
 mesh = SubResource("mTowerDeck4")
 
 [node name="DeckRail0" type="StaticBody3D" parent="Site" unique_id=937421180]
@@ -1176,166 +1173,166 @@ shape = SubResource("Rail_1_15")
 [node name="Model" parent="Site/DeckRail2" unique_id=947933376 instance=ExtResource("RailMesh")]
 transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck2RailW" type="StaticBody3D" parent="Site"]
+[node name="Deck2RailW" type="StaticBody3D" parent="Site" unique_id=2054152241]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.44, 6.4, -5.8)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck2RailW"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck2RailW" unique_id=1544181003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_WestHalf")
 
-[node name="Model" parent="Site/Deck2RailW" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck2RailW" unique_id=568701111 instance=ExtResource("RailMesh")]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck3RailS" type="StaticBody3D" parent="Site"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 9.6, -5.14)
+[node name="Deck3RailS" type="StaticBody3D" parent="Site" unique_id=2018462254]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 9.6, -5.14)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailS"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailS" unique_id=337044322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_3_3")
 
-[node name="Model" parent="Site/Deck3RailS" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck3RailS" unique_id=2147134369 instance=ExtResource("RailMesh")]
 transform = Transform3D(1.8, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck3RailN" type="StaticBody3D" parent="Site"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 9.6, -7.76)
+[node name="Deck3RailN" type="StaticBody3D" parent="Site" unique_id=1744818791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 9.6, -7.76)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailN"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailN" unique_id=1117318412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_3_3")
 
-[node name="Model" parent="Site/Deck3RailN" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck3RailN" unique_id=678664839 instance=ExtResource("RailMesh")]
 transform = Transform3D(1.8, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck3RailE" type="StaticBody3D" parent="Site"]
+[node name="Deck3RailE" type="StaticBody3D" parent="Site" unique_id=885040994]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.76, 9.6, -6.45)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailE"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailE" unique_id=1081880660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_1_15")
 
-[node name="Model" parent="Site/Deck3RailE" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck3RailE" unique_id=832197422 instance=ExtResource("RailMesh")]
 transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck3RailW" type="StaticBody3D" parent="Site"]
+[node name="Deck3RailW" type="StaticBody3D" parent="Site" unique_id=1167455088]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.24, 9.6, -7.1)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailW"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck3RailW" unique_id=802667593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_WestHalf")
 
-[node name="Model" parent="Site/Deck3RailW" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck3RailW" unique_id=653212461 instance=ExtResource("RailMesh")]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck4RailS" type="StaticBody3D" parent="Site"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 12.8, -5.14)
+[node name="Deck4RailS" type="StaticBody3D" parent="Site" unique_id=137838130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12.8, -5.14)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailS"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailS" unique_id=1972700215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_2_8")
 
-[node name="Model" parent="Site/Deck4RailS" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck4RailS" unique_id=558559557 instance=ExtResource("RailMesh")]
 transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck4RailN" type="StaticBody3D" parent="Site"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 12.8, -7.76)
+[node name="Deck4RailN" type="StaticBody3D" parent="Site" unique_id=1337761559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12.8, -7.76)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailN"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailN" unique_id=423846945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_2_8")
 
-[node name="Model" parent="Site/Deck4RailN" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck4RailN" unique_id=1880948506 instance=ExtResource("RailMesh")]
 transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck4RailE" type="StaticBody3D" parent="Site"]
+[node name="Deck4RailE" type="StaticBody3D" parent="Site" unique_id=179457192]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.16, 12.8, -6.45)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailE"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailE" unique_id=864367253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_1_15")
 
-[node name="Model" parent="Site/Deck4RailE" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck4RailE" unique_id=1252113065 instance=ExtResource("RailMesh")]
 transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Deck4RailW" type="StaticBody3D" parent="Site"]
+[node name="Deck4RailW" type="StaticBody3D" parent="Site" unique_id=1503917871]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.84, 12.8, -5.8)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailW"]
+[node name="Collision" type="CollisionShape3D" parent="Site/Deck4RailW" unique_id=1787302875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("Rail_WestHalf")
 
-[node name="Model" parent="Site/Deck4RailW" instance=ExtResource("RailMesh")]
+[node name="Model" parent="Site/Deck4RailW" unique_id=1155833637 instance=ExtResource("RailMesh")]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="TowerPostNE" type="StaticBody3D" parent="Site"]
+[node name="TowerPostNE" type="StaticBody3D" parent="Site" unique_id=829877648]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.72, 8.05, -7.72)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostNE"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostNE" unique_id=1748165866]
 shape = SubResource("TowerPostShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostNE"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostNE" unique_id=437380544]
 mesh = SubResource("mTowerPost")
 
-[node name="TowerPostSE" type="StaticBody3D" parent="Site"]
+[node name="TowerPostSE" type="StaticBody3D" parent="Site" unique_id=2118495495]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.72, 8.05, -5.18)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostSE"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostSE" unique_id=185258135]
 shape = SubResource("TowerPostShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostSE"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostSE" unique_id=1314515337]
 mesh = SubResource("mTowerPost")
 
-[node name="TowerPostNW4" type="StaticBody3D" parent="Site"]
+[node name="TowerPostNW4" type="StaticBody3D" parent="Site" unique_id=1370518693]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.86, 8.05, -7.72)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostNW4"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostNW4" unique_id=1117158279]
 shape = SubResource("TowerPostShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostNW4"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostNW4" unique_id=705741532]
 mesh = SubResource("mTowerPost")
 
-[node name="TowerPostSW4" type="StaticBody3D" parent="Site"]
+[node name="TowerPostSW4" type="StaticBody3D" parent="Site" unique_id=1231049919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.86, 8.05, -5.18)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostSW4"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostSW4" unique_id=704311017]
 shape = SubResource("TowerPostShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostSW4"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostSW4" unique_id=1615943528]
 mesh = SubResource("mTowerPost")
 
-[node name="TowerPostMidN" type="StaticBody3D" parent="Site"]
+[node name="TowerPostMidN" type="StaticBody3D" parent="Site" unique_id=1209559325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.26, 6.45, -7.72)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostMidN"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostMidN" unique_id=1333513943]
 shape = SubResource("TowerPostMidShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostMidN"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostMidN" unique_id=575657149]
 mesh = SubResource("mTowerPostMid")
 
-[node name="TowerPostMidS" type="StaticBody3D" parent="Site"]
+[node name="TowerPostMidS" type="StaticBody3D" parent="Site" unique_id=111724227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.26, 6.45, -5.18)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostMidS"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostMidS" unique_id=1353475301]
 shape = SubResource("TowerPostMidShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostMidS"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostMidS" unique_id=2022530214]
 mesh = SubResource("mTowerPostMid")
 
-[node name="TowerPostLowN" type="StaticBody3D" parent="Site"]
+[node name="TowerPostLowN" type="StaticBody3D" parent="Site" unique_id=1468799811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.46, 4.85, -7.72)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostLowN"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostLowN" unique_id=768218227]
 shape = SubResource("TowerPostLowShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostLowN"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostLowN" unique_id=1198912762]
 mesh = SubResource("mTowerPostLow")
 
-[node name="TowerPostLowS" type="StaticBody3D" parent="Site"]
+[node name="TowerPostLowS" type="StaticBody3D" parent="Site" unique_id=1828811651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.46, 4.85, -5.18)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostLowS"]
+[node name="Collision" type="CollisionShape3D" parent="Site/TowerPostLowS" unique_id=176501096]
 shape = SubResource("TowerPostLowShape")
 
-[node name="Model" type="MeshInstance3D" parent="Site/TowerPostLowS"]
+[node name="Model" type="MeshInstance3D" parent="Site/TowerPostLowS" unique_id=763990001]
 mesh = SubResource("mTowerPostLow")
 
 [node name="Entrance" parent="Site" unique_id=1051515567 instance=ExtResource("Notice")]
@@ -1359,7 +1356,7 @@ texture_filter = 5
 texture = ExtResource("PPE")
 
 [node name="Height" parent="Site" unique_id=1236896838 instance=ExtResource("Notice")]
-transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, 6.32, 3.2, -7.73)
+transform = Transform3D(0.9994031, 0, 0.034546167, 0, 1, 0, -0.034546167, 0, 0.9994031, 5.4201083, 3.2, -7.73)
 
 [node name="Face" type="Sprite3D" parent="Site/Height" unique_id=1720230507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
@@ -1398,7 +1395,7 @@ double_sided = false
 texture_filter = 5
 texture = ExtResource("Fire")
 
-[node name="Extinguisher" parent="Site/Fire" instance=ExtResource("FireExt")]
+[node name="Extinguisher" parent="Site/Fire" unique_id=560144022 instance=ExtResource("FireExt")]
 transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0.52, 0, 0.16)
 
 [node name="Drop" parent="Site" unique_id=820801633 instance=ExtResource("Notice")]
@@ -1422,84 +1419,88 @@ texture_filter = 5
 texture = ExtResource("Assembly")
 
 [node name="MeshScreen0" type="MeshInstance3D" parent="Site" unique_id=1572452304]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.04, 9.2, -8.43)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0233703, 9.2, -8.43)
 mesh = SubResource("clothMesh")
 
 [node name="MeshScreen1" type="MeshInstance3D" parent="Site" unique_id=389699858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.04, 9.2, -8.43)
 mesh = SubResource("clothMesh")
 
-[node name="MeshScreenWest" type="MeshInstance3D" parent="Site"]
-transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, -12.08, 9.2, -13.28)
+[node name="MeshScreenWest" type="MeshInstance3D" parent="Site" unique_id=391643110]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 0.44353047, 0, 1, 0, -4.37114e-08, -8.001211, 10.976165, -13.28)
 mesh = SubResource("clothSideMesh")
 
-[node name="MeshScreenEast" type="MeshInstance3D" parent="Site"]
+[node name="MeshScreenWest2" type="MeshInstance3D" parent="Site" unique_id=2130134492]
+transform = Transform3D(-3.1569257e-08, 0, -0.9999384, 0, 0.5207572, 0, 0.7222203, 0, -4.3708706e-08, -8.07556, 7.8710375, -12.190867)
+mesh = SubResource("clothSideMesh")
+
+[node name="MeshScreenEast" type="MeshInstance3D" parent="Site" unique_id=1224435750]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 12.08, 9.2, -13.28)
 mesh = SubResource("clothSideMesh")
 
-[node name="MeshScreenBack" type="MeshInstance3D" parent="Site"]
-transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0.0, 9.2, -18.13)
+[node name="MeshScreenBack" type="MeshInstance3D" parent="Site" unique_id=690166462]
+transform = Transform3D(-0.8346878, 0, -8.74228e-08, 0, 1, 0, 7.297074e-08, 0, -1, 2.0432007, 9.2, -18.13)
 mesh = SubResource("clothBackMesh")
 
-[node name="MeshScreenBlockwork" type="MeshInstance3D" parent="Site"]
+[node name="MeshScreenBlockwork" type="MeshInstance3D" parent="Site" unique_id=2128991501]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 7.85, -10.54)
 mesh = SubResource("clothBlockMesh")
 
-[node name="NpcPaths" type="Node3D" parent="Site"]
+[node name="NpcPaths" type="Node3D" parent="Site" unique_id=1688970863]
 
-[node name="YardPatrolPath" type="Path3D" parent="Site/NpcPaths"]
+[node name="YardPatrolPath" type="Path3D" parent="Site/NpcPaths" unique_id=763610111]
 curve = SubResource("CurveYardPatrol")
 script = ExtResource("npc_path")
 path_color = Color(0.16, 0.86, 0.98, 0.92)
 
-[node name="YardPatrolEvacPath" type="Path3D" parent="Site/NpcPaths"]
+[node name="YardPatrolEvacPath" type="Path3D" parent="Site/NpcPaths" unique_id=190198039]
 curve = SubResource("CurveYardEvac")
 script = ExtResource("npc_path")
 path_color = Color(0.99, 0.56, 0.14, 0.95)
 
-[node name="FloorPatrolPath" type="Path3D" parent="Site/NpcPaths"]
+[node name="FloorPatrolPath" type="Path3D" parent="Site/NpcPaths" unique_id=1555550176]
 curve = SubResource("CurveFloorPatrol")
 script = ExtResource("npc_path")
 path_color = Color(0.16, 0.86, 0.98, 0.92)
 
-[node name="CrewEvacPath" type="Path3D" parent="Site/NpcPaths"]
+[node name="CrewEvacPath" type="Path3D" parent="Site/NpcPaths" unique_id=1492234348]
 curve = SubResource("CurveCrewEvac")
 script = ExtResource("npc_path")
 path_color = Color(0.99, 0.56, 0.14, 0.95)
 
-[node name="HazardSpawns" type="Node3D" parent="Site"]
+[node name="HazardSpawns" type="Node3D" parent="Site" unique_id=1938163358]
 
-[node name="PpeSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="PpeSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=492515469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 6)
 
-[node name="HeightSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="HeightSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=1857346941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2)
 
-[node name="ScaffoldSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="ScaffoldSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=1143299588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 7)
 
-[node name="AccessSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="AccessSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=1160006358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 3)
 
-[node name="ElectricalSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="ElectricalSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=1489346277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0, 5)
 
-[node name="FireSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="FireSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=891212582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -1)
 
-[node name="ObjectsSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="ObjectsSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=2107201161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3)
 
-[node name="TrafficSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="TrafficSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=1962638485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 7.5)
 
-[node name="HousekeepingSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="HousekeepingSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=2048644843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 7)
 
-[node name="WeatherSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="WeatherSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=1307584363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 8)
 
-[node name="ExposureSpot" type="Marker3D" parent="Site/HazardSpawns"]
+[node name="ExposureSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=616512222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 3)
 
 [node name="YardPatrol" parent="Site" unique_id=1852118559 instance=ExtResource("patrol")]
@@ -1521,16 +1522,16 @@ shape = SubResource("RearFence")
 [node name="Panel" type="MeshInstance3D" parent="Site/RearFence" unique_id=1437314352]
 mesh = SubResource("mRearFence")
 
-[node name="RearWestBlocker" type="StaticBody3D" parent="Site"]
+[node name="RearWestBlocker" type="StaticBody3D" parent="Site" unique_id=2093907256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.1, -17.75)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/RearWestBlocker"]
+[node name="Collision" type="CollisionShape3D" parent="Site/RearWestBlocker" unique_id=1840721871]
 shape = SubResource("RearWestBlocker")
 
-[node name="RearEastBlocker" type="StaticBody3D" parent="Site"]
+[node name="RearEastBlocker" type="StaticBody3D" parent="Site" unique_id=1043864433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, 2.6, -14.15)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/RearEastBlocker"]
+[node name="Collision" type="CollisionShape3D" parent="Site/RearEastBlocker" unique_id=1901151881]
 shape = SubResource("RearEastBlocker")
 
 [node name="CraneReturn" type="StaticBody3D" parent="Site" unique_id=1643318776]
@@ -1640,6 +1641,8 @@ visible = false
 [node name="HiracWorksheet" parent="WorksheetLayer" unique_id=976580646 instance=ExtResource("2")]
 layout_mode = 3
 anchors_preset = 0
+grow_horizontal = 1
+grow_vertical = 1
 
 [node name="AssessmentPanel" parent="WorksheetLayer" unique_id=1365853814 instance=ExtResource("13")]
 
