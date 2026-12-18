@@ -51,6 +51,13 @@
 [ext_resource type="Resource" path="res://content/shared/hazards/weather/weather1.tres" id="weather1"]
 [ext_resource type="Resource" path="res://content/shared/hazards/weather/weather2.tres" id="weather2"]
 
+[ext_resource type="Resource" path="res://content/shared/hazards/elevated/edge_bay.tres" id="edge_bay"]
+[ext_resource type="Resource" path="res://content/shared/hazards/elevated/deck_gap.tres" id="deck_gap"]
+[ext_resource type="Resource" path="res://content/shared/hazards/elevated/bay_tag.tres" id="bay_tag"]
+[ext_resource type="Resource" path="res://content/shared/hazards/elevated/loose_ladder.tres" id="loose_ladder"]
+[ext_resource type="Resource" path="res://content/shared/hazards/elevated/drop_zone.tres" id="drop_zone"]
+[ext_resource type="Resource" path="res://content/shared/hazards/elevated/lanyard.tres" id="lanyard"]
+
 [sub_resource type="Resource" id="d1"]
 script = ExtResource("record")
 title = "Daily Induction & Site Log"
@@ -80,6 +87,7 @@ summary = "Authorized elevation scope, emergency rescue plan, and simultaneous w
 compliance_notes = PackedStringArray("Permit valid for facade work only while perimeter drop zone is barricaded", "Defer work for qualified review if unresolved fall/overlap hazards exist", "Emergency assembly point: Green Assembly sign outside West Gate")
 attachment_texture = ExtResource("img_PERMIT_TEX")
 reassessment_note = "Shift handover requires fresh PTW review before authorizing work"
+
 
 [resource]
 script = ExtResource("1")
@@ -894,6 +902,30 @@ changes = Array[Dictionary]([{
 }])
 required_hazards = Array[String](["equipment", "platform", "activity"])
 hazard_pool = Array[Dictionary]([{
+"id": "edge_bay",
+"position": Vector3(11.85, 3.2, -6),
+"variants": ["edge_bay"]
+}, {
+"id": "deck_gap",
+"position": Vector3(12.32, 9.61, -6.46),
+"variants": ["deck_gap"]
+}, {
+"id": "bay_tag",
+"position": Vector3(8.95, 0, -4.85),
+"variants": ["bay_tag"]
+}, {
+"id": "loose_ladder",
+"position": Vector3(-5.95, 3.2, -7.9),
+"variants": ["loose_ladder"]
+}, {
+"id": "drop_zone",
+"position": Vector3(-3.6, 3.2, -4.34),
+"variants": ["drop_zone"]
+}, {
+"id": "lanyard",
+"position": Vector3(0.95, 3.65, -9.35),
+"variants": ["lanyard"]
+}, {
 "id": "ppe",
 "position": Vector3(-3, 0, 6),
 "variants": ["ppe0", "ppe1", "ppe2"]
@@ -939,6 +971,12 @@ hazard_pool = Array[Dictionary]([{
 "variants": ["exposure0", "exposure1", "exposure2"]
 }])
 variants = {
+"edge_bay": ExtResource("edge_bay"),
+"deck_gap": ExtResource("deck_gap"),
+"bay_tag": ExtResource("bay_tag"),
+"loose_ladder": ExtResource("loose_ladder"),
+"drop_zone": ExtResource("drop_zone"),
+"lanyard": ExtResource("lanyard"),
 "access0": ExtResource("access0"),
 "access1": ExtResource("access1"),
 "access2": ExtResource("access2"),
@@ -977,6 +1015,12 @@ required_ppe = Array[String](["Helmet", "Boots", "Vest"])
 documents = Array[ExtResource("record")]([SubResource("d1"), SubResource("d2"), SubResource("d3")])
 
 outcomes = {
+  "edge_bay": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
+  "deck_gap": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
+  "bay_tag": {"choice_0/choice_0": "restrict", "choice_2/*": "restrict"},
+  "loose_ladder": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
+  "drop_zone": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
+  "lanyard": {"choice_0/choice_0": "restrict", "choice_2/*": "restrict"},
   "access": {
     "choice_0/choice_0": "clear",
     "choice_2/*": "restrict"

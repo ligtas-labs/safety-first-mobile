@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="crew"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.51,0.57,0.61,1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.59,0.345,0.16,1)
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(1,0.55,0.02,1)
+
+[sub_resource type="BoxMesh" id="Post0"]
+material = SubResource("Amber")
+size = Vector3(0.065, 1.12, 0.065)
+
+[sub_resource type="BoxMesh" id="Stub0"]
+material = SubResource("Steel")
+size = Vector3(0.065, 0.065, 0.29)
+
+[sub_resource type="BoxMesh" id="Post1"]
+material = SubResource("Amber")
+size = Vector3(0.065, 1.12, 0.065)
+
+[sub_resource type="BoxMesh" id="Stub1"]
+material = SubResource("Steel")
+size = Vector3(0.065, 0.065, 0.29)
+
+[sub_resource type="BoxMesh" id="Rail0"]
+material = SubResource("Amber")
+size = Vector3(0.08, 0.08, 2.1)
+
+[sub_resource type="BoxMesh" id="Rail1"]
+material = SubResource("Amber")
+size = Vector3(0.08, 0.08, 2.1)
+
+[sub_resource type="BoxMesh" id="Board"]
+material = SubResource("Wood")
+size = Vector3(0.065, 0.2, 2.1)
+
+[sub_resource type="BoxShape3D" id="target"]
+size = Vector3(0.26, 1.05, 1.95)
+
+[node name="edge_bay" type="StaticBody3D"]
+metadata/hazard_id = "edge_bay"
+metadata/elevated = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.525,0)
+shape = SubResource("target")
+
+[node name="Unsafe" type="Node3D" parent="."]
+
+[node name="Fixed" type="Node3D" parent="."]
+visible = false
+
+[node name="Observer" parent="." instance=ExtResource("crew")]
+position = Vector3(-0.78, 0, 0.52)
+idle_clip = "Survey"
+metadata/hazard_id = "edge_bay"
+
+[node name="Post0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.56, -1)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Post0")
+
+[node name="Stub0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.98, -0.86)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Stub0")
+
+[node name="Post1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.56, 1)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Post1")
+
+[node name="Stub1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.98, 0.86)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Stub1")
+
+[node name="Rail0" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0, 0.52, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Rail0")
+
+[node name="Rail1" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0, 1.04, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Rail1")
+
+[node name="Board" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0, 0.1, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Board")

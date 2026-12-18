@@ -36,7 +36,7 @@ func test() -> void:
 		check(selection.size() == 6 and selection.has_all(Level.required_hazards), "six compatible hazards")
 		check(selection.has(Level.changes[i%3].affected), "missing change target")
 		for item in selection.values(): seen[item.id] = true
-	check(seen.size() == 36, "variant coverage")
+	check(seen.size() == Level.variants.size() + Level.required_hazards.size(), "variant coverage")
 	var store = Store.new()
 	store.path = "user://case-test-%s.sqlite" % Time.get_ticks_usec()
 	check(store.open("student_a"), "open")

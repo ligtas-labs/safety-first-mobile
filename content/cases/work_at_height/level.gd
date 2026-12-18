@@ -180,9 +180,13 @@ func _sync_folder_tabs(active_name: String) -> void:
 
 func _hold_crew(held: bool) -> void:
 	for actor in $Site.get_children() + response.get_children():
+		if actor.has_meta("elevated"):
+			actor = actor.get_node("Observer")
 		if actor.has_node("Walker") or actor.has_method("apply_uniform"):
 			# Keep the capsule solid while the animation and patrol are paused.
 			actor.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+			if actor in [$Site/YardPatrol, $Site/FloorPatrol] and not actor.visible:
+				continue
 			actor.process_mode = Node.PROCESS_MODE_DISABLED if held else Node.PROCESS_MODE_INHERIT
 
 
@@ -1503,6 +1507,13 @@ func _place_hazards() -> void:
 		item.name = id
 		item.position = pick.position
 		$Site.add_child(item)
+		if item.has_meta("elevated"):
+			var observer = item.get_node("Observer")
+			observer.apply_uniform(str(run.id).hash())
+			if id == "lanyard":
+				observer.model.get_node("Harness").show()
+			elif id == "edge_bay":
+				$Site/DeckEnd1/Model.hide()
 
 
 func _update_prompt() -> void:

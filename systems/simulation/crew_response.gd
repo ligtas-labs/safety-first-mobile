@@ -5,6 +5,15 @@ static func update(actors: Array, run: Dictionary, evacuate: bool, duck_first: b
 	var rain: bool = not evacuate and run.weather == "rainy"
 	var slot_index := 0
 	for actor in actors:
+		if actor.has_meta("elevated"):
+			var observer: Node = actor.get_node("Observer")
+			if duck_first:
+				observer.preview_motion("DuckCover")
+			elif evacuate or rain:
+				observer.preview_motion("Worried" if evacuate else "Rain")
+			else:
+				observer.preview_motion("Survey")
+			continue
 		if not actor.has_method("start_evacuation"):
 			continue
 		# Leave a centre aisle from the west gate to the player's muster point.
