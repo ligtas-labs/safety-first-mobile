@@ -30,6 +30,9 @@ const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replac
 ## Number of active hazards selected per attempt for this level (0 uses LevelDefinition.hazard_count).
 @export_range(0, 20, 1) var hazard_count: int = 0
 
+## Enable the diagnostic overlay only in debug builds.
+@export var enable_debugger := true
+
 @onready var ladders := [$Site/Ladder, $Site/Ladder2, $Site/Ladder3]
 
 @onready var ppe_station := $Practice/PpeStation
@@ -125,7 +128,7 @@ func _bind_menu() -> void:
 	for button in conditions.get_node("Drills").get_children():
 		button.pressed.connect(_start_drill.bind(str(button.name)))
 	_bind_debugger()
-	set_development_mode(development_mode)
+	set_development_mode(enable_debugger and development_mode)
 
 
 func _set_guide_expanded(expanded: bool) -> void:
@@ -148,6 +151,7 @@ func _refresh_guide_header() -> void:
 
 
 func set_development_mode(enabled: bool) -> void:
+	enabled = enabled and OS.is_debug_build() and enable_debugger
 	development_mode = enabled
 	if not is_node_ready():
 		return
@@ -507,12 +511,20 @@ func _ready() -> void:
 			_shake_bases[prop_name] = prop.position
 	if run.is_empty():
 		run = Generator.start(active_level(), [], {}, effective_hazard_count())
+	Changes.migrate(run)
 	_setup_managers()
+	for i in 2:
+		var patrol: Node3D = [$Site/YardPatrol, $Site/FloorPatrol][i]
+		if i >= active_level().patrol_count:
+			patrol.hide()
+			patrol.process_mode = Node.PROCESS_MODE_DISABLED
 	_bind_menu()
 	for option in gear.get_children():
 		option.toggled.connect(_dress.bind(option.name))
 	_bind_inspector()
 	for option in conditions.get_node("Options").get_children():
+		var allowed := active_level().enabled_conditions
+		option.visible = allowed.is_empty() or str(option.name).to_lower() in allowed
 		option.pressed.connect(_choose_weather.bind(str(option.name).to_lower()))
 	# Each attempt owns the mutable sky and paving materials.
 	$Sky.environment = $Sky.environment.duplicate()
@@ -545,13 +557,6 @@ func _ready() -> void:
 				$Sky.environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var first := Generator.worksheet(active_level(), run, false, Matrix)
 	var second := Generator.worksheet(active_level(), run, true, Matrix)
-	for dyn_kind in run.get("dynamic_hazards", []):
-		var dyn_entry := HazardManagerClass.build_event_hazard_entry(str(dyn_kind))
-		var dyn_id: StringName = dyn_entry.hazard_id
-		if first.hazards.all(func(h): return h.get("hazard_id") != dyn_id):
-			first.hazards.append(dyn_entry)
-		if second.hazards.all(func(h): return h.get("hazard_id") != dyn_id):
-			second.hazards.append(dyn_entry.duplicate(true))
 	_restore_captured_photos(first, "initial")
 	_restore_captured_photos(second, "reassessment")
 	_attempt = Attempt.new(first, second)
@@ -870,7 +875,7 @@ func _restore_dynamic_event_hazards() -> void:
 			_attempt.add_dynamic_hazard(HazardManagerClass.build_event_hazard_entry(kind_str))
 		if kind_str == "quake_debris" and hazard_manager != null:
 			hazard_manager.spawn_quake_debris()
-		elif kind_str == "event_fire" and hazard_manager != null and events_manager != null:
+		elif kind_str == "event_fire" and run.get("urgent_event_done", true) and hazard_manager != null and events_manager != null:
 			hazard_manager.spawn_fire_at(events_manager.FIRE_POS)
 			hazard_manager.extinguish_fire()
 
@@ -1097,7 +1102,7 @@ func _apply_world() -> void:
 	response.get_node("WestDoor").visible = not run.entered
 	response.get_node("WestDoor/Collision").disabled = run.entered
 	$Site/Gate/Collision.disabled = run.entered
-	var changed: bool = run.state == "reassessment"
+	var changed: bool = run.state == "reassessment" and run.event_id in Changes.LEGACY
 	for item in $Site.get_children():
 		if item.has_meta("variant"):
 			var enabled: bool = changed and item.get_meta("variant") == run.variant
@@ -1105,7 +1110,7 @@ func _apply_world() -> void:
 			item.get_node("Collision").disabled = not enabled
 	if run.weather == "rainy" and drill.is_empty() and events_manager.active_event.is_empty():
 		_set_workers_evacuating(false)
-	_camera_layer.set_reassessment_available(changed)
+	_camera_layer.set_reassessment_available(run.state == "reassessment")
 	if $Site.has_node("Plate/Paper"):
 		$Site/Plate/Paper.texture = REPLACEMENT if changed and run.variant == 0 else PLATE
 	_refresh_tasks()
@@ -1157,7 +1162,7 @@ func _aimed_hazard_id() -> StringName:
 			target.has_meta("event_debris") or target.has_meta("event_fire") or target.has_meta("rain_hazard")
 			or id in [&"quake_debris", &"event_fire", &"slippery_floor", &"wet_wiring"]
 		)
-		if not is_dynamic_hazard and target.get_meta("variant", -1) != run.variant:
+		if not is_dynamic_hazard and (run.event_id in Changes.INCIDENTS or target.get_meta("variant", -1) != run.variant):
 			return &""
 	return id
 
@@ -1247,6 +1252,7 @@ func _submit_stage() -> void:
 
 
 func _decide(index: int) -> void:
+	if events_manager.active_event != "": return
 	if not _attempt.completion_gap().is_empty(): return
 	_snapshot()
 	var next := Changes.decide(run, ["Proceed", "Defer for review"][index], active_level().changes[run.variant])
@@ -1354,10 +1360,7 @@ func _process(delta: float) -> void:
 				_clear_quake_world_shake()
 		return
 	if events_manager != null:
-		var can_trigger: bool = mode == "" and drill.is_empty() and bool(run.get("entered", false)) \
-			and task_manager.is_office_briefed(run) and not _worksheet.visible and not _assessment.visible
-		var weather_ok: bool = conditions_manager == null or conditions_manager.allows_special_events(str(run.get("weather", "afternoon")))
-		events_manager.tick(delta, can_trigger, weather_ok)
+		events_manager.tick(delta, false)
 		if events_manager.quake_shake_remaining > 0.0:
 			_apply_quake_world_shake(delta)
 		elif _camera != null and (_camera.h_offset != 0.0 or _camera.v_offset != 0.0 or _props_shaken):
@@ -1468,7 +1471,20 @@ func _center_modal_card() -> void:
 	modal_card.offset_bottom = sz.y * 0.5
 
 
+func _begin_site_change() -> void:
+	var kind: String = run.event_id
+	if kind in ["earthquake", "fire"]:
+		if not run.get("urgent_event_done", false):
+			events_manager.trigger_event(kind, true)
+	elif kind == "rain":
+		_set_weather("rainy")
+		event_banner.show_event(kind, "Heavy rain", "Inspect wet wiring and slippery walkways", 6.0)
+	else:
+		event_banner.show_event(kind, "Site change", "Review the new site records and inspect the changed area", 6.0)
+
+
 func _action(index: int) -> void:
+	var start_change := mode == "change"
 	match mode:
 		"response":
 			if (index == 0) != (drill == "Earthquake"):
@@ -1542,6 +1558,8 @@ func _action(index: int) -> void:
 	_hold_crew(crew_held)
 	$Practice/Shade.hide()
 	_close_worksheet()
+	if start_change:
+		_begin_site_change()
 
 
 func pause_game() -> void:

@@ -1,4 +1,36 @@
 extends RefCounted
+const LEGACY := ["equipment", "delivery", "activity"]
+const INCIDENTS := {
+	"earthquake": ["quake_debris"],
+	"fire": ["event_fire"],
+	"rain": ["slippery_floor", "wet_wiring"],
+}
+
+
+static func migrate(run: Dictionary) -> void:
+	if run.get("flow_version", 1) >= 2:
+		return
+	run.flow_version = 2
+	run.event_id = LEGACY[run.variant]
+	run.initial_dynamic = run.get("dynamic_hazards", []).duplicate()
+
+
+static func next_event(order: Array, history: Array, parent: Dictionary) -> String:
+	if not parent.is_empty():
+		return parent.get("event_id", LEGACY[parent.variant])
+	var valid := []
+	for kind in order:
+		if (kind in LEGACY or kind in INCIDENTS) and kind not in valid:
+			valid.append(kind)
+	if valid.is_empty():
+		return "equipment"
+	for previous in history:
+		if previous.parent == "":
+			var last: String = previous.get("event_id", LEGACY[previous.variant])
+			return valid[(valid.find(last) + 1) % valid.size()]
+	return valid.front()
+
+
 ## Pure transition. Commit the returned checkpoint before projecting it onto scenes.
 static func decide(run: Dictionary, choice: String, change: Dictionary) -> Dictionary:
 	if run.state not in ["initial", "reassessment"]:
@@ -6,7 +38,17 @@ static func decide(run: Dictionary, choice: String, change: Dictionary) -> Dicti
 	var next := run.duplicate(true)
 	next.events.append({"stage": run.state, "decision": choice})
 	if run.state == "initial":
-		next.events.append(change.duplicate(true))
+		migrate(next)
+		next.initial_dynamic = run.get("dynamic_hazards", []).duplicate()
+		if next.event_id in INCIDENTS:
+			next.events.append({"incident": next.event_id})
+			next.dynamic_hazards = INCIDENTS[next.event_id].duplicate()
+			next.urgent_event_done = false
+			next.urgent_event_triggered = false
+			if next.event_id == "rain":
+				next.weather = "rainy"
+		else:
+			next.events.append(change.duplicate(true))
 		next.state = "reassessment"
 		next.records = []
 	else:

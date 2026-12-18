@@ -26,3 +26,15 @@ extends Resource
 @export_group("Office Documents & Conditions")
 @export var documents: Array[SiteDocument] = []
 @export var conditions: Array[SiteConditionConfig] = []
+
+@export_group("Site setup")
+## Number of optional patrols. Safety personnel and hazard actors remain present.
+@export_range(0, 2) var patrol_count := 2
+## Initial lighting and weather for new attempts.
+@export var default_condition := "afternoon"
+## Empty allows all authored condition buttons.
+@export var enabled_conditions: Array[String] = []
+
+@export_group("Reassessment")
+## One per new attempt. Supported IDs are equipment, delivery, activity, earthquake, fire and rain.
+@export var event_order: Array[String] = ["equipment", "delivery", "earthquake", "fire", "rain"]

@@ -1,5 +1,18 @@
 extends RefCounted
 
+const Flow = preload("res://systems/simulation/changing_hazards.gd")
+
+
+static func scene_definition(path: String, fallback: LevelDefinition) -> LevelDefinition:
+	var state := (load(path) as PackedScene).get_state()
+	for i in state.get_node_property_count(0):
+		if state.get_node_property_name(0, i) == &"level_definition":
+			var definition := state.get_node_property_value(0, i) as LevelDefinition
+			if definition != null:
+				return definition
+	return fallback
+
+
 static func resolve_hazard_count(level: Resource, hazard_count_override := 0) -> int:
 	if hazard_count_override > 0:
 		return hazard_count_override
@@ -23,11 +36,8 @@ static func scene_hazard_count(scene_path: String, fallback: int) -> int:
 
 
 static func start(level: Resource, history: Array, parent := {}, hazard_count_override := 0) -> Dictionary:
-	var variant := 0
-	for previous in history:
-		if previous.parent == "":
-			variant = (previous.variant + 1) % level.changes.size()
-			break
+	var event_id := Flow.next_event(level.event_order, history, parent)
+	var variant := maxi(0, Flow.LEGACY.find(event_id))
 	var seed_value := randi()
 	var target_count := resolve_hazard_count(level, hazard_count_override)
 	var selection: Dictionary = parent.get("selection", {})
@@ -44,6 +54,7 @@ static func start(level: Resource, history: Array, parent := {}, hazard_count_ov
 		return {}
 	return {
 		"selection": selection.duplicate(true), "seed": parent.get("seed", seed_value),
+		"flow_version": 2, "event_id": event_id, "weather": level.default_condition,
 		"ppe": [], "entered": false,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(),
 		"level": level.level_id, "revision": level.revision, "version": 1,
@@ -91,6 +102,15 @@ static func worksheet(level: Resource, run: Dictionary, changed: bool, matrix: A
 	var data := {"fixture_version": level.revision, "risk_matrix": matrix,
 		"rating_options": [1,2,3,4,5], "hazards": [],
 		"capture_prompt": "Photograph the changed condition before reassessing."}
+	var dynamic: Array = run.get("dynamic_hazards", [])
+	if not changed:
+		dynamic = run.get("initial_dynamic", dynamic)
+	elif run.get("event_id", "") in Flow.INCIDENTS:
+		dynamic = Flow.INCIDENTS[run.event_id]
+	for kind in dynamic:
+		data.hazards.append(HazardManager.build_event_hazard_entry(kind))
+	if changed and run.get("event_id", "") in Flow.INCIDENTS:
+		return data
 	for id in run.selection:
 		if changed and id != change.affected: continue
 		var asset = level.variants.get(run.selection[id].id)
