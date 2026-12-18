@@ -4,4 +4,4 @@
 
 [resource]
 base_font = ExtResource("face")
-variation_opentype = {"wght": 700.0}
+variation_opentype = {2003265652: 700.0}
