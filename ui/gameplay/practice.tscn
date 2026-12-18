@@ -9,12 +9,10 @@
 [ext_resource type="PackedScene" path="res://ui/debug/dev_debugger.tscn" id="debugger"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
 
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
 [sub_resource type="SystemFont" id="handwritten_font"]
 font_names = PackedStringArray("Segoe Script", "Comic Sans MS", "Bradley Hand", "cursive", "serif")
 font_italic = true
-
-[sub_resource type="SystemFont" id="bold_font"]
-font_weight = 700
 
 [sub_resource type="StyleBoxFlat" id="selected"]
 bg_color = Color(0.99, 0.72, 0.08, 1)
@@ -211,7 +209,7 @@ theme_override_styles/panel = SubResource("task_pill")
 
 [node name="BadgeLabel" type="Label" parent="GuidePanel/Stack/HeaderRow/TaskBadge"]
 text = "TASK"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
 
@@ -295,7 +293,7 @@ offset_top = -4.0
 offset_right = 4.0
 offset_bottom = 36.0
 text = "✕"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 theme_override_styles/normal = SubResource("close_x")
@@ -327,7 +325,7 @@ theme_override_styles/panel = SubResource("card")
 theme_override_constants/separation = 5
 
 [node name="Title" type="Label" parent="Shade/Card/Body"]
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.99, 0.76, 0.14, 1)
 
@@ -350,7 +348,7 @@ theme_override_constants/separation = 8
 [node name="Action0" type="Button" parent="Shade/Card/Body/Actions"]
 custom_minimum_size = Vector2(0, 40)
 size_flags_horizontal = 3
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
 theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
@@ -386,7 +384,7 @@ offset_left = -95
 offset_right = 95
 offset_top = 53
 offset_bottom = 99
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
 theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)

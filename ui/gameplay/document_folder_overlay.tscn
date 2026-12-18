@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="sf_theme"]
 [ext_resource type="Script" path="res://ui/gameplay/document_folder_overlay.gd" id="script"]
 
 [sub_resource type="Shader" id="fibres"]
@@ -25,9 +27,6 @@ corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 shadow_color = Color(0, 0, 0, 0.5)
 shadow_size = 3
-
-[sub_resource type="SystemFont" id="bold_font"]
-font_weight = 700
 
 [sub_resource type="StyleBoxFlat" id="binder_shell"]
 bg_color = Color(0.21, 0.15, 0.12, 1)
@@ -122,6 +121,7 @@ content_margin_top = 5.0
 content_margin_bottom = 5.0
 
 [node name="DocumentFolderOverlay" type="Control"]
+theme = ExtResource("sf_theme")
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -176,14 +176,14 @@ size_flags_horizontal = 3
 
 [node name="PageCounter" type="Label" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
 text = "Page 1 of 3"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
 
 [node name="CloseBtn" type="Button" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
 custom_minimum_size = Vector2(44, 34)
 text = "✕"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_styles/normal = SubResource("btn_nav")
@@ -197,7 +197,7 @@ theme_override_constants/separation = 6
 size_flags_horizontal = 3
 toggle_mode = true
 text = "○ 1. Daily Log"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
 theme_override_colors/font_pressed_color = Color(0.06, 0.09, 0.14, 1)
@@ -210,7 +210,7 @@ theme_override_styles/hover_pressed = SubResource("tab_active")
 size_flags_horizontal = 3
 toggle_mode = true
 text = "○ 2. Unit Cert"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
 theme_override_colors/font_pressed_color = Color(0.06, 0.09, 0.14, 1)
@@ -223,7 +223,7 @@ theme_override_styles/hover_pressed = SubResource("tab_active")
 size_flags_horizontal = 3
 toggle_mode = true
 text = "○ 3. Work Permit"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
 theme_override_colors/font_pressed_color = Color(0.06, 0.09, 0.14, 1)
@@ -247,13 +247,13 @@ theme_override_constants/separation = 4
 
 [node name="CodeBadge" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
 text = "DOC-01 · SITE OFFICE FILE"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.68, 0.36, 0.04, 1)
 
 [node name="DocTitle" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
 text = "Site Daily Induction Log"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.10, 0.14, 0.20, 1)
 autowrap_mode = 3
@@ -280,7 +280,7 @@ theme_override_styles/panel = SubResource("update_alert")
 [node name="UpdateText" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/UpdateBox"]
 custom_minimum_size = Vector2(1, 0)
 text = "SHIFT UPDATE"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.45, 0.20, 0.02, 1)
 autowrap_mode = 3
@@ -306,7 +306,7 @@ theme_override_constants/separation = 2
 [node name="PrevBtn" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
 custom_minimum_size = Vector2(96, 30)
 text = "Previous"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.94, 0.96, 0.99, 1)
 theme_override_styles/normal = SubResource("btn_nav")
@@ -325,7 +325,7 @@ text_overrun_behavior = 3
 [node name="NextBtn" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
 custom_minimum_size = Vector2(96, 30)
 text = "Next"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.06, 0.09, 0.14, 1)
 theme_override_styles/normal = SubResource("btn_primary")

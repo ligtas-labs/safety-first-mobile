@@ -1,9 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="sf_theme"]
 [ext_resource type="Script" path="res://ui/gameplay/tpass_hud.gd" id="script"]
-
-[sub_resource type="SystemFont" id="bold_font"]
-font_weight = 700
 
 [sub_resource type="StyleBoxFlat" id="pill_style"]
 bg_color = Color(0.82, 0.16, 0.10, 0.94)
@@ -64,6 +63,7 @@ corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
 
 [node name="TpassHud" type="Control"]
+theme = ExtResource("sf_theme")
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -93,7 +93,7 @@ theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/T"]
 text = "Twist"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 11
 
 [node name="P" type="PanelContainer" parent="TopBar/StepPills"]
@@ -102,7 +102,7 @@ theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/P"]
 text = "Pull"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 11
 
 [node name="A" type="PanelContainer" parent="TopBar/StepPills"]
@@ -111,7 +111,7 @@ theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/A"]
 text = "Aim"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 11
 
 [node name="S1" type="PanelContainer" parent="TopBar/StepPills"]
@@ -120,7 +120,7 @@ theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/S1"]
 text = "Squeeze"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 11
 
 [node name="S2" type="PanelContainer" parent="TopBar/StepPills"]
@@ -129,13 +129,13 @@ theme_override_styles/panel = SubResource("pill_style")
 
 [node name="L" type="Label" parent="TopBar/StepPills/S2"]
 text = "Sweep"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 11
 
 [node name="CloseBtn" type="Button" parent="TopBar"]
 custom_minimum_size = Vector2(36, 36)
 text = "✕"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
 theme_override_styles/normal = SubResource("close_btn")
@@ -163,7 +163,7 @@ theme_override_constants/separation = 4
 [node name="StepTitle" type="Label" parent="BottomHint/Stack"]
 horizontal_alignment = 1
 text = "Twist the pin"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
 
