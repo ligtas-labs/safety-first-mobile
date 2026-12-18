@@ -5,7 +5,7 @@
 [sub_resource type="FontVariation" id="Bold"]
 base_font = ExtResource("1")
 variation_opentype = {
-"wght": 600.0
+2003265652: 600.0
 }
 
 [sub_resource type="StyleBoxFlat" id="Button"]
