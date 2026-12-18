@@ -50,7 +50,7 @@ voice = ExtResource("fire2")
 [sub_resource type="Resource" id="quake1"]
 script = ExtResource("line")
 english = "Earthquake! Drop, cover your head and hold on!"
-filipino = "Lumilindol! Yumuko kayo, takpan ang ulo at kumapit!"
+filipino = "Lumilindol! Yumuko kayo! Takpan ang ulo, at kumapit!"
 seconds = 2.5
 voice = ExtResource("quake1")
 
