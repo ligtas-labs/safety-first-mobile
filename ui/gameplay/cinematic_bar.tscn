@@ -13,30 +13,26 @@
 [sub_resource type="Resource" id="intro1"]
 script = ExtResource("line")
 voice = ExtResource("intro1")
-speaker = "Site briefing   1 / 3"
-english = "Choose your safety gear at the blue locker on the left"
-filipino = "Sa asul na locker sa kaliwa, piliin mo yung gamit mo"
+english = "Before you enter the site, put on the right personal protective equipment"
+filipino = "Bago ka pumasok ng site, magsuot ka muna ng wastong personal protective equipment"
 seconds = 3.8
 
 [sub_resource type="Resource" id="intro2"]
 script = ExtResource("line")
 voice = ExtResource("intro2")
-speaker = "Site briefing   2 / 3"
-english = "Read the three records at the site office"
-filipino = "Basahin mo yung tatlong dokumento sa opisina"
+english = "Go to the office and get the documents you need for your inspection"
+filipino = "Pumunta ka sa opisina, tapos kunin mo dun ang mga kailangan mong dokumento para sa inspeksyon mo"
 seconds = 3.8
 
 [sub_resource type="Resource" id="intro3"]
 script = ExtResource("line")
 voice = ExtResource("intro3")
-speaker = "Site briefing   3 / 3"
-english = "Inspect work at height and the east tower, then complete your HIRAC"
-filipino = "Tingnan mo ang trabaho sa taas at sa tore sa silangan, saka mo sagutan yung HIRAC"
+english = "Check that the crew is working safely and correctly at height"
+filipino = "Tignan mo kung ligtas at tama ang ginagawa nilang trabaho sa taas"
 seconds = 3.8
 
 [sub_resource type="Resource" id="fire1"]
 script = ExtResource("line")
-speaker = "Site officer"
 english = "Fire! Everybody out!"
 filipino = "May sunog, lumabas na kayong lahat!"
 seconds = 2.5
@@ -44,7 +40,6 @@ voice = ExtResource("fire1")
 
 [sub_resource type="Resource" id="fire2"]
 script = ExtResource("line")
-speaker = "Site officer"
 english = "The extinguisher is by the red sign"
 filipino = "Nandoon sa may pulang karatula yung pamatay-sunog!"
 seconds = 2.5
@@ -52,7 +47,6 @@ voice = ExtResource("fire2")
 
 [sub_resource type="Resource" id="quake1"]
 script = ExtResource("line")
-speaker = "Site officer"
 english = "Earthquake! Drop, cover your head and hold on!"
 filipino = "Lumilindol! Yumuko kayo, takpan ang ulo at kumapit!"
 seconds = 2.5
@@ -60,7 +54,6 @@ voice = ExtResource("quake1")
 
 [sub_resource type="Resource" id="quake2"]
 script = ExtResource("line")
-speaker = "Site officer"
 english = "When the shaking stops, meet at the assembly point for a headcount"
 filipino = "Pag tumigil ang pagyanig, sa assembly point tayo para sa bilangan!"
 seconds = 2.5
@@ -173,24 +166,13 @@ offset_right = -44.0
 offset_bottom = -12.0
 mouse_filter = 2
 alignment = 2
-theme_override_constants/separation = 3
-
-[node name="ShotTitle" type="Label" parent="DialogueBox"]
-mouse_filter = 2
-horizontal_alignment = 1
-text = "Site briefing"
-theme_override_fonts/font = SubResource("bold_font")
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(1, 0.80, 0.28, 0.96)
-theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.07, 0.95)
-theme_override_constants/outline_size = 4
 
 [node name="DialogueLabel" type="Label" parent="DialogueBox"]
 custom_minimum_size = Vector2(1, 0)
 mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 3
-text = "Choose your safety gear at the blue locker on the left"
+text = "Before you enter the site, put on the right personal protective equipment"
 theme_override_fonts/font = SubResource("bold_font")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.97, 0.98, 1.0, 1)
