@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="sf_theme"]
 [ext_resource type="Script" path="res://ui/gameplay/dialogue_manager.gd" id="manager"]
 [ext_resource type="Script" path="res://systems/audio/dialogue_line.gd" id="line"]
 [ext_resource type="AudioStream" path="res://assets/audio/intro1.wav" id="intro1"]
@@ -60,9 +62,6 @@ seconds = 2.5
 voice = ExtResource("quake2")
 
 
-[sub_resource type="SystemFont" id="bold_font"]
-font_weight = 700
-
 [sub_resource type="Gradient" id="top_grad"]
 offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(0.02, 0.04, 0.07, 0.68, 0.02, 0.04, 0.07, 0)
@@ -109,6 +108,7 @@ content_margin_top = 5.0
 content_margin_bottom = 5.0
 
 [node name="CinematicBar" type="Control"]
+theme = ExtResource("sf_theme")
 script = ExtResource("manager")
 intro = Array[ExtResource("line")]([SubResource("intro1"), SubResource("intro2"), SubResource("intro3")])
 fire = Array[ExtResource("line")]([SubResource("fire1"), SubResource("fire2")])
@@ -148,7 +148,7 @@ offset_top = 12.0
 offset_right = -16.0
 offset_bottom = 42.0
 text = "Skip"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
 theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
@@ -173,7 +173,7 @@ mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 text = "Before you enter the site, put on the right personal protective equipment"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.97, 0.98, 1.0, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.08, 0.95)

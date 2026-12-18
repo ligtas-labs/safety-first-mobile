@@ -1,13 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://ui/settings/controls_settings.tscn" id="controls_settings"]
 [ext_resource type="Texture2D" path="res://ui/gameplay/icon_pause.svg" id="icon_pause"]
 [ext_resource type="Texture2D" path="res://ui/gameplay/icon_controls.svg" id="icon_controls"]
 [ext_resource type="Texture2D" path="res://ui/gameplay/icon_progress.svg" id="icon_progress"]
-
-[sub_resource type="SystemFont" id="font_bold"]
-font_weight = 700
 
 [sub_resource type="StyleBoxFlat" id="card_dark"]
 bg_color = Color(0.055, 0.075, 0.11, 0.97)
@@ -282,7 +280,7 @@ alignment = 1
 [node name="Heading" type="Label" parent="Center/Shell/Card/Stack/Top"]
 text = "Menu"
 size_flags_horizontal = 3
-theme_override_fonts/font = SubResource("font_bold")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
@@ -306,7 +304,7 @@ theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
 text = "Resume inspection"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 46)
-theme_override_fonts/font = SubResource("font_bold")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
 theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
@@ -351,7 +349,7 @@ theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
 [node name="Percent" type="Label" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack/Row"]
 text = "0%"
-theme_override_fonts/font = SubResource("font_bold")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
@@ -484,7 +482,7 @@ theme_override_styles/pressed = SubResource("btn_danger_hover")
 text = "Keep inspecting"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 44)
-theme_override_fonts/font = SubResource("font_bold")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
 theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)

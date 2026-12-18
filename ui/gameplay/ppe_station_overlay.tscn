@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="sf_theme"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/fitting.tscn" id="preview"]
 [ext_resource type="Script" path="res://ui/gameplay/ppe_callout_lines.gd" id="callout_lines"]
 [ext_resource type="Texture2D" path="res://ui/gameplay/icons/ppe_helmet.png" id="ico_helmet"]
@@ -10,9 +12,6 @@
 [ext_resource type="Texture2D" path="res://ui/gameplay/icons/ppe_vest.png" id="ico_vest"]
 [ext_resource type="Texture2D" path="res://ui/gameplay/icons/ppe_harness.png" id="ico_harness"]
 [ext_resource type="Texture2D" path="res://ui/gameplay/icons/ppe_boots.png" id="ico_boots"]
-
-[sub_resource type="SystemFont" id="bold_font"]
-font_weight = 700
 
 [sub_resource type="StyleBoxFlat" id="top_bar"]
 bg_color = Color(0.05, 0.09, 0.15, 0.96)
@@ -148,6 +147,7 @@ shadow_size = 2
 shadow_offset = Vector2(0, 3)
 
 [node name="PpeStation" type="Control"]
+theme = ExtResource("sf_theme")
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -177,7 +177,7 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Layout/TopBar/Row"]
 text = "Choose PPE"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(1, 0.78, 0.22, 1)
 
@@ -190,14 +190,14 @@ text_overrun_behavior = 3
 
 [node name="EquippedBadge" type="Label" parent="Layout/TopBar/Row"]
 text = "Required: 0/3"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(1, 0.82, 0.34, 1)
 
 [node name="CloseTop" type="Button" parent="Layout/TopBar/Row"]
 custom_minimum_size = Vector2(34, 28)
 text = "✕"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_styles/normal = SubResource("btn_secondary")
@@ -249,7 +249,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Hard hat"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -274,7 +274,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Safety glasses"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -299,7 +299,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Respirator"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -324,7 +324,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Gloves"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -349,7 +349,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Earmuffs"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -374,7 +374,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Hi-vis vest"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -399,7 +399,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Harness"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -424,7 +424,7 @@ expand_icon = true
 theme_override_constants/icon_max_width = 42
 theme_override_constants/h_separation = 10
 text = "Safety boots"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.14, 0.19, 0.26, 1)
 theme_override_colors/font_hover_color = Color(0.10, 0.14, 0.20, 1)
@@ -478,7 +478,7 @@ visible = false
 custom_minimum_size = Vector2(114, 34)
 toggle_mode = true
 text = "Equip item"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
 theme_override_colors/font_pressed_color = Color(0.96, 1, 0.98, 1)
@@ -508,7 +508,7 @@ theme_override_styles/pressed = SubResource("btn_secondary")
 [node name="EquipAction" type="Button" parent="Layout/InspectBar/Row/Controls"]
 custom_minimum_size = Vector2(124, 34)
 text = "Enter site"
-theme_override_fonts/font = SubResource("bold_font")
+theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
 theme_override_styles/normal = SubResource("btn_primary")
