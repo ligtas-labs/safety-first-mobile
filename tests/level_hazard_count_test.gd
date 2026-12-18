@@ -24,10 +24,10 @@ func test() -> void:
 	var eight_run: Dictionary = Gen.start(Level, [], {}, 8)
 	check(eight_run.get("selection", {}).size() == 8, "start should honor hazard_count override of 8")
 
-	var scene_count: int = Gen.scene_hazard_count("res://content/cases/work_at_height/work_at_height.tscn", 99)
-	check(scene_count == 6, "scene_hazard_count should read exported hazard_count from level scene (got %d)" % scene_count)
-
 	var game = Map.instantiate()
+	var definition := Gen.scene_definition(Map.resource_path, Level)
+	var scene_count := Gen.scene_hazard_count(Map.resource_path, definition.hazard_count)
+	check(scene_count == game.effective_hazard_count(), "Modules and F6 should resolve the same count")
 	game.hazard_count = 4
 	root.add_child(game)
 	check(game.effective_hazard_count() == 4, "effective_hazard_count should return inspector override")

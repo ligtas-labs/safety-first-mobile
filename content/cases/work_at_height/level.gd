@@ -10,6 +10,8 @@ const PhotoStore = preload("res://systems/assessment/photo_store.gd")
 const ObjectPoolClass = preload("res://systems/simulation/object_pool.gd")
 const TaskManagerClass = preload("res://systems/simulation/task_manager.gd")
 const HazardManagerClass = preload("res://systems/simulation/hazard_manager.gd")
+const LadderTravel = preload("res://systems/simulation/ladder_travel.gd")
+const CrewResponse = preload("res://systems/simulation/crew_response.gd")
 const SiteControls = preload("res://systems/simulation/site_controls.gd")
 const EventsManagerClass = preload("res://systems/simulation/events_manager.gd")
 const CinematicManagerClass = preload("res://systems/simulation/cinematic_camera_manager.gd")
@@ -104,6 +106,12 @@ func active_level() -> LevelDefinition:
 	return level_definition if level_definition != null else LEVEL
 
 
+func required_ppe() -> Array[String]:
+	var ids: Array[String] = []
+	ids.assign(run.get("required_ppe", active_level().required_ppe))
+	return ids
+
+
 func effective_hazard_count() -> int:
 	return Generator.resolve_hazard_count(active_level(), hazard_count)
 
@@ -128,7 +136,8 @@ func _bind_menu() -> void:
 	)
 	for button in conditions.get_node("Drills").get_children():
 		button.pressed.connect(_start_drill.bind(str(button.name)))
-	_bind_debugger()
+	if OS.is_debug_build() and enable_debugger:
+		dev_debugger.get_node("LevelAdapter").attach(self)
 	set_development_mode(enable_debugger and development_mode)
 
 
@@ -148,7 +157,7 @@ func _refresh_guide_header() -> void:
 	elif not run.get("entered", false):
 		guide_toggle.text = "%s  Check-in guide" % arrow
 	else:
-		guide_toggle.text = "%s  Tasks   %d of 3" % [arrow, run.get("records", []).size()]
+		guide_toggle.text = "%s  Tasks   %s" % [arrow, SiteRecords.progress(run)]
 
 
 func set_development_mode(enabled: bool) -> void:
@@ -167,101 +176,6 @@ func _sync_folder_tabs(active_name: String) -> void:
 	for tab in folder_tabs.get_children():
 		if tab is Button:
 			tab.set_pressed_no_signal(tab.name == active_name)
-
-
-func _bind_debugger() -> void:
-	dev_debugger.state_provider = _debug_snapshot
-	dev_debugger.popup_toggled.connect(_on_debugger_popup_toggled)
-	dev_debugger.action_requested.connect(_on_debugger_action)
-	dev_debugger.set_crew_frozen(crew_held)
-
-
-func _debug_snapshot() -> Dictionary:
-	var pos: Vector3 = _player.position if _player != null else Vector3.ZERO
-	var count := 0
-	for key in run.get("photos", {}):
-		if str(key).begins_with(str(run.get("state", "initial")) + "/"):
-			count += 1
-	var ppe_list: Array = run.get("ppe", [])
-	return {
-		"stage": run.get("state", "initial"),
-		"entered": run.get("entered", false),
-		"weather": run.get("weather", "afternoon"),
-		"records": "%d/3" % run.get("records", []).size(),
-		"photos": str(count),
-		"ppe": ", ".join(ppe_list) if not ppe_list.is_empty() else "None",
-		"pos": "(%.1f, %.1f, %.1f)" % [pos.x, pos.y, pos.z],
-		"crew_held": crew_held,
-	}
-
-
-func _on_debugger_popup_toggled(open: bool) -> void:
-	if _player == null:
-		return
-	if open:
-		if mode == "":
-			_player.set_input_enabled(false)
-	else:
-		if mode == "" and not _worksheet.visible and not _assessment.visible and not climbing:
-			_player.set_input_enabled(true)
-
-
-func _on_debugger_action(action: StringName) -> void:
-	if not development_mode:
-		return
-	match action:
-		&"conditions":
-			if mode == "":
-				pause_game()
-			_show_conditions()
-		&"ppe":
-			_open_locker()
-		&"equip_required":
-			var chosen: Array = run.ppe.duplicate()
-			for item in active_level().required_ppe:
-				if not chosen.has(item):
-					chosen.append(item)
-			run.ppe = chosen
-			run.entered = true
-			_apply_world()
-			_save()
-		&"toggle_freeze":
-			crew_held = not crew_held
-			conditions.get_node("Freeze").set_pressed_no_signal(crew_held)
-			conditions.get_node("Freeze").text = "Resume crew" if crew_held else "Pause crew"
-			dev_debugger.set_crew_frozen(crew_held)
-			_hold_crew(crew_held)
-		&"trigger_fire":
-			if events_manager != null:
-				dev_debugger.set_popup_open(false)
-				run.entered = true
-				run["office_briefed"] = true
-				_apply_world()
-				events_manager.resolve_event()
-				events_manager.trigger_event("fire", true)
-		&"trigger_quake":
-			if events_manager != null:
-				dev_debugger.set_popup_open(false)
-				run.entered = true
-				run["office_briefed"] = true
-				_apply_world()
-				events_manager.resolve_event()
-				events_manager.trigger_event("earthquake", true)
-		&"toggle_paths":
-			_set_npc_paths_visible(not show_npc_paths)
-		&"pause":
-			pause_game()
-
-
-func _set_npc_paths_visible(enabled: bool) -> void:
-	show_npc_paths = enabled
-	var paths_root := $Site.get_node_or_null("NpcPaths")
-	if paths_root != null:
-		for child in paths_root.get_children():
-			if child.has_method("set_debug_visible"):
-				child.set_debug_visible(enabled)
-	if dev_debugger != null and dev_debugger.has_method("set_paths_visible"):
-		dev_debugger.set_paths_visible(enabled)
 
 
 func _hold_crew(held: bool) -> void:
@@ -373,14 +287,9 @@ func _refresh_progress_panel() -> void:
 	progress_panel.get_node("ProgressCard/BarStack/OverallBar").value = float(pct)
 
 	var record_lines := PackedStringArray()
-	var record_defs := [
-		["log", "Office daily log"],
-		["plate", "Unit compliance tag"],
-		["permit", "Work-at-height permit"],
-	]
-	for entry in record_defs:
-		var read: bool = run.get("records", []).has(entry[0])
-		record_lines.append(("%s %s") % ["✓" if read else "○", entry[1]])
+	for doc in case_documents:
+		var reviewed: bool = doc.record_id in run.records
+		record_lines.append(("%s %s") % ["✓" if reviewed else "○", doc.title])
 	progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text = "\n".join(record_lines)
 
 	var ppe_list: Array = run.get("ppe", [])
@@ -516,7 +425,7 @@ func _ready() -> void:
 	_setup_managers()
 	for i in 2:
 		var patrol: Node3D = [$Site/YardPatrol, $Site/FloorPatrol][i]
-		if i >= active_level().patrol_count:
+		if i >= run.get("patrol_count", active_level().patrol_count):
 			patrol.hide()
 			patrol.process_mode = Node.PROCESS_MODE_DISABLED
 	_bind_menu()
@@ -614,7 +523,7 @@ func _ready() -> void:
 		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left, then visit the Site Office window to collect your compliance files & tasks.",["Continue"])
 		return
 	if run.state == "reassessment":
-		_dialog("change", "Resume reassessment", "Site conditions changed. Review updated Site Office files and photograph the changed condition. Files remaining: %d" % (3 - run.records.size()), ["Continue"])
+		_dialog("change", "Resume reassessment", "Site conditions changed. Review updated Site Office files and photograph the changed condition. Files remaining: %d" % SiteRecords.remaining(run), ["Continue"])
 		return
 	_dialog("brief", "Work at Height and Pre-Work Checks", "Collect Site Files at the Office window, check compliance, photograph hazards, and complete HIRAC.", ["Continue"])
 
@@ -656,6 +565,8 @@ func _setup_managers() -> void:
 	cinematic_manager.cinematic_started.connect(_on_cinematic_started)
 	cinematic_manager.cinematic_finished.connect(_on_cinematic_finished)
 	case_documents = active_level().documents.duplicate()
+	if not run.has("required_records"):
+		run.required_records = case_documents.map(func(doc): return doc.record_id)
 	document_folder.document_viewed.connect(_on_document_viewed)
 	document_folder.closed.connect(_on_document_folder_closed)
 	tpass_minigame.completed.connect(_on_tpass_completed)
@@ -687,9 +598,7 @@ func _open_document_folder() -> void:
 
 
 func _on_document_viewed(record_id: String) -> void:
-	if not run.records.has(record_id):
-		run.records.append(record_id)
-		run.events.append({"record": record_id, "stage": run.state})
+	if SiteRecords.review(run, record_id):
 		_refresh_tasks()
 		_save()
 
@@ -891,31 +800,7 @@ func _total_stage_hazards() -> int:
 
 
 func _set_workers_evacuating(evacuate: bool, duck_first: bool = false) -> void:
-	var rain: bool = not evacuate and run.weather == "rainy"
-	var slot_index := 0
-	for actor in $Site.get_children() + response.get_children():
-		if not actor.has_method("start_evacuation"):
-			continue
-		# Leave a centre aisle from the west gate to the player's muster point.
-		var slot := Vector3([-8.95, -7.9, -6.1, -5.05][slot_index % 4], 0, 14.5 + floorf(slot_index / 4.0) * 1.1)
-		if not actor.indoor:
-			slot_index += 1
-		if not actor.visible:
-			continue
-		if evacuate:
-			if duck_first:
-				actor.start_duck_cover(true, 4.2, slot)
-			else:
-				actor.start_evacuation(slot, "fire")
-		elif rain:
-			if actor.state not in ["rain", "sheltered"]:
-				if run.entered:
-					actor.start_evacuation(slot, "rain")
-				else:
-					# Both gates are closed during check-in.
-					actor.wait_under_cover(slot)
-		elif actor.state not in ["idle", "patrol"]:
-			actor.stop_evacuation()
+	CrewResponse.update($Site.get_children() + response.get_children(), run, evacuate, duck_first)
 
 
 func _set_extinguisher_prop_visible(visible_state: bool) -> void:
@@ -1247,8 +1132,8 @@ func _inspect_record(target: Node) -> void:
 func _submit_stage() -> void:
 	if _assessment.mode != "confirmation" or not _assessment.visible: return
 	_close_worksheet()
-	if run.records.size() < 3:
-		_dialog("record", "Checks outstanding", "Inspect the site log, unit plate and permit before making a decision.", ["Return"])
+	if SiteRecords.remaining(run) > 0:
+		_dialog("record", "Checks outstanding", "Review the remaining site records before deciding", ["Return"])
 		return
 	_dialog("decision", "May work proceed?", "Use the current records and conditions. Deferring for qualified review records a review request.", ["Proceed", "Defer for review", "Inspect more"])
 
@@ -1281,7 +1166,7 @@ func _finish_transition() -> void:
 		_player.rotation.y = 0
 		_camera.rotation.x = 0
 		_apply_world()
-		_dialog("change", "Site conditions changed", "A shift update has arrived. Repeat the three checks, photograph the changed condition and reassess before your final decision.", ["Review site"])
+		_dialog("change", "Site conditions changed", "A shift update has arrived. Review the updated records, photograph the changed condition and reassess before your final decision.", ["Review site"])
 	else:
 		var missed := PackedStringArray()
 		for id in _attempt.evidence().initial.missed:
@@ -1721,24 +1606,6 @@ func _on_solo_equip_toggled(equipped: bool) -> void:
 	_refresh_inspector(preview.inspected_piece, preview.closeup_active)
 
 
-func _refresh_ppe_equipped_badge() -> void:
-	var badge := ppe_station.get_node_or_null("Layout/TopBar/Row/EquippedBadge") as Label
-	if badge == null:
-		return
-	var req_done := 0
-	for req_id in active_level().required_ppe:
-		var btn := gear.get_node_or_null(str(req_id)) as Button
-		if btn != null and btn.button_pressed:
-			req_done += 1
-	var req_total: int = active_level().required_ppe.size()
-	if req_done >= req_total:
-		badge.text = "Ready   %d / %d" % [req_done, req_total]
-		badge.add_theme_color_override("font_color", Color(0.34, 0.94, 0.62, 1.0))
-	else:
-		badge.text = "Required   %d / %d" % [req_done, req_total]
-		badge.add_theme_color_override("font_color", Color(1.0, 0.82, 0.34, 1.0))
-
-
 func _open_ppe_inspect(piece: StringName, return_mode: String = "") -> void:
 	if dev_debugger != null and dev_debugger.popup_open:
 		dev_debugger.set_popup_open(false)
@@ -1755,9 +1622,7 @@ func _open_ppe_inspect(piece: StringName, return_mode: String = "") -> void:
 	_camera_layer.hide()
 	var current_equipped: Array = []
 	if return_mode == "locker":
-		for option in gear.get_children():
-			if option.button_pressed:
-				current_equipped.append(str(option.name))
+		current_equipped = ppe_station.selection()
 	else:
 		current_equipped = run.ppe.duplicate()
 	ppe_inspect.open_item(piece, current_equipped, not run.entered)
@@ -1790,23 +1655,7 @@ func _on_ppe_inspect_equip_toggled(piece: StringName, equipped: bool) -> void:
 
 
 func _refresh_inspector(piece: StringName, closeup: bool) -> void:
-	var controls_bar := inspect_bar.get_node("Controls")
-	controls_bar.get_node("ModeToggle").text = "Full avatar" if closeup else "Close-up view"
-	controls_bar.get_node("PrevItem").visible = closeup
-	controls_bar.get_node("NextItem").visible = closeup
-	var toggle_btn := controls_bar.get_node("ToggleEquip") as Button
-	toggle_btn.visible = closeup
-	toggle_btn.disabled = run.entered
-	var gear_btn := gear.get_node_or_null(String(piece)) as Button
-	var is_on: bool = gear_btn != null and gear_btn.button_pressed
-	var item_label: String = str(preview.LABELS.get(piece, String(piece)))
-	toggle_btn.set_pressed_no_signal(is_on)
-	toggle_btn.text = ("✓ %s" % item_label) if is_on else ("Equip %s" % item_label)
-	inspect_bar.get_node("Caption").text = preview.caption_text()
-	_refresh_ppe_equipped_badge()
-	if gear != null and "show_lines" in gear:
-		gear.show_lines = not closeup
-		gear.queue_redraw()
+	ppe_station.refresh_preview(piece, closeup, run.entered, required_ppe())
 
 
 func _dress(enabled: bool, piece: StringName) -> void:
@@ -1814,7 +1663,7 @@ func _dress(enabled: bool, piece: StringName) -> void:
 		get_node("/root/AudioManager").cue("gear")
 	preview.set_piece_equipped(piece, enabled)
 	preview.set_inspected_piece(piece)
-	_refresh_ppe_equipped_badge()
+	ppe_station.refresh_badge(required_ppe())
 
 
 func _interact() -> void:
@@ -1890,11 +1739,9 @@ func _open_locker() -> void:
 
 
 func _equip() -> void:
-	var chosen := []
-	for option in gear.get_children():
-		if option.button_pressed: chosen.append(str(option.name))
+	var chosen: Array = ppe_station.selection()
 	var missing := PackedStringArray()
-	for id in active_level().required_ppe:
+	for id in required_ppe():
 		if not chosen.has(id): missing.append(gear.get_node(id).text)
 	run.ppe = chosen
 	run.events.append({"ppe":chosen,"missing":Array(missing)})
@@ -1917,14 +1764,8 @@ func _begin_climb(up: bool) -> void:
 	_camera_layer.hide()
 	$Practice/Interact.text = "Cancel climb"
 	var lad: Node3D = ladders[clampi(active_ladder_index, 0, ladders.size() - 1)]
-	var bottom: Vector3 = lad.get_node("Bottom").global_position
-	var top: Vector3 = lad.get_node("Top").global_position
-	var lip: Vector3 = lad.get_node("Lip").global_position
-	climbing = create_tween()
-	climbing.tween_property(_player,"position",bottom if up else lip,0.35)
-	climbing.tween_property(_player,"position",lip if up else bottom,1.45)
-	if up: climbing.tween_property(_player,"position",top,0.38)
-	climbing.tween_callback(_end_climb.bind(false))
+	climbing = LadderTravel.start(_player, lad, up)
+	climbing.finished.connect(_end_climb.bind(false))
 
 
 func _end_climb(cancel: bool) -> void:

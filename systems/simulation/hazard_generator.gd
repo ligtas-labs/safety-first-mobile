@@ -53,6 +53,9 @@ static func start(level: Resource, history: Array, parent := {}, hazard_count_ov
 		push_error("Incomplete hazard pool")
 		return {}
 	return {
+		"required_records": level.documents.map(func(doc): return doc.record_id),
+		"required_ppe": Array(level.required_ppe),
+		"patrol_count": level.patrol_count,
 		"selection": selection.duplicate(true), "seed": parent.get("seed", seed_value),
 		"flow_version": 2, "event_id": event_id, "weather": level.default_condition,
 		"ppe": [], "entered": false,
