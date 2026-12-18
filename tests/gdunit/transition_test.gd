@@ -53,3 +53,20 @@ func test_effectiveness_and_deferral() -> void:
 	draft.control_option_id = "choice_1"
 	assert_str(Controls.effect(Level, "equipment", draft, false, false)).is_empty()
 	assert_str(Controls.effect(Level, "unknown", draft, false, false)).is_empty()
+
+
+func test_unknown_records_do_not_complete_the_binder() -> void:
+	var run := {"required_records": ["permit", "log"], "records": ["log", "unknown", "log"]}
+	assert_int(SiteRecords.remaining(run)).is_equal(1)
+	assert_bool(SiteRecords.review(run, "unknown")).is_false()
+
+
+func test_emergency_sheet_is_separate_from_initial_evidence() -> void:
+	var run := Generator.start(Level, [])
+	run.event_id = "rain"
+	var next := Flow.decide(run, "Proceed", {})
+	var before := Generator.worksheet(Level, next, false, [])
+	var after := Generator.worksheet(Level, next, true, [])
+	assert_int(before.hazards.size()).is_equal(run.selection.size())
+	assert_int(after.hazards.size()).is_equal(2)
+	assert_str(str(after.hazards[1].hazard_id)).is_equal("wet_wiring")

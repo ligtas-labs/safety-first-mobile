@@ -50,7 +50,7 @@ func header_text(run: Dictionary, expanded: bool, drill_name: String = "") -> St
 		return "%s  Check-in" % arrow
 	if not is_office_briefed(run):
 		return "%s  Office window" % arrow
-	return "%s  Records  %d / 3" % [arrow, run.get("records", []).size()]
+	return "%s  Records  %s" % [arrow, SiteRecords.progress(run)]
 
 
 func checklist_text(run: Dictionary, photo_count: int, total_photos: int, drill_name: String = "") -> String:
@@ -65,9 +65,8 @@ func checklist_text(run: Dictionary, photo_count: int, total_photos: int, drill_
 
 	var lines := PackedStringArray()
 	lines.append("☑ PPE check-in cleared")
-	var records: Array = run.get("records", [])
-	var docs_done := records.size() >= 3
-	lines.append(("%s Review Site Files (%d of 3)") % ["☑" if docs_done else "☐", mini(records.size(), 3)])
+	var docs_done := SiteRecords.remaining(run) == 0
+	lines.append("%s Review site files (%s)" % ["☑" if docs_done else "☐", SiteRecords.progress(run)])
 	var photos_done := photo_count >= total_photos and total_photos > 0
 	lines.append(("%s Hazards (%d of %d)") % ["☑" if photos_done else "☐", photo_count, total_photos])
 	if run.get("weather", "afternoon") == "rainy":

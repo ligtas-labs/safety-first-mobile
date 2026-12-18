@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ui/gameplay/ppe_station.gd" id="station"]
 [ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
 [ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="sf_theme"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/fitting.tscn" id="preview"]
@@ -147,6 +148,7 @@ shadow_size = 2
 shadow_offset = Vector2(0, 3)
 
 [node name="PpeStation" type="Control"]
+script = ExtResource("station")
 theme = ExtResource("sf_theme")
 visible = false
 anchors_preset = 15

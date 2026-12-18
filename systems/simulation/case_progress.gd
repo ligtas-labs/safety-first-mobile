@@ -3,7 +3,7 @@ extends RefCounted
 
 const TASKS := [
 	"Choose PPE at the blue locker",
-	"Review the three site records",
+	"Review site records",
 	"Finish the inspection and decide",
 	"Check the updated records",
 	"Document the changed condition",
@@ -16,7 +16,7 @@ static func completed(run: Dictionary) -> int:
 	var state: String = run.get("state", "initial")
 	if state == "complete":
 		return TASKS.size() - 1
-	var reviewed: bool = run.get("records", []).size() >= 3
+	var reviewed: bool = SiteRecords.remaining(run) == 0
 	if state == "reassessment":
 		if not reviewed:
 			return 3

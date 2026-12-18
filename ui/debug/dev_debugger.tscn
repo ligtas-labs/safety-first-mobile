@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ui/debug/level_debug_adapter.gd" id="adapter"]
 [ext_resource type="Script" path="res://ui/debug/dev_debugger.gd" id="script"]
 
 [sub_resource type="StyleBoxFlat" id="bar_style"]
@@ -300,3 +301,6 @@ theme_override_styles/normal = SubResource("action_btn")
 theme_override_styles/hover = SubResource("action_btn_hover")
 theme_override_styles/pressed = SubResource("action_btn_hover")
 text = "Show NPC paths"
+
+[node name="LevelAdapter" type="Node" parent="."]
+script = ExtResource("adapter")
