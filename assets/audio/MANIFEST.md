@@ -15,19 +15,19 @@ Paths start at the Godot project root. All WAV files are mono 16-bit PCM with im
 | `assets/audio/cough_1.wav` | 22050 | Off | -1.1 | Dust reaction 1 |
 | `assets/audio/cough_2.wav` | 22050 | Off | -1.1 | Dust reaction 2 |
 | `assets/audio/cough_3.wav` | 22050 | Off | -1.1 | Dust reaction 3 |
-| `assets/audio/intro1.wav` | 24000 | Off | -1.1 | Briefing · Sa asul na locker sa kaliwa, piliin mo yung gamit mo |
-| `assets/audio/intro2.wav` | 24000 | Off | -1.1 | Briefing · Basahin mo yung tatlong dokumento sa opisina |
-| `assets/audio/intro3.wav` | 24000 | Off | -1.1 | Briefing · Tingnan mo ang trabaho sa taas at sa tore sa silangan, saka mo sagutan yung HIRAC |
-| `assets/audio/fire1.wav` | 24000 | Off | -1.9 | Fire alert · May sunog, lumabas na kayong lahat! |
-| `assets/audio/fire2.wav` | 24000 | Off | -1.1 | Fire alert · Nandoon sa may pulang karatula yung pamatay-sunog! |
-| `assets/audio/quake1.wav` | 24000 | Off | -1.1 | Earthquake alert · Lumilindol! Yumuko kayo, takpan ang ulo at kumapit! |
-| `assets/audio/quake2.wav` | 24000 | Off | -1.1 | Earthquake alert · Pag tumigil ang pagyanig, sa assembly point tayo para sa bilangan! |
+| `assets/audio/intro1.wav` | 24000 | Off | -1.1 | Briefing · Bago ka pumasok ng site, magsuot ka muna ng wastong personal protective equipment |
+| `assets/audio/intro2.wav` | 24000 | Off | -1.1 | Briefing · Pumunta ka sa opisina, tapos kunin mo dun ang mga kailangan mong dokumento para sa inspeksyon mo |
+| `assets/audio/intro3.wav` | 24000 | Off | -1.1 | Briefing · Tignan mo kung ligtas at tama ang ginagawa nilang trabaho sa taas |
+| `assets/audio/fire1.wav` | 24000 | Off | -2.4 | Fire alert · May sunog, lumabas na kayong lahat! |
+| `assets/audio/fire2.wav` | 24000 | Off | -2.2 | Fire alert · Nandoon sa may pulang karatula yung pamatay-sunog! |
+| `assets/audio/quake1.wav` | 24000 | Off | -2.6 | Earthquake alert · Lumilindol! Yumuko kayo, takpan ang ulo at kumapit! |
+| `assets/audio/quake2.wav` | 24000 | Off | -2.0 | Earthquake alert · Pag tumigil ang pagyanig, sa assembly point tayo para sa bilangan! |
 | `assets/audio/crew/officer_1.wav` | 24000 | Off | -1.1 | Office · O, kumusta? Handa ka na ba sa inspeksyon? |
 | `assets/audio/crew/officer_2.wav` | 24000 | Off | -1.1 | Office · Ingat sa pag-ikot, ha? |
 | `assets/audio/crew/officer_3.wav` | 24000 | Off | -1.1 | Office · May napansin ka ba sa taas? |
 | `assets/audio/crew/officer_4.wav` | 24000 | Off | -1.1 | Office · Dito ka lang magtanong, ha. |
 | `assets/audio/crew/officer_5.wav` | 24000 | Off | -1.1 | Office · O, kumpleto na ba ang gamit mo? |
-| `assets/audio/crew/worker_1.wav` | 24000 | Off | -1.1 | Crew greeting · Uy, bossing! Kumusta? |
+| `assets/audio/crew/worker_1.wav` | 24000 | Off | -1.8 | Crew greeting · Hoy, bossing! Kumusta? |
 | `assets/audio/crew/worker_2.wav` | 24000 | Off | -5.3 | Crew greeting · O, ingat sa taas, ha! |
 | `assets/audio/crew/worker_3.wav` | 24000 | Off | -1.1 | Crew greeting · Boss, kumusta ang ikot? |
 | `assets/audio/crew/worker_4.wav` | 24000 | Off | -1.5 | Crew greeting · Tara, kape tayo mamaya! |
@@ -56,4 +56,4 @@ Paths start at the Godot project root. All WAV files are mono 16-bit PCM with im
 | `assets/audio/crew/evening_2.wav` | 24000 | Off | -1.1 | Dusk · Aba, padilim na! |
 | `assets/audio/crew/evening_3.wav` | 24000 | Off | -1.1 | Dusk · Pagod na rin ako, pare. |
 | `assets/audio/crew/evening_4.wav` | 24000 | Off | -1.1 | Dusk · Konti na lang, uwian na! |
-| `assets/audio/crew/evening_5.wav` | 24000 | Off | -1.6 | Dusk · Bukas ulit, bossing! |
+| `assets/audio/crew/evening_5.wav` | 24000 | Off | -1.1 | Dusk · Bukas ulit, bossing! |

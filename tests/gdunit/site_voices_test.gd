@@ -66,3 +66,23 @@ func test_site_voices_follow_proximity_and_emergencies() -> void:
 		voices._check()
 		assert_int(voices._called.size()).is_equal(1)
 	voices.greeting_chance = 0.09
+
+
+func test_cinematic_shows_only_the_selected_caption() -> void:
+	var bar = auto_free(load("res://ui/gameplay/cinematic_bar.tscn").instantiate())
+	add_child(bar)
+	var settings = get_node("/root/SettingsManager")
+	var previous: String = settings.caption_language
+	var box = bar.get_node("DialogueBox")
+	assert_int(box.get_child_count()).is_equal(1)
+	for language in ["fil", "en"]:
+		settings.caption_language = language
+		for line_index in bar.intro.size():
+			var line: SiteDialogueLine = bar.intro[line_index]
+			var duration: float = bar.play_line("intro", line_index)
+			var caption: String = line.filipino if language == "fil" else line.english
+			assert_str(box.get_node("DialogueLabel").text).is_equal(caption)
+			assert_float(duration).is_greater_equal(line.voice.get_length() + line.pause_after)
+	bar.stop_line()
+	settings.caption_language = previous
+	assert_str(box.get_node("DialogueLabel").text).is_empty()

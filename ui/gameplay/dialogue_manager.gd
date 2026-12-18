@@ -26,7 +26,6 @@ func play_line(tag: String, index: int) -> float:
 	var local := preview_filipino
 	if not Engine.is_editor_hint():
 		local = get_node("/root/SettingsManager").caption_language == "fil"
-	$DialogueBox/ShotTitle.text = line.speaker
 	$DialogueBox/DialogueLabel.text = line.filipino if local and not line.filipino.is_empty() else line.english
 	if line.voice == null:
 		return line.seconds
@@ -39,5 +38,4 @@ func play_line(tag: String, index: int) -> float:
 
 func stop_line() -> void:
 	$Voice.stop()
-	$DialogueBox/ShotTitle.text = ""
 	$DialogueBox/DialogueLabel.text = ""
