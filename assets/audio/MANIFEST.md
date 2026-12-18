@@ -20,7 +20,7 @@ Paths start at the Godot project root. All WAV files are mono 16-bit PCM with im
 | `assets/audio/intro3.wav` | 24000 | Off | -1.1 | Briefing · Tignan mo kung ligtas at tama ang ginagawa nilang trabaho sa taas |
 | `assets/audio/fire1.wav` | 24000 | Off | -2.4 | Fire alert · May sunog, lumabas na kayong lahat! |
 | `assets/audio/fire2.wav` | 24000 | Off | -2.2 | Fire alert · Nandoon sa may pulang karatula yung pamatay-sunog! |
-| `assets/audio/quake1.wav` | 24000 | Off | -2.6 | Earthquake alert · Lumilindol! Yumuko kayo, takpan ang ulo at kumapit! |
+| `assets/audio/quake1.wav` | 24000 | Off | -2.0 | Earthquake alert · Lumilindol! Yumuko kayo! Takpan ang ulo, at kumapit! |
 | `assets/audio/quake2.wav` | 24000 | Off | -2.0 | Earthquake alert · Pag tumigil ang pagyanig, sa assembly point tayo para sa bilangan! |
 | `assets/audio/crew/officer_1.wav` | 24000 | Off | -1.1 | Office · O, kumusta? Handa ka na ba sa inspeksyon? |
 | `assets/audio/crew/officer_2.wav` | 24000 | Off | -1.1 | Office · Ingat sa pag-ikot, ha? |
