@@ -24,6 +24,12 @@ const GLOVES := preload("res://content/shared/construction/grip.tres")
 const PLATE := preload("res://content/cases/work_at_height/textures/plate.png")
 const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replacement.png")
 
+@export_group("Level Setup")
+## Level configuration resource (hazards, pool, variants, PPE, documents, conditions).
+@export var level_definition: LevelDefinition = LEVEL
+## Number of active hazards selected per attempt for this level (0 uses LevelDefinition.hazard_count).
+@export_range(0, 20, 1) var hazard_count: int = 0
+
 @onready var ladders := [$Site/Ladder, $Site/Ladder2, $Site/Ladder3]
 
 @onready var ppe_station := $Practice/PpeStation
@@ -88,6 +94,14 @@ var drill := ""
 var inspection_pose: Transform3D
 var inspection_pitch: float
 var crew_held := false
+
+
+func active_level() -> LevelDefinition:
+	return level_definition if level_definition != null else LEVEL
+
+
+func effective_hazard_count() -> int:
+	return Generator.resolve_hazard_count(active_level(), hazard_count)
 
 
 func _bind_menu() -> void:
@@ -199,7 +213,7 @@ func _on_debugger_action(action: StringName) -> void:
 			_open_locker()
 		&"equip_required":
 			var chosen: Array = run.ppe.duplicate()
-			for item in LEVEL.required_ppe:
+			for item in active_level().required_ppe:
 				if not chosen.has(item):
 					chosen.append(item)
 			run.ppe = chosen
@@ -492,7 +506,7 @@ func _ready() -> void:
 		if prop != null:
 			_shake_bases[prop_name] = prop.position
 	if run.is_empty():
-		run = Generator.start(LEVEL, [])
+		run = Generator.start(active_level(), [], {}, effective_hazard_count())
 	_setup_managers()
 	_bind_menu()
 	for option in gear.get_children():
@@ -529,8 +543,8 @@ func _ready() -> void:
 			if $Sky.environment.sky != null:
 				$Sky.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 				$Sky.environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
-	var first := Generator.worksheet(LEVEL, run, false, Matrix)
-	var second := Generator.worksheet(LEVEL, run, true, Matrix)
+	var first := Generator.worksheet(active_level(), run, false, Matrix)
+	var second := Generator.worksheet(active_level(), run, true, Matrix)
 	for dyn_kind in run.get("dynamic_hazards", []):
 		var dyn_entry := HazardManagerClass.build_event_hazard_entry(str(dyn_kind))
 		var dyn_id: StringName = dyn_entry.hazard_id
@@ -612,13 +626,13 @@ func _setup_managers() -> void:
 	conditions_manager = ConditionsManagerClass.new()
 	conditions_manager.name = "ConditionsManager"
 	add_child(conditions_manager)
-	for custom_cond in LEVEL.conditions:
+	for custom_cond in active_level().conditions:
 		conditions_manager.register_preset(custom_cond)
 	equippable_manager = EquippableManagerClass.new()
 	equippable_manager.name = "EquippableManager"
 	add_child(equippable_manager)
 	equippable_manager.register_defaults()
-	for custom_eq in LEVEL.equippables:
+	for custom_eq in active_level().equippables:
 		equippable_manager.register_item(custom_eq)
 	events_manager = EventsManagerClass.new()
 	events_manager.name = "EventsManager"
@@ -634,7 +648,7 @@ func _setup_managers() -> void:
 	cinematic_manager.setup(self, cinematic_bar)
 	cinematic_manager.cinematic_started.connect(_on_cinematic_started)
 	cinematic_manager.cinematic_finished.connect(_on_cinematic_finished)
-	case_documents = LEVEL.documents.duplicate()
+	case_documents = active_level().documents.duplicate()
 	document_folder.document_viewed.connect(_on_document_viewed)
 	document_folder.closed.connect(_on_document_folder_closed)
 	tpass_minigame.completed.connect(_on_tpass_completed)
@@ -1235,7 +1249,7 @@ func _submit_stage() -> void:
 func _decide(index: int) -> void:
 	if not _attempt.completion_gap().is_empty(): return
 	_snapshot()
-	var next := Changes.decide(run, ["Proceed", "Defer for review"][index], LEVEL.changes[run.variant])
+	var next := Changes.decide(run, ["Proceed", "Defer for review"][index], active_level().changes[run.variant])
 	if next.is_empty(): return
 	if next.state == "reassessment":
 		next.position = Vector3(0,1.02,8)
@@ -1262,8 +1276,8 @@ func _finish_transition() -> void:
 		var missed := PackedStringArray()
 		for id in _attempt.evidence().initial.missed:
 			if run.selection.has(id):
-				var asset = LEVEL.variants.get(run.selection[id].id)
-				missed.append(asset.fields.hazard if asset else LEVEL.hazards[id].hazard)
+				var asset = active_level().variants.get(run.selection[id].id)
+				missed.append(asset.fields.hazard if asset else active_level().hazards[id].hazard)
 			else:
 				var fallback_name := str(id)
 				for entry in _attempt.initial_data.get("hazards", []):
@@ -1574,10 +1588,11 @@ var climb_origin: Vector3
 
 
 func _place_hazards() -> void:
+	var level_def := active_level()
 	for id in run.selection:
 		var pick: Dictionary = run.selection[id]
-		if not LEVEL.variants.has(pick.id): continue
-		var item = LEVEL.variants[pick.id].scene.instantiate()
+		if not level_def.variants.has(pick.id): continue
+		var item = level_def.variants[pick.id].scene.instantiate()
 		item.name = id
 		item.position = pick.position
 		$Site.add_child(item)
@@ -1689,11 +1704,11 @@ func _refresh_ppe_equipped_badge() -> void:
 	if badge == null:
 		return
 	var req_done := 0
-	for req_id in LEVEL.required_ppe:
+	for req_id in active_level().required_ppe:
 		var btn := gear.get_node_or_null(str(req_id)) as Button
 		if btn != null and btn.button_pressed:
 			req_done += 1
-	var req_total: int = LEVEL.required_ppe.size()
+	var req_total: int = active_level().required_ppe.size()
 	if req_done >= req_total:
 		badge.text = "Ready   %d / %d" % [req_done, req_total]
 		badge.add_theme_color_override("font_color", Color(0.34, 0.94, 0.62, 1.0))
@@ -1857,7 +1872,7 @@ func _equip() -> void:
 	for option in gear.get_children():
 		if option.button_pressed: chosen.append(str(option.name))
 	var missing := PackedStringArray()
-	for id in LEVEL.required_ppe:
+	for id in active_level().required_ppe:
 		if not chosen.has(id): missing.append(gear.get_node(id).text)
 	run.ppe = chosen
 	run.events.append({"ppe":chosen,"missing":Array(missing)})

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://content/shared/construction/board.tscn" id="Board"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/case.tscn" id="Case"]
 [ext_resource type="Shader" uid="uid://botl1ukecyxml" path="res://content/shared/construction/shaders/screen.gdshader" id="cloth"]
+[ext_resource type="Texture2D" uid="uid://cbuqkyjjbhpr3" path="res://content/cases/work_at_height/textures/cloud_noise.png" id="cloudNoise"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/cradle.tscn" id="Cradle"]
 [ext_resource type="Shader" uid="uid://bhdt0765klb0b" path="res://content/shared/construction/shaders/day.gdshader" id="daylight"]
@@ -51,8 +52,6 @@
 [ext_resource type="Shader" uid="uid://bimnkwh5ctqya" path="res://content/shared/construction/shaders/wire_fence.gdshader" id="wire_fence"]
 [ext_resource type="PackedScene" uid="uid://dr3o0n3v78vwj" path="res://content/shared/construction/worker.tscn" id="Worker"]
 [ext_resource type="Shader" uid="uid://d11vdpbi6p5wb" path="res://content/shared/construction/shaders/yard.gdshader" id="yard"]
-
-[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/cloud_noise.png" id="cloudNoise"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("daylight")
@@ -456,6 +455,7 @@ size = Vector3(2.22, 1.25, 0.2)
 
 [node name="WorkAtHeight" type="Node3D" unique_id=1688218906]
 script = ExtResource("level")
+hazard_count = 4
 
 [node name="Sky" type="WorldEnvironment" parent="." unique_id=699442057]
 environment = SubResource("env")

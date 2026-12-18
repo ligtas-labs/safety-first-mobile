@@ -1,19 +1,45 @@
 extends RefCounted
 
-static func start(level: Resource, history: Array, parent := {}) -> Dictionary:
+static func resolve_hazard_count(level: Resource, hazard_count_override := 0) -> int:
+	if hazard_count_override > 0:
+		return hazard_count_override
+	return int(level.hazard_count)
+
+
+static func scene_hazard_count(scene_path: String, fallback: int) -> int:
+	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
+		return fallback
+	var packed := ResourceLoader.load(scene_path) as PackedScene
+	if packed == null:
+		return fallback
+	var state := packed.get_state()
+	if state == null or state.get_node_count() == 0:
+		return fallback
+	for i in state.get_node_property_count(0):
+		if state.get_node_property_name(0, i) == &"hazard_count":
+			var value := int(state.get_node_property_value(0, i))
+			return value if value > 0 else fallback
+	return fallback
+
+
+static func start(level: Resource, history: Array, parent := {}, hazard_count_override := 0) -> Dictionary:
 	var variant := 0
 	for previous in history:
 		if previous.parent == "":
 			variant = (previous.variant + 1) % level.changes.size()
 			break
 	var seed_value := randi()
+	var target_count := resolve_hazard_count(level, hazard_count_override)
 	var selection: Dictionary = parent.get("selection", {})
 	if parent.is_empty():
-		selection = select_hazards(level, variant, seed_value)
+		selection = select_hazards(level, variant, seed_value, target_count)
 		if history and selection == history[0].get("selection", {}):
 			seed_value += 1
-			selection = select_hazards(level, variant, seed_value)
-	if selection.size() != level.hazard_count:
+			selection = select_hazards(level, variant, seed_value, target_count)
+		if selection.size() != target_count:
+			push_error("Incomplete hazard pool")
+			return {}
+	elif selection.is_empty():
 		push_error("Incomplete hazard pool")
 		return {}
 	return {
@@ -27,7 +53,8 @@ static func start(level: Resource, history: Array, parent := {}) -> Dictionary:
 	}
 
 
-static func select_hazards(level: Resource, variant: int, seed_value: int) -> Dictionary:
+static func select_hazards(level: Resource, variant: int, seed_value: int, hazard_count_override := 0) -> Dictionary:
+	var target_count := resolve_hazard_count(level, hazard_count_override)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var required: Array = level.required_hazards.duplicate()
@@ -42,7 +69,7 @@ static func select_hazards(level: Resource, variant: int, seed_value: int) -> Di
 			selected[id] = {"id": id}
 		elif not pool.has(id):
 			return {}
-	while selected.size() < level.hazard_count and not pool.is_empty():
+	while selected.size() < target_count and not pool.is_empty():
 		var id: String = affected if pool.has(affected) else pool.keys()[rng.randi_range(0, pool.size()-1)]
 		for required_id in required:
 			if pool.has(required_id): id = required_id
@@ -56,7 +83,7 @@ static func select_hazards(level: Resource, variant: int, seed_value: int) -> Di
 		selected[id] = {"id": group.variants[rng.randi_range(0,group.variants.size()-1)], "position": chosen_pos}
 	for id in required:
 		if not selected.has(id): return {}
-	return selected if selected.size() == level.hazard_count else {}
+	return selected if selected.size() == target_count else {}
 
 
 static func worksheet(level: Resource, run: Dictionary, changed: bool, matrix: Array) -> Dictionary:
