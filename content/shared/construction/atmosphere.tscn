@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="drop"]
+shading_mode = 0
+albedo_color = Color(0.63,0.76,0.88,0.46)
+transparency = 1
+[sub_resource type="BoxMesh" id="streak"]
+size = Vector3(0.012,0.22,0.012)
+material = SubResource("drop")
+
+[sub_resource type="StandardMaterial3D" id="light"]
+shading_mode = 0
+albedo_color = Color(1.0,0.93,0.71,1)
+[sub_resource type="BoxMesh" id="lamp"]
+material = SubResource("light")
+size = Vector3(1.1,0.16,0.22)
+[node name="Atmosphere" type="Node3D"]
+[node name="Rain" type="CPUParticles3D" parent="."]
+position = Vector3(0,14,7.2)
+emitting = false
+amount = 1700
+lifetime = 1.05
+preprocess = 1.0
+mesh = SubResource("streak")
+emission_shape = 3
+emission_box_extents = Vector3(12.3,0,11.2)
+direction = Vector3(-0.035,-1,0)
+spread = 1.0
+gravity = Vector3(0,-2,0)
+initial_velocity_min = 12.5
+initial_velocity_max = 13.5
+
+[node name="Lights" type="Node3D" parent="."]
+visible = false
+[node name="Flood0" type="SpotLight3D" parent="Lights"]
+position = Vector3(-12,4.87,-6)
+rotation_degrees = Vector3(-34,-90,0)
+light_color = Color(1,0.88,0.68,1)
+light_energy = 9.0
+spot_range = 15.5
+spot_angle = 52.0
+spot_attenuation = 0.8
+[node name="Flood1" type="SpotLight3D" parent="Lights"]
+position = Vector3(12,4.87,-6)
+rotation_degrees = Vector3(-34,90,0)
+light_color = Color(1,0.88,0.68,1)
+light_energy = 9.0
+spot_range = 15.5
+spot_angle = 52.0
+spot_attenuation = 0.8
+[node name="Flood2" type="SpotLight3D" parent="Lights"]
+position = Vector3(-12,4.87,10)
+rotation_degrees = Vector3(-34,-90,0)
+light_color = Color(1,0.88,0.68,1)
+light_energy = 9.0
+spot_range = 15.5
+spot_angle = 52.0
+spot_attenuation = 0.8
+[node name="Flood3" type="SpotLight3D" parent="Lights"]
+position = Vector3(12,4.87,10)
+rotation_degrees = Vector3(-34,90,0)
+light_color = Color(1,0.88,0.68,1)
+light_energy = 9.0
+spot_range = 15.5
+spot_angle = 52.0
+spot_attenuation = 0.8
+
+[node name="DeckLight" type="OmniLight3D" parent="Lights"]
+position = Vector3(1,5.85,-6.3)
+light_color = Color(1,0.87,0.63,1)
+light_energy = 1.8
+omni_range = 7.5
+[node name="DeckLamp" type="MeshInstance3D" parent="Lights"]
+position = Vector3(1,6.12,-6.3)
+mesh = SubResource("lamp")

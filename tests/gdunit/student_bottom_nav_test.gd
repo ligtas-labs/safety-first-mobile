@@ -24,4 +24,4 @@ func test_tabs_emit_a_destination_and_expose_a_label() -> void:
 		assert_str(tab.accessibility_name).is_not_empty()
 		tab.pressed.emit()
 
-	assert_array(requested).contains_exactly(["Home", "Classes", "Modules", "Assignments", "Progress"])
+	assert_array(requested).contains_exactly(["Modules", "Classes", "Assignments", "Progress"])

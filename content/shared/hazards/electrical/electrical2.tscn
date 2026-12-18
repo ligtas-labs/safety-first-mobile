@@ -1,0 +1,56 @@
+[gd_scene format=3]
+[ext_resource type="Material" path="res://content/shared/hazards/site_surfaces.tres" id="finish"]
+
+[ext_resource type="Script" path="res://content/shared/hazards/weather/slippery_puddle.gd" id="slip"]
+[ext_resource type="Shader" path="res://content/shared/hazards/weather/rainwater.gdshader" id="water"]
+
+[ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical2.glb" id="model"]
+
+[sub_resource type="ShaderMaterial" id="surface"]
+resource_local_to_scene = true
+shader = ExtResource("water")
+shader_parameter/rainfall = false
+
+[sub_resource type="PlaneMesh" id="film"]
+material = SubResource("surface")
+size = Vector2(1.69, 1.43)
+
+[sub_resource type="BoxShape3D" id="photo"]
+size = Vector3(2.32, 0.132, 1.32)
+
+[sub_resource type="CapsuleShape3D" id="wet"]
+radius = 0.54
+height = 1.31
+
+[node name="electrical2" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("slip")
+metadata/hazard_id = "electrical"
+
+[node name="Puddle" type="MeshInstance3D" parent="."]
+position = Vector3(-0.67, 0.012, 0)
+mesh = SubResource("film")
+cast_shadow = 0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-0.21, 0.066, 0)
+shape = SubResource("photo")
+
+[node name="SlipZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="SlipZone"]
+rotation_degrees = Vector3(0, 0, 90)
+position = Vector3(-0.67, 0.38, 0)
+shape = SubResource("wet")
+
+[node name="Art" parent="." instance=ExtResource("model")]
+position = Vector3(0.06, 0, 0)
+
+[node name="electrical2" parent="Art" index="0"]
+material_override = ExtResource("finish")
+
+[editable path="Art"]

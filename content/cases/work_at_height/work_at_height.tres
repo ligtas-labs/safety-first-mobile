@@ -1,0 +1,977 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3 uid="uid://h31d8wwywywo"]
+
+[ext_resource type="Script" uid="uid://b6jxel7d7ne0u" path="res://systems/simulation/level_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://bw3o8diftqrgv" path="res://systems/simulation/site_condition_config.gd" id="4_0tomk"]
+[ext_resource type="Script" uid="uid://cvrae7s1fofaf" path="res://systems/simulation/equippable_item.gd" id="10_nxpp5"]
+[ext_resource type="Texture2D" uid="uid://b2gk5ik5kxh50" path="res://content/cases/work_at_height/textures/Access.jpg" id="Access"]
+[ext_resource type="Resource" path="res://content/shared/hazards/access/access0.tres" id="access0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/access/access1.tres" id="access1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/access/access2.tres" id="access2"]
+[ext_resource type="Texture2D" uid="uid://beq684n1g5hqp" path="res://content/cases/work_at_height/textures/Crew.jpg" id="Crew"]
+[ext_resource type="Texture2D" uid="uid://bj43pykcuakne" path="res://content/cases/work_at_height/textures/Delivery.jpg" id="Delivery"]
+[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical0.tres" id="electrical0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical1.tres" id="electrical1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical2.tres" id="electrical2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure0.tres" id="exposure0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure1.tres" id="exposure1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure2.tres" id="exposure2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire0.tres" id="fire0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire1.tres" id="fire1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire2.tres" id="fire2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/height/height0.tres" id="height0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/height/height1.tres" id="height1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/height/height2.tres" id="height2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping0.tres" id="housekeeping0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping1.tres" id="housekeeping1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping2.tres" id="housekeeping2"]
+[ext_resource type="Texture2D" uid="uid://ct7awoiw7l4ug" path="res://content/cases/work_at_height/textures/log.png" id="img_LOG_TEX"]
+[ext_resource type="Texture2D" uid="uid://b3luhq1i65t3" path="res://content/cases/work_at_height/textures/permit.png" id="img_PERMIT_TEX"]
+[ext_resource type="Texture2D" uid="uid://8e8naigfqibr" path="res://content/cases/work_at_height/textures/plate.png" id="img_PLATE"]
+[ext_resource type="Texture2D" uid="uid://wd0rwsjdtfjc" path="res://content/cases/work_at_height/textures/replacement.png" id="img_REPLACEMENT"]
+[ext_resource type="Texture2D" uid="uid://byipsqnlsn0pt" path="res://content/cases/work_at_height/textures/NewCrew.jpg" id="NewCrew"]
+[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects0.tres" id="objects0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects1.tres" id="objects1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects2.tres" id="objects2"]
+[ext_resource type="Texture2D" uid="uid://c6m8xrdwpbdi3" path="res://content/cases/work_at_height/textures/Perimeter.jpg" id="Perimeter"]
+[ext_resource type="Texture2D" uid="uid://xxx8kwgta8h6" path="res://content/cases/work_at_height/textures/Permit.jpg" id="Permit"]
+[ext_resource type="Texture2D" uid="uid://c501286fpq68s" path="res://content/cases/work_at_height/textures/Plate.jpg" id="Plate"]
+[ext_resource type="Texture2D" uid="uid://cb230268vo560" path="res://content/cases/work_at_height/textures/Platform.jpg" id="Platform"]
+[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe0.tres" id="ppe0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe1.tres" id="ppe1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe2.tres" id="ppe2"]
+[ext_resource type="Script" uid="uid://3kt3fwwjmlv0" path="res://systems/simulation/site_document.gd" id="record"]
+[ext_resource type="Texture2D" uid="uid://bvqbf7nsvtt27" path="res://content/cases/work_at_height/textures/Replacement.jpg" id="Replacement"]
+[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold0.tres" id="scaffold0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold1.tres" id="scaffold1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold2.tres" id="scaffold2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic0.tres" id="traffic0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic1.tres" id="traffic1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic2.tres" id="traffic2"]
+[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather0.tres" id="weather0"]
+[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather1.tres" id="weather1"]
+[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather2.tres" id="weather2"]
+
+[sub_resource type="Resource" id="d1"]
+script = ExtResource("record")
+title = "Daily Induction & Site Log"
+summary = "Active shift headcount, authorized ground zones, and mandatory visitor PPE"
+compliance_notes = PackedStringArray("Authorized shift: Facade preparation & suspended platform inspection", "Mandatory PPE: Hard hat, safety boots, hi-vis vest (+ harness on cradle)", "Verify no unauthorized ground work under suspended drop zone")
+attachment_texture = ExtResource("img_LOG_TEX")
+
+[sub_resource type="Resource" id="d2"]
+script = ExtResource("record")
+record_id = "plate"
+doc_code = "DOC-02"
+title = "Suspended Platform Unit Tag"
+category = "EQUIPMENT CERTIFICATE"
+summary = "Registered hoist serial, safe working load (SWL 500 kg), and inspection tag"
+compliance_notes = PackedStringArray("Compare registered Unit ID against the physical plate by the deck cradle", "Confirm guardrails, toe-boards, and tie-backs match certified specs", "Report any tag mismatch or uncertified swap immediately in HIRAC")
+attachment_texture = ExtResource("img_PLATE")
+reassessment_texture = ExtResource("img_REPLACEMENT")
+reassessment_note = "Replacement unit delivered on shift change to re-verify serial & load rating!"
+
+[sub_resource type="Resource" id="d3"]
+script = ExtResource("record")
+record_id = "permit"
+doc_code = "DOC-03"
+title = "Work-at-Height Permit (PTW)"
+category = "PERMIT TO WORK"
+summary = "Authorized elevation scope, emergency rescue plan, and simultaneous work limits"
+compliance_notes = PackedStringArray("Permit valid for facade work only while perimeter drop zone is barricaded", "Defer work for qualified review if unresolved fall/overlap hazards exist", "Emergency assembly point: Green Assembly sign outside West Gate")
+attachment_texture = ExtResource("img_PERMIT_TEX")
+reassessment_note = "Shift handover requires fresh PTW review before authorizing work"
+
+[resource]
+script = ExtResource("1")
+level_id = "work_at_height"
+revision = "practice_v3"
+hazards = {
+"access": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Marked walkway",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Marked walkway"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Materials narrow the route",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Materials narrow the route"
+}, {
+"id": "choice_1",
+"label": "No conflict observed"
+}, {
+"id": "choice_2",
+"label": "Unsecured materials"
+}],
+"photos": [ExtResource("Access")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Access",
+"work_activity": "Exterior facade preparation"
+},
+"activity": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Briefing only",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Briefing only"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Crew below elevated work",
+"hazard_options": [{
+"id": "choice_0",
+"label": "No conflict observed"
+}, {
+"id": "choice_1",
+"label": "Unsecured materials"
+}, {
+"id": "choice_2",
+"label": "Crew below elevated work"
+}],
+"photos": [ExtResource("Crew")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Crew",
+"work_activity": "Exterior facade preparation"
+},
+"boundary": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Partial barricade",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Partial barricade"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Gap in work boundary",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Unsecured materials"
+}, {
+"id": "choice_1",
+"label": "Gap in work boundary"
+}, {
+"id": "choice_2",
+"label": "No conflict observed"
+}],
+"photos": [ExtResource("Perimeter")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Boundary",
+"work_activity": "Exterior facade preparation"
+},
+"equipment": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Unit tag only",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Unit tag only"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Unit tag does not match register",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Unit tag does not match register"
+}, {
+"id": "choice_1",
+"label": "No conflict observed"
+}, {
+"id": "choice_2",
+"label": "Unsecured materials"
+}],
+"photos": [ExtResource("Plate")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Equipment",
+"work_activity": "Exterior facade preparation"
+},
+"permit": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Permit posted",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Permit posted"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Inspection sign-off missing",
+"hazard_options": [{
+"id": "choice_0",
+"label": "No conflict observed"
+}, {
+"id": "choice_1",
+"label": "Unsecured materials"
+}, {
+"id": "choice_2",
+"label": "Inspection sign-off missing"
+}],
+"photos": [ExtResource("Permit")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Permit",
+"work_activity": "Exterior facade preparation"
+},
+"platform": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Side rails only",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Side rails only"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Open platform end",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Unsecured materials"
+}, {
+"id": "choice_1",
+"label": "Open platform end"
+}, {
+"id": "choice_2",
+"label": "No conflict observed"
+}],
+"photos": [ExtResource("Platform")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Platform",
+"work_activity": "Exterior facade preparation"
+}
+}
+changes = Array[Dictionary]([{
+"affected": "equipment",
+"after": "Replacement unit lacks matching records",
+"before": "Unit tag does not match register",
+"replacement": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Replacement tag",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Replacement tag"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Replacement unit lacks matching records",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Replacement unit lacks matching records"
+}, {
+"id": "choice_1",
+"label": "No conflict observed"
+}, {
+"id": "choice_2",
+"label": "Unsecured materials"
+}],
+"photos": [ExtResource("Replacement")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Equipment",
+"work_activity": "Exterior facade preparation"
+}
+}, {
+"affected": "access",
+"after": "Delivery blocks part of the approach",
+"before": "Materials narrow the route",
+"replacement": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Partial clearance",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Partial clearance"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Delivery blocks part of the approach",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Delivery blocks part of the approach"
+}, {
+"id": "choice_1",
+"label": "No conflict observed"
+}, {
+"id": "choice_2",
+"label": "Unsecured materials"
+}],
+"photos": [ExtResource("Delivery")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Access",
+"work_activity": "Exterior facade preparation"
+}
+}, {
+"affected": "activity",
+"after": "Second crew enters the work area",
+"before": "Crew below elevated work",
+"replacement": {
+"control_options": [{
+"id": "choice_0",
+"label": "Defer and request qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_1",
+"label": "Continue as planned",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}, {
+"id": "choice_2",
+"label": "Revise access and separate activities",
+"reasons": [{
+"id": "choice_0",
+"label": "Inspection evidence is incomplete"
+}, {
+"id": "choice_1",
+"label": "Activities overlap"
+}, {
+"id": "choice_2",
+"label": "Work schedule is urgent"
+}]
+}],
+"existing_control": "Original briefing",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Original briefing"
+}, {
+"id": "choice_1",
+"label": "Complete separation"
+}, {
+"id": "choice_2",
+"label": "No visible controls"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Platform crew"
+}, {
+"id": "choice_1",
+"label": "Ground crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Second crew enters the work area",
+"hazard_options": [{
+"id": "choice_0",
+"label": "No conflict observed"
+}, {
+"id": "choice_1",
+"label": "Unsecured materials"
+}, {
+"id": "choice_2",
+"label": "Second crew enters the work area"
+}],
+"photos": [ExtResource("NewCrew")],
+"possible_harm": "Injury to crew or passersby",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Struck by falling material"
+}, {
+"id": "choice_2",
+"label": "Trip injury"
+}],
+"tab_label": "Crew",
+"work_activity": "Exterior facade preparation"
+}
+}])
+required_hazards = Array[String](["equipment", "platform", "activity"])
+hazard_pool = Array[Dictionary]([{
+"id": "ppe",
+"position": Vector3(-3, 0, 6),
+"variants": ["ppe0", "ppe1", "ppe2"]
+}, {
+"id": "height",
+"position": Vector3(5, 0, -2),
+"variants": ["height0", "height1", "height2"]
+}, {
+"id": "scaffold",
+"position": Vector3(-10, 0, 7),
+"variants": ["scaffold0", "scaffold1", "scaffold2"]
+}, {
+"id": "access",
+"position": Vector3(4, 0, 3),
+"variants": ["access0", "access1", "access2"]
+}, {
+"id": "electrical",
+"position": Vector3(10.7, 0, 5),
+"variants": ["electrical0", "electrical1", "electrical2"]
+}, {
+"id": "fire",
+"position": Vector3(-5, 0, -1),
+"variants": ["fire0", "fire1", "fire2"]
+}, {
+"id": "objects",
+"position": Vector3(2, 0, -3),
+"variants": ["objects0", "objects1", "objects2"]
+}, {
+"id": "traffic",
+"position": Vector3(10, 0, 7.5),
+"variants": ["traffic0", "traffic1", "traffic2"]
+}, {
+"id": "housekeeping",
+"position": Vector3(-7, 0, 7),
+"variants": ["housekeeping0", "housekeeping1", "housekeeping2"]
+}, {
+"id": "weather",
+"position": Vector3(2, 0, 8),
+"variants": ["weather0", "weather1", "weather2"]
+}, {
+"id": "exposure",
+"position": Vector3(-1, 0, 3),
+"variants": ["exposure0", "exposure1", "exposure2"]
+}])
+variants = {
+"access0": ExtResource("access0"),
+"access1": ExtResource("access1"),
+"access2": ExtResource("access2"),
+"electrical0": ExtResource("electrical0"),
+"electrical1": ExtResource("electrical1"),
+"electrical2": ExtResource("electrical2"),
+"exposure0": ExtResource("exposure0"),
+"exposure1": ExtResource("exposure1"),
+"exposure2": ExtResource("exposure2"),
+"fire0": ExtResource("fire0"),
+"fire1": ExtResource("fire1"),
+"fire2": ExtResource("fire2"),
+"height0": ExtResource("height0"),
+"height1": ExtResource("height1"),
+"height2": ExtResource("height2"),
+"housekeeping0": ExtResource("housekeeping0"),
+"housekeeping1": ExtResource("housekeeping1"),
+"housekeeping2": ExtResource("housekeeping2"),
+"objects0": ExtResource("objects0"),
+"objects1": ExtResource("objects1"),
+"objects2": ExtResource("objects2"),
+"ppe0": ExtResource("ppe0"),
+"ppe1": ExtResource("ppe1"),
+"ppe2": ExtResource("ppe2"),
+"scaffold0": ExtResource("scaffold0"),
+"scaffold1": ExtResource("scaffold1"),
+"scaffold2": ExtResource("scaffold2"),
+"traffic0": ExtResource("traffic0"),
+"traffic1": ExtResource("traffic1"),
+"traffic2": ExtResource("traffic2"),
+"weather0": ExtResource("weather0"),
+"weather1": ExtResource("weather1"),
+"weather2": ExtResource("weather2")
+}
+required_ppe = Array[String](["Helmet", "Boots", "Vest"])
+documents = Array[ExtResource("record")]([SubResource("d1"), SubResource("d2"), SubResource("d3")])

@@ -1,0 +1,127 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://systems/simulation/hazard_variant.gd" id="script"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic0.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://content/shared/hazards/traffic/traffic0.jpg" id="photo"]
+[resource]
+script = ExtResource("script")
+scene = ExtResource("scene")
+fields = {
+  "tab_label": "Vehicle movement",
+  "work_activity": "Vehicle movement",
+  "hazard": "Obscured rear view",
+  "possible_harm": "Vehicle strike",
+  "existing_control": "Site boundary",
+  "hazard_options": [
+    {
+      "id": "choice_0",
+      "label": "Obscured rear view"
+    },
+    {
+      "id": "choice_1",
+      "label": "Pedestrian in truck path"
+    },
+    {
+      "id": "choice_2",
+      "label": "Blind corner at delivery"
+    }
+  ],
+  "existing_control_options": [
+    {
+      "id": "choice_0",
+      "label": "Site boundary"
+    },
+    {
+      "id": "choice_1",
+      "label": "Warning sign"
+    },
+    {
+      "id": "choice_2",
+      "label": "None observed"
+    }
+  ],
+  "possible_harm_options": [
+    {
+      "id": "choice_0",
+      "label": "Vehicle strike"
+    },
+    {
+      "id": "choice_1",
+      "label": "Eye irritation"
+    },
+    {
+      "id": "choice_2",
+      "label": "Bruising"
+    }
+  ],
+  "exposed_group_options": [
+    {
+      "id": "choice_0",
+      "label": "Ground crew"
+    },
+    {
+      "id": "choice_1",
+      "label": "Elevated crew"
+    },
+    {
+      "id": "choice_2",
+      "label": "Visitors"
+    }
+  ],
+  "control_options": [
+    {
+      "id": "choice_0",
+      "label": "Separate people and traffic",
+      "reasons": [
+        {
+          "id": "choice_0",
+          "label": "Exposure remains unresolved"
+        },
+        {
+          "id": "choice_1",
+          "label": "The task is urgent"
+        },
+        {
+          "id": "choice_2",
+          "label": "Current separation is adequate"
+        }
+      ]
+    },
+    {
+      "id": "choice_1",
+      "label": "Proceed without changes",
+      "reasons": [
+        {
+          "id": "choice_0",
+          "label": "Exposure remains unresolved"
+        },
+        {
+          "id": "choice_1",
+          "label": "The task is urgent"
+        },
+        {
+          "id": "choice_2",
+          "label": "Current separation is adequate"
+        }
+      ]
+    },
+    {
+      "id": "choice_2",
+      "label": "Defer for qualified review",
+      "reasons": [
+        {
+          "id": "choice_0",
+          "label": "Exposure remains unresolved"
+        },
+        {
+          "id": "choice_1",
+          "label": "The task is urgent"
+        },
+        {
+          "id": "choice_2",
+          "label": "Current separation is adequate"
+        }
+      ]
+    }
+  ]
+}
+photo = ExtResource("photo")

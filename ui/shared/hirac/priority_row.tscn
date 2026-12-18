@@ -27,6 +27,7 @@ size_flags_vertical = 4
 theme_override_constants/separation = 3
 alignment = 1
 [node name="Hazard" type="Label" parent="Fields/Details"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 text = "Hazard 1"
 autowrap_mode = 3

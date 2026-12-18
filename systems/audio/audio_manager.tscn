@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/audio/audio_manager.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/alarm.wav" id="alarm"]
+[ext_resource type="AudioStream" path="res://assets/audio/click.wav" id="click"]
+[ext_resource type="AudioStream" path="res://assets/audio/fire.ogg" id="fire"]
+[ext_resource type="AudioStream" path="res://assets/audio/gear.wav" id="gear"]
+[ext_resource type="AudioStream" path="res://assets/audio/inspect.wav" id="inspect"]
+[ext_resource type="AudioStream" path="res://assets/audio/page.wav" id="page"]
+[ext_resource type="AudioStream" path="res://assets/audio/quake.ogg" id="quake"]
+[ext_resource type="AudioStream" path="res://assets/audio/rain.ogg" id="rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/shutter.wav" id="shutter"]
+[ext_resource type="AudioStream" path="res://assets/audio/site.ogg" id="site"]
+[ext_resource type="AudioStream" path="res://assets/audio/splash.wav" id="splash"]
+[ext_resource type="AudioStream" path="res://assets/audio/spray.ogg" id="spray"]
+[ext_resource type="AudioStream" path="res://assets/audio/start.wav" id="start"]
+[ext_resource type="AudioStream" path="res://assets/audio/step.wav" id="step"]
+
+[node name="AudioManager" type="Node"]
+process_mode = 3
+script = ExtResource("script")
+
+[node name="alarm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("alarm")
+bus = &"Effects"
+volume_db = -15.0
+process_mode = 1
+
+[node name="click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+max_polyphony = 3
+bus = &"Interface"
+volume_db = -11.0
+process_mode = 3
+
+[node name="fire" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fire")
+bus = &"Ambience"
+volume_db = -3.0
+process_mode = 1
+
+[node name="gear" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("gear")
+bus = &"Effects"
+volume_db = -3.0
+process_mode = 1
+
+[node name="inspect" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("inspect")
+bus = &"Effects"
+volume_db = -3.0
+process_mode = 1
+
+[node name="page" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("page")
+bus = &"Interface"
+volume_db = -3.0
+process_mode = 3
+
+[node name="quake" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("quake")
+bus = &"Effects"
+volume_db = -7.0
+process_mode = 1
+
+[node name="rain" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rain")
+bus = &"Ambience"
+volume_db = -8.0
+process_mode = 1
+
+[node name="shutter" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shutter")
+bus = &"Effects"
+volume_db = -3.0
+process_mode = 1
+
+[node name="site" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("site")
+bus = &"Ambience"
+volume_db = -17.0
+process_mode = 1
+
+[node name="splash" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("splash")
+bus = &"Effects"
+volume_db = -3.0
+process_mode = 1
+
+[node name="spray" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("spray")
+bus = &"Effects"
+volume_db = -10.0
+process_mode = 1
+
+[node name="start" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("start")
+bus = &"Music"
+volume_db = -6.0
+process_mode = 1
+
+[node name="step" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("step")
+bus = &"Effects"
+volume_db = -6.0
+process_mode = 1
+
+[node name="Spatial" type="Node" parent="."]
+process_mode = 1
+
+[node name="SourceBlaze" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source0" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source1" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source2" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source3" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source4" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source5" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source6" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
+
+[node name="Source7" type="AudioStreamPlayer3D" parent="Spatial"]
+max_distance = 18.0
+unit_size = 2.5
