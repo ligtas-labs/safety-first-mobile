@@ -70,3 +70,33 @@ func test_emergency_sheet_is_separate_from_initial_evidence() -> void:
 	assert_int(before.hazards.size()).is_equal(run.selection.size())
 	assert_int(after.hazards.size()).is_equal(2)
 	assert_str(str(after.hazards[1].hazard_id)).is_equal("wet_wiring")
+
+
+func test_emergencies_dispatch_only_after_committed_change() -> void:
+	for kind in ["fire", "earthquake", "rain"]:
+		var game = auto_free(load("res://content/cases/work_at_height/work_at_height.tscn").instantiate())
+		game.run = Generator.start(Level, [])
+		game.run.entered = true
+		game.run.event_id = kind
+		game.run.records = game.run.required_records.duplicate()
+		add_child(game)
+		game._action(0)
+		var draft = game._session.identify_hazard(&"equipment")
+		for key in ["hazard", "possible_harm", "existing_control", "control"]:
+			draft[key + "_option_id"] = "choice_0"
+		draft.control_reason_id = "choice_0"
+		draft.exposed_group_ids = ["choice_0"]
+		draft.likelihood_id = 2
+		draft.severity_id = 3
+		game._session.update_draft(draft)
+		game._decide(1)
+		assert_str(game.run.state).is_equal("reassessment")
+		assert_str(game.run.effects["initial/equipment"]).is_equal("restrict")
+		assert_str(game.events_manager.active_event).is_empty()
+		game._action(0)
+		if kind == "rain":
+			assert_str(game.run.weather).is_equal("rainy")
+		else:
+			assert_str(game.events_manager.active_event).is_equal(kind)
+		assert_int(game._attempt.current_data().hazards.size()).is_equal(Flow.INCIDENTS[kind].size())
+		remove_child(game)

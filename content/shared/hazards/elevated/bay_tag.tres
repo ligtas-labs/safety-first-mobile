@@ -1,0 +1,130 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://systems/simulation/hazard_variant.gd" id="script"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/elevated/bay_tag.tscn" id="scene"]
+
+[ext_resource type="Texture2D" path="res://content/shared/hazards/elevated/bay_tag.jpg" id="photo"]
+
+[resource]
+script = ExtResource("script")
+scene = ExtResource("scene")
+fields = {
+  "tab_label": "Scaffold inspection",
+  "work_activity": "Scaffold inspection",
+  "hazard": "Inspection tag belongs to another bay",
+  "possible_harm": "Fall on unverified scaffold",
+  "existing_control": "Inspection tag for bay B",
+  "hazard_options": [
+    {
+      "id": "choice_0",
+      "label": "No visible hazard"
+    },
+    {
+      "id": "choice_1",
+      "label": "Inspection tag belongs to another bay"
+    },
+    {
+      "id": "choice_2",
+      "label": "Exposed cable"
+    }
+  ],
+  "possible_harm_options": [
+    {
+      "id": "choice_0",
+      "label": "Fall on unverified scaffold"
+    },
+    {
+      "id": "choice_1",
+      "label": "Hearing loss"
+    },
+    {
+      "id": "choice_2",
+      "label": "Skin irritation"
+    }
+  ],
+  "existing_control_options": [
+    {
+      "id": "choice_0",
+      "label": "Inspection tag for bay B"
+    },
+    {
+      "id": "choice_1",
+      "label": "Area closed for inspection"
+    },
+    {
+      "id": "choice_2",
+      "label": "None observed"
+    }
+  ],
+  "exposed_group_options": [
+    {
+      "id": "choice_0",
+      "label": "Ground crew"
+    },
+    {
+      "id": "choice_1",
+      "label": "Elevated crew"
+    },
+    {
+      "id": "choice_2",
+      "label": "Visitors"
+    }
+  ],
+  "control_options": [
+    {
+      "id": "choice_0",
+      "label": "Hold bay A for competent inspection",
+      "reasons": [
+        {
+          "id": "choice_0",
+          "label": "The tag does not verify this bay"
+        },
+        {
+          "id": "choice_1",
+          "label": "The task is urgent"
+        },
+        {
+          "id": "choice_2",
+          "label": "Existing precautions are sufficient"
+        }
+      ]
+    },
+    {
+      "id": "choice_1",
+      "label": "Copy the tag from bay B",
+      "reasons": [
+        {
+          "id": "choice_0",
+          "label": "The tag does not verify this bay"
+        },
+        {
+          "id": "choice_1",
+          "label": "The task is urgent"
+        },
+        {
+          "id": "choice_2",
+          "label": "Existing precautions are sufficient"
+        }
+      ]
+    },
+    {
+      "id": "choice_2",
+      "label": "Defer for qualified review",
+      "reasons": [
+        {
+          "id": "choice_0",
+          "label": "The tag does not verify this bay"
+        },
+        {
+          "id": "choice_1",
+          "label": "The task is urgent"
+        },
+        {
+          "id": "choice_2",
+          "label": "Existing precautions are sufficient"
+        }
+      ]
+    }
+  ]
+}
+photo = ExtResource("photo")

@@ -44,6 +44,13 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 					targets.append(item)
 		for target: Node3D in targets:
 			var marker := "Control_%s_%s" % [parts[0], target.name]
+			if target.has_meta("elevated"):
+				var observer := target.get_node("Observer")
+				observer.preview_motion("Worried")
+				if result == "secure":
+					target.get_node("Fixed").show()
+					if id == "drop_zone":
+						target.get_node("Unsafe").position.z = -0.48
 			if result in ["clear", "isolate"]:
 				target.hide()
 				target.process_mode = Node.PROCESS_MODE_DISABLED
@@ -53,6 +60,13 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 			barrier.name = marker
 			site.add_child(barrier)
 			barrier.position = target.position + Vector3(0, 0, 0.75)
+			if id == "drop_zone":
+				barrier.position.y = 0
+			elif id == "edge_bay":
+				barrier.position = target.position + Vector3(-1.45, 0, 0)
+				barrier.rotation.y = PI / 2.0
+			elif id == "lanyard":
+				barrier.position = Vector3(target.position.x, 0, -8.1)
 			if result == "isolate":
 				barrier.get_node("Sign").text = "POWER ISOLATED"
 			elif result == "separate":
