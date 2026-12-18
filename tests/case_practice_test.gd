@@ -40,10 +40,12 @@ func test() -> void:
 	var store = Store.new()
 	store.path = "user://case-test-%s.sqlite" % Time.get_ticks_usec()
 	check(store.open("student_a"), "open")
+	var legacy := Level.duplicate()
+	legacy.event_order.assign(["equipment", "delivery", "activity"])
 	for variant in 3:
 		var game = Map.instantiate()
 		game.repository = store
-		game.run = Gen.start(Level, store.history(Level.level_id))
+		game.run = Gen.start(legacy, store.history(Level.level_id))
 		var id = game.run.id
 		root.add_child(game)
 		game._action(0)

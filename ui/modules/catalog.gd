@@ -3,12 +3,13 @@ extends PanelContainer
 const Progress = preload("res://systems/simulation/case_progress.gd")
 const Repository = preload("res://systems/attempts/attempt_repository.gd")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
-const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
+const DefaultLevel = preload("res://content/cases/work_at_height/work_at_height.tres")
 const HistoryEntryScene = preload("res://ui/modules/history_entry.tscn")
 const LevelLoaderScene = preload("res://ui/shared/level_loader.tscn")
 const HEIGHT_BG = preload("res://content/cases/work_at_height/textures/overview.jpg")
 const HOTWORK_BG = preload("res://content/cases/hot_work/overview.jpg")
 const MAP = "res://content/cases/work_at_height/work_at_height.tscn"
+var Level := Generator.scene_definition(MAP, DefaultLevel)
 const DEMO = "res://content/cases/hot_work/hirac_tutorial.tscn"
 
 var guest := false
