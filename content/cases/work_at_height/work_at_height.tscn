@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://4ljtk7la3pvu"]
 
+[ext_resource type="PackedScene" path="res://systems/simulation/simulation.tscn" id="systems"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/task_guide_3d.tscn" id="guide"]
+[ext_resource type="Resource" path="res://content/cases/work_at_height/work_at_height.tres" id="definition"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="7"]
@@ -8,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://content/shared/construction/patrol_alt.tscn" id="alternate"]
 [ext_resource type="Texture2D" uid="uid://c0tj4ibyv6sky" path="res://content/shared/signage/Assembly.png" id="Assembly"]
 [ext_resource type="PackedScene" uid="uid://d1d7c6dpwnj6r" path="res://content/cases/work_at_height/models/Barangay.glb" id="barangay"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/barricade.tscn" id="Barricade"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/entry_barrier.tscn" id="Barricade"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/board.tscn" id="Board"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/case.tscn" id="Case"]
 [ext_resource type="Shader" uid="uid://botl1ukecyxml" path="res://content/shared/construction/shaders/screen.gdshader" id="cloth"]
@@ -455,6 +458,7 @@ size = Vector3(2.22, 1.25, 0.2)
 
 [node name="WorkAtHeight" type="Node3D" unique_id=1688218906]
 script = ExtResource("level")
+level_definition = ExtResource("definition")
 hazard_count = 4
 
 [node name="Sky" type="WorldEnvironment" parent="." unique_id=699442057]
@@ -836,7 +840,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.25, -14.2)
 shape = SubResource("UpperFloor")
 
 [node name="BackWall" type="StaticBody3D" parent="Site" unique_id=384075266]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, -17.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, -17.53)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/BackWall" unique_id=911628176]
 shape = SubResource("BackWall")
@@ -966,9 +970,11 @@ shape = SubResource("Return0")
 mesh = SubResource("mReturn0")
 
 [node name="Hoarding0" type="StaticBody3D" parent="Site" unique_id=534878269]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.4, 12.4)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/Hoarding0" unique_id=1559704704]
+disabled = true
 shape = SubResource("Hoarding0")
 
 [node name="Model" type="MeshInstance3D" parent="Site/Hoarding0" unique_id=627526211]
@@ -1380,7 +1386,7 @@ texture_filter = 5
 texture = ExtResource("Traffic")
 
 [node name="Fire" parent="Site" unique_id=2081532682 instance=ExtResource("Notice")]
-transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, -6.74, 0, 3.76)
+transform = Transform3D(0.9553365, 0, 0.2955202, 0, 1, 0, -0.2955202, 0, 0.9553365, -10.66, 0, 3.86)
 
 [node name="Face" type="Sprite3D" parent="Site/Fire" unique_id=115266972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
@@ -1403,7 +1409,7 @@ texture_filter = 5
 texture = ExtResource("Drop")
 
 [node name="Assembly" parent="Site" unique_id=895288712 instance=ExtResource("Notice")]
-transform = Transform3D(-0.40673658, 0, 0.9135455, 0, 1, 0, -0.9135455, 0, -0.40673658, -9.3, 0, 10)
+transform = Transform3D(-0.7890147, 0, 0.6143743, 0, 1, 0, -0.6143743, 0, -0.7890147, -9.2, 0, 16.9)
 
 [node name="Face" type="Sprite3D" parent="Site/Assembly" unique_id=1462205502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
@@ -1506,6 +1512,7 @@ evacuation_path = NodePath("../NpcPaths/YardPatrolEvacPath")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8, 6.4, -13.5)
 distance = 13.0
 patrol_path = NodePath("../NpcPaths/FloorPatrolPath")
+evacuation_path = NodePath("../Response/UpperExit")
 
 [node name="RearFence" type="StaticBody3D" parent="Site" unique_id=1877922978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2, -20.15)
@@ -1623,6 +1630,10 @@ shape = SubResource("Blockwork2")
 
 [node name="Player" parent="." unique_id=1896600418 instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 16.6)
+
+[node name="TaskGuide3D" parent="Player" instance=ExtResource("guide")]
+
+[node name="Simulation" parent="." instance=ExtResource("systems")]
 
 [node name="HUD" parent="." unique_id=836568109 instance=ExtResource("7")]
 

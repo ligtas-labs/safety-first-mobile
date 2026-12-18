@@ -24,13 +24,8 @@ var _alarm_mode := ""
 var _alarm_pulse := 0.0
 
 
-func setup(parent_3d: Node3D, overlay_ui: Control) -> void:
-	_cam = Camera3D.new()
-	_cam.name = "CinematicCamera"
-	_cam.fov = 56.0
-	_cam.current = false
-	parent_3d.add_child(_cam)
-
+func setup(camera: Camera3D, overlay_ui: Control) -> void:
+	_cam = camera
 	_overlay = overlay_ui
 	if _overlay != null:
 		_overlay.hide()
