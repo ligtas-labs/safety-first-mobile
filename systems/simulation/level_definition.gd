@@ -38,3 +38,9 @@ extends Resource
 @export_group("Reassessment")
 ## One per new attempt. Supported IDs are equipment, delivery, activity, earthquake, fire and rain.
 @export var event_order: Array[String] = ["equipment", "delivery", "earthquake", "fire", "rain"]
+
+@export_group("Control outcomes")
+## Hazard ID to control/reason pairs. Unlisted combinations leave the hazard unchanged.
+@export var outcomes: Dictionary = {}
+## Alternative rules for replacement worksheets.
+@export var replacement_outcomes: Dictionary = {}

@@ -10,6 +10,7 @@ const PhotoStore = preload("res://systems/assessment/photo_store.gd")
 const ObjectPoolClass = preload("res://systems/simulation/object_pool.gd")
 const TaskManagerClass = preload("res://systems/simulation/task_manager.gd")
 const HazardManagerClass = preload("res://systems/simulation/hazard_manager.gd")
+const SiteControls = preload("res://systems/simulation/site_controls.gd")
 const EventsManagerClass = preload("res://systems/simulation/events_manager.gd")
 const CinematicManagerClass = preload("res://systems/simulation/cinematic_camera_manager.gd")
 const EquippableManagerClass = preload("res://systems/simulation/equippable_manager.gd")
@@ -596,6 +597,7 @@ func _ready() -> void:
 	_worksheet.rating_order_requested.connect(_save)
 	_worksheet.draft_changed.connect(func(_draft): _save())
 	_restore_dynamic_event_hazards()
+	SiteControls.project($Site, object_pool, run)
 	_sync_rain_dynamic_hazards(run.get("weather", "afternoon"))
 	_apply_world()
 	if not _save(): return
@@ -1257,6 +1259,7 @@ func _decide(index: int) -> void:
 	_snapshot()
 	var next := Changes.decide(run, ["Proceed", "Defer for review"][index], active_level().changes[run.variant])
 	if next.is_empty(): return
+	SiteControls.record(active_level(), next, _session, run.state, index == 1)
 	if next.state == "reassessment":
 		next.position = Vector3(0,1.02,8)
 		next.yaw = 0.0
@@ -1270,6 +1273,7 @@ func _decide(index: int) -> void:
 
 
 func _finish_transition() -> void:
+	SiteControls.project($Site, object_pool, run)
 	_attempt.complete()
 	_session = _attempt.active
 	if run.state == "reassessment":

@@ -975,3 +975,88 @@ variants = {
 }
 required_ppe = Array[String](["Helmet", "Boots", "Vest"])
 documents = Array[ExtResource("record")]([SubResource("d1"), SubResource("d2"), SubResource("d3")])
+
+outcomes = {
+  "access": {
+    "choice_0/choice_0": "clear",
+    "choice_2/*": "restrict"
+  },
+  "electrical": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "exposure": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "fire": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "height": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "housekeeping": {
+    "choice_0/choice_0": "clear",
+    "choice_2/*": "restrict"
+  },
+  "objects": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "ppe": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "scaffold": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "traffic": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "weather": {
+    "choice_0/choice_0": "restrict",
+    "choice_2/*": "restrict"
+  },
+  "equipment": {
+    "choice_0/*": "restrict",
+    "choice_2/choice_1": "separate"
+  },
+  "activity": {
+    "choice_0/*": "restrict",
+    "choice_2/choice_1": "separate"
+  },
+  "platform": {
+    "choice_0/*": "restrict",
+    "choice_2/choice_1": "separate"
+  },
+  "wet_wiring": {
+    "choice_0/choice_0": "isolate"
+  },
+  "slippery_floor": {
+    "choice_0/choice_0": "clear"
+  },
+  "event_fire": {
+    "choice_0/choice_0": "restrict"
+  },
+  "quake_debris": {
+    "choice_0/choice_0": "restrict"
+  }
+}
+replacement_outcomes = {
+  "equipment": {
+    "choice_0/*": "restrict",
+    "choice_2/choice_1": "separate"
+  },
+  "activity": {
+    "choice_0/*": "restrict",
+    "choice_2/choice_1": "separate"
+  },
+  "access": {
+    "choice_0/*": "restrict",
+    "choice_2/choice_1": "separate"
+  }
+}
