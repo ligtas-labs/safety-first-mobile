@@ -192,13 +192,15 @@ func _populate_history() -> void:
 
 
 func _restart() -> void:
-	var replacement := Generator.start(Level, history, current)
+	var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
+	var replacement := Generator.start(Level, history, current, count)
 	replacement.replaces = current.id
 	_launch(MAP, replacement)
 
 
 func _play() -> void:
-	_launch(MAP, current if current else Generator.start(Level, history))
+	var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
+	_launch(MAP, current if current else Generator.start(Level, history, {}, count))
 
 
 func _launch(path: String, attempt: Dictionary) -> void:
@@ -289,4 +291,5 @@ func _return(action: String, previous: Dictionary) -> void:
 	if store and store.db:
 		_refresh()
 	if action in ["new", "retry"] and not $Details/%Play.disabled:
-		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}))
+		var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
+		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}, count))
