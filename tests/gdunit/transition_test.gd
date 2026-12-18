@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const Controls = preload("res://systems/simulation/site_controls.gd")
 const Flow = preload("res://systems/simulation/changing_hazards.gd")
 const Generator = preload("res://systems/simulation/hazard_generator.gd")
 const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
@@ -41,3 +42,14 @@ func test_no_mid_inspection_emergency() -> void:
 	manager.configure_for_attempt("test")
 	manager.tick(180.0, true)
 	assert_str(manager.active_event).is_empty()
+
+
+func test_effectiveness_and_deferral() -> void:
+	var draft := {"control_option_id": "choice_0", "control_reason_id": "choice_0"}
+	assert_str(Controls.effect(Level, "housekeeping", draft, false, false)).is_equal("clear")
+	assert_str(Controls.effect(Level, "housekeeping", draft, true, false)).is_equal("restrict")
+	draft.control_reason_id = "choice_1"
+	assert_str(Controls.effect(Level, "housekeeping", draft, false, false)).is_empty()
+	draft.control_option_id = "choice_1"
+	assert_str(Controls.effect(Level, "equipment", draft, false, false)).is_empty()
+	assert_str(Controls.effect(Level, "unknown", draft, false, false)).is_empty()
