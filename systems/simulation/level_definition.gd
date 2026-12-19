@@ -44,3 +44,9 @@ extends Resource
 @export var outcomes: Dictionary = {}
 ## Alternative rules for replacement worksheets.
 @export var replacement_outcomes: Dictionary = {}
+
+
+func starting_weather() -> String:
+	if enabled_conditions.is_empty() or default_condition in enabled_conditions:
+		return default_condition
+	return enabled_conditions.front()

@@ -54,10 +54,13 @@ static func start(level: Resource, history: Array, parent := {}, hazard_count_ov
 		return {}
 	return {
 		"required_records": level.documents.map(func(doc): return doc.record_id),
-		"required_ppe": Array(level.required_ppe),
-		"patrol_count": level.patrol_count,
+		"required_ppe": Array(parent.get("required_ppe", level.required_ppe)),
+		"patrol_count": parent.get("patrol_count", level.patrol_count),
+		"enabled_conditions": Array(parent.get("enabled_conditions", level.enabled_conditions)),
 		"selection": selection.duplicate(true), "seed": parent.get("seed", seed_value),
-		"flow_version": 2, "event_id": event_id, "weather": level.default_condition,
+		"flow_version": 2, "event_id": event_id,
+		"weather": parent.get("starting_weather", level.starting_weather()),
+		"starting_weather": parent.get("starting_weather", level.starting_weather()),
 		"ppe": [], "entered": false,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(),
 		"level": level.level_id, "revision": level.revision, "version": 1,

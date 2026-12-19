@@ -98,7 +98,7 @@ func _run() -> void:
 	check(game.mode == "progress" and game.progress_panel.visible and game.menu.get_node("Top/Heading").text == "Case progress", "ProgressTab opens Case Progress panel")
 	check(game.progress_panel.get_node("ProgressCard/BarStack/OverallBar").value > 0.0, "Case Progress displays non-zero progress bar")
 	check(game.progress_panel.get_node("Metrics/StageTile/Box/StageValue").text == "Initial inspection", "Progress shows current stage")
-	check(game.progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text.contains("✓ Office daily log"), "Progress shows completed office documents")
+	check(game.progress_panel.get_node("Details/RecordsTile/Box/RecordsValue").text.contains("✓ " + game.case_documents[0].title), "Progress shows completed office documents")
 	check(game.progress_panel.get_node("Details/PpeTile/Box/PpeStatus").text.begins_with("Cleared"), "Progress shows cleared PPE status")
 
 	game.folder_tabs.get_node("MenuTab").emit_signal("pressed")
