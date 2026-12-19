@@ -1,10 +1,10 @@
 [gd_resource type="Theme" format=3 uid="uid://bidfoncd46fxb"]
 
-[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
-[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="sf_body"]
 [ext_resource type="Texture2D" uid="uid://peevfvasq1w4" path="res://ui/shared/hirac/paper_checked.svg" id="checked"]
 [ext_resource type="Texture2D" uid="uid://c4lhchyonxi1k" path="res://ui/shared/hirac/paper_radio_checked.svg" id="radio_checked"]
 [ext_resource type="Texture2D" uid="uid://bldjgaw265bb8" path="res://ui/shared/hirac/paper_radio_unchecked.svg" id="radio_unchecked"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="sf_body"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
 [ext_resource type="Texture2D" uid="uid://msumsc0fl8j2" path="res://ui/shared/hirac/paper_unchecked.svg" id="unchecked"]
 
 [sub_resource type="StyleBoxFlat" id="Plain"]

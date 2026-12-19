@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://bn0coe4h3xtn7"]
 
 [ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="sf_body"]
+
 [sub_resource type="StyleBoxFlat" id="Panel"]
 content_margin_left = 9.0
 content_margin_top = 7.0
