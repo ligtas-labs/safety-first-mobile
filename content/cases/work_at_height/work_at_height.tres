@@ -4,59 +4,58 @@
 [ext_resource type="Script" uid="uid://bw3o8diftqrgv" path="res://systems/events/site_condition_config.gd" id="4_0tomk"]
 [ext_resource type="Script" uid="uid://cvrae7s1fofaf" path="res://systems/levels/equippable_item.gd" id="10_nxpp5"]
 [ext_resource type="Texture2D" uid="uid://b2gk5ik5kxh50" path="res://content/cases/work_at_height/textures/Access.jpg" id="Access"]
-[ext_resource type="Resource" path="res://content/shared/hazards/access/access0.tres" id="access0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/access/access1.tres" id="access1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/access/access2.tres" id="access2"]
+[ext_resource type="Resource" uid="uid://tnucrgd1drdb" path="res://content/shared/hazards/access/access0.tres" id="access0"]
+[ext_resource type="Resource" uid="uid://bc874cjlhnfdw" path="res://content/shared/hazards/access/access1.tres" id="access1"]
+[ext_resource type="Resource" uid="uid://dwb6u4wvujb1i" path="res://content/shared/hazards/access/access2.tres" id="access2"]
+[ext_resource type="Resource" uid="uid://dtgcpi52cd5pg" path="res://content/shared/hazards/elevated/bay_tag.tres" id="bay_tag"]
 [ext_resource type="Texture2D" uid="uid://beq684n1g5hqp" path="res://content/cases/work_at_height/textures/Crew.jpg" id="Crew"]
+[ext_resource type="Resource" uid="uid://b0xe0qjgxt8u6" path="res://content/shared/hazards/elevated/deck_gap.tres" id="deck_gap"]
 [ext_resource type="Texture2D" uid="uid://bj43pykcuakne" path="res://content/cases/work_at_height/textures/Delivery.jpg" id="Delivery"]
-[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical0.tres" id="electrical0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical1.tres" id="electrical1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/electrical/electrical2.tres" id="electrical2"]
-[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure0.tres" id="exposure0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure1.tres" id="exposure1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/exposure/exposure2.tres" id="exposure2"]
-[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire0.tres" id="fire0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire1.tres" id="fire1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/fire/fire2.tres" id="fire2"]
-[ext_resource type="Resource" path="res://content/shared/hazards/height/height0.tres" id="height0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/height/height1.tres" id="height1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/height/height2.tres" id="height2"]
-[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping0.tres" id="housekeeping0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping1.tres" id="housekeeping1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/housekeeping/housekeeping2.tres" id="housekeeping2"]
+[ext_resource type="Resource" uid="uid://c3w110wffd4vc" path="res://content/shared/hazards/elevated/drop_zone.tres" id="drop_zone"]
+[ext_resource type="Resource" uid="uid://bpwnnud5wxepx" path="res://content/shared/hazards/elevated/edge_bay.tres" id="edge_bay"]
+[ext_resource type="Resource" uid="uid://7caaft8y7a5p" path="res://content/shared/hazards/electrical/electrical0.tres" id="electrical0"]
+[ext_resource type="Resource" uid="uid://dcphr1o7g3emp" path="res://content/shared/hazards/electrical/electrical1.tres" id="electrical1"]
+[ext_resource type="Resource" uid="uid://xcgy56nfijr8" path="res://content/shared/hazards/electrical/electrical2.tres" id="electrical2"]
+[ext_resource type="Resource" uid="uid://cl8r1l02phonc" path="res://content/shared/hazards/exposure/exposure0.tres" id="exposure0"]
+[ext_resource type="Resource" uid="uid://cqk6yagodqwcn" path="res://content/shared/hazards/exposure/exposure1.tres" id="exposure1"]
+[ext_resource type="Resource" uid="uid://baflr8nlf0k2i" path="res://content/shared/hazards/exposure/exposure2.tres" id="exposure2"]
+[ext_resource type="Resource" uid="uid://bu3i5707bo72l" path="res://content/shared/hazards/fire/fire0.tres" id="fire0"]
+[ext_resource type="Resource" uid="uid://271q4njhe6k0" path="res://content/shared/hazards/fire/fire1.tres" id="fire1"]
+[ext_resource type="Resource" uid="uid://dcqrqkgsljti4" path="res://content/shared/hazards/fire/fire2.tres" id="fire2"]
+[ext_resource type="Resource" uid="uid://c55m8rg6sn7pr" path="res://content/shared/hazards/height/height0.tres" id="height0"]
+[ext_resource type="Resource" uid="uid://bmholwp5cb0hn" path="res://content/shared/hazards/height/height1.tres" id="height1"]
+[ext_resource type="Resource" uid="uid://btea7i8g6l8i3" path="res://content/shared/hazards/height/height2.tres" id="height2"]
+[ext_resource type="Resource" uid="uid://boylp4oaigc3v" path="res://content/shared/hazards/housekeeping/housekeeping0.tres" id="housekeeping0"]
+[ext_resource type="Resource" uid="uid://dw7w6jd6mls2s" path="res://content/shared/hazards/housekeeping/housekeeping1.tres" id="housekeeping1"]
+[ext_resource type="Resource" uid="uid://bcder3xoxcim7" path="res://content/shared/hazards/housekeeping/housekeeping2.tres" id="housekeeping2"]
 [ext_resource type="Texture2D" uid="uid://ct7awoiw7l4ug" path="res://content/cases/work_at_height/textures/log.png" id="img_LOG_TEX"]
 [ext_resource type="Texture2D" uid="uid://b3luhq1i65t3" path="res://content/cases/work_at_height/textures/permit.png" id="img_PERMIT_TEX"]
 [ext_resource type="Texture2D" uid="uid://8e8naigfqibr" path="res://content/cases/work_at_height/textures/plate.png" id="img_PLATE"]
 [ext_resource type="Texture2D" uid="uid://wd0rwsjdtfjc" path="res://content/cases/work_at_height/textures/replacement.png" id="img_REPLACEMENT"]
+[ext_resource type="Resource" uid="uid://b61tosorrnpuo" path="res://content/shared/hazards/elevated/lanyard.tres" id="lanyard"]
+[ext_resource type="Resource" uid="uid://cn5f032m2x44n" path="res://content/shared/hazards/elevated/loose_ladder.tres" id="loose_ladder"]
 [ext_resource type="Texture2D" uid="uid://byipsqnlsn0pt" path="res://content/cases/work_at_height/textures/NewCrew.jpg" id="NewCrew"]
-[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects0.tres" id="objects0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects1.tres" id="objects1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/objects/objects2.tres" id="objects2"]
+[ext_resource type="Resource" uid="uid://c40lwlnrlplxf" path="res://content/shared/hazards/objects/objects0.tres" id="objects0"]
+[ext_resource type="Resource" uid="uid://cd3nclo8fleas" path="res://content/shared/hazards/objects/objects1.tres" id="objects1"]
+[ext_resource type="Resource" uid="uid://d3xe6wkw5ndx6" path="res://content/shared/hazards/objects/objects2.tres" id="objects2"]
 [ext_resource type="Texture2D" uid="uid://c6m8xrdwpbdi3" path="res://content/cases/work_at_height/textures/Perimeter.jpg" id="Perimeter"]
 [ext_resource type="Texture2D" uid="uid://xxx8kwgta8h6" path="res://content/cases/work_at_height/textures/Permit.jpg" id="Permit"]
 [ext_resource type="Texture2D" uid="uid://c501286fpq68s" path="res://content/cases/work_at_height/textures/Plate.jpg" id="Plate"]
 [ext_resource type="Texture2D" uid="uid://cb230268vo560" path="res://content/cases/work_at_height/textures/Platform.jpg" id="Platform"]
-[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe0.tres" id="ppe0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe1.tres" id="ppe1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/ppe/ppe2.tres" id="ppe2"]
+[ext_resource type="Resource" uid="uid://cqvockeakmnr4" path="res://content/shared/hazards/ppe/ppe0.tres" id="ppe0"]
+[ext_resource type="Resource" uid="uid://dg6tnmtvb4xyh" path="res://content/shared/hazards/ppe/ppe1.tres" id="ppe1"]
+[ext_resource type="Resource" uid="uid://begx20lyc8i1w" path="res://content/shared/hazards/ppe/ppe2.tres" id="ppe2"]
 [ext_resource type="Script" uid="uid://3kt3fwwjmlv0" path="res://systems/levels/site_document.gd" id="record"]
 [ext_resource type="Texture2D" uid="uid://bvqbf7nsvtt27" path="res://content/cases/work_at_height/textures/Replacement.jpg" id="Replacement"]
-[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold0.tres" id="scaffold0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold1.tres" id="scaffold1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/scaffold/scaffold2.tres" id="scaffold2"]
-[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic0.tres" id="traffic0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic1.tres" id="traffic1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/traffic/traffic2.tres" id="traffic2"]
-[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather0.tres" id="weather0"]
-[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather1.tres" id="weather1"]
-[ext_resource type="Resource" path="res://content/shared/hazards/weather/weather2.tres" id="weather2"]
-
-[ext_resource type="Resource" path="res://content/shared/hazards/elevated/edge_bay.tres" id="edge_bay"]
-[ext_resource type="Resource" path="res://content/shared/hazards/elevated/deck_gap.tres" id="deck_gap"]
-[ext_resource type="Resource" path="res://content/shared/hazards/elevated/bay_tag.tres" id="bay_tag"]
-[ext_resource type="Resource" path="res://content/shared/hazards/elevated/loose_ladder.tres" id="loose_ladder"]
-[ext_resource type="Resource" path="res://content/shared/hazards/elevated/drop_zone.tres" id="drop_zone"]
-[ext_resource type="Resource" path="res://content/shared/hazards/elevated/lanyard.tres" id="lanyard"]
+[ext_resource type="Resource" uid="uid://bx3jkes5a48ek" path="res://content/shared/hazards/scaffold/scaffold0.tres" id="scaffold0"]
+[ext_resource type="Resource" uid="uid://dhd0ddl53olo5" path="res://content/shared/hazards/scaffold/scaffold1.tres" id="scaffold1"]
+[ext_resource type="Resource" uid="uid://78o2hb356go0" path="res://content/shared/hazards/scaffold/scaffold2.tres" id="scaffold2"]
+[ext_resource type="Resource" uid="uid://dspw03vbjuksp" path="res://content/shared/hazards/traffic/traffic0.tres" id="traffic0"]
+[ext_resource type="Resource" uid="uid://dxelve4riuujb" path="res://content/shared/hazards/traffic/traffic1.tres" id="traffic1"]
+[ext_resource type="Resource" uid="uid://1fkme056ol7o" path="res://content/shared/hazards/traffic/traffic2.tres" id="traffic2"]
+[ext_resource type="Resource" uid="uid://cwex7ad4fetr2" path="res://content/shared/hazards/weather/weather0.tres" id="weather0"]
+[ext_resource type="Resource" uid="uid://bu4brt3rxfoy7" path="res://content/shared/hazards/weather/weather1.tres" id="weather1"]
+[ext_resource type="Resource" uid="uid://cqx7msje782ga" path="res://content/shared/hazards/weather/weather2.tres" id="weather2"]
 
 [sub_resource type="Resource" id="d1"]
 script = ExtResource("record")
@@ -87,7 +86,6 @@ summary = "Authorized elevation scope, emergency rescue plan, and simultaneous w
 compliance_notes = PackedStringArray("Permit valid for facade work only while perimeter drop zone is barricaded", "Defer work for qualified review if unresolved fall/overlap hazards exist", "Emergency assembly point: Green Assembly sign outside West Gate")
 attachment_texture = ExtResource("img_PERMIT_TEX")
 reassessment_note = "Shift handover requires fresh PTW review before authorizing work"
-
 
 [resource]
 script = ExtResource("1")
@@ -971,15 +969,13 @@ hazard_pool = Array[Dictionary]([{
 "variants": ["exposure0", "exposure1", "exposure2"]
 }])
 variants = {
-"edge_bay": ExtResource("edge_bay"),
-"deck_gap": ExtResource("deck_gap"),
-"bay_tag": ExtResource("bay_tag"),
-"loose_ladder": ExtResource("loose_ladder"),
-"drop_zone": ExtResource("drop_zone"),
-"lanyard": ExtResource("lanyard"),
 "access0": ExtResource("access0"),
 "access1": ExtResource("access1"),
 "access2": ExtResource("access2"),
+"bay_tag": ExtResource("bay_tag"),
+"deck_gap": ExtResource("deck_gap"),
+"drop_zone": ExtResource("drop_zone"),
+"edge_bay": ExtResource("edge_bay"),
 "electrical0": ExtResource("electrical0"),
 "electrical1": ExtResource("electrical1"),
 "electrical2": ExtResource("electrical2"),
@@ -995,6 +991,8 @@ variants = {
 "housekeeping0": ExtResource("housekeeping0"),
 "housekeeping1": ExtResource("housekeeping1"),
 "housekeeping2": ExtResource("housekeeping2"),
+"lanyard": ExtResource("lanyard"),
+"loose_ladder": ExtResource("loose_ladder"),
 "objects0": ExtResource("objects0"),
 "objects1": ExtResource("objects1"),
 "objects2": ExtResource("objects2"),
@@ -1013,94 +1011,111 @@ variants = {
 }
 required_ppe = Array[String](["Helmet", "Boots", "Vest"])
 documents = Array[ExtResource("record")]([SubResource("d1"), SubResource("d2"), SubResource("d3")])
-
 outcomes = {
-  "edge_bay": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
-  "deck_gap": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
-  "bay_tag": {"choice_0/choice_0": "restrict", "choice_2/*": "restrict"},
-  "loose_ladder": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
-  "drop_zone": {"choice_0/choice_0": "secure", "choice_2/*": "restrict"},
-  "lanyard": {"choice_0/choice_0": "restrict", "choice_2/*": "restrict"},
-  "access": {
-    "choice_0/choice_0": "clear",
-    "choice_2/*": "restrict"
-  },
-  "electrical": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "exposure": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "fire": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "height": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "housekeeping": {
-    "choice_0/choice_0": "clear",
-    "choice_2/*": "restrict"
-  },
-  "objects": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "ppe": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "scaffold": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "traffic": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "weather": {
-    "choice_0/choice_0": "restrict",
-    "choice_2/*": "restrict"
-  },
-  "equipment": {
-    "choice_0/*": "restrict",
-    "choice_2/choice_1": "separate"
-  },
-  "activity": {
-    "choice_0/*": "restrict",
-    "choice_2/choice_1": "separate"
-  },
-  "platform": {
-    "choice_0/*": "restrict",
-    "choice_2/choice_1": "separate"
-  },
-  "wet_wiring": {
-    "choice_0/choice_0": "isolate"
-  },
-  "slippery_floor": {
-    "choice_0/choice_0": "clear"
-  },
-  "event_fire": {
-    "choice_0/choice_0": "restrict"
-  },
-  "quake_debris": {
-    "choice_0/choice_0": "restrict"
-  }
+"access": {
+"choice_0/choice_0": "clear",
+"choice_2/*": "restrict"
+},
+"activity": {
+"choice_0/*": "restrict",
+"choice_2/choice_1": "separate"
+},
+"bay_tag": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"deck_gap": {
+"choice_0/choice_0": "secure",
+"choice_2/*": "restrict"
+},
+"drop_zone": {
+"choice_0/choice_0": "secure",
+"choice_2/*": "restrict"
+},
+"edge_bay": {
+"choice_0/choice_0": "secure",
+"choice_2/*": "restrict"
+},
+"electrical": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"equipment": {
+"choice_0/*": "restrict",
+"choice_2/choice_1": "separate"
+},
+"event_fire": {
+"choice_0/choice_0": "restrict"
+},
+"exposure": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"fire": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"height": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"housekeeping": {
+"choice_0/choice_0": "clear",
+"choice_2/*": "restrict"
+},
+"lanyard": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"loose_ladder": {
+"choice_0/choice_0": "secure",
+"choice_2/*": "restrict"
+},
+"objects": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"platform": {
+"choice_0/*": "restrict",
+"choice_2/choice_1": "separate"
+},
+"ppe": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"quake_debris": {
+"choice_0/choice_0": "restrict"
+},
+"scaffold": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"slippery_floor": {
+"choice_0/choice_0": "clear"
+},
+"traffic": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"weather": {
+"choice_0/choice_0": "restrict",
+"choice_2/*": "restrict"
+},
+"wet_wiring": {
+"choice_0/choice_0": "isolate"
+}
 }
 replacement_outcomes = {
-  "equipment": {
-    "choice_0/*": "restrict",
-    "choice_2/choice_1": "separate"
-  },
-  "activity": {
-    "choice_0/*": "restrict",
-    "choice_2/choice_1": "separate"
-  },
-  "access": {
-    "choice_0/*": "restrict",
-    "choice_2/choice_1": "separate"
-  }
+"access": {
+"choice_0/*": "restrict",
+"choice_2/choice_1": "separate"
+},
+"activity": {
+"choice_0/*": "restrict",
+"choice_2/choice_1": "separate"
+},
+"equipment": {
+"choice_0/*": "restrict",
+"choice_2/choice_1": "separate"
+}
 }

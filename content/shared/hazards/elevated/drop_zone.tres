@@ -1,130 +1,97 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://c3w110wffd4vc"]
 
-[ext_resource type="Script" path="res://systems/hazards/hazard_variant.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://c7e52etgbmslp" path="res://content/shared/hazards/elevated/drop_zone.jpg" id="photo"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/elevated/drop_zone.tscn" id="scene"]
-
-[ext_resource type="Texture2D" path="res://content/shared/hazards/elevated/drop_zone.jpg" id="photo"]
+[ext_resource type="Script" uid="uid://dy7a10bbei28k" path="res://systems/hazards/hazard_variant.gd" id="script"]
 
 [resource]
 script = ExtResource("script")
 scene = ExtResource("scene")
 fields = {
-  "tab_label": "Facade painting",
-  "work_activity": "Facade painting",
-  "hazard": "Loose pail above walkway",
-  "possible_harm": "Struck by falling pail",
-  "existing_control": "Hard hats only",
-  "hazard_options": [
-    {
-      "id": "choice_0",
-      "label": "No visible hazard"
-    },
-    {
-      "id": "choice_1",
-      "label": "Loose pail above walkway"
-    },
-    {
-      "id": "choice_2",
-      "label": "Exposed cable"
-    }
-  ],
-  "possible_harm_options": [
-    {
-      "id": "choice_0",
-      "label": "Struck by falling pail"
-    },
-    {
-      "id": "choice_1",
-      "label": "Hearing loss"
-    },
-    {
-      "id": "choice_2",
-      "label": "Skin irritation"
-    }
-  ],
-  "existing_control_options": [
-    {
-      "id": "choice_0",
-      "label": "Hard hats only"
-    },
-    {
-      "id": "choice_1",
-      "label": "Area closed for inspection"
-    },
-    {
-      "id": "choice_2",
-      "label": "None observed"
-    }
-  ],
-  "exposed_group_options": [
-    {
-      "id": "choice_0",
-      "label": "Ground crew"
-    },
-    {
-      "id": "choice_1",
-      "label": "Elevated crew"
-    },
-    {
-      "id": "choice_2",
-      "label": "Visitors"
-    }
-  ],
-  "control_options": [
-    {
-      "id": "choice_0",
-      "label": "Close the area below and secure the pail",
-      "reasons": [
-        {
-          "id": "choice_0",
-          "label": "Edge containment prevents falling objects"
-        },
-        {
-          "id": "choice_1",
-          "label": "The task is urgent"
-        },
-        {
-          "id": "choice_2",
-          "label": "Existing precautions are sufficient"
-        }
-      ]
-    },
-    {
-      "id": "choice_1",
-      "label": "Rely on helmets alone",
-      "reasons": [
-        {
-          "id": "choice_0",
-          "label": "Edge containment prevents falling objects"
-        },
-        {
-          "id": "choice_1",
-          "label": "The task is urgent"
-        },
-        {
-          "id": "choice_2",
-          "label": "Existing precautions are sufficient"
-        }
-      ]
-    },
-    {
-      "id": "choice_2",
-      "label": "Defer for qualified review",
-      "reasons": [
-        {
-          "id": "choice_0",
-          "label": "Edge containment prevents falling objects"
-        },
-        {
-          "id": "choice_1",
-          "label": "The task is urgent"
-        },
-        {
-          "id": "choice_2",
-          "label": "Existing precautions are sufficient"
-        }
-      ]
-    }
-  ]
+"control_options": [{
+"id": "choice_0",
+"label": "Close the area below and secure the pail",
+"reasons": [{
+"id": "choice_0",
+"label": "Edge containment prevents falling objects"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Existing precautions are sufficient"
+}]
+}, {
+"id": "choice_1",
+"label": "Rely on helmets alone",
+"reasons": [{
+"id": "choice_0",
+"label": "Edge containment prevents falling objects"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Existing precautions are sufficient"
+}]
+}, {
+"id": "choice_2",
+"label": "Defer for qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Edge containment prevents falling objects"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Existing precautions are sufficient"
+}]
+}],
+"existing_control": "Hard hats only",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Hard hats only"
+}, {
+"id": "choice_1",
+"label": "Area closed for inspection"
+}, {
+"id": "choice_2",
+"label": "None observed"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Ground crew"
+}, {
+"id": "choice_1",
+"label": "Elevated crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Loose pail above walkway",
+"hazard_options": [{
+"id": "choice_0",
+"label": "No visible hazard"
+}, {
+"id": "choice_1",
+"label": "Loose pail above walkway"
+}, {
+"id": "choice_2",
+"label": "Exposed cable"
+}],
+"possible_harm": "Struck by falling pail",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Struck by falling pail"
+}, {
+"id": "choice_1",
+"label": "Hearing loss"
+}, {
+"id": "choice_2",
+"label": "Skin irritation"
+}],
+"tab_label": "Facade painting",
+"work_activity": "Facade painting"
 }
 photo = ExtResource("photo")
