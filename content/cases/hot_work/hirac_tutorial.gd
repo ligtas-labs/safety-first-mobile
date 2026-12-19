@@ -1,4 +1,4 @@
-extends "res://systems/simulation/hirac_bridge.gd"
+extends "res://systems/levels/hirac_bridge.gd"
 
 signal preview_closed
 

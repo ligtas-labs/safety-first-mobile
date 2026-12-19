@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Flow = preload("res://systems/simulation/changing_hazards.gd")
+const Flow = preload("res://systems/hazards/changing_hazards.gd")
 
 
 static func scene_definition(path: String, fallback: LevelDefinition) -> LevelDefinition:

@@ -1,24 +1,21 @@
 @abstract
-extends "res://systems/simulation/hirac_bridge.gd"
+extends "res://systems/levels/hirac_bridge.gd"
 ## Shared inspection scene contract. The case supplies placement, art and camera direction.
 
 @abstract func _prepare_site() -> void
 @abstract func _optimize_backdrop() -> void
 @abstract func _sync_plate(changed: bool) -> void
 @abstract func _place_hazards_for_case() -> void
-@abstract func _play_intro_cinematic() -> void
-@abstract func _play_fire_cinematic() -> void
-@abstract func _play_quake_cinematic() -> void
 
 signal leave(action: String, previous: Dictionary)
 
-const Progress = preload("res://systems/simulation/case_progress.gd")
-const Generator = preload("res://systems/simulation/hazard_generator.gd")
-const Changes = preload("res://systems/simulation/changing_hazards.gd")
+const Progress = preload("res://systems/levels/case_progress.gd")
+const Generator = preload("res://systems/hazards/hazard_generator.gd")
+const Changes = preload("res://systems/hazards/changing_hazards.gd")
 const PhotoStore = preload("res://systems/assessment/photo_store.gd")
-const LadderTravel = preload("res://systems/simulation/ladder_travel.gd")
-const CrewResponse = preload("res://systems/simulation/crew_response.gd")
-const SiteControls = preload("res://systems/simulation/site_controls.gd")
+const LadderTravel = preload("res://systems/levels/ladder_travel.gd")
+const CrewResponse = preload("res://systems/events/crew_response.gd")
+const SiteControls = preload("res://systems/hazards/site_controls.gd")
 const SlipperyPuddleScene = preload("res://content/shared/hazards/weather/slippery_puddle.tscn")
 const WetWiringScene = preload("res://content/shared/hazards/weather/wet_wiring_spark.tscn")
 const FireSourceScene = preload("res://content/shared/hazards/weather/fire_source.tscn")
@@ -33,6 +30,8 @@ const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.ris
 
 ## Enable the diagnostic overlay only in debug builds.
 @export var enable_debugger := true
+## Reusable per-level CinematicCameraManager node (instance res://systems/cinematics/cinematic_camera.tscn).
+@export var cinematic_camera_path := NodePath("CinematicCamera")
 
 @onready var ladders := [$Site/Ladder, $Site/Ladder2, $Site/Ladder3]
 
@@ -56,7 +55,7 @@ var _inspect_return_mode := ""
 @onready var task_manager: TaskManager = $Simulation/TaskManager
 @onready var hazard_manager: HazardManager = $Simulation/HazardManager
 @onready var events_manager: EventsManager = $Simulation/EventsManager
-@onready var cinematic_manager: CinematicCameraManager = $Simulation/CinematicCameraManager
+@onready var cinematic_manager: CinematicCameraManager = get_node_or_null(cinematic_camera_path) as CinematicCameraManager
 @onready var equippable_manager: EquippableManager = $Simulation/EquippableManager
 @onready var conditions_manager: ConditionsManager = $Simulation/ConditionsManager
 var case_documents: Array[SiteDocument] = []
@@ -521,9 +520,10 @@ func _setup_managers() -> void:
 	events_manager.event_started.connect(_on_urgent_event_started)
 	events_manager.event_stage_changed.connect(_on_urgent_event_stage_changed)
 	events_manager.event_resolved.connect(_on_urgent_event_resolved)
-	cinematic_manager.setup($Simulation/CinematicCamera, cinematic_bar)
-	cinematic_manager.cinematic_started.connect(_on_cinematic_started)
-	cinematic_manager.cinematic_finished.connect(_on_cinematic_finished)
+	if cinematic_manager != null:
+		cinematic_manager.setup(null, cinematic_bar)
+		cinematic_manager.cinematic_started.connect(_on_cinematic_started)
+		cinematic_manager.cinematic_finished.connect(_on_cinematic_finished)
 	case_documents = active_level().documents.duplicate()
 	if not run.has("required_records"):
 		run.required_records = case_documents.map(func(doc): return doc.record_id)
@@ -600,6 +600,21 @@ func _open_assessment(opener: Button) -> void:
 func _close_worksheet() -> void:
 	super()
 	_sync_event_banner_visibility(mode == "")
+
+
+func _play_intro_cinematic() -> void:
+	if cinematic_manager != null:
+		cinematic_manager.play_tag("intro", _camera, Vector3.ZERO, self)
+
+
+func _play_fire_cinematic() -> void:
+	if cinematic_manager != null:
+		cinematic_manager.play_tag("fire", _camera, events_manager.FIRE_POS, self)
+
+
+func _play_quake_cinematic() -> void:
+	if cinematic_manager != null:
+		cinematic_manager.play_tag("earthquake", _camera, Vector3.ZERO, self)
 
 
 func _on_cinematic_started(_tag: String) -> void:

@@ -7,6 +7,12 @@ extends Node
 signal cinematic_started(tag: String)
 signal cinematic_finished(tag: String, skipped: bool)
 
+@export_group("Camera & Sequences")
+## Child or external Camera3D used while a cinematic plays.
+@export var camera_path := NodePath("Camera3D")
+## Editable per-level cinematic sequences keyed by tag (e.g. intro, fire, earthquake).
+@export var sequences: Array[CinematicSequence] = []
+
 var is_playing := false
 var current_tag := ""
 
@@ -24,14 +30,38 @@ var _alarm_mode := ""
 var _alarm_pulse := 0.0
 
 
-func setup(camera: Camera3D, overlay_ui: Control) -> void:
-	_cam = camera
+func setup(camera: Camera3D = null, overlay_ui: Control = null) -> void:
+	_cam = camera if camera != null else (get_node_or_null(camera_path) as Camera3D)
 	_overlay = overlay_ui
 	if _overlay != null:
 		_overlay.hide()
 		_skip_button = _overlay.get_node_or_null("SkipButton") as Button
 		if _skip_button != null and not _skip_button.pressed.is_connected(skip):
 			_skip_button.pressed.connect(skip)
+
+
+func find_sequence(tag: String) -> CinematicSequence:
+	for seq in sequences:
+		if seq != null and seq.tag == tag:
+			return seq
+	return null
+
+
+func has_sequence(tag: String) -> bool:
+	var seq := find_sequence(tag)
+	return seq != null and not seq.shots.is_empty()
+
+
+func play_tag(tag: String, return_cam: Camera3D, origin := Vector3.ZERO, root: Node = null) -> bool:
+	var seq := find_sequence(tag)
+	if seq == null or seq.shots.is_empty():
+		return false
+	var built := seq.build_shots(origin, root)
+	if built.is_empty():
+		return false
+	var mode := "" if seq.alarm_mode == "none" else seq.alarm_mode
+	play_sequence(tag, built, return_cam, mode)
+	return true
 
 
 func play_sequence(tag: String, shots: Array, return_cam: Camera3D, alarm_mode: String = "") -> void:
