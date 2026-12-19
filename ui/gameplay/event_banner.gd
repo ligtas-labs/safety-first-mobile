@@ -1,10 +1,10 @@
 extends Control
 ## Informational only. All children pass input through to the HUD.
-## Keeps mouse_filter = IGNORE so the player retains full movement & look control!
 
 @onready var title_label: Label = $Card/Title
 @onready var body_label: Label = $Card/Body
-@onready var card: Control = $Card
+## Disable moving stripes without changing the alert text or timer.
+@export var animate_stripes := true
 
 const ACCENTS := {
 	"fire": Color("#ff9257"),
@@ -15,6 +15,13 @@ const ACCENTS := {
 
 var theme_kind := ""
 var _auto_hide_timer := 0.0
+
+
+func _ready() -> void:
+	if not animate_stripes:
+		var stripes := $Card/Stripe.material.duplicate() as ShaderMaterial
+		stripes.set_shader_parameter("speed", 0.0)
+		$Card/Stripe.material = stripes
 
 
 func show_event(kind: String, title: String, message: String, duration: float = 0.0) -> void:
