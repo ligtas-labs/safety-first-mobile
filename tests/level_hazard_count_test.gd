@@ -2,7 +2,7 @@ extends SceneTree
 
 const Map = preload("res://content/cases/work_at_height/work_at_height.tscn")
 const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
-const Gen = preload("res://systems/simulation/hazard_generator.gd")
+const Gen = preload("res://systems/hazards/hazard_generator.gd")
 
 var failures := 0
 

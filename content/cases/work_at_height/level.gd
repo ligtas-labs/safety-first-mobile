@@ -1,4 +1,4 @@
-extends "res://systems/simulation/inspection_level.gd"
+extends "res://systems/levels/inspection_level.gd"
 
 const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
 const PLATE := preload("res://content/cases/work_at_height/textures/plate.png")
@@ -57,73 +57,3 @@ func _place_hazards_for_case() -> void:
 				observer.model.get_node("Harness").show()
 			elif id == "edge_bay":
 				$Site/DeckEnd1/Model.hide()
-
-
-func _play_intro_cinematic() -> void:
-	var shots: Array = [
-		{
-			"from_pos": Vector3(-5.8, 2.7, 17.6),
-			"to_pos": Vector3(2.8, 2.4, 16.6),
-			"look_from": Vector3(-2.7, 1.3, 13.5),
-			"look_to": Vector3(-2.7, 1.3, 13.0),
-			"duration": 3.0,
-		},
-		{
-			"from_pos": Vector3(3.5, 3.6, 10.2),
-			"to_pos": Vector3(-2.5, 2.8, 7.4),
-			"look_from": Vector3(-8.0, 1.4, 3.2),
-			"look_to": Vector3(-8.0, 1.3, 3.6),
-			"duration": 3.2,
-		},
-		{
-			"from_pos": Vector3(-2.8, 5.4, 6.2),
-			"to_pos": Vector3(2.8, 8.2, 3.4),
-			"look_from": Vector3(1.5, 5.2, -9.2),
-			"look_to": Vector3(9.0, 9.2, -6.4),
-			"duration": 3.4,
-		},
-	]
-	cinematic_manager.play_sequence("intro", shots, _camera)
-
-
-func _play_fire_cinematic() -> void:
-	var fp: Vector3 = events_manager.FIRE_POS
-	var shots: Array = [
-		{
-			"from_pos": fp + Vector3(3.8, 2.6, 4.4),
-			"to_pos": fp + Vector3(2.2, 1.8, 3.0),
-			"look_from": fp + Vector3(0.0, 0.9, 0.0),
-			"look_to": fp + Vector3(0.0, 0.8, 0.0),
-			"duration": 2.4,
-		},
-		{
-			"from_pos": Vector3(-7.6, 2.4, 7.6),
-			"to_pos": Vector3(-8.4, 1.9, 6.4),
-			"look_from": $Site/Fire.global_position + Vector3(0.3, 1.0, 0.0),
-			"look_to": $Site/Fire.global_position + Vector3(0.3, 0.9, 0.0),
-			"duration": 2.0,
-		},
-	]
-	cinematic_manager.play_sequence("fire", shots, _camera, "fire")
-
-
-func _play_quake_cinematic() -> void:
-	var shots: Array = [
-		{
-			"from_pos": Vector3(2.0, 2.6, 9.8),
-			"to_pos": Vector3(0.5, 3.2, 7.8),
-			"look_from": Vector3(0.0, 5.2, -10.5),
-			"look_to": Vector3(0.0, 4.4, -10.5),
-			"duration": 2.1,
-			"shake": 0.09,
-		},
-		{
-			"from_pos": Vector3(-1.5, 2.5, 4.8),
-			"to_pos": Vector3(2.4, 2.0, 6.8),
-			"look_from": Vector3(-1.8, 0.4, -3.2),
-			"look_to": Vector3(3.2, 0.8, 5.5),
-			"duration": 2.1,
-			"shake": 0.07,
-		},
-	]
-	cinematic_manager.play_sequence("earthquake", shots, _camera, "earthquake")

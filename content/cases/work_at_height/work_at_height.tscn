@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://4ljtk7la3pvu"]
 
-[ext_resource type="PackedScene" path="res://systems/simulation/simulation.tscn" id="systems"]
+[ext_resource type="PackedScene" path="res://systems/levels/simulation.tscn" id="systems"]
+[ext_resource type="PackedScene" path="res://systems/cinematics/cinematic_camera.tscn" id="cinematics"]
+[ext_resource type="Script" path="res://systems/cinematics/cinematic_sequence.gd" id="cinematic_seq"]
+[ext_resource type="Resource" path="res://content/cases/work_at_height/cinematics/intro.tres" id="cinematic_intro"]
+[ext_resource type="Resource" path="res://content/cases/work_at_height/cinematics/fire.tres" id="cinematic_fire"]
+[ext_resource type="Resource" path="res://content/cases/work_at_height/cinematics/earthquake.tres" id="cinematic_quake"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/task_guide_3d.tscn" id="guide"]
 [ext_resource type="Resource" path="res://content/cases/work_at_height/work_at_height.tres" id="definition"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
@@ -1634,6 +1639,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 16.6)
 [node name="TaskGuide3D" parent="Player" instance=ExtResource("guide")]
 
 [node name="Simulation" parent="." instance=ExtResource("systems")]
+
+[node name="CinematicCamera" parent="." instance=ExtResource("cinematics")]
+sequences = Array[ExtResource("cinematic_seq")]([ExtResource("cinematic_intro"), ExtResource("cinematic_fire"), ExtResource("cinematic_quake")])
 
 [node name="HUD" parent="." unique_id=836568109 instance=ExtResource("7")]
 

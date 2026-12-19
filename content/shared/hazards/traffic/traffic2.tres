@@ -1,5 +1,5 @@
 [gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://systems/simulation/hazard_variant.gd" id="script"]
+[ext_resource type="Script" path="res://systems/hazards/hazard_variant.gd" id="script"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic2.tscn" id="scene"]
 [ext_resource type="Texture2D" path="res://content/shared/hazards/traffic/traffic2.jpg" id="photo"]
 [resource]

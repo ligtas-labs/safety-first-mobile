@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 
-const Controls = preload("res://systems/simulation/site_controls.gd")
-const Flow = preload("res://systems/simulation/changing_hazards.gd")
-const Generator = preload("res://systems/simulation/hazard_generator.gd")
+const Controls = preload("res://systems/hazards/site_controls.gd")
+const Flow = preload("res://systems/hazards/changing_hazards.gd")
+const Generator = preload("res://systems/hazards/hazard_generator.gd")
 const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
 
 
@@ -220,6 +220,22 @@ func test_failed_save_blocks_duplicate_submit_and_recovers_on_retry() -> void:
 	game._action(0)
 	assert_str(game.run.state).is_equal("reassessment")
 	assert_int(repo.saves).is_equal(saves_before + 1)
+	remove_child(game)
+
+
+func test_level_cinematic_camera_loads_inspector_sequences() -> void:
+	var game = auto_free(load("res://content/cases/work_at_height/work_at_height.tscn").instantiate())
+	game.run = Generator.start(Level, [])
+	game.run.entered = true
+	add_child(game)
+	assert_bool(game.cinematic_manager.has_sequence("intro")).is_true()
+	assert_bool(game.cinematic_manager.has_sequence("fire")).is_true()
+	assert_bool(game.cinematic_manager.has_sequence("earthquake")).is_true()
+	assert_bool(game.cinematic_manager.play_tag("fire", game._camera, game.events_manager.FIRE_POS, game)).is_true()
+	assert_bool(game.cinematic_manager.is_playing).is_true()
+	assert_str(game.cinematic_manager.current_tag).is_equal("fire")
+	game.cinematic_manager.skip()
+	assert_bool(game.cinematic_manager.is_playing).is_false()
 	remove_child(game)
 
 

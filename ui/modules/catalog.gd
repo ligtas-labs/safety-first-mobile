@@ -1,8 +1,8 @@
 extends PanelContainer
 
-const Progress = preload("res://systems/simulation/case_progress.gd")
+const Progress = preload("res://systems/levels/case_progress.gd")
 const Repository = preload("res://systems/attempts/attempt_repository.gd")
-const Generator = preload("res://systems/simulation/hazard_generator.gd")
+const Generator = preload("res://systems/hazards/hazard_generator.gd")
 const DefaultLevel = preload("res://content/cases/work_at_height/work_at_height.tres")
 const HistoryEntryScene = preload("res://ui/modules/history_entry.tscn")
 const LevelLoaderScene = preload("res://ui/shared/level_loader.tscn")

@@ -2,7 +2,7 @@ extends SceneTree
 
 const Map = preload("res://content/cases/work_at_height/work_at_height.tscn")
 const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
-const Gen = preload("res://systems/simulation/hazard_generator.gd")
+const Gen = preload("res://systems/hazards/hazard_generator.gd")
 const Store = preload("res://systems/attempts/attempt_repository.gd")
 var failures := 0
 
@@ -110,7 +110,7 @@ func test() -> void:
 	legacy_run.erase("event_id")
 	check(store.save(legacy_run), "legacy fixture")
 	var upgraded = store.history(Level.level_id)[0]
-	var flow = preload("res://systems/simulation/changing_hazards.gd")
+	var flow = preload("res://systems/hazards/changing_hazards.gd")
 	flow.migrate(upgraded)
 	check(store.save(upgraded), "migration saves successfully")
 	check(store.history(Level.level_id)[0].flow_version == 2, "new version restored")

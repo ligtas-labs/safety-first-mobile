@@ -20,7 +20,7 @@ func _check() -> void:
 	assert(wiring.get_node("Puddle").mesh is PlaneMesh)
 	assert(wiring.get_node("Puddle").get_active_material(0) is ShaderMaterial)
 	wiring.free()
-	var events = load("res://systems/simulation/events_manager.gd").new()
+	var events = load("res://systems/events/events_manager.gd").new()
 	events.trigger_event("earthquake")
 	var pulses := 0
 	for i in 240:
