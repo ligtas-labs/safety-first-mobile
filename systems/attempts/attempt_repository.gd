@@ -29,6 +29,8 @@ func history(level: String) -> Array:
 func save(run: Dictionary) -> bool:
 	# One atomic SQLite statement includes the event log, both sheets and checkpoint.
 	if db == null: return false
+	if run.get("backup_pending", false):
+		return _save_migration(run)
 	if not run.has("replaces"): return _write(run)
 	var rows := history(run.level)
 	if rows.is_empty() or rows.has(null) or rows[0].id != run.replaces: return false
@@ -39,6 +41,21 @@ func save(run: Dictionary) -> bool:
 	replacement.erase("replaces")
 	if _write(old) and _write(replacement) and db.query("COMMIT"):
 		run.erase("replaces")
+		return true
+	db.query("ROLLBACK")
+	return false
+
+
+## Preserve the exact version-one payload and commit its upgrade atomically.
+func _save_migration(run: Dictionary) -> bool:
+	if not db.query("BEGIN IMMEDIATE"):
+		return false
+	var upgraded := run.duplicate(true)
+	upgraded.erase("backup_pending")
+	var create := "CREATE TABLE IF NOT EXISTS practice_backup (owner TEXT, level TEXT, id TEXT, payload TEXT, PRIMARY KEY(owner, level, id))"
+	var copy := "INSERT OR IGNORE INTO practice_backup SELECT owner, level, id, payload FROM practice WHERE owner=? AND level=? AND id=?"
+	if db.query(create) and db.query_with_bindings(copy, [scope, run.level, run.id]) and _write(upgraded) and db.query("COMMIT"):
+		run.erase("backup_pending")
 		return true
 	db.query("ROLLBACK")
 	return false

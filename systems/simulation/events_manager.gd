@@ -46,6 +46,16 @@ func tick(delta: float, _can_auto_trigger: bool, _weather_allows_events: bool = 
 				Input.vibrate_handheld(90)
 
 
+## Rebuild an in-progress response without replaying the cinematic or issuing another event.
+func restore_response(kind: String, stage: String) -> void:
+	active_event = kind
+	event_stage = stage
+	has_triggered_auto = true
+	has_extinguisher = kind == "fire" and stage == "extinguish"
+	if kind == "earthquake":
+		_aftershock_delay = 0.9
+
+
 func trigger_event(kind: String, force_debug: bool = false) -> void:
 	if not active_event.is_empty():
 		return
