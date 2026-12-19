@@ -44,6 +44,11 @@ func is_configured_hazard(hazard_id: StringName) -> bool:
 	return _configured_hazards.has(hazard_id)
 
 
+func register_hazard(hazard_id: StringName) -> void:
+	if not hazard_id.is_empty():
+		_configured_hazards[hazard_id] = true
+
+
 func identified_hazard_ids() -> Array[StringName]:
 	return _identified_hazards.duplicate()
 

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/audio/site_voices.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/officer_1.wav" id="officer_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/officer_2.wav" id="officer_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/officer_3.wav" id="officer_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/officer_4.wav" id="officer_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/officer_5.wav" id="officer_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/worker_1.wav" id="worker_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/worker_2.wav" id="worker_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/worker_3.wav" id="worker_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/worker_4.wav" id="worker_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/worker_5.wav" id="worker_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/fire_call_1.wav" id="fire_call_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/fire_call_2.wav" id="fire_call_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/fire_call_3.wav" id="fire_call_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/fire_call_4.wav" id="fire_call_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/fire_call_5.wav" id="fire_call_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/quake_call_1.wav" id="quake_call_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/quake_call_2.wav" id="quake_call_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/quake_call_3.wav" id="quake_call_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/quake_call_4.wav" id="quake_call_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/quake_call_5.wav" id="quake_call_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/morning_1.wav" id="morning_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/morning_2.wav" id="morning_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/morning_3.wav" id="morning_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/morning_4.wav" id="morning_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/morning_5.wav" id="morning_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/afternoon_1.wav" id="afternoon_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/afternoon_2.wav" id="afternoon_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/afternoon_3.wav" id="afternoon_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/afternoon_4.wav" id="afternoon_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/afternoon_5.wav" id="afternoon_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/evening_1.wav" id="evening_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/evening_2.wav" id="evening_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/evening_3.wav" id="evening_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/evening_4.wav" id="evening_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/crew/evening_5.wav" id="evening_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/cough_1.wav" id="cough_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/cough_2.wav" id="cough_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/cough_3.wav" id="cough_3"]
+
+[node name="Voices" type="Node"]
+process_mode = 1
+script = ExtResource("script")
+officer = Array[AudioStream]([ExtResource("officer_1"), ExtResource("officer_2"), ExtResource("officer_3"), ExtResource("officer_4"), ExtResource("officer_5")])
+worker = Array[AudioStream]([ExtResource("worker_1"), ExtResource("worker_2"), ExtResource("worker_3"), ExtResource("worker_4"), ExtResource("worker_5")])
+fire_call = Array[AudioStream]([ExtResource("fire_call_1"), ExtResource("fire_call_2"), ExtResource("fire_call_3"), ExtResource("fire_call_4"), ExtResource("fire_call_5")])
+quake_call = Array[AudioStream]([ExtResource("quake_call_1"), ExtResource("quake_call_2"), ExtResource("quake_call_3"), ExtResource("quake_call_4"), ExtResource("quake_call_5")])
+morning = Array[AudioStream]([ExtResource("morning_1"), ExtResource("morning_2"), ExtResource("morning_3"), ExtResource("morning_4"), ExtResource("morning_5")])
+afternoon = Array[AudioStream]([ExtResource("afternoon_1"), ExtResource("afternoon_2"), ExtResource("afternoon_3"), ExtResource("afternoon_4"), ExtResource("afternoon_5")])
+evening = Array[AudioStream]([ExtResource("evening_1"), ExtResource("evening_2"), ExtResource("evening_3"), ExtResource("evening_4"), ExtResource("evening_5")])
+cough = Array[AudioStream]([ExtResource("cough_1"), ExtResource("cough_2"), ExtResource("cough_3")])
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="."]
+unit_size = 2.6
+max_distance = 6.0
+bus = &"Dialogue"
+
+[node name="Check" type="Timer" parent="."]
+wait_time = 0.35
+
+[connection signal="timeout" from="Check" to="." method="_check"]

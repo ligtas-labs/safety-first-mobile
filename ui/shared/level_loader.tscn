@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/overview.jpg" id="site_bg"]
+[ext_resource type="Texture2D" path="res://ui/shared/branding/safety-first-logo.png" id="logo"]
+[ext_resource type="Texture2D" path="res://ui/shared/title_work_at_height.png" id="title_art"]
+[ext_resource type="Shader" path="res://ui/shared/blur_bg.gdshader" id="blur_shader"]
+[ext_resource type="Shader" path="res://ui/shared/hazard_bar.gdshader" id="hazard_shader"]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
+
+[sub_resource type="ShaderMaterial" id="bg_blur"]
+shader = ExtResource("blur_shader")
+shader_parameter/blur_radius = 1.2
+shader_parameter/tint_color = Color(0.03, 0.06, 0.11, 0.22)
+
+[sub_resource type="ShaderMaterial" id="bar_mat"]
+shader = ExtResource("hazard_shader")
+shader_parameter/progress = 0.22
+
+[sub_resource type="Gradient" id="fade_grad"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.02, 0.04, 0.08, 0, 0.02, 0.04, 0.08, 0.52, 0.02, 0.04, 0.08, 0.88)
+
+[sub_resource type="GradientTexture2D" id="fade_tex"]
+gradient = SubResource("fade_grad")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Gradient" id="top_right_grad"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.02, 0.04, 0.08, 0.55, 0.02, 0.04, 0.08, 0.22, 0.02, 0.04, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="top_right_tex"]
+gradient = SubResource("top_right_grad")
+fill_from = Vector2(1, 0)
+fill_to = Vector2(0.25, 0.85)
+
+[sub_resource type="SystemFont" id="font_bold"]
+font_weight = 800
+
+[sub_resource type="StyleBoxFlat" id="logo_surface"]
+bg_color = Color(0.97, 0.98, 0.99, 0.94)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="bar_frame"]
+bg_color = Color(0.06, 0.08, 0.11, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.76, 0.8, 0.86, 0.88)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[node name="LevelLoader" type="CanvasLayer"]
+layer = 90
+
+[node name="Backdrop" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("app")
+
+[node name="SitePhoto" type="TextureRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+material = SubResource("bg_blur")
+texture = ExtResource("site_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BottomGrad" type="TextureRect" parent="Backdrop"]
+anchor_top = 0.56
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("fade_tex")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="LogoSurface" type="PanelContainer" parent="Backdrop"]
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 148.0
+offset_bottom = 52.0
+theme_override_styles/panel = SubResource("logo_surface")
+
+[node name="Logo" type="TextureRect" parent="Backdrop/LogoSurface"]
+custom_minimum_size = Vector2(110, 28)
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleGraphic" type="TextureRect" parent="Backdrop"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -318.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = 160.0
+texture = ExtResource("title_art")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleFallback" type="Label" parent="Backdrop"]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 110.0
+horizontal_alignment = 2
+text = "Hot Work Tutorial"
+autowrap_mode = 3
+theme_override_fonts/font = SubResource("font_bold")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.99, 0.80, 0.12, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.12, 1)
+theme_override_constants/outline_size = 8
+
+[node name="BottomDock" type="VBoxContainer" parent="Backdrop"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -78.0
+offset_right = -22.0
+offset_bottom = -16.0
+theme_override_constants/separation = 6
+
+[node name="Row" type="HBoxContainer" parent="Backdrop/BottomDock"]
+
+[node name="LoadingTag" type="Label" parent="Backdrop/BottomDock/Row"]
+text = "LOADING..."
+theme_override_fonts/font = SubResource("font_bold")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.1, 0.9)
+theme_override_constants/outline_size = 4
+
+[node name="Status" type="Label" parent="Backdrop/BottomDock/Row"]
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text = "Preparing inspection site..."
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.1, 0.85)
+theme_override_constants/outline_size = 3
+
+[node name="BarFrame" type="PanelContainer" parent="Backdrop/BottomDock"]
+custom_minimum_size = Vector2(0, 24)
+theme_override_styles/panel = SubResource("bar_frame")
+
+[node name="HazardBar" type="ColorRect" parent="Backdrop/BottomDock/BarFrame"]
+material = SubResource("bar_mat")
+custom_minimum_size = Vector2(0, 18)
+size_flags_horizontal = 3
+size_flags_vertical = 3

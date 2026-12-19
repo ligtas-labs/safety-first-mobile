@@ -1,0 +1,12 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Worker.glb" id="Worker"]
+[ext_resource type="Script" path="res://content/shared/construction/worker.gd" id="script"]
+[sub_resource type="BoxShape3D" id="Crew"]
+size = Vector3(0.9, 1.85, 0.6)
+[node name="Worker" type="StaticBody3D"]
+script = ExtResource("script")
+role = "Carpenter"
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Crew")
+position = Vector3(0,0.925,0)
+[node name="Model" parent="." instance=ExtResource("Worker")]

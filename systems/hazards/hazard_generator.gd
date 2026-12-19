@@ -1,0 +1,128 @@
+extends RefCounted
+
+const Flow = preload("res://systems/hazards/changing_hazards.gd")
+
+
+static func scene_definition(path: String, fallback: LevelDefinition) -> LevelDefinition:
+	var state := (load(path) as PackedScene).get_state()
+	for i in state.get_node_property_count(0):
+		if state.get_node_property_name(0, i) == &"level_definition":
+			var definition := state.get_node_property_value(0, i) as LevelDefinition
+			if definition != null:
+				return definition
+	return fallback
+
+
+static func resolve_hazard_count(level: Resource, hazard_count_override := 0) -> int:
+	if hazard_count_override > 0:
+		return hazard_count_override
+	return int(level.hazard_count)
+
+
+static func scene_hazard_count(scene_path: String, fallback: int) -> int:
+	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
+		return fallback
+	var packed := ResourceLoader.load(scene_path) as PackedScene
+	if packed == null:
+		return fallback
+	var state := packed.get_state()
+	if state == null or state.get_node_count() == 0:
+		return fallback
+	for i in state.get_node_property_count(0):
+		if state.get_node_property_name(0, i) == &"hazard_count":
+			var value := int(state.get_node_property_value(0, i))
+			return value if value > 0 else fallback
+	return fallback
+
+
+static func start(level: Resource, history: Array, parent := {}, hazard_count_override := 0) -> Dictionary:
+	var event_id := Flow.next_event(level.event_order, history, parent)
+	var variant := maxi(0, Flow.LEGACY.find(event_id))
+	var seed_value := randi()
+	var target_count := resolve_hazard_count(level, hazard_count_override)
+	var selection: Dictionary = parent.get("selection", {})
+	if parent.is_empty():
+		selection = select_hazards(level, variant, seed_value, target_count)
+		if history and selection == history[0].get("selection", {}):
+			seed_value += 1
+			selection = select_hazards(level, variant, seed_value, target_count)
+		if selection.size() != target_count:
+			push_error("Incomplete hazard pool")
+			return {}
+	elif selection.is_empty():
+		push_error("Incomplete hazard pool")
+		return {}
+	return {
+		"required_records": level.documents.map(func(doc): return doc.record_id),
+		"required_ppe": Array(parent.get("required_ppe", level.required_ppe)),
+		"patrol_count": parent.get("patrol_count", level.patrol_count),
+		"enabled_conditions": Array(parent.get("enabled_conditions", level.enabled_conditions)),
+		"selection": selection.duplicate(true), "seed": parent.get("seed", seed_value),
+		"flow_version": 2, "event_id": event_id,
+		"weather": parent.get("starting_weather", level.starting_weather()),
+		"starting_weather": parent.get("starting_weather", level.starting_weather()),
+		"ppe": [], "entered": false,
+		"id": Crypto.new().generate_random_bytes(16).hex_encode(),
+		"level": level.level_id, "revision": level.revision, "version": 1,
+		"parent": parent.get("id", ""), "variant": parent.get("variant", variant),
+		"state": "initial", "events": [], "records": [], "photos": {},
+		"started": Time.get_datetime_string_from_system(true),
+	}
+
+
+static func select_hazards(level: Resource, variant: int, seed_value: int, hazard_count_override := 0) -> Dictionary:
+	var target_count := resolve_hazard_count(level, hazard_count_override)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var required: Array = level.required_hazards.duplicate()
+	var affected: String = level.changes[variant].affected
+	if not required.has(affected): required.append(affected)
+	var pool := {}
+	for group in level.hazard_pool:
+		pool[group.id] = group
+	var selected := {}
+	for id in required:
+		if level.hazards.has(id) and not pool.has(id):
+			selected[id] = {"id": id}
+		elif not pool.has(id):
+			return {}
+	while selected.size() < target_count and not pool.is_empty():
+		var id: String = affected if pool.has(affected) else pool.keys()[rng.randi_range(0, pool.size()-1)]
+		for required_id in required:
+			if pool.has(required_id): id = required_id
+		var group: Dictionary = pool[id]
+		pool.erase(id)
+		if group.variants.is_empty(): return {}
+		var chosen_pos: Vector3 = group.position
+		var multi_positions: Array = group.get("positions", [])
+		if not multi_positions.is_empty():
+			chosen_pos = multi_positions[rng.randi_range(0, multi_positions.size() - 1)]
+		selected[id] = {"id": group.variants[rng.randi_range(0,group.variants.size()-1)], "position": chosen_pos}
+	for id in required:
+		if not selected.has(id): return {}
+	return selected if selected.size() == target_count else {}
+
+
+static func worksheet(level: Resource, run: Dictionary, changed: bool, matrix: Array) -> Dictionary:
+	var change: Dictionary = level.changes[run.variant]
+	var data := {"fixture_version": level.revision, "risk_matrix": matrix,
+		"rating_options": [1,2,3,4,5], "hazards": [],
+		"capture_prompt": "Photograph the changed condition before reassessing."}
+	var dynamic: Array = run.get("dynamic_hazards", [])
+	if not changed:
+		dynamic = run.get("initial_dynamic", dynamic)
+	elif run.get("event_id", "") in Flow.INCIDENTS:
+		dynamic = Flow.INCIDENTS[run.event_id]
+	for kind in dynamic:
+		data.hazards.append(HazardManager.build_event_hazard_entry(kind))
+	if changed and run.get("event_id", "") in Flow.INCIDENTS:
+		return data
+	for id in run.selection:
+		if changed and id != change.affected: continue
+		var asset = level.variants.get(run.selection[id].id)
+		var entry: Dictionary = asset.fields.duplicate(true) if asset else level.hazards[id].duplicate(true)
+		if asset and asset.photo: entry.photos = [asset.photo]
+		if changed: entry.merge(change.replacement, true)
+		entry.hazard_id = StringName(id)
+		data.hazards.append(entry)
+	return data

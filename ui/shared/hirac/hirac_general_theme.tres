@@ -1,11 +1,11 @@
 [gd_resource type="Theme" format=3 uid="uid://bpbh8lq0ldohp"]
 
-[ext_resource type="FontFile" uid="uid://0b3fsb8eplrg" path="res://ui/shared/branding/inter-variable.woff2" id="1"]
+[ext_resource type="FontFile" path="res://ui/shared/branding/Nunito.ttf" id="1"]
 
 [sub_resource type="FontVariation" id="Bold"]
 base_font = ExtResource("1")
 variation_opentype = {
-"wght": 600.0
+2003265652: 600.0
 }
 
 [sub_resource type="StyleBoxFlat" id="Button"]

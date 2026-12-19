@@ -1,0 +1,132 @@
+extends SceneTree
+
+const Map = preload("res://content/cases/work_at_height/work_at_height.tscn")
+const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
+const Gen = preload("res://systems/hazards/hazard_generator.gd")
+const Store = preload("res://systems/attempts/attempt_repository.gd")
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("test")
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(message)
+
+
+func answer(game, id) -> void:
+	var draft = game._session.identify_hazard(id)
+	for k in ["hazard","possible_harm","existing_control","control"]:
+		draft[k + "_option_id"] = "choice_0"
+	draft.control_reason_id = "choice_0"
+	draft.exposed_group_ids = ["choice_0"]
+	draft.likelihood_id = 2
+	draft.severity_id = 3
+	game._session.update_draft(draft)
+	check(game._attempt.completion_gap().is_empty(), "worksheet incomplete")
+
+
+func test() -> void:
+	var seen := {}
+	for i in 1000:
+		var selection = Gen.select_hazards(Level,i%3,i)
+		check(selection.size() == 6 and selection.has_all(Level.required_hazards), "six compatible hazards")
+		check(selection.has(Level.changes[i%3].affected), "missing change target")
+		for item in selection.values(): seen[item.id] = true
+	check(seen.size() == Level.variants.size() + Level.required_hazards.size(), "variant coverage")
+	var store = Store.new()
+	store.path = "user://case-test-%s.sqlite" % Time.get_ticks_usec()
+	check(store.open("student_a"), "open")
+	var legacy := Level.duplicate()
+	legacy.event_order.assign(["equipment", "delivery", "activity"])
+	for variant in 3:
+		var game = Map.instantiate()
+		game.repository = store
+		game.run = Gen.start(legacy, store.history(Level.level_id))
+		var id = game.run.id
+		root.add_child(game)
+		game._action(0)
+		game._choose_weather("evening")
+		game.nearby = "Equip PPE"
+		game._interact()
+		game._action(0)
+		check(not game.run.entered and game.mode == "locker", "incomplete PPE")
+		for id_required in Level.required_ppe:
+			game.gear.get_node(id_required).button_pressed = true
+		game._action(0)
+		game._action(0)
+		check(game.run.entered and not game.get_node("Site/Gate").visible, "entry")
+		check(game.run.variant == variant, "rotation")
+		game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
+		check(game.mode == "documents" and game.document_folder.visible, "office window opens document binder")
+		game.document_folder.show_page(1)
+		game.document_folder.show_page(2)
+		game.document_folder.close_binder()
+		check(game.run.records.size() == 3, "all 3 office compliance documents reviewed")
+		answer(game, &"equipment")
+		# Editor visibility on the shared canvas must not suppress either panel.
+		var layer = game.get_node("WorksheetLayer")
+		layer.hide()
+		game.get_node("CameraLayer/ItemSelector/OpenWorksheet").pressed.emit()
+		check(game._worksheet.is_visible_in_tree(), "HIRAC missing from screen")
+		game._worksheet.close_requested.emit()
+		layer.hide()
+		game.get_node("CameraLayer/SubmitAssessment").pressed.emit()
+		check(game._assessment.is_visible_in_tree() and game._assessment.mode == "confirmation", "Submit confirmation missing")
+		game._assessment.close_requested.emit()
+		check(game._camera_layer.visible, "HUD did not return")
+		game._decide(0)
+		game.free()
+		var restored = store.history(Level.level_id)[0]
+		check(restored.state == "reassessment" and restored.id == id, "atomic transition")
+		game = Map.instantiate()
+		check(restored.get("weather") == "evening", "saved conditions")
+		game.run = restored
+		game.repository = store
+		root.add_child(game)
+		game._action(0)
+		check(game._attempt.initial.read_only and game.identified_hazard_ids().is_empty(), "fresh evidence required")
+		check(game.run.events.size() == 7 and game.run.entered, "one change")
+		game._open_document_folder()
+		game.document_folder.show_page(0)
+		game.document_folder.show_page(1)
+		game.document_folder.show_page(2)
+		game.document_folder.close_binder()
+		var affected: String = Level.changes[variant].affected
+		answer(game, affected)
+		game._decide(1)
+		check(game.run.state == "reassessment", "final submission needs a new photo")
+		game.run.photos["reassessment/" + affected] = true
+		game._decide(1)
+		check(game.mode == "complete", "debrief")
+		var retry = Gen.start(Level, [], game.run)
+		check(retry.selection == game.run.selection and not retry.entered and retry.id != id and retry.parent == id and retry.variant == variant, "retry")
+		game.free()
+	var legacy_run = Gen.start(Level, [])
+	legacy_run.erase("flow_version")
+	legacy_run.erase("event_id")
+	check(store.save(legacy_run), "legacy fixture")
+	var upgraded = store.history(Level.level_id)[0]
+	var flow = preload("res://systems/hazards/changing_hazards.gd")
+	flow.migrate(upgraded)
+	check(store.save(upgraded), "migration saves successfully")
+	check(store.history(Level.level_id)[0].flow_version == 2, "new version restored")
+	check(store.db.query_with_bindings("SELECT payload FROM practice_backup WHERE owner=? AND id=?", [store.scope, legacy_run.id]), "backup query")
+	check(store.db.query_result.size() == 1 and str_to_var(store.db.query_result[0].payload) == legacy_run, "original payload preserved")
+	var original = Gen.start(Level, [])
+	check(store.save(original), "start before restart")
+	var replacement = Gen.start(Level, [], original)
+	replacement.replaces = original.id
+	check(store.save(replacement), "transactional restart")
+	var records = store.history(Level.level_id)
+	check(records[0].id == replacement.id and records[1].state == "abandoned", "restart history")
+	store.scope = "student_b"
+	check(store.history(Level.level_id).is_empty(), "learner isolation")
+	store.db.close_db()
+	store.db = null
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(store.path))
+	print("Case 1 failures: ", failures)
+	quit(failures)

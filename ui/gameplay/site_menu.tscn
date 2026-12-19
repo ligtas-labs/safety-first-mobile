@@ -1,0 +1,604 @@
+[gd_scene format=3]
+
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://ui/settings/controls_settings.tscn" id="controls_settings"]
+[ext_resource type="Texture2D" path="res://ui/gameplay/icon_pause.svg" id="icon_pause"]
+[ext_resource type="Texture2D" path="res://ui/gameplay/icon_controls.svg" id="icon_controls"]
+[ext_resource type="Texture2D" path="res://ui/gameplay/icon_progress.svg" id="icon_progress"]
+
+[sub_resource type="StyleBoxFlat" id="card_dark"]
+bg_color = Color(0.055, 0.075, 0.11, 0.97)
+content_margin_left = 22.0
+content_margin_right = 22.0
+content_margin_top = 16.0
+content_margin_bottom = 18.0
+corner_radius_top_left = 0
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.72, 0.08, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="inset_tile"]
+bg_color = Color(0.085, 0.115, 0.165, 0.96)
+content_margin_left = 13.0
+content_margin_right = 13.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.27, 0.36, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="tab_idle"]
+bg_color = Color(0.09, 0.12, 0.17, 0.92)
+content_margin_left = 14.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.22, 0.29, 0.38, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="tab_hover"]
+bg_color = Color(0.15, 0.2, 0.28, 0.96)
+content_margin_left = 14.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.99, 0.72, 0.08, 0.65)
+
+[sub_resource type="StyleBoxFlat" id="tab_active"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+content_margin_left = 14.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+
+[sub_resource type="StyleBoxFlat" id="btn_primary"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_hover"]
+bg_color = Color(1, 0.82, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary"]
+bg_color = Color(0.11, 0.15, 0.21, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27, 0.35, 0.46, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_hover"]
+bg_color = Color(0.17, 0.23, 0.32, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.72, 0.08, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_danger"]
+bg_color = Color(0.76, 0.2, 0.22, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_danger_hover"]
+bg_color = Color(0.88, 0.27, 0.29, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="bar_track"]
+bg_color = Color(0.14, 0.19, 0.27, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="active"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[node name="Menu" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+color = Color(0.01, 0.025, 0.05, 0.84)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Shell" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(540, 0)
+theme_override_constants/separation = 0
+
+[node name="FolderTabs" type="HBoxContainer" parent="Center/Shell"]
+theme_override_constants/separation = 6
+
+[node name="MenuTab" type="Button" parent="Center/Shell/FolderTabs"]
+custom_minimum_size = Vector2(118, 38)
+toggle_mode = true
+button_pressed = true
+icon = ExtResource("icon_pause")
+theme_override_constants/h_separation = 8
+theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
+theme_override_colors/font_hover_color = Color(0.99, 0.86, 0.45, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_normal_color = Color(0.76, 0.82, 0.9, 1)
+theme_override_colors/icon_hover_color = Color(0.99, 0.86, 0.45, 1)
+theme_override_colors/icon_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_active")
+theme_override_styles/hover_pressed = SubResource("tab_active")
+text = "Menu"
+
+[node name="SettingsTab" type="Button" parent="Center/Shell/FolderTabs"]
+custom_minimum_size = Vector2(132, 38)
+toggle_mode = true
+icon = ExtResource("icon_controls")
+theme_override_constants/h_separation = 8
+theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
+theme_override_colors/font_hover_color = Color(0.99, 0.86, 0.45, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_normal_color = Color(0.76, 0.82, 0.9, 1)
+theme_override_colors/icon_hover_color = Color(0.99, 0.86, 0.45, 1)
+theme_override_colors/icon_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_active")
+theme_override_styles/hover_pressed = SubResource("tab_active")
+text = "Settings"
+
+[node name="Spacer" type="Control" parent="Center/Shell/FolderTabs"]
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ProgressTab" type="Button" parent="Center/Shell/FolderTabs"]
+custom_minimum_size = Vector2(164, 38)
+toggle_mode = true
+icon = ExtResource("icon_progress")
+theme_override_constants/h_separation = 8
+theme_override_colors/font_color = Color(0.99, 0.82, 0.3, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9, 0.55, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_normal_color = Color(0.99, 0.78, 0.2, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.9, 0.55, 1)
+theme_override_colors/icon_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_active")
+theme_override_styles/hover_pressed = SubResource("tab_active")
+text = "Case progress"
+
+[node name="Card" type="PanelContainer" parent="Center/Shell"]
+custom_minimum_size = Vector2(540, 0)
+theme_override_styles/panel = SubResource("card_dark")
+
+[node name="Stack" type="VBoxContainer" parent="Center/Shell/Card"]
+theme_override_constants/separation = 11
+
+[node name="Top" type="HBoxContainer" parent="Center/Shell/Card/Stack"]
+alignment = 1
+
+[node name="Heading" type="Label" parent="Center/Shell/Card/Stack/Top"]
+text = "Menu"
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="Status" type="Label" parent="Center/Shell/Card/Stack/Top"]
+text = "Saved locally"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.56, 0.65, 0.76, 1)
+
+[node name="Main" type="VBoxContainer" parent="Center/Shell/Card/Stack"]
+theme_override_constants/separation = 10
+
+[node name="SummaryCard" type="PanelContainer" parent="Center/Shell/Card/Stack/Main"]
+theme_override_styles/panel = SubResource("inset_tile")
+
+[node name="Summary" type="Label" parent="Center/Shell/Card/Stack/Main/SummaryCard"]
+text = "Review the three site records"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
+
+[node name="Resume" type="Button" parent="Center/Shell/Card/Stack/Main"]
+text = "Resume inspection"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 46)
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_primary")
+theme_override_styles/hover = SubResource("btn_primary_hover")
+theme_override_styles/pressed = SubResource("btn_primary_hover")
+
+[node name="Exit" type="Button" parent="Center/Shell/Card/Stack/Main"]
+text = "Save and exit"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Settings" type="VBoxContainer" parent="Center/Shell/Card/Stack"]
+visible = false
+theme_override_constants/separation = 10
+
+[node name="Controls" parent="Center/Shell/Card/Stack/Settings" instance=ExtResource("controls_settings")]
+dark_surface = true
+
+[node name="Progress" type="VBoxContainer" parent="Center/Shell/Card/Stack"]
+visible = false
+theme_override_constants/separation = 8
+
+[node name="ProgressCard" type="PanelContainer" parent="Center/Shell/Card/Stack/Progress"]
+theme_override_styles/panel = SubResource("inset_tile")
+
+[node name="BarStack" type="VBoxContainer" parent="Center/Shell/Card/Stack/Progress/ProgressCard"]
+theme_override_constants/separation = 5
+
+[node name="Row" type="HBoxContainer" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack"]
+
+[node name="Label" type="Label" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack/Row"]
+size_flags_horizontal = 3
+text = "Case milestones"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="Percent" type="Label" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack/Row"]
+text = "0%"
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="OverallBar" type="ProgressBar" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack"]
+custom_minimum_size = Vector2(0, 9)
+max_value = 100.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("bar_track")
+theme_override_styles/fill = SubResource("bar_fill")
+
+[node name="Metrics" type="HBoxContainer" parent="Center/Shell/Card/Stack/Progress"]
+theme_override_constants/separation = 8
+
+[node name="StageTile" type="PanelContainer" parent="Center/Shell/Card/Stack/Progress/Metrics"]
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("inset_tile")
+
+[node name="Box" type="VBoxContainer" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile"]
+theme_override_constants/separation = 2
+
+[node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile/Box"]
+text = "Current stage"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="StageValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile/Box"]
+text = "Check-In"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+
+[node name="WeatherValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile/Box"]
+text = "Afternoon    Site ready"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.7, 0.78, 0.86, 1)
+
+[node name="HazardsTile" type="PanelContainer" parent="Center/Shell/Card/Stack/Progress/Metrics"]
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("inset_tile")
+
+[node name="Box" type="VBoxContainer" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile"]
+theme_override_constants/separation = 2
+
+[node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile/Box"]
+text = "Hazards and HIRAC"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="HazardsValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile/Box"]
+text = "0 of 6 photographed"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+
+[node name="HiracValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile/Box"]
+text = "HIRAC: 0 of 6 identified"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.7, 0.78, 0.86, 1)
+
+[node name="Details" type="HBoxContainer" parent="Center/Shell/Card/Stack/Progress"]
+theme_override_constants/separation = 8
+
+[node name="RecordsTile" type="PanelContainer" parent="Center/Shell/Card/Stack/Progress/Details"]
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("inset_tile")
+
+[node name="Box" type="VBoxContainer" parent="Center/Shell/Card/Stack/Progress/Details/RecordsTile"]
+theme_override_constants/separation = 2
+
+[node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/RecordsTile/Box"]
+text = "Site records"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="RecordsValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/RecordsTile/Box"]
+text = "○ Office log\n○ Unit plate\n○ Work permit"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+
+[node name="PpeTile" type="PanelContainer" parent="Center/Shell/Card/Stack/Progress/Details"]
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("inset_tile")
+
+[node name="Box" type="VBoxContainer" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile"]
+theme_override_constants/separation = 2
+
+[node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile/Box"]
+text = "PPE check"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="PpeStatus" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile/Box"]
+text = "Required at blue locker"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+
+[node name="PpeItems" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile/Box"]
+text = "No gear equipped yet"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.7, 0.78, 0.86, 1)
+autowrap_mode = 3
+
+[node name="ExitConfirm" type="VBoxContainer" parent="Center/Shell/Card/Stack"]
+visible = false
+theme_override_constants/separation = 12
+
+[node name="Notice" type="PanelContainer" parent="Center/Shell/Card/Stack/ExitConfirm"]
+theme_override_styles/panel = SubResource("inset_tile")
+
+[node name="Copy" type="Label" parent="Center/Shell/Card/Stack/ExitConfirm/Notice"]
+text = "Your photos and HIRAC draft stay on this device. Continue from Modules"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Center/Shell/Card/Stack/ExitConfirm"]
+theme_override_constants/separation = 10
+
+[node name="Confirm" type="Button" parent="Center/Shell/Card/Stack/ExitConfirm/Actions"]
+text = "Save and exit"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.98, 0.98, 0.99, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("btn_danger")
+theme_override_styles/hover = SubResource("btn_danger_hover")
+theme_override_styles/pressed = SubResource("btn_danger_hover")
+
+[node name="Cancel" type="Button" parent="Center/Shell/Card/Stack/ExitConfirm/Actions"]
+text = "Keep inspecting"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 44)
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_primary")
+theme_override_styles/hover = SubResource("btn_primary_hover")
+theme_override_styles/pressed = SubResource("btn_primary_hover")
+
+[node name="Conditions" type="VBoxContainer" parent="Center/Shell/Card/Stack"]
+visible = false
+theme_override_constants/separation = 8
+
+[node name="Options" type="HBoxContainer" parent="Center/Shell/Card/Stack/Conditions"]
+theme_override_constants/separation = 6
+
+[node name="Morning" type="Button" parent="Center/Shell/Card/Stack/Conditions/Options"]
+text = "Morning"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+toggle_mode = true
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+
+[node name="Afternoon" type="Button" parent="Center/Shell/Card/Stack/Conditions/Options"]
+text = "Afternoon"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+toggle_mode = true
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+
+[node name="Rainy" type="Button" parent="Center/Shell/Card/Stack/Conditions/Options"]
+text = "Rainy"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+toggle_mode = true
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+
+[node name="Evening" type="Button" parent="Center/Shell/Card/Stack/Conditions/Options"]
+text = "Evening"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+toggle_mode = true
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+
+[node name="Freeze" type="Button" parent="Center/Shell/Card/Stack/Conditions"]
+text = "Pause crew"
+toggle_mode = true
+custom_minimum_size = Vector2(0, 40)
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/hover_pressed = SubResource("active")
+
+[node name="Hint" type="Label" parent="Center/Shell/Card/Stack/Conditions"]
+text = "Enter the site to unlock evacuation drills."
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.72, 0.8, 0.88, 1)
+
+[node name="Drills" type="HBoxContainer" parent="Center/Shell/Card/Stack/Conditions"]
+theme_override_constants/separation = 8
+
+[node name="Fire" type="Button" parent="Center/Shell/Card/Stack/Conditions/Drills"]
+text = "Fire drill"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Earthquake" type="Button" parent="Center/Shell/Card/Stack/Conditions/Drills"]
+text = "Earthquake drill"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Back" type="Button" parent="Center/Shell/Card/Stack/Conditions"]
+text = "Close Dev Conditions"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")

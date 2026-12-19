@@ -1,0 +1,13 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Worker.glb" id="model"]
+[ext_resource type="Script" path="res://content/shared/construction/worker.gd" id="worker"]
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(0.7,1.8,1.05)
+[node name="ppe2" type="StaticBody3D"]
+script = ExtResource("worker")
+missing_piece = &"Glasses"
+metadata/hazard_id = "ppe"
+[node name="Model" parent="." instance=ExtResource("model")]
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.9,0)
+shape = SubResource("hit")

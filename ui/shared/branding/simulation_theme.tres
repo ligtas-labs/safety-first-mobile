@@ -1,0 +1,13 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="text"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="display"]
+
+[resource]
+default_font = ExtResource("text")
+default_font_size = 15
+Heading/base_type = &"Label"
+Heading/fonts/font = ExtResource("display")
+Heading/font_sizes/font_size = 18
+Heading/colors/font_shadow_color = Color(0,0,0,0.6)
+Heading/constants/shadow_offset_y = 1

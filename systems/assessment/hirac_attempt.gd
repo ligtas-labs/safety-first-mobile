@@ -32,6 +32,20 @@ func _init(data: Dictionary, changed: Dictionary) -> void:
 func current_data() -> Dictionary:
 	return initial_data if stage == "initial" else changed_data
 
+
+func add_dynamic_hazard(entry: Dictionary) -> void:
+	var hid: StringName = entry.get("hazard_id", &"")
+	if hid.is_empty():
+		return
+	var target: Dictionary = current_data()
+	var list: Array = target.get("hazards", [])
+	for existing: Dictionary in list:
+		if existing.get("hazard_id", &"") == hid:
+			active.register_hazard(hid)
+			return
+	list.append(entry.duplicate(true))
+	active.register_hazard(hid)
+
 func completion_gap() -> Dictionary:
 	var ids: Array = active.identified_hazard_ids()
 	if ids.is_empty(): return {"message": "Photograph at least one hazard before submitting."}

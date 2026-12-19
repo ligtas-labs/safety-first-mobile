@@ -1,0 +1,219 @@
+[gd_scene format=3]
+[ext_resource type="StyleBox" path="res://ui/account/page_surface.tres" id="paper"]
+[ext_resource type="Script" path="res://ui/modules/catalog.gd" id="1"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/overview.jpg" id="2"]
+[ext_resource type="PackedScene" path="res://ui/modules/progress.tscn" id="progress"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/overview.jpg" id="hot"]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
+[ext_resource type="PackedScene" path="res://ui/modules/height_details.tscn" id="Details"]
+[ext_resource type="PackedScene" path="res://ui/modules/hot_work_details.tscn" id="Workshop"]
+[ext_resource type="PackedScene" path="res://ui/modules/restart_confirm.tscn" id="RestartConfirm"]
+[sub_resource type="StyleBoxEmpty" id="clear"]
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.08,0.29,0.45,0.06)
+[node name="Catalog" type="PanelContainer"]
+offset_right = 328.0
+theme = ExtResource("app")
+theme_override_styles/panel = ExtResource("paper")
+script = ExtResource("1")
+
+[node name="List" type="GridContainer" parent="."]
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 14
+
+[node name="Height" type="PanelContainer" parent="List"]
+size_flags_horizontal = 3
+theme_type_variation = &"StudentClassCard"
+
+[node name="OpenHeight" type="Button" parent="List/Height"]
+unique_name_in_owner = true
+flat = true
+tooltip_text = "View Work at Height and Pre-Work Checks details"
+theme_override_styles/normal = SubResource("clear")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+
+[node name="Body" type="VBoxContainer" parent="List/Height"]
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Frame" type="VBoxContainer" parent="List/Height/Body"]
+
+
+[node name="Image" type="TextureRect" parent="List/Height/Body/Frame"]
+texture = ExtResource("2")
+texture_filter = 3
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Row" type="HBoxContainer" parent="List/Height/Body"]
+
+
+[node name="Badge" type="PanelContainer" parent="List/Height/Body/Row"]
+theme_type_variation = &"StudentBadge"
+size_flags_horizontal = 0
+
+[node name="Type" type="Label" parent="List/Height/Body/Row/Badge"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 12
+text = "Case 1"
+autowrap_mode = 0
+theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
+
+[node name="State" type="Label" parent="List/Height/Body/Row"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 13
+text = "Practice"
+autowrap_mode = 3
+horizontal_alignment = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="List/Height/Body"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 23
+text = "Work at Height and Pre-Work Checks"
+autowrap_mode = 3
+
+
+[node name="Summary" type="Label" parent="List/Height/Body"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = "Choose PPE at the blue locker"
+autowrap_mode = 3
+
+
+[node name="Progress" parent="List/Height/Body" instance=ExtResource("progress")]
+
+[node name="Open" type="Button" parent="List/Height/Body"]
+custom_minimum_size = Vector2(0, 44)
+theme_type_variation = &"AccountPrimaryAction"
+text = "Case details"
+
+[node name="TutorialCard" type="PanelContainer" parent="List"]
+size_flags_horizontal = 3
+theme_type_variation = &"StudentClassCard"
+
+[node name="OpenTutorialCard" type="Button" parent="List/TutorialCard"]
+unique_name_in_owner = true
+flat = true
+tooltip_text = "View Hot work details"
+theme_override_styles/normal = SubResource("clear")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+
+[node name="Body" type="VBoxContainer" parent="List/TutorialCard"]
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Frame" type="VBoxContainer" parent="List/TutorialCard/Body"]
+
+
+[node name="Image" type="TextureRect" parent="List/TutorialCard/Body/Frame"]
+texture = ExtResource("hot")
+texture_filter = 3
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Row" type="HBoxContainer" parent="List/TutorialCard/Body"]
+
+
+[node name="Badge" type="PanelContainer" parent="List/TutorialCard/Body/Row"]
+theme_type_variation = &"StudentBadge"
+size_flags_horizontal = 0
+
+[node name="Type" type="Label" parent="List/TutorialCard/Body/Row/Badge"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 12
+text = "Tutorial"
+autowrap_mode = 0
+theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
+
+[node name="State" type="Label" parent="List/TutorialCard/Body/Row"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 13
+text = "Preview"
+autowrap_mode = 3
+horizontal_alignment = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="List/TutorialCard/Body"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 23
+text = "Hot work"
+autowrap_mode = 3
+
+
+[node name="Summary" type="Label" parent="List/TutorialCard/Body"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = "Try the camera and HIRAC worksheet"
+autowrap_mode = 3
+
+
+[node name="Open" type="Button" parent="List/TutorialCard/Body"]
+custom_minimum_size = Vector2(0, 44)
+theme_type_variation = &"AccountPrimaryAction"
+text = "Tutorial details"
+
+[node name="Future" type="PanelContainer" parent="List"]
+size_flags_horizontal = 3
+theme_type_variation = &"StudentClassCard"
+
+[node name="Body" type="VBoxContainer" parent="List/Future"]
+theme_override_constants/separation = 10
+
+[node name="Row" type="HBoxContainer" parent="List/Future/Body"]
+
+
+[node name="Badge" type="PanelContainer" parent="List/Future/Body/Row"]
+theme_type_variation = &"StudentBadge"
+size_flags_horizontal = 0
+
+[node name="Type" type="Label" parent="List/Future/Body/Row/Badge"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 12
+text = "Case 2"
+autowrap_mode = 0
+theme_override_colors/font_color = Color(0.08,0.32,0.59,1)
+
+[node name="State" type="Label" parent="List/Future/Body/Row"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 13
+text = "Coming soon"
+autowrap_mode = 3
+horizontal_alignment = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="List/Future/Body"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountHeading"
+theme_override_font_sizes/font_size = 23
+text = "Temporary works"
+autowrap_mode = 3
+
+
+[node name="Summary" type="Label" parent="List/Future/Body"]
+custom_minimum_size = Vector2(1, 0)
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 15
+text = "Review preparations for a concrete pour."
+autowrap_mode = 3
+
+
+[node name="Details" parent="." instance=ExtResource("Details")]
+visible = false
+
+[node name="Workshop" parent="." instance=ExtResource("Workshop")]
+visible = false
+
+[node name="Confirm" parent="." instance=ExtResource("RestartConfirm")]
