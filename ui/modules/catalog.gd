@@ -144,8 +144,6 @@ func _error() -> void:
 
 
 func _refresh() -> void:
-	if store != null and store.has_method("purge_mismatched_revision"):
-		store.purge_mismatched_revision(Level.level_id, Level.revision)
 	history = store.history(Level.level_id)
 	if history.has(null):
 		_error()
@@ -160,7 +158,11 @@ func _refresh() -> void:
 	$Details/%Status.text = "Local practice"
 	if current:
 		$Details/%Status.text = Progress.next_task(current)
-		if current.revision != Level.revision:
+		if current.get("flow_version", 1) > 2 or current.get("variant", -1) not in [0, 1, 2]:
+			$Details/%Status.text = "Unsupported save format. Your progress is preserved."
+			$Details/%Play.disabled = true
+			$Details/%Restart.hide()
+		elif current.revision != Level.revision:
 			$Details/%Status.text = "Earlier layout archived. Start a new practice."
 			current = {}
 			$Details/%Play.text = "Start practice"
@@ -195,7 +197,8 @@ func _populate_history() -> void:
 func _restart() -> void:
 	var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
 	var replacement := Generator.start(Level, history, current, count)
-	replacement.replaces = current.id
+	if not replacement.is_empty():
+		replacement.replaces = current.id
 	_launch(MAP, replacement)
 
 

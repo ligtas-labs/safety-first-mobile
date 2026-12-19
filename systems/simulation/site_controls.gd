@@ -46,7 +46,8 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 			var marker := "Control_%s_%s" % [parts[0], target.name]
 			if target.has_meta("elevated"):
 				var observer := target.get_node("Observer")
-				observer.preview_motion("Worried")
+				if observer.is_node_ready():
+					observer.preview_motion("Worried")
 				if result == "secure":
 					target.get_node("Fixed").show()
 					if id == "drop_zone":
@@ -54,6 +55,8 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 			if result in ["clear", "isolate"]:
 				target.hide()
 				target.process_mode = Node.PROCESS_MODE_DISABLED
+				for shape in target.find_children("*", "CollisionShape3D", true, false):
+					(shape as CollisionShape3D).disabled = true
 			if result == "clear" or site.has_node(marker):
 				continue
 			var barrier := Barrier.instantiate() as Node3D

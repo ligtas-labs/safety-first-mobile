@@ -403,6 +403,10 @@ func _ready() -> void:
 	_prepare_site()
 	if run.is_empty():
 		run = Generator.start(active_level(), [], {}, effective_hazard_count())
+	if run.is_empty():
+		push_error("No compatible hazard selection. Review Level Setup and the required hazard groups.")
+		set_process(false)
+		return
 	Changes.migrate(run)
 	_setup_managers()
 	for i in 2:
@@ -415,14 +419,14 @@ func _ready() -> void:
 		option.toggled.connect(_dress.bind(option.name))
 	_bind_inspector()
 	for option in conditions.get_node("Options").get_children():
-		var allowed := active_level().enabled_conditions
+		var allowed: Array = run.get("enabled_conditions", active_level().enabled_conditions)
 		option.visible = allowed.is_empty() or str(option.name).to_lower() in allowed
 		option.pressed.connect(_choose_weather.bind(str(option.name).to_lower()))
 	# Each attempt owns the mutable sky and paving materials.
 	$Sky.environment = $Sky.environment.duplicate()
 	$Site/Ground/Mesh.material_override = $Site/Ground/Mesh.mesh.material.duplicate()
 	$Site/Outside/Model.material_override = $Site/Ground/Mesh.material_override
-	_place_hazards()
+	_place_hazards_for_case()
 	preview.apply_uniform(str(run.id).hash())
 	for actor in $Site.get_children() + response.get_children():
 		if actor.has_method("apply_uniform"):
@@ -438,8 +442,16 @@ func _ready() -> void:
 	_attempt.attempt_id = run.id
 	_restore_sheet(_attempt.initial, run.get("initial", {}))
 	if run.state != "initial":
+		if not run.has("effects"):
+			var deferred: bool = run.events.any(func(entry): return entry.get("stage") == "initial" and entry.get("decision") == "Defer for review")
+			SiteControls.record(active_level(), run, _attempt.initial, "initial", deferred)
 		_attempt.complete()
 		_restore_sheet(_attempt.active, run.get("reassessment", {}))
+		if run.state == "complete":
+			if not run.effects.keys().any(func(k): return str(k).begins_with("reassessment/")):
+				var deferred_re: bool = run.events.any(func(entry): return entry.get("stage") == "reassessment" and entry.get("decision") == "Defer for review")
+				SiteControls.record(active_level(), run, _attempt.active, "reassessment", deferred_re)
+			_attempt.complete()
 	_session = _attempt.active
 	_capture_ray.target_position = Vector3(0, 0, -10)
 	super()
@@ -469,10 +481,10 @@ func _ready() -> void:
 	_worksheet.rating_order_requested.connect(_save)
 	_worksheet.draft_changed.connect(func(_draft): _save())
 	_restore_dynamic_event_hazards()
-	SiteControls.project($Site, object_pool, run)
 	_sync_rain_dynamic_hazards(run.get("weather", "afternoon"))
 	_apply_world()
-	if not _save(): return
+	SiteControls.project($Site, object_pool, run)
+	if run.state != "complete" and not _save(): return
 	if not run.entered:
 		var is_new_attempt: bool = not bool(run.get("intro_seen", false))
 		run["intro_seen"] = true
@@ -485,8 +497,14 @@ func _ready() -> void:
 			return
 		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left, then visit the Site Office window to collect your compliance files & tasks.",["Continue"])
 		return
+	if run.has("legacy_response"):
+		_resume_response(run.legacy_response, run.response_stage)
+		return
 	if run.state == "reassessment":
 		_dialog("change", "Resume reassessment", "Site conditions changed. Review updated Site Office files and photograph the changed condition. Files remaining: %d" % SiteRecords.remaining(run), ["Continue"])
+		return
+	if run.state == "complete":
+		_dialog("complete", "Local practice complete", "This practice attempt is already submitted.", ["Retry", "New practice", "Modules"])
 		return
 	_dialog("brief", "Work at Height and Pre-Work Checks", "Collect Site Files at the Office window, check compliance, photograph hazards, and complete HIRAC.", ["Continue"])
 
@@ -558,7 +576,7 @@ func _on_extinguisher_slot_toggled(equipped: bool) -> void:
 
 
 func _sync_rain_dynamic_hazards(weather: String) -> void:
-	if weather == "rainy":
+	if weather == "rainy" and (run.state == "initial" or run.event_id == "rain"):
 		_register_dynamic_event_hazard("slippery_floor")
 		_register_dynamic_event_hazard("wet_wiring")
 
@@ -679,8 +697,9 @@ func _set_held_extinguisher_visible(visible_state: bool) -> void:
 		hands.visible = not visible_state and not _camera_layer.camera_equipped
 
 
-func _on_urgent_event_started(kind: String, _stage: String) -> void:
+func _on_urgent_event_started(kind: String, stage: String) -> void:
 	run["urgent_event_triggered"] = true
+	run.response_stage = stage
 	if kind == "fire":
 		_set_workers_evacuating(true, false)
 		_set_extinguisher_prop_visible(true)
@@ -724,6 +743,7 @@ func _on_urgent_event_started(kind: String, _stage: String) -> void:
 
 
 func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
+	run.response_stage = stage
 	if kind == "fire" and stage == "extinguish":
 		_set_extinguisher_prop_visible(false)
 		if equippable_manager != null:
@@ -755,11 +775,14 @@ func _on_urgent_event_stage_changed(kind: String, stage: String) -> void:
 			true
 		)
 	_refresh_tasks()
+	_save()
 
 
 func _on_urgent_event_resolved(kind: String) -> void:
 	if kind == "earthquake":
 		_clear_quake_world_shake()
+	run.erase("legacy_response")
+	run.response_stage = "done"
 	run["urgent_event_done"] = true
 	run["urgent_event_triggered"] = true
 	if equippable_manager != null:
@@ -989,13 +1012,32 @@ func _inspect_record(target: Node) -> void:
 func _submit_stage() -> void:
 	if _assessment.mode != "confirmation" or not _assessment.visible: return
 	_close_worksheet()
+	if not events_manager.active_event.is_empty():
+		_dialog("record", "Response in progress", "Complete the emergency response before submitting", ["Return"])
+		return
+	if run.state == "reassessment" and not _has_changed_evidence():
+		_dialog("record", "Check the changed area", "Photograph and assess each new hazard before submitting", ["Return"])
+		return
 	if SiteRecords.remaining(run) > 0:
 		_dialog("record", "Checks outstanding", "Review the remaining site records before deciding", ["Return"])
 		return
 	_dialog("decision", "May work proceed?", "Use the current records and conditions. Deferring for qualified review records a review request.", ["Proceed", "Defer for review", "Inspect more"])
 
 
+func _has_changed_evidence() -> bool:
+	var required: Array = Changes.INCIDENTS.get(run.event_id, [active_level().changes[run.variant].affected])
+	var identified: Array = _attempt.active.identified_hazard_ids()
+	for id in required:
+		if id not in identified or not run.photos.has("reassessment/" + str(id)):
+			return false
+	return true
+
+
 func _decide(index: int) -> void:
+	if not pending.is_empty() or run.state == "complete":
+		return
+	if run.state == "reassessment" and not _has_changed_evidence():
+		return
 	if events_manager.active_event != "": return
 	if not _attempt.completion_gap().is_empty(): return
 	_snapshot()
@@ -1040,7 +1082,8 @@ func _finish_transition() -> void:
 		var choices := PackedStringArray()
 		for event in run.events:
 			if event.has("decision"): choices.append(event.decision)
-		var feedback := "Work held for qualified review." if choices[-1] != "Proceed" else "Unresolved inspection concerns remain. Review the records before authorizing work."
+		var held: bool = "restrict" in run.effects.values() or "Defer for review" in choices
+		var feedback := "Access restricted pending review" if held else "Review remaining risks before authorizing work"
 		_dialog("complete", "Local practice complete", "%s\n%s\nMissed: %s" % [" / ".join(choices), feedback, ", ".join(missed) if missed.size() else "None"], ["Retry", "New practice", "Modules"])
 
 
@@ -1118,7 +1161,7 @@ func _process(delta: float) -> void:
 				event_banner.show_event(
 					ev_kind,
 					"Headcount complete",
-					"Emergency (%s) resolved and crew accounted for. Resume inspection & photograph any new event hazards." % ev_kind.capitalize(),
+					"Return to the site and photograph the changed condition",
 					5.5
 				)
 	_ui_tick += delta
@@ -1217,11 +1260,35 @@ func _center_modal_card() -> void:
 	modal_card.offset_bottom = sz.y * 0.5
 
 
+func _resume_response(kind: String, stage: String) -> void:
+	events_manager.restore_response(kind, stage)
+	_set_workers_evacuating(true)
+	if kind == "fire":
+		hazard_manager.spawn_fire_at(events_manager.FIRE_POS)
+		if stage == "evacuate":
+			hazard_manager.extinguish_fire()
+		else:
+			get_node("/root/AudioManager").start_fire(events_manager.FIRE_POS)
+	if stage == "grab_extinguisher":
+		task_manager.set_urgent_task(kind, "Fire in the yard", "Collect the extinguisher", $Site/Fire.global_position, true)
+		event_banner.show_event(kind, "Fire in the yard", "Collect the extinguisher at the fire point")
+	else:
+		_on_urgent_event_stage_changed(kind, stage)
+		if stage == "evacuate":
+			event_banner.show_event(kind, "Evacuate", "Go to the assembly point for headcount")
+	_refresh_tasks()
+
+
 func _begin_site_change() -> void:
 	var kind: String = run.event_id
 	if kind in ["earthquake", "fire"]:
-		if not run.get("urgent_event_done", false):
-			events_manager.trigger_event(kind, true)
+		if run.get("urgent_event_done", false):
+			return
+		var saved: String = run.get("response_stage", "")
+		if saved.is_empty():
+			events_manager.trigger_event(kind)
+		else:
+			_resume_response(kind, saved)
 	elif kind == "rain":
 		_set_weather("rainy")
 		event_banner.show_event(kind, "Heavy rain", "Inspect wet wiring and slippery walkways", 6.0)
@@ -1231,6 +1298,7 @@ func _begin_site_change() -> void:
 
 func _action(index: int) -> void:
 	var start_change := mode == "change"
+	var inspect_more := mode == "decision" and index == 2
 	match mode:
 		"response":
 			if (index == 0) != (drill == "Earthquake"):
@@ -1306,6 +1374,8 @@ func _action(index: int) -> void:
 	_close_worksheet()
 	if start_change:
 		_begin_site_change()
+	elif inspect_more:
+		_open_worksheet(_worksheet_opener)
 
 
 func pause_game() -> void:
@@ -1349,10 +1419,6 @@ func _notification(what: int) -> void:
 var nearby := ""
 var climbing: Tween
 var climb_origin: Vector3
-
-
-func _place_hazards() -> void:
-	_place_hazards_for_case()
 
 
 func _update_prompt() -> void:
@@ -1628,6 +1694,8 @@ func _end_climb(cancel: bool) -> void:
 
 
 func _choose_weather(key: String) -> void:
+	if run.state == "reassessment" and run.event_id == "rain" and key != "rainy":
+		return
 	_set_weather(key)
 	_save()
 

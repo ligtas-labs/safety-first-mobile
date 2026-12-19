@@ -11,8 +11,16 @@ static func migrate(run: Dictionary) -> void:
 	if run.get("flow_version", 1) >= 2:
 		return
 	run.flow_version = 2
+	run.backup_pending = true
 	run.event_id = LEGACY[run.variant]
 	run.initial_dynamic = run.get("dynamic_hazards", []).duplicate()
+	if run.get("urgent_event_triggered", false) and not run.get("urgent_event_done", false):
+		if "event_fire" in run.initial_dynamic:
+			run.legacy_response = "fire"
+			run.response_stage = "grab_extinguisher"
+		elif "quake_debris" in run.initial_dynamic:
+			run.legacy_response = "earthquake"
+			run.response_stage = "evacuate"
 
 
 static func next_event(order: Array, history: Array, parent: Dictionary) -> String:
