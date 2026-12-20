@@ -36,28 +36,28 @@ seconds = 3.8
 [sub_resource type="Resource" id="fire1"]
 script = ExtResource("line")
 english = "Fire! Everybody out!"
-filipino = "May sunog, lumabas na kayong lahat!"
+filipino = "May sunog! Lahat kayo, lumabas na!"
 seconds = 2.5
 voice = ExtResource("fire1")
 
 [sub_resource type="Resource" id="fire2"]
 script = ExtResource("line")
 english = "The extinguisher is by the red sign"
-filipino = "Nandoon sa may pulang karatula yung pamatay-sunog!"
+filipino = "Ang pamatay-sunog, nasa tabi ng pulang karatula!"
 seconds = 2.5
 voice = ExtResource("fire2")
 
 [sub_resource type="Resource" id="quake1"]
 script = ExtResource("line")
 english = "Earthquake! Drop, cover your head and hold on!"
-filipino = "Lumilindol! Yumuko kayo! Takpan ang ulo, at kumapit!"
+filipino = "Lindol! Yumuko kayo. Takpan ang ulo, at kumapit!"
 seconds = 2.5
 voice = ExtResource("quake1")
 
 [sub_resource type="Resource" id="quake2"]
 script = ExtResource("line")
 english = "When the shaking stops, meet at the assembly point for a headcount"
-filipino = "Pag tumigil ang pagyanig, sa assembly point tayo para sa bilangan!"
+filipino = "Kapag tumigil na ang pagyanig, sa assembly point tayo. Doon tayo magbilangan."
 seconds = 2.5
 voice = ExtResource("quake2")
 

@@ -11,11 +11,13 @@ The following Freesound recordings were marked [CC0](https://creativecommons.org
 | Rumble, gravel, rattle and creak | [Reitanna • 217657](https://freesound.org/people/Reitanna/sounds/217657/), [fedsmoker • 208531](https://freesound.org/people/fedsmoker/sounds/208531/), [RutgerMuller • 104371](https://freesound.org/people/RutgerMuller/sounds/104371/), [Rudmer_Rotteveel • 506665](https://freesound.org/people/Rudmer_Rotteveel/sounds/506665/) |
 | Fire and hot work | [TheWoodlandNomad • 363092](https://freesound.org/people/TheWoodlandNomad/sounds/363092/), [MootMcnoodles • 444393](https://freesound.org/people/MootMcnoodles/sounds/444393/) |
 
-## Earthquake dialogue
+## Emergency dialogue
 
-Both warning lines are offline synthetic male Filipino performances using the Filipino VoxCPM2 model and the existing crew fire call 1 as the voice reference. The renderer used 5 timesteps and guidance 2.1. The 48 kHz takes were high-pass filtered at 72 Hz and converted to mono 24 kHz PCM with a peak of −2 dBTP.
+The male Filipino voice uses the local Filipino VoxCPM2 model with intro3 as the reference, six timesteps and guidance 2.0. These recordings use a 78 Hz high-pass filter, soft limiting and a −2 dBTP peak. The game plays mono 24 kHz 16-bit PCM. The shot length follows the clip.
 
 | Clip | Seed | Direction |
 | --- | --- | --- |
-| quake1 | 9284 | Separate the commands after “kayo” and “ulo” so “takpan” and “kumapit” have clear starts |
-| quake2 | 9277 | Render “pag-yanig” with a syllable break and pause before “para sa bilangan” while retaining standard spelling in captions |
+| fire1 | 9252 | Separate the alarm and evacuation call with a short breath |
+| fire2 | 9251 | Name the extinguisher before giving its location |
+| quake1 | 7142 | Leave room after the first command for the next instruction |
+| quake2 | 9254 | Keep “assembly point” together and give the headcount its own sentence |
