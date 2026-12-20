@@ -46,23 +46,21 @@ func header_text(run: Dictionary, expanded: bool, drill_name: String = "") -> St
 		return "%s  %s" % [arrow, urgent_title]
 	if not drill_name.is_empty():
 		return "%s  %s drill" % [arrow, drill_name]
-	if not run.get("entered", false):
-		return "%s  Check-in" % arrow
 	if not is_office_briefed(run):
 		return "%s  Office window" % arrow
+	if not run.get("entered", false): return "%s  PPE check-in" % arrow
 	return "%s  Records  %s" % [arrow, SiteRecords.progress(run)]
 
 
-func checklist_text(run: Dictionary, photo_count: int, total_photos: int, drill_name: String = "") -> String:
+func checklist_text(run: Dictionary, photo_count: int, total_photos: int, drill_name: String = "", report_ready: bool = false) -> String:
 	if has_urgent_task():
 		return "⚠ %s\n☐ %s" % [urgent_title, urgent_detail]
 	if not drill_name.is_empty():
 		return "⚠ %s drill active\n☐ Reach green assembly point" % drill_name
-	if not run.get("entered", false):
-		return "☐ Equip PPE at blue locker\n☐ Enter site and visit Office window"
 	if not is_office_briefed(run):
-		return "☑ PPE check-in cleared\n☐ Collect Site Files at Office window"
+		return "☐ Collect files at the Site Office window\n☐ Equip PPE at the blue locker"
 
+	if not run.get("entered", false): return "☑ Site files collected\n☐ Equip required PPE and enter the site"
 	var lines := PackedStringArray()
 	lines.append("☑ PPE check-in cleared")
 	var docs_done := SiteRecords.remaining(run) == 0
@@ -71,17 +69,18 @@ func checklist_text(run: Dictionary, photo_count: int, total_photos: int, drill_
 	lines.append(("%s Hazards (%d of %d)") % ["☑" if photos_done else "☐", photo_count, total_photos])
 	if run.get("weather", "afternoon") == "rainy":
 		lines.append("⚠ Rain: watch slippery floors & wet wiring")
-	if docs_done and photos_done:
-		lines.append("☐ Complete HIRAC & submit")
+	if report_ready:
+		lines.append("☐ Return to Site Office to submit HIRAC")
+	elif docs_done and photos_done:
+		lines.append("☐ Complete HIRAC worksheet")
 	return "\n".join(lines)
 
 
-func compute_guide_target(run: Dictionary, _player_pos: Vector3, locker_pos: Vector3, office_window_node: Node3D, _extra_targets: Array = []) -> Dictionary:
+func compute_guide_target(run: Dictionary, _player_pos: Vector3, locker_pos: Vector3, office_window_node: Node3D, _extra_targets: Array = [], report_ready: bool = false) -> Dictionary:
 	# Returns {"active": bool, "target": Vector3}. Never points toward regular hazards.
 	if has_urgent_task() and urgent_has_target:
 		return {"active": true, "target": urgent_target}
-	if not run.get("entered", false):
-		return {"active": true, "target": locker_pos}
-	if not is_office_briefed(run) and office_window_node != null:
+	if (report_ready or not is_office_briefed(run)) and office_window_node != null:
 		return {"active": true, "target": office_window_node.global_position}
+	if not run.get("entered", false): return {"active": true, "target": locker_pos}
 	return {"active": false, "target": Vector3.ZERO}

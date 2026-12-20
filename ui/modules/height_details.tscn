@@ -127,8 +127,7 @@ theme_type_variation = &"AccountSecondaryAction"
 
 [node name="Tasks" type="Label" parent="Body/OverviewPanel"]
 custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"AccountSectionHeading"
 text = "Tasks"
 autowrap_mode = 3
 
@@ -159,7 +158,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountDescription"
 theme_override_font_sizes/font_size = 15
-text = "Equip PPE at the locker"
+text = "Collect files at the Site Office window"
 autowrap_mode = 3
 size_flags_horizontal = 3
 vertical_alignment = 1
@@ -185,7 +184,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountDescription"
 theme_override_font_sizes/font_size = 15
-text = "Check the log, equipment tag and permit"
+text = "Equip the required PPE and enter the site"
 autowrap_mode = 3
 size_flags_horizontal = 3
 vertical_alignment = 1
@@ -237,7 +236,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountDescription"
 theme_override_font_sizes/font_size = 15
-text = "Complete HIRAC and submit a decision"
+text = "Submit HIRAC at the Site Office"
 autowrap_mode = 3
 size_flags_horizontal = 3
 vertical_alignment = 1
@@ -263,15 +262,14 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(1, 0)
 theme_type_variation = &"AccountDescription"
 theme_override_font_sizes/font_size = 15
-text = "Review the update and reassess"
+text = "Inspect changed hazards and resubmit at the office"
 autowrap_mode = 3
 size_flags_horizontal = 3
 vertical_alignment = 1
 
 [node name="Rubric" type="Label" parent="Body/OverviewPanel"]
 custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"AccountSectionHeading"
 text = "Rubric"
 autowrap_mode = 3
 

@@ -12,7 +12,7 @@ func _ready() -> void:
 	trail = MultiMesh.new()
 	trail.transform_format = MultiMesh.TRANSFORM_3D
 	trail.mesh = $Trail.multimesh.mesh
-	trail.instance_count = $Trail.multimesh.instance_count
+	trail.instance_count = 16
 	trail.visible_instance_count = 0
 	$Trail.multimesh = trail
 
@@ -37,8 +37,11 @@ func set_target(destination: Vector3) -> void:
 			points.append(Vector3(main_gate.global_position.x, 0.12, fence_z + 0.6))
 			points.append(Vector3(main_gate.global_position.x, 0.12, fence_z - 1.5))
 		elif last.z < fence_z and destination.z > fence_z:
-			points.append(Vector3(west_gate.global_position.x, 0.12, fence_z - 1))
-			points.append(Vector3(west_gate.global_position.x, 0.12, fence_z + 0.65))
+			var exit_gate := main_gate if destination.x > 0.0 else west_gate
+			points.append(Vector3(exit_gate.global_position.x, 0.12, fence_z - 1))
+			points.append(Vector3(exit_gate.global_position.x, 0.12, fence_z + 0.65))
+			if exit_gate == main_gate:
+				points.append(Vector3(0, 0.12, destination.z + 0.95))
 	points.append(Vector3(destination.x, 0.12, destination.z))
 	_draw_trail(points)
 

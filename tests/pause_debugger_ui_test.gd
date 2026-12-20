@@ -48,7 +48,7 @@ func _run() -> void:
 	# Obtrusive top-center Interact button stays hidden during normal gameplay; right-side button becomes Interact.
 	game._player.position = Vector3(-2.6, 1.0, 14.8)
 	game._update_prompt()
-	check(game.nearby == "Equip PPE", "Nearby detects PPE locker")
+	check(game.nearby == "Collect files first", "Locker waits for office files")
 	check(not game.get_node("Practice/Interact").visible, "Top-center Interact button stays hidden during gameplay")
 	check(game._controls.get_node("InspectButton/Caption").text == "Interact", "Right-side Inspect button switches to Interact")
 
@@ -67,6 +67,9 @@ func _run() -> void:
 	# After entering site, 3D arrow points to Site Office window; once office files collected, NO arrow for hazards!
 	game._update_task_guide()
 	check(game.task_guide.visible, "3D floor arrow guides to Site Office window before briefing")
+	var before_office = game._player.position
+	game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
+	game._update_prompt()
 	game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
 	check(game.mode == "documents" and game.document_folder.visible, "Office window opens flip-page Document Binder")
 	check(game.equippable_manager.is_unlocked(&"documents") and game._camera_layer._documents_slot.visible, "Office window unlocks Documents equippable in hotbar")
@@ -132,7 +135,7 @@ func _run() -> void:
 	check(game.object_pool != null and game.task_manager != null and game.hazard_manager != null and game.events_manager != null and game.cinematic_manager != null and game.equippable_manager != null and game.conditions_manager != null, "All reusable managers initialized")
 	check(game.get_node_or_null("Neighborhood/FrontRoad") != null, "FrontRoad mounted outside site")
 	check(game.get_node_or_null("Site/MeshScreenBack") != null, "Green safety mesh wraps back of facade")
-	check(game.get_node_or_null("Site/TowerDeck4") != null, "Multi-floor East viewing tower mounted")
+	check(game.get_node_or_null("Site/TowerDeck4") == null, "East viewing tower removed")
 	check(game.get_node_or_null("Site/NpcPaths/YardPatrolPath") != null, "Editable NpcPath3D nodes present")
 	game.dev_debugger.action_requested.emit(&"toggle_paths")
 	check(game.show_npc_paths and game.get_node("Site/NpcPaths/YardPatrolPath").show_in_game, "DevDebugger toggles visible NPC path lines")

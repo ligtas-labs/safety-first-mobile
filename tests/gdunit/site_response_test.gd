@@ -14,7 +14,7 @@ func test_case_emergency_response() -> void:
 	assert_bool(game._at_muster()).is_true()
 	game._player.position.z = 13.0
 	assert_bool(not game._at_muster()).is_true()
-	game._player.position = Vector3(-2.6, 1, 8.8)
+	game._player.position = game.events_manager.FIRE_POS + Vector3(0, 1, 3)
 	game.events_manager.trigger_event("fire", true)
 	game.events_manager.pickup_extinguisher()
 	game.nearby = "Use extinguisher (T-PASS)"

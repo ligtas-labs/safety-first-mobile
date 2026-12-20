@@ -10,6 +10,7 @@ const Appearance := preload("res://systems/characters/character_appearance.gd")
 @export var role := "GeneralWorker"
 @export var missing_piece: StringName
 @export var indoor := false
+@export var hearing_protection := false
 @export var idle_clip := "Survey"
 
 @onready var model: Node3D = $Walker if has_node("Walker") else $Model
@@ -52,6 +53,8 @@ func apply_uniform(seed_value := 0) -> void:
 	Appearance.apply_profile(model, profile)
 	if not missing_piece.is_empty():
 		Appearance.set_gear(model, missing_piece, false)
+	if model.has_node("HelmetMuffs"):
+		Appearance.set_gear(model, &"Earplugs", hearing_protection)
 
 
 func _play_loop(clip: String, speed := 1.0) -> void:

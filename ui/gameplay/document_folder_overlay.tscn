@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://ui/gameplay/clipboard.png" id="clipboard"]
+
 [ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
 [ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="sf_theme"]
 [ext_resource type="Script" path="res://ui/gameplay/document_folder_overlay.gd" id="script"]
@@ -16,33 +18,12 @@ void fragment() {
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = SubResource("fibres")
 
-[sub_resource type="StyleBoxFlat" id="steel"]
-bg_color = Color(0.74, 0.74, 0.71, 1)
-border_width_top = 3
-border_width_bottom = 5
-border_color = Color(0.44, 0.44, 0.42, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 3
-
-[sub_resource type="StyleBoxFlat" id="binder_shell"]
-bg_color = Color(0.21, 0.15, 0.12, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.55, 0.4, 0.27, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 14
-content_margin_left = 12.0
-content_margin_right = 12.0
-content_margin_top = 10.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxTexture" id="binder_shell"]
+texture = ExtResource("clipboard")
+content_margin_left = 18.0
+content_margin_right = 22.0
+content_margin_top = 7.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="paper_page"]
 bg_color = Color(0.99, 0.95, 0.84, 1)
@@ -135,7 +116,7 @@ script = ExtResource("script")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.02, 0.04, 0.08, 0.74)
+color = Color(0.065, 0.11, 0.17, 1)
 
 [node name="Center" type="CenterContainer" parent="Backdrop"]
 anchors_preset = 15
@@ -144,7 +125,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Binder" type="PanelContainer" parent="Backdrop/Center"]
-custom_minimum_size = Vector2(612, 336)
+custom_minimum_size = Vector2(466, 304)
 theme_override_styles/panel = SubResource("binder_shell")
 
 [node name="Stack" type="VBoxContainer" parent="Backdrop/Center/Binder"]
@@ -155,40 +136,22 @@ theme_override_constants/separation = 6
 [node name="Row" type="HBoxContainer" parent="Backdrop/Center/Binder/Stack/TopBar"]
 theme_override_constants/separation = 2
 
-[node name="Enlarge" type="Button" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
+[node name="PrevBtn" type="Button" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
 unique_name_in_owner = true
-text = "View original"
-custom_minimum_size = Vector2(108, 36)
+custom_minimum_size = Vector2(114, 40)
+text = "‹ Previous file"
 theme_override_styles/normal = SubResource("btn_nav")
 theme_override_font_sizes/font_size = 13
 
 [node name="SpaceLeft" type="Control" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
 size_flags_horizontal = 3
 
-[node name="Clip" type="Panel" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
-size_flags_horizontal = 4
-size_flags_vertical = 4
-custom_minimum_size = Vector2(142, 24)
-theme_override_styles/panel = SubResource("steel")
-
-[node name="SpaceRight" type="Control" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
-size_flags_horizontal = 3
-
-[node name="PageCounter" type="Label" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
-text = "Page 1 of 3"
-theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
-
-[node name="CloseBtn" type="Button" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
-custom_minimum_size = Vector2(44, 34)
-text = "✕"
-theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+[node name="NextBtn" type="Button" parent="Backdrop/Center/Binder/Stack/TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 40)
+text = "Next file ›"
 theme_override_styles/normal = SubResource("btn_nav")
-theme_override_styles/hover = SubResource("btn_nav")
-theme_override_styles/pressed = SubResource("btn_nav")
+theme_override_font_sizes/font_size = 13
 
 [node name="TabsRow" type="HBoxContainer" parent="Backdrop/Center/Binder/Stack"]
 theme_override_constants/separation = 6
@@ -243,6 +206,7 @@ material = SubResource("paper")
 theme_override_styles/panel = SubResource("paper_page")
 
 [node name="LeftStack" type="VBoxContainer" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage"]
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="CodeBadge" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
@@ -258,31 +222,18 @@ theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.10, 0.14, 0.20, 1)
 autowrap_mode = 3
 
-[node name="Summary" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
-custom_minimum_size = Vector2(1, 0)
-text = "Compare signed entries against live site conditions."
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.22, 0.26, 0.32, 1)
-autowrap_mode = 3
-
-[node name="Notes" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
-custom_minimum_size = Vector2(1, 0)
+[node name="TextArea" type="Control" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
 size_flags_vertical = 3
-text = "• Check crew compliance"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.14, 0.18, 0.24, 1)
-autowrap_mode = 3
+clip_contents = true
+unique_name_in_owner = true
 
-[node name="UpdateBox" type="PanelContainer" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack"]
-visible = false
-theme_override_styles/panel = SubResource("update_alert")
-
-[node name="UpdateText" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/UpdateBox"]
-custom_minimum_size = Vector2(1, 0)
-text = "SHIFT UPDATE"
-theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 10
-theme_override_colors/font_color = Color(0.45, 0.20, 0.02, 1)
+[node name="Copy" type="Label" parent="Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/TextArea"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 13
+theme_override_constants/line_spacing = 2
+theme_override_colors/font_color = Color(0.09, 0.14, 0.21, 1)
 autowrap_mode = 3
 
 [node name="RightPage" type="PanelContainer" parent="Backdrop/Center/Binder/Stack/Spread"]
@@ -303,34 +254,58 @@ stretch_mode = 5
 [node name="Row" type="HBoxContainer" parent="Backdrop/Center/Binder/Stack/BottomBar"]
 theme_override_constants/separation = 2
 
-[node name="PrevBtn" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
-custom_minimum_size = Vector2(96, 30)
-text = "Previous"
-theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.94, 0.96, 0.99, 1)
+[node name="Enlarge" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 40)
+text = "View original"
 theme_override_styles/normal = SubResource("btn_nav")
-theme_override_styles/hover = SubResource("btn_nav")
-theme_override_styles/pressed = SubResource("btn_nav")
+theme_override_font_sizes/font_size = 13
 
 [node name="StatusLabel" type="Label" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
 size_flags_horizontal = 3
 horizontal_alignment = 1
 text = "Reviewed 1 of 3 files"
 theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
+theme_override_colors/font_color = Color(0.08, 0.14, 0.21, 1)
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="NextBtn" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
-custom_minimum_size = Vector2(96, 30)
-text = "Next"
-theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.06, 0.09, 0.14, 1)
-theme_override_styles/normal = SubResource("btn_primary")
-theme_override_styles/hover = SubResource("btn_primary")
-theme_override_styles/pressed = SubResource("btn_primary")
+[node name="CloseBtn" type="Button" parent="Backdrop/Center/Binder/Stack/BottomBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 40)
+text = "Close"
+theme_override_styles/normal = SubResource("btn_nav")
+theme_override_font_sizes/font_size = 13
+
+[node name="BackLeaf" type="Button" parent="Backdrop"]
+unique_name_in_owner = true
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 2.0
+offset_right = 46.0
+offset_top = -28.0
+offset_bottom = 28.0
+custom_minimum_size = Vector2(44, 40)
+text = "‹"
+theme_override_styles/normal = SubResource("btn_nav")
+theme_override_font_sizes/font_size = 26
+
+[node name="NextLeaf" type="Button" parent="Backdrop"]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_right = -2.0
+offset_top = -28.0
+offset_bottom = 28.0
+custom_minimum_size = Vector2(44, 40)
+text = "›"
+theme_override_styles/normal = SubResource("btn_nav")
+theme_override_font_sizes/font_size = 26
 
 [node name="FullRecord" type="Button" parent="."]
 visible = false

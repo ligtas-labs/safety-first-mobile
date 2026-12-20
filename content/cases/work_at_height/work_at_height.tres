@@ -901,23 +901,23 @@ changes = Array[Dictionary]([{
 required_hazards = Array[String](["equipment", "platform", "activity"])
 hazard_pool = Array[Dictionary]([{
 "id": "edge_bay",
-"position": Vector3(11.85, 3.2, -6),
+"position": Vector3(11.85, 6.4, -13.5),
 "variants": ["edge_bay"]
 }, {
 "id": "deck_gap",
-"position": Vector3(12.32, 9.61, -6.46),
+"position": Vector3(4, 6.4, -12.4),
 "variants": ["deck_gap"]
 }, {
 "id": "bay_tag",
-"position": Vector3(8.95, 0, -4.85),
+"position": Vector3(-4, 0, -5.2),
 "variants": ["bay_tag"]
 }, {
 "id": "loose_ladder",
-"position": Vector3(-5.95, 3.2, -7.9),
+"position": Vector3(-6, 3.2, -7.7),
 "variants": ["loose_ladder"]
 }, {
 "id": "drop_zone",
-"position": Vector3(-3.6, 3.2, -4.34),
+"position": Vector3(-3.6, 3.2, -5.55),
 "variants": ["drop_zone"]
 }, {
 "id": "lanyard",
@@ -941,7 +941,7 @@ hazard_pool = Array[Dictionary]([{
 "variants": ["access0", "access1", "access2"]
 }, {
 "id": "electrical",
-"position": Vector3(10.7, 0, 5),
+"position": Vector3(11, 0, 3.25),
 "variants": ["electrical0", "electrical1", "electrical2"]
 }, {
 "id": "fire",
@@ -1008,6 +1008,13 @@ variants = {
 "weather0": ExtResource("weather0"),
 "weather1": ExtResource("weather1"),
 "weather2": ExtResource("weather2")
+}
+spawn_scene = "res://content/cases/work_at_height/work_at_height.tscn"
+variant_ppe = {
+"exposure1": ["Mask"],
+"exposure2": ["Earplugs"],
+"lanyard": ["Harness"],
+"loose_ladder": ["Gloves"]
 }
 required_ppe = Array[String](["Helmet", "Boots", "Vest"])
 documents = Array[ExtResource("record")]([SubResource("d1"), SubResource("d2"), SubResource("d3")])

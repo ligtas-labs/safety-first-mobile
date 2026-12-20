@@ -3,6 +3,7 @@ extends SubViewportContainer
 const Appearance := preload("res://systems/characters/character_appearance.gd")
 const Variation := preload("res://systems/characters/character_variation.gd")
 
+signal item_rotated(piece: StringName, orientation: Basis)
 signal inspected_changed(piece: StringName, closeup: bool)
 
 const ITEMS: Array[StringName] = [
@@ -41,7 +42,7 @@ const DESCRIPTIONS := {
 const DEFAULT_VISITOR_YAW := -22.0
 const DEFAULT_CLOSEUP_YAW := -24.0
 const DEFAULT_CLOSEUP_PITCH := -12.0
-const DEFAULT_CLOSEUP_DISTANCE := 0.92
+const DEFAULT_CLOSEUP_DISTANCE := 1.09
 const MIN_CLOSEUP_DISTANCE := 0.52
 const MAX_CLOSEUP_DISTANCE := 1.45
 const DEFAULT_FULL_SIZE := 1.98
@@ -54,6 +55,7 @@ const MAX_FULL_SIZE := 2.35
 @onready var closeup_root: Node3D = $Stage/Closeup
 @onready var closeup_pivot: Node3D = $Stage/Closeup/Pivot
 
+@export var portrait_only := false
 var closeup_active := false
 var inspected_piece: StringName = &"Helmet"
 
@@ -69,8 +71,8 @@ var _full_size := DEFAULT_FULL_SIZE
 
 
 func _ready() -> void:
-	if OS.has_feature("android"):
-		stretch_shrink = 2
+	stretch_shrink = 1
+	resized.connect(refresh_viewport, CONNECT_DEFERRED)
 	apply_uniform(0)
 	for piece in ITEMS:
 		set_piece_equipped(piece, false)
@@ -91,6 +93,9 @@ func apply_uniform(seed_value: int) -> void:
 func set_piece_equipped(piece: StringName, enabled: bool) -> void:
 	if ITEMS.has(piece):
 		Appearance.set_gear(visitor, piece, enabled)
+		var mounted: bool = visitor.get_node("Helmet").visible
+		closeup_pivot.get_node("Earplugs/Model").visible = not mounted
+		closeup_pivot.get_node("Earplugs/Mounted").visible = mounted
 	refresh_viewport()
 
 
@@ -143,6 +148,8 @@ func adjust_zoom(delta: float) -> void:
 func caption_text() -> String:
 	if not closeup_active:
 		return LABELS.get(inspected_piece, str(inspected_piece))
+	if inspected_piece == &"Earplugs" and visitor.get_node("Helmet").visible:
+		return "Check ear cups and helmet clips"
 	return DESCRIPTIONS.get(inspected_piece, "")
 
 
@@ -205,6 +212,7 @@ func _rotate_by(delta: Vector2) -> void:
 	else:
 		_visitor_yaw = wrapf(_visitor_yaw + delta.x * 0.65, -180.0, 180.0)
 	_apply_view()
+	if closeup_active: item_rotated.emit(inspected_piece, closeup_pivot.basis)
 
 
 func _apply_view() -> void:
@@ -232,6 +240,6 @@ func _apply_view() -> void:
 func refresh_viewport() -> void:
 	if not is_node_ready():
 		return
-	var active := is_visible_in_tree() and not closeup_active
+	var active := is_visible_in_tree() and not closeup_active and not portrait_only
 	visitor.get_node("AnimationPlayer").active = active
 	stage.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if active else SubViewport.UPDATE_ONCE

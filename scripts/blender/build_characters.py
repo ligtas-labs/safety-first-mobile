@@ -5,6 +5,7 @@ from math import acos, atan2, cos, hypot, pi, radians, sin
 from pathlib import Path
 
 import bpy
+import sys
 from mathutils import Vector, Euler
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -303,19 +304,35 @@ def export(path, selection, animate=False):
         export_yup=True, export_cameras=False, export_lights=False)
 
 
-for name in ('Helmet','Vest','Boots','Gloves'):
-    export(MODELS / ('Visitor'+name+'.glb'), [bpy.data.objects[name]])
+if '--crew-only' not in sys.argv:
+    for name in ('Helmet','Vest','Boots','Gloves'):
+        export(MODELS / ('Visitor'+name+'.glb'), [bpy.data.objects[name]])
 
-# Bind the project's existing inspection items to the same joint locations.
-for name in ('Glasses', 'Mask', 'Earplugs', 'Harness'):
-    bpy.ops.import_scene.gltf(filepath=str(MODELS / ('Visitor'+name+'.glb')))
-    obj = next(o for o in bpy.context.selected_objects if o.type == 'MESH')
+# Rebind the inspected shells and harness to the animated worker's skeleton.
+for name in ('Helmet', 'Boots'):
+    old = bpy.data.objects[name]
+    objects.remove(old)
+    bpy.data.objects.remove(old, do_unlink=True)
+for name, asset in {'Helmet':'OpenHelmet', 'Boots':'OpenBoots', 'Glasses':'VisitorGlasses',
+                    'Mask':'VisitorMask', 'Earplugs':'VisitorEarplugs', 'HelmetMuffs':'HelmetMuffs',
+                    'Harness':'LinkedHarness'}.items():
+    bpy.ops.import_scene.gltf(filepath=str(MODELS / (asset+'.glb')))
+    parts_to_bind = [o for o in bpy.context.selected_objects if o.type == 'MESH']
+    obj = max(parts_to_bind, key=lambda o: len(o.data.vertices))
+    bpy.context.view_layer.objects.active = obj
+    if len(parts_to_bind) > 1:
+        bpy.ops.object.join()
     obj.name = name
     obj.data.transform(obj.matrix_world)
     obj.parent = None
     obj.matrix_world.identity()
+    for slot in obj.material_slots:
+        if slot.material and slot.material.name.split('.')[0] in ('Helmet','Boots'):
+            slot.material = bpy.data.materials[slot.material.name.split('.')[0]]
     for v in obj.data.vertices:
         bone = head
+        if name == 'Boots':
+            bone = ('Shin' if v.co.z > .18 else 'Foot') + ('.L' if v.co.x > 0 else '.R')
         if name == 'Harness':
             v.co.y *= .88
             if v.co.z > 1.38:

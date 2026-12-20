@@ -38,6 +38,9 @@ func _run() -> void:
 	check(carrier.model.get_node("Load").visible, "Heavy load visible")
 	check(resting.animator.current_animation == "Rest", "Resting worker")
 	var bench_position: Vector3 = resting.get_node("Bench").global_position
+	var carpenter = game.get_node("Site/Carpenter/Model")
+	check(carpenter.get_node("HelmetMuffs").visible and not carpenter.get_node("Earplugs").visible, "Clipped hearing protection")
+	check(carpenter.get_node("HelmetMuffs").skin != null, "Helmet clips follow the rig")
 	var animator = crew.find_child("AnimationPlayer", true, false)
 	for clip in ["Survey", "Walk", "EvacRun", "DuckCover", "Worried", "Fire", "Rain"]:
 		check(animator.has_animation(clip), "Missing crew clip " + clip)
@@ -51,11 +54,16 @@ func _run() -> void:
 	game._set_weather("rainy")
 	check(animator.current_animation == "Rain", "Rain clears yard")
 	check(upper.state == "rain", "Floor patrol heads for stairs")
-	var outdoor := [crew, patrol, upper, resting, carrier, incomplete, game.response.get_node("Surveyor"), game.response.get_node("SafetyOfficer")]
+	var outdoor := [game.get_node("Site/Fabricator"), game.get_node("Site/Carpenter"), crew, patrol, upper, resting, carrier, incomplete, game.response.get_node("Surveyor"), game.response.get_node("SafetyOfficer")]
 	if not failed:
 		for tick in 1800:
 			for actor in outdoor:
 				actor._physics_process(1.0 / 30.0)
+				if actor in [upper, game.get_node("Site/Fabricator"), game.response.get_node("Surveyor")] and actor.global_position.y > 0.3 and tick % 3 == 0:
+					var feet: Vector3 = actor.global_position
+					var ray := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.26, feet - Vector3.UP * 0.28, 1)
+					var hit := root.world_3d.direct_space_state.intersect_ray(ray)
+					check(not hit.is_empty(), "Unsupported evacuation step at %s" % feet)
 		for actor in outdoor:
 			check(actor.global_position.z > 12.0 and actor.global_position.y < 0.1, "Outside " + str(actor.name))
 			check(actor.state == "sheltered", "Rain shelter " + str(actor.name))

@@ -1,10 +1,11 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://gyms/model_library.tscn" id="library"]
 
 [ext_resource type="Script" path="res://gyms/game_test_sandbox.gd" id="main"]
 [ext_resource type="PackedScene" path="res://content/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://content/hud.tscn" id="controls"]
-[ext_resource type="Script" path="res://systems/simulation/events_manager.gd" id="events"]
-[ext_resource type="Script" path="res://systems/simulation/conditions_manager.gd" id="weather"]
+[ext_resource type="Script" path="res://systems/events/events_manager.gd" id="events"]
+[ext_resource type="Script" path="res://systems/events/conditions_manager.gd" id="weather"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/cinematic_bar.tscn" id="dialogue"]
 [ext_resource type="Shader" path="res://gyms/grid.gdshader" id="grid"]
@@ -1157,7 +1158,7 @@ theme_override_colors/font_color = Color(1,0.8,0.27,1)
 
 [node name="Area" type="OptionButton" parent="Tools/Bar/Actions"]
 custom_minimum_size = Vector2(0, 42)
-item_count = 12
+item_count = 13
 popup/item_0/text = "Drills"
 popup/item_0/id = 0
 popup/item_1/text = "Water"
@@ -1182,6 +1183,8 @@ popup/item_10/text = "Dust"
 popup/item_10/id = 10
 popup/item_11/text = "Noise"
 popup/item_11/id = 11
+popup/item_12/text = "Models"
+popup/item_12/id = 12
 
 [node name="Weather" type="OptionButton" parent="Tools/Bar/Actions"]
 custom_minimum_size = Vector2(0, 42)
@@ -1266,3 +1269,5 @@ visible = false
 visible = false
 
 [editable path="Fleet"]
+
+[node name="ModelLibrary" parent="." instance=ExtResource("library")]

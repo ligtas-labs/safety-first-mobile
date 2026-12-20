@@ -26,8 +26,6 @@ size = Vector3(0.28, 0.34, 0.045)
 [sub_resource type="MultiMesh" id="path"]
 transform_format = 1
 mesh = SubResource("ArrowMesh")
-instance_count = 16
-visible_instance_count = 0
 
 [node name="TaskGuide3D" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86, 0)

@@ -1,7 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://ui/gameplay/site_menu.tscn" id="menu"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/ppe_station_overlay.tscn" id="ppe_station"]
-[ext_resource type="PackedScene" path="res://ui/gameplay/ppe_inspect_overlay.tscn" id="ppe_inspect"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass_hud"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/cinematic_bar.tscn" id="cinematic_bar"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/document_folder_overlay.tscn" id="document_folder"]
@@ -255,7 +254,7 @@ theme_override_fonts/font = SubResource("handwritten_font")
 theme_override_colors/font_color = Color(0.14, 0.16, 0.2, 1)
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
-text = "☐ Equip PPE at blue locker"
+text = "☐ Collect files at the Site Office window"
 
 [node name="SignOverlay" type="ColorRect" parent="."]
 visible = false
@@ -396,9 +395,6 @@ theme_override_styles/pressed = SubResource("btn_primary_hover")
 visible = false
 
 [node name="PpeStation" parent="." instance=ExtResource("ppe_station")]
-visible = false
-
-[node name="PpeInspect" parent="." instance=ExtResource("ppe_inspect")]
 visible = false
 
 [node name="TpassMinigame" parent="." instance=ExtResource("tpass_hud")]

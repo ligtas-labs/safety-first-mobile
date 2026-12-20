@@ -13,6 +13,7 @@ const MOTIONS := ["", "Walk", "Survey", "Carry", "EvacRun", "Worried", "Fire", "
 @onready var held := $Player/Camera3D/HeldExtinguisher
 @onready var dialogue := $Activity/Dialogue
 @onready var sound := get_node("/root/AudioManager")
+var last_stop := 0
 var gloves := false
 var crew_seed := 0
 var photos := {}
@@ -31,6 +32,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	$ModelLibrary.closed.connect(_return_to_site)
 	controls.reserved_controls.append($Tools/Bar)
 	controls.set_action_label("Inspect", false)
 	player.contextual_interact = _inspect
@@ -59,6 +61,7 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if $ModelLibrary.visible: return
 	if controls.move_finger < 0:
 		controls.move_input = Vector2(
 			float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
@@ -86,6 +89,9 @@ func _physics_process(delta: float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo:
 		return
+	if $ModelLibrary.visible:
+		if event.keycode == KEY_ESCAPE: $ModelLibrary.close()
+		return
 	match event.keycode:
 		KEY_R: reset()
 		KEY_E:
@@ -94,7 +100,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ESCAPE: _end_drill()
 
 
+
+func _return_to_site() -> void:
+	$Tools/Bar/Actions/Area.select(last_stop)
+	player.set_input_enabled(true)
+
+
 func jump(index: int) -> void:
+	if index == $Stops.get_child_count():
+		player.set_input_enabled(false)
+		$ModelLibrary.open()
+		return
+	last_stop = index
 	_end_drill()
 	$Tools/Bar/Actions/Area.select(index)
 	var stop: Marker3D = $Stops.get_child(index)

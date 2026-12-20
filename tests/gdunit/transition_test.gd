@@ -89,6 +89,7 @@ func test_emergencies_dispatch_only_after_committed_change() -> void:
 		draft.likelihood_id = 2
 		draft.severity_id = 3
 		game._session.update_draft(draft)
+		game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
 		game._decide(1)
 		assert_str(game.run.state).is_equal("reassessment")
 		assert_str(game.run.effects["initial/equipment"]).is_equal("restrict")
@@ -212,6 +213,7 @@ func test_failed_save_blocks_duplicate_submit_and_recovers_on_retry() -> void:
 	game._session.update_draft(draft)
 	repo.fail_next = true
 	var saves_before := repo.saves
+	game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
 	game._decide(0)
 	assert_str(game.mode).is_equal("error")
 	assert_str(game.run.state).is_equal("initial")
@@ -248,3 +250,96 @@ class _FlakyRepo extends RefCounted:
 			return false
 		saves += 1
 		return true
+
+
+func test_retired_decks_restore_without_losing_attempt() -> void:
+	for saved in [Vector3(11, 13.8, -6.45), Vector3(1, 4.21, -4.4), Vector3(0, 7.4, -14)]:
+		var game = auto_free(load("res://content/cases/work_at_height/work_at_height.tscn").instantiate())
+		game.run = Generator.start(Level, [])
+		game.run.entered = true
+		game.run.position = saved
+		var original_id: String = game.run.id
+		var original_selection: Dictionary = game.run.selection.duplicate(true)
+		add_child(game)
+		var expected: Vector3 = game.get_node("Site/Ladder/Bottom").global_position if saved.z > -9 else saved
+		assert_vector(game._player.position).is_equal(expected)
+		assert_str(game.run.id).is_equal(original_id)
+		assert_dict(game.run.selection).is_equal(original_selection)
+		remove_child(game)
+
+
+func test_equipment_matches_variant_and_preserves_baseline() -> void:
+	var dust := Generator.equipment_for(Level, {"exposure": {"id": "exposure1"}})
+	var noise := Generator.equipment_for(Level, {"exposure": {"id": "exposure2"}})
+	assert_bool(dust.has("Mask") and not dust.has("Earplugs")).is_true()
+	assert_bool(noise.has("Earplugs") and not noise.has("Mask")).is_true()
+	for item in Level.required_ppe:
+		assert_bool(item in dust and item in noise).is_true()
+
+
+func test_spawn_points_only_allow_listed_variants() -> void:
+	var slots := Generator._marker_slots(Level)
+	assert_int(slots.size()).is_greater(0)
+	var chosen := Generator.select_hazards(Level, 0, 31, slots.size() + 3)
+	assert_int(chosen.size()).is_equal(slots.size() + 3)
+	var used := []
+	for pick in chosen.values():
+		if not pick.has("position"): continue
+		assert_bool(slots.any(func(point): return point.at == pick.position and pick.id in point.ids)).is_true()
+		assert_bool(used.has(pick.position)).is_false()
+		used.append(pick.position)
+
+
+func test_files_turn_independently_of_documents() -> void:
+	var binder = auto_free(load("res://ui/gameplay/document_folder_overlay.tscn").instantiate())
+	var window := auto_free(SubViewport.new()) as SubViewport
+	window.size = Vector2i(568, 320)
+	add_child(window)
+	window.add_child(binder)
+	binder.open_binder(Level.documents, [], true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(binder.pages.size()).is_greater(1)
+	assert_int(binder.find_children("*", "ScrollContainer", true, false).size()).is_equal(0)
+	for page in binder.pages.size():
+		binder._flip(0 if page == 0 else 1)
+		assert_int(binder.current_index).is_equal(0)
+		assert_bool(binder.get_node("%Copy").get_minimum_size().y <= binder.get_node("%TextArea").size.y).is_true()
+	binder.step_page(1)
+	assert_int(binder.current_index).is_equal(1)
+	assert_int(binder.leaf).is_equal(0)
+	window.remove_child(binder)
+	remove_child(window)
+
+
+func test_control_removes_worker_and_stows_each_material_once() -> void:
+	var site := auto_free(Node3D.new()) as Node3D
+	site.add_child(load("res://content/shared/construction/storage.tscn").instantiate())
+	for id in ["access", "housekeeping", "ppe"]:
+		var item = load("res://content/shared/hazards/%s/%s0.tscn" % [id, id]).instantiate()
+		item.name = id
+		site.add_child(item)
+	var effects := {"initial/ppe": "restrict", "initial/access": "clear", "initial/housekeeping": "clear"}
+	var store := site.get_node("Storage/MaterialStore")
+	var count := store.get_child_count()
+	for repeat in 2:
+		Controls.project(site, null, {"effects": effects})
+		assert_int(store.get_child_count()).is_equal(count + 2)
+		assert_bool(site.get_node("ppe").visible).is_false()
+		assert_bool(site.get_node("ppe/Collision").disabled).is_true()
+		assert_bool(store.get_node("Returned_access").position != store.get_node("Returned_housekeeping").position).is_true()
+
+
+func test_lockout_stops_noise_and_dust() -> void:
+	for variant in ["exposure1", "exposure2"]:
+		var site := auto_free(Node3D.new()) as Node3D
+		var source = load("res://content/shared/hazards/exposure/%s.tscn" % variant).instantiate()
+		source.name = "exposure"
+		site.add_child(source)
+		Controls.project(site, null, {"effects": {"initial/exposure": "restrict"}})
+		if variant == "exposure1":
+			assert_bool(source.visible).is_false()
+		else:
+			assert_bool(source.get_node("Motor").visible).is_false()
+			assert_bool(source.get_node("SoundWaves").emitting).is_false()

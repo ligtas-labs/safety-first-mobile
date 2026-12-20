@@ -72,8 +72,7 @@ vertical_alignment = 1
 
 [node name="Title" type="Label" parent="List/Height/Body"]
 custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 23
+theme_type_variation = &"AccountSectionHeading"
 text = "Work at Height and Pre-Work Checks"
 autowrap_mode = 3
 
@@ -144,8 +143,7 @@ vertical_alignment = 1
 
 [node name="Title" type="Label" parent="List/TutorialCard/Body"]
 custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 23
+theme_type_variation = &"AccountSectionHeading"
 text = "Hot work"
 autowrap_mode = 3
 
@@ -196,8 +194,7 @@ vertical_alignment = 1
 
 [node name="Title" type="Label" parent="List/Future/Body"]
 custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 23
+theme_type_variation = &"AccountSectionHeading"
 text = "Temporary works"
 autowrap_mode = 3
 

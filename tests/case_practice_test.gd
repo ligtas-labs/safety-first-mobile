@@ -50,17 +50,24 @@ func test() -> void:
 		root.add_child(game)
 		game._action(0)
 		game._choose_weather("evening")
+		var before_office = game._player.position
+		game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
+		game._update_prompt()
+		game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
+		check(game.mode == "documents", "Collect files before PPE")
+		game.document_folder.close_binder()
+		game._player.position = before_office
 		game.nearby = "Equip PPE"
 		game._interact()
 		game._action(0)
 		check(not game.run.entered and game.mode == "locker", "incomplete PPE")
-		for id_required in Level.required_ppe:
+		for id_required in game.required_ppe():
 			game.gear.get_node(id_required).button_pressed = true
 		game._action(0)
 		game._action(0)
 		check(game.run.entered and not game.get_node("Site/Gate").visible, "entry")
 		check(game.run.variant == variant, "rotation")
-		game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
+		game._open_document_folder()
 		check(game.mode == "documents" and game.document_folder.visible, "office window opens document binder")
 		game.document_folder.show_page(1)
 		game.document_folder.show_page(2)
@@ -75,10 +82,24 @@ func test() -> void:
 		game._worksheet.close_requested.emit()
 		layer.hide()
 		game.get_node("CameraLayer/SubmitAssessment").pressed.emit()
-		check(game._assessment.is_visible_in_tree() and game._assessment.mode == "confirmation", "Submit confirmation missing")
+		check(game._assessment.mode == "notice", "HUD cannot submit remotely")
 		game._assessment.close_requested.emit()
-		check(game._camera_layer.visible, "HUD did not return")
-		game._decide(0)
+		var window = game.get_node("Site/Office/OfficeWindow")
+		game._player.global_position = window.global_position + Vector3(0, 0, 1)
+		game._inspect_record(window)
+		check(game.mode == "office_submit", "window offers report and documents")
+		game._action(0)
+		check(game._assessment.is_visible_in_tree() and game._assessment.mode == "confirmation", "Submit confirmation missing")
+		game._player.global_position += Vector3.BACK * 5
+		game._assessment.confirmed.emit()
+		check(game.mode == "record", "leaving the window invalidates confirmation")
+		game._action(0)
+		game._player.global_position = window.global_position + Vector3.BACK
+		game._inspect_record(window)
+		game._action(0)
+		game._assessment.confirmed.emit()
+		check(game.mode == "decision", "office confirmation leads to decision")
+		game._action(0)
 		game.free()
 		var restored = store.history(Level.level_id)[0]
 		check(restored.state == "reassessment" and restored.id == id, "atomic transition")
@@ -97,10 +118,15 @@ func test() -> void:
 		game.document_folder.close_binder()
 		var affected: String = Level.changes[variant].affected
 		answer(game, affected)
+		game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
 		game._decide(1)
 		check(game.run.state == "reassessment", "final submission needs a new photo")
 		game.run.photos["reassessment/" + affected] = true
-		game._decide(1)
+		game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
+		check(game.mode == "office_submit", "reassessment returns to office")
+		game._action(0)
+		game._assessment.confirmed.emit()
+		game._action(1)
 		check(game.mode == "complete", "debrief")
 		var retry = Gen.start(Level, [], game.run)
 		check(retry.selection == game.run.selection and not retry.entered and retry.id != id and retry.parent == id and retry.variant == variant, "retry")

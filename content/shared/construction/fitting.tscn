@@ -1,14 +1,16 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://content/shared/construction/fitting.gd" id="FittingScript"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Worker.glb" id="Base"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorHelmet.glb" id="Helmet"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorBoots.glb" id="Boots"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/OpenHelmet.glb" id="Helmet"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/OpenBoots.glb" id="Boots"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorVest.glb" id="Vest"]
 [ext_resource type="PackedScene" path="res://content/shared/ppe/DisplayGloves.glb" id="DisplayGloves"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorGlasses.glb" id="Glasses"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorEarplugs.glb" id="Earplugs"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorMask.glb" id="Mask"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorHarness.glb" id="Harness"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/LinkedHarness.glb" id="Harness"]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/HelmetMuffs.glb" id="Mounted"]
 
 [sub_resource type="Environment" id="StageEnv"]
 ambient_light_source = 2
@@ -23,6 +25,8 @@ script = ExtResource("FittingScript")
 
 [node name="Stage" type="SubViewport" parent="."]
 own_world_3d = true
+msaa_3d = 2
+scaling_3d_scale = 2.0
 transparent_bg = true
 size = Vector2i(168, 152)
 render_target_update_mode = 0
@@ -103,3 +107,7 @@ visible = false
 
 [node name="Model" parent="Stage/Closeup/Pivot/Harness" instance=ExtResource("Harness")]
 transform = Transform3D(0.72, 0, 0, 0, 0.72, 0, 0, 0, 0.72, 0, -0.802, -0.092)
+
+[node name="Mounted" parent="Stage/Closeup/Pivot/Earplugs" instance=ExtResource("Mounted")]
+visible = false
+transform = Transform3D(1.32, 0, 0, 0, 1.32, 0, 0, 0, 1.32, 0, -2.154, 0)

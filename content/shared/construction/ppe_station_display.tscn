@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorHelmet.glb" id="Helmet"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorBoots.glb" id="Boots"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/OpenHelmet.glb" id="Helmet"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/OpenBoots.glb" id="Boots"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorVest.glb" id="Vest"]
 [ext_resource type="PackedScene" path="res://content/shared/ppe/DisplayGloves.glb" id="Gloves"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorGlasses.glb" id="Glasses"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorEarplugs.glb" id="Earplugs"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorMask.glb" id="Mask"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/VisitorHarness.glb" id="Harness"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/LinkedHarness.glb" id="Harness"]
 
 [sub_resource type="StandardMaterial3D" id="MatFrame"]
 albedo_color = Color(0.13, 0.17, 0.21, 1)

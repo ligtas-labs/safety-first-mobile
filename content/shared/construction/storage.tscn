@@ -1,0 +1,47 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/GearStore.glb" id="GearStore"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/MaterialStore.glb" id="MaterialStore"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/ToolStore.glb" id="ToolStore"]
+
+[sub_resource type="BoxShape3D" id="rack"]
+size = Vector3(3.2,2.4,1.05)
+[node name="Storage" type="Node3D"]
+
+[node name="MaterialStore" type="StaticBody3D" parent="."]
+position = Vector3(-11.65,0,-1.44)
+rotation_degrees = Vector3(0,90,0)
+[node name="Rack" parent="MaterialStore" instance=ExtResource("MaterialStore")]
+[node name="Collision" type="CollisionShape3D" parent="MaterialStore"]
+position = Vector3(0,1.2,0)
+shape = SubResource("rack")
+[node name="Sign" type="Label3D" parent="MaterialStore"]
+position = Vector3(0,2.1,0.535)
+text = "MATERIALS"
+pixel_size = 0.005
+font_size = 42
+
+[node name="ToolStore" type="StaticBody3D" parent="."]
+position = Vector3(-11.65,0,2.52)
+rotation_degrees = Vector3(0,90,0)
+[node name="Rack" parent="ToolStore" instance=ExtResource("ToolStore")]
+[node name="Collision" type="CollisionShape3D" parent="ToolStore"]
+position = Vector3(0,1.2,0)
+shape = SubResource("rack")
+[node name="Sign" type="Label3D" parent="ToolStore"]
+position = Vector3(0,2.1,0.535)
+text = "TOOL RETURN"
+pixel_size = 0.005
+font_size = 42
+
+[node name="GearStore" type="StaticBody3D" parent="."]
+position = Vector3(-10.5,0,13.55)
+rotation_degrees = Vector3(0,0,0)
+[node name="Rack" parent="GearStore" instance=ExtResource("GearStore")]
+[node name="Collision" type="CollisionShape3D" parent="GearStore"]
+position = Vector3(0,1.2,0)
+shape = SubResource("rack")
+[node name="Sign" type="Label3D" parent="GearStore"]
+position = Vector3(0,2.1,0.535)
+text = "CREW PPE"
+pixel_size = 0.005
+font_size = 42

@@ -48,6 +48,13 @@ static func apply_profile(root: Node, profile: Resource) -> void:
 
 static func set_gear(root: Node, piece: StringName, enabled: bool) -> void:
 	root.get_node(NodePath(piece)).visible = enabled
+	if root.has_node("HelmetMuffs") and piece in [&"Helmet", &"Earplugs"]:
+		var cups := root.get_node("Earplugs") as Node3D
+		var clips := root.get_node("HelmetMuffs") as Node3D
+		var worn := enabled if piece == &"Earplugs" else (cups.visible or clips.visible)
+		var mounted: bool = root.get_node("Helmet").visible
+		cups.visible = worn and not mounted
+		clips.visible = worn and mounted
 	if piece == &"Gloves":
 		root.get_node("Hands").visible = not enabled
 	elif piece == &"Boots":

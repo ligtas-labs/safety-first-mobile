@@ -6,7 +6,7 @@ signal event_started(kind: String, stage: String)
 signal event_stage_changed(kind: String, stage: String)
 signal event_resolved(kind: String)
 
-const FIRE_POS := Vector3(-2.6, 0.0, 5.8)
+const FIRE_POS := Vector3(-5.1, 0.0, 5.46)
 const ASSEMBLY_POS := Vector3(-7.0, 0.0, 16.0)
 
 var active_event := ""          # "", "fire", "earthquake"

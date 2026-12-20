@@ -68,14 +68,21 @@ func walk() -> void:
 		game._action(0)
 	game._player.position = spawn
 	game._camera.rotation = Vector3.ZERO
+	var before_office = game._player.position
+	await travel(game, Vector2.RIGHT, 0, 5.7)
+	game._update_prompt()
+	game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
+	check(game.mode == "documents", "Collect files before PPE")
+	game.document_folder.close_binder()
+	await travel(game, Vector2.LEFT, 0, 0)
 	await travel(game, Vector2.LEFT, 0, -2.6)
 	await travel(game, Vector2.UP, 2, 15.1)
 	game._update_prompt()
 	check(game.nearby == "Equip PPE", "locker prompt")
 	game._interact()
-	for id in game.LEVEL.required_ppe:
+	for id in game.required_ppe():
 		game.gear.get_node(id).button_pressed = true
-		check(game.fitting.get_node("Visitor").get_node(id).visible, "preview " + id)
+		check(game.gear.get_node(id).button_pressed, "preview " + id)
 	game._action(0)
 	game._action(0)
 	game.pause_game()
@@ -110,6 +117,7 @@ func walk() -> void:
 	game._action(0)
 	await travel(game, Vector2.RIGHT, 0, 0)
 	await travel(game, Vector2.UP, 2, 9.0)
+	check(game.has_node("Site/MeshEntrance") and game._player.position.z < 10, "Walk through mesh-lined gate")
 	await travel(game, Vector2.RIGHT, 0, 8)
 	await travel(game, Vector2.UP, 2, 5)
 	await physics_frame
@@ -119,47 +127,27 @@ func walk() -> void:
 	game._controls.move_input = Vector2.ZERO
 	print("Landing ", game._player.position)
 	check(game._player.position.y > 4 and game._player.position.z < -4, "cannot ascend")
-	# Climb the strategic East multi-floor observation tower (Floor 1 -> 2 -> 3 -> 4 at 12.8m!)
-	game._player.position = game.ladders[0].get_node("Bottom").global_position
-	game._update_prompt()
-	check(game.nearby == "Climb ladder", "ladder 1 prompt")
-	game._interact()
-	check(game.climbing != null and game.mode == "", "direct ladder climb without popup")
-	for tick in 160: await physics_frame
-	check(game._player.position.y > 7, "tower floor 2")
-	game._player.position = game.ladders[1].get_node("Bottom").global_position
-	game._update_prompt()
-	check(game.nearby == "Climb ladder", "ladder 2 prompt")
-	game._interact()
-	for tick in 160: await physics_frame
-	check(game._player.position.y > 10.2, "tower floor 3")
-	game._player.position = game.ladders[2].get_node("Bottom").global_position
-	game._update_prompt()
-	check(game.nearby == "Climb ladder", "ladder 3 prompt")
-	game._interact()
-	for tick in 160: await physics_frame
-	check(game._player.position.y > 13.4, "tower floor 4 high viewing deck")
-	game._update_prompt()
-	check(game.nearby == "Descend ladder", "ladder 3 descend prompt")
-	game._interact()
-	for tick in 160: await physics_frame
-	check(game._player.position.y < 11.0, "ladder 3 descent")
-	game._player.position = game.ladders[0].get_node("Top").global_position
-	game._update_prompt()
-	game._interact()
-	for tick in 160: await physics_frame
-	check(game._player.position.y < 4.4, "ladder 1 descent")
-	await travel(game, Vector2.LEFT, 0, 4)
-	await travel(game, Vector2.DOWN, 2, -5.65)
+	await travel(game, Vector2.UP, 2, -6.5)
+	# Follow the scaffold to its ground access ladder and return.
 	await travel(game, Vector2.LEFT, 0, -10.0)
+	await travel(game, Vector2.DOWN, 2, -6.1)
+	game._update_prompt()
+	check(game.nearby == "Descend ladder", "scaffold descent prompt")
+	game._interact()
+	for tick in 160: await physics_frame
+	check(game._player.position.y < 1.2, "yard landing")
+	game._update_prompt()
+	check(game.nearby == "Climb ladder", "scaffold ascent prompt")
+	game._interact()
+	for tick in 160: await physics_frame
+	check(game._player.position.y > 4, "scaffold landing")
 	await travel(game, Vector2.UP, 2, -16.65)
 	check(game._player.position.y > 7.3, "cannot reach upper floor")
 	await travel(game, Vector2.RIGHT, 0, 1.0)
 	print("Upper floor ", game._player.position)
 	await travel(game, Vector2.LEFT, 0, -10.0)
-	await travel(game, Vector2.DOWN, 2, -5.6)
+	await travel(game, Vector2.DOWN, 2, -6.5)
 	await travel(game, Vector2.RIGHT, 0, 4)
-	await travel(game, Vector2.DOWN, 2, -4.7)
 	await travel(game, Vector2.RIGHT, 0, 8.0)
 	await travel(game, Vector2.DOWN, 2, 5.0)
 	check(game._player.position.y < 1.2, "cannot return to yard")

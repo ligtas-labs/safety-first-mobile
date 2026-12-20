@@ -1,6 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://cum6kfnjqngcw"]
 
-[ext_resource type="FontFile" uid="uid://0b3fsb8eplrg" path="res://ui/shared/branding/inter-variable.woff2" id="1_2es0n"]
+[ext_resource type="FontFile" path="res://ui/shared/branding/Nunito.ttf" id="1_2es0n"]
+
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="display"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lja7t"]
 content_margin_left = 20.0
@@ -28,7 +30,7 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="FontVariation" id="FontVariation_hy6lp"]
 base_font = ExtResource("1_2es0n")
-variation_embolden = 0.45
+variation_opentype = {2003265652: 650.0}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dvpu4"]
 content_margin_left = 14.0
@@ -617,7 +619,8 @@ AccountBrandDescription/colors/font_color = Color(0.83137256, 0.8784314, 0.93333
 AccountBrandDescription/font_sizes/font_size = 14
 AccountBrandHeading/base_type = &"AccountHeading"
 AccountBrandHeading/colors/font_color = Color(1, 1, 1, 1)
-AccountBrandHeading/font_sizes/font_size = 25
+AccountBrandHeading/font_sizes/font_size = 26
+AccountBrandHeading/fonts/font = ExtResource("display")
 AccountDescription/base_type = &"Label"
 AccountDescription/colors/font_color = Color(0.2784314, 0.3529412, 0.4392157, 1)
 AccountError/base_type = &"PanelContainer"
@@ -629,7 +632,7 @@ AccountFieldLabel/font_sizes/font_size = 14
 AccountFieldLabel/fonts/font = SubResource("FontVariation_hy6lp")
 AccountHeading/base_type = &"Label"
 AccountHeading/font_sizes/font_size = 30
-AccountHeading/fonts/font = SubResource("FontVariation_hy6lp")
+AccountHeading/fonts/font = ExtResource("display")
 AccountInvalidLineEdit/base_type = &"LineEdit"
 AccountInvalidLineEdit/styles/focus = SubResource("StyleBoxFlat_dvpu4")
 AccountInvalidLineEdit/styles/normal = SubResource("StyleBoxFlat_xyqlg")
@@ -649,7 +652,8 @@ AccountSecondaryAction/styles/hover = SubResource("Secondary_hover")
 AccountSecondaryAction/styles/normal = SubResource("Secondary_normal")
 AccountSecondaryAction/styles/pressed = SubResource("Secondary_pressed")
 AccountSectionHeading/base_type = &"AccountFieldLabel"
-AccountSectionHeading/font_sizes/font_size = 20
+AccountSectionHeading/font_sizes/font_size = 19
+AccountSectionHeading/fonts/font = ExtResource("display")
 AccountWorkspace/base_type = &"PanelContainer"
 AccountWorkspace/styles/panel = SubResource("StyleBoxFlat_nemir")
 AccountWorkspaceCompact/base_type = &"AccountWorkspace"
@@ -716,7 +720,8 @@ StudentNav/styles/panel = SubResource("transparent_nav")
 StudentNavTab/base_type = &"Button"
 StudentNavTab/colors/font_hover_pressed_color = Color(0.043, 0.145, 0.271, 1)
 StudentNavTab/colors/font_pressed_color = Color(0.043, 0.145, 0.271, 1)
-StudentNavTab/constants/icon_max_width = 24
+StudentNavTab/constants/icon_max_width = 20
+StudentNavTab/constants/v_separation = 0
 StudentNavTab/styles/hover = SubResource("StyleBoxFlat_jww12")
 StudentNavTab/styles/normal = SubResource("StyleBoxFlat_hn7ux")
 StudentNavTab/styles/pressed = SubResource("StyleBoxFlat_kigrg")
@@ -728,3 +733,9 @@ VScrollBar/styles/grabber = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/scroll = SubResource("StyleBoxFlat_08p77")
+AccountPageTitle/base_type = &"AccountHeading"
+AccountPageTitle/font_sizes/font_size = 26
+AccountPageTitle/fonts/font = ExtResource("display")
+AccountSubheading/base_type = &"AccountFieldLabel"
+AccountSubheading/font_sizes/font_size = 16
+AccountSubheading/fonts/font = SubResource("FontVariation_hy6lp")

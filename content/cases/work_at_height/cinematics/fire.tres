@@ -14,8 +14,8 @@ relative_to_origin = true
 
 [sub_resource type="Resource" id="shot_1"]
 script = ExtResource("2")
-from_pos = Vector3(-7.6, 2.4, 7.6)
-to_pos = Vector3(-8.4, 1.9, 6.4)
+from_pos = Vector3(-1.95, 2.1, 7.85)
+to_pos = Vector3(-3.11, 1.7, 9.13)
 look_from = Vector3(0.3, 1, 0)
 look_to = Vector3(0.3, 0.9, 0)
 look_target_path = NodePath("Site/Fire")

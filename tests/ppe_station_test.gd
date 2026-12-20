@@ -62,21 +62,24 @@ func _run() -> void:
 
 	# 3. Locker UI supports both full-body preview and close-up 3D inspection of every PPE item.
 	game._action(0)
+	var before_office = game._player.position
+	game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
+	game._update_prompt()
+	game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
+	check(game.mode == "documents", "Collect files before PPE")
+	game.document_folder.close_binder()
+	game._player.position = before_office
 	game.nearby = "Equip PPE"
 	game._interact()
 	check(game.mode == "locker", "Locker opened")
+	for slot in game.gear.get_children():
+		check(slot.has_node("Card/Name") and slot.has_node("Card/Use"), "Label and purpose under " + str(slot.name))
+	check(root.disable_3d and not game.fitting.disable_3d, "Only equipment renders behind locker")
 	check(game.inspect_bar.visible, "InspectBar visible in locker")
-	check(not game.preview.closeup_active, "Starts in full-body avatar view")
-	check(game.fitting.get_node("Visitor").visible and not game.fitting.get_node("Closeup").visible, "Visitor shown initially")
-
-	# Select Gloves and switch to close-up view.
+	check(game.preview.closeup_active and game.ppe_station.portrait.visible, "Portrait and item visible together")
 	game.gear.get_node("Gloves").button_pressed = true
-	check(game.fitting.get_node("Visitor/Gloves").visible, "VisitorGloves shown on avatar")
-	check(game.preview.inspected_piece == &"Gloves", "Tapping Gloves focuses Gloves for close-up")
-
-	var mode_btn: Button = game.inspect_bar.get_node("Controls/ModeToggle")
-	mode_btn.emit_signal("pressed")
-	check(game.preview.closeup_active, "Close-up view activated")
+	check(game.ppe_station.portrait.visitor.get_node("Gloves").visible, "Worker wears selected gloves")
+	check(game.preview.inspected_piece == &"Gloves", "Selection focuses 3D item")
 	var solo_toggle: Button = game.inspect_bar.get_node("Controls/ToggleEquip")
 	check(solo_toggle.visible and solo_toggle.button_pressed, "Solo Close-up view shows clear Equipped check button")
 	solo_toggle.button_pressed = false
@@ -101,7 +104,6 @@ func _run() -> void:
 
 	# Pinch-to-zoom replaces zoom buttons in both locker preview and artifact inspect overlay.
 	check(game.inspect_bar.get_node_or_null("Controls/ZoomIn") == null, "ZoomIn button removed from locker InspectBar")
-	check(game.ppe_inspect.get_node_or_null("Hud/BottomBar/Controls/ZoomIn") == null, "ZoomIn button removed from PpeInspectOverlay")
 	var dist_before: float = game.fitting.get_node("Camera").position.z
 	var pinch := InputEventMagnifyGesture.new()
 	pinch.factor = 1.25
@@ -109,42 +111,31 @@ func _run() -> void:
 	var dist_after: float = game.fitting.get_node("Camera").position.z
 	check(dist_after < dist_before, "Pinch-to-zoom brings close-up camera closer")
 
-	# Return to full avatar view and verify full-avatar is rotate-only (no zoom lag!).
-	mode_btn.emit_signal("pressed")
-	check(not game.preview.closeup_active and game.fitting.get_node("Visitor").visible, "Returned to full avatar view")
-	var full_size_before: float = game.fitting.get_node("Camera").size
-	game.preview._gui_input(pinch)
-	check(is_equal_approx(game.fitting.get_node("Camera").size, full_size_before), "Full avatar view is rotate-only (pinch zoom disabled to prevent lag)")
-
-	# 4. Tomb Raider-style 3D Artifact Inspect Mode from locker "Inspect 3D" button.
-	game.inspect_bar.get_node("Controls/ArtifactInspect").emit_signal("pressed")
-	check(game.mode == "ppe_inspect" and game.ppe_inspect.visible, "Artifact Inspect Mode opened from locker")
-	game.ppe_inspect.close_inspect()
-	check(game.mode == "locker", "Closing Artifact Inspect Mode returns to locker")
+	check(game.mode == "locker", "Rotation and zoom stay in locker")
 	game._action(1) # Close locker
+	check(not root.disable_3d, "Site renders after locker closes")
 
-	# 5. Picking up an in-world PPE item from the rack via Inspect opens Artifact Inspect Mode directly.
+	# Rack inspection shares the locker, including rotation discoveries.
 	var rack_gloves: Node = game.get_node("Site/Locker/Display/Items/Gloves")
 	check(rack_gloves.is_in_group("inspectable") and rack_gloves.get_meta("ppe_item") == "Gloves", "Rack Gloves is inspectable")
 	game._inspect_record(rack_gloves)
-	check(game.mode == "ppe_inspect" and game.ppe_inspect.visible, "In-world inspect opens Artifact Inspect Mode")
-	check(game.ppe_inspect.current_piece == &"Gloves", "Artifact Inspect Mode focuses picked-up Gloves")
+	check(game.mode == "locker" and game.preview.inspected_piece == &"Gloves", "Rack opens same glove view")
+	game.preview._rotate_by(Vector2(204.0 / 0.65, 4.0 / 0.55))
+	check(game.ppe_station.discovered.has(&"Gloves"), "Rotation reveals glove inspection guidance")
+	game._action(1)
+	check(game.mode == "" and not game.ppe_station.visible, "Return directly to the site")
 
-	# Rotate Gloves to face palm hotspot toward camera (+Z) -> discovers hidden safety detail!
-	check(game.ppe_inspect.discovered_count(&"Gloves") == 0, "Starts with 0 discovered details on Gloves")
-	game.ppe_inspect.set_orbit_degrees(180.0, -8.0)
-	check(game.ppe_inspect.discovered_count(&"Gloves") >= 1, "Rotating to hidden detail triggers discovery")
-	check(game.ppe_inspect.detail_title.text.begins_with("Detail inspected:"), "Commentary card reveals safety detail")
-
-	# Equip Gloves directly from Artifact Inspect Mode.
-	game.ppe_inspect.equip_button.button_pressed = true
-	check("Gloves" in game.run.ppe, "Equipping from Artifact Inspect Mode updates run.ppe")
-	check(gloves.visible, "First-person GlovesMesh shown when equipped from Inspect Mode")
-
-	# Closing returns to first-person gameplay.
-	game.ppe_inspect.close_inspect()
-	check(game.mode == "" and not game.ppe_inspect.visible, "Closing in-world Artifact Inspect Mode returns to gameplay")
-
+	game._inspect_record(rack_gloves)
+	var ears: Button = game.gear.get_node("Earplugs")
+	var helmet: Button = game.gear.get_node("Helmet")
+	ears.button_pressed = true
+	for mounted in [true, false]:
+		helmet.button_pressed = mounted
+		game.preview.set_inspected_piece(&"Earplugs")
+		check(game.ppe_station.portrait.visitor.get_node("HelmetMuffs").visible == mounted, "Helmet mounts follow helmet")
+		check(game.ppe_station.portrait.visitor.get_node("Earplugs").visible != mounted, "Band is exclusive to unmounted cups")
+		check(game.preview.caption_text().contains("helmet clips") == mounted, "Caption matches ear protection")
+		check(ears.icon.resource_path.contains("ppe_mounted") == mounted, "Earmuff icon follows mounted model")
 	game.free()
 	print("PPE station failed: ", failed)
 	quit(int(failed))

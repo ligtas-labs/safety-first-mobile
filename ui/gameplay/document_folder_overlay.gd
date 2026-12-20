@@ -6,19 +6,14 @@ extends Control
 signal document_viewed(record_id: String)
 signal closed
 
-@onready var page_counter: Label = $Backdrop/Center/Binder/Stack/TopBar/Row/PageCounter
-@onready var close_btn: Button = $Backdrop/Center/Binder/Stack/TopBar/Row/CloseBtn
+@onready var close_btn: Button = %CloseBtn
 @onready var tabs_row: HBoxContainer = $Backdrop/Center/Binder/Stack/TabsRow
 @onready var doc_code_label: Label = $Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/CodeBadge
 @onready var doc_title_label: Label = $Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/DocTitle
-@onready var doc_summary_label: Label = $Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/Summary
-@onready var notes_label: Label = $Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/Notes
-@onready var update_box: PanelContainer = $Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/UpdateBox
-@onready var update_label: Label = $Backdrop/Center/Binder/Stack/Spread/LeftPage/LeftStack/UpdateBox/UpdateText
 @onready var sheet_preview: TextureRect = $Backdrop/Center/Binder/Stack/Spread/RightPage/SheetFrame/SheetImage
-@onready var prev_btn: Button = $Backdrop/Center/Binder/Stack/BottomBar/Row/PrevBtn
+@onready var prev_btn: Button = %PrevBtn
 @onready var status_label: Label = $Backdrop/Center/Binder/Stack/BottomBar/Row/StatusLabel
-@onready var next_btn: Button = $Backdrop/Center/Binder/Stack/BottomBar/Row/NextBtn
+@onready var next_btn: Button = %NextBtn
 
 var documents: Array[SiteDocument] = []
 var viewed_ids: Array = []
@@ -28,7 +23,16 @@ var _swipe_start := Vector2.ZERO
 var _swiping := false
 
 
+var leaf := 0
+var pages: Array[String] = []
+
+
 func _ready() -> void:
+	%BackLeaf.pressed.connect(_flip.bind(-1))
+	%NextLeaf.pressed.connect(_flip.bind(1))
+	%TextArea.resized.connect(_paginate, CONNECT_DEFERRED)
+	resized.connect(_fit_board)
+	_fit_board()
 	close_btn.pressed.connect(close_binder)
 	%Enlarge.pressed.connect(func():
 		%RecordImage.texture = sheet_preview.texture
@@ -78,24 +82,20 @@ func show_page(index: int) -> void:
 	if not viewed_ids.has(doc.record_id):
 		viewed_ids.append(doc.record_id)
 		document_viewed.emit(doc.record_id)
-	page_counter.text = "Page %d of %d" % [current_index + 1, documents.size()]
 	doc_code_label.text = "%s     %s" % [doc.doc_code, doc.category]
 	doc_title_label.text = doc.title
-	doc_summary_label.text = doc.summary
-	var bullets := PackedStringArray()
-	for note in doc.compliance_notes:
-		bullets.append("• " + note)
-	notes_label.text = "\n".join(bullets)
-	var show_update := is_reassessment and not doc.reassessment_note.is_empty()
-	update_box.visible = show_update
-	if show_update:
-		update_label.text = "Shift update   " + doc.reassessment_note
+	leaf = 0
+	pages.clear()
+	%Copy.text = ""
+	_paginate.call_deferred()
 	if is_reassessment and doc.reassessment_texture != null:
 		sheet_preview.texture = doc.reassessment_texture
 	else:
 		sheet_preview.texture = doc.attachment_texture
 	prev_btn.disabled = current_index <= 0
+	prev_btn.modulate.a = 0.0 if prev_btn.disabled else 1.0
 	next_btn.disabled = current_index >= documents.size() - 1
+	next_btn.modulate.a = 0.0 if next_btn.disabled else 1.0
 	status_label.text = "%d of %d reviewed" % [viewed_ids.size(), documents.size()]
 	_refresh_tabs()
 
@@ -132,7 +132,7 @@ func _on_spread_input(event: InputEvent) -> void:
 			_swiping = false
 			var dx: float = st.position.x - _swipe_start.x
 			if absf(dx) > 48.0:
-				step_page(-1 if dx > 0.0 else 1)
+				_flip(-1 if dx > 0.0 else 1)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		var mb := event as InputEventMouseButton
 		if mb.pressed:
@@ -142,4 +142,49 @@ func _on_spread_input(event: InputEvent) -> void:
 			_swiping = false
 			var dx: float = mb.position.x - _swipe_start.x
 			if absf(dx) > 56.0:
-				step_page(-1 if dx > 0.0 else 1)
+				_flip(-1 if dx > 0.0 else 1)
+
+func _fit_board() -> void:
+	var board := $Backdrop/Center/Binder as Control
+	board.custom_minimum_size = Vector2(clampf(size.x - 100, 460, 700), clampf(size.y - 16, 300, 420))
+	var gap := maxf(0, (size.x - board.custom_minimum_size.x) * 0.5 - 47)
+	%BackLeaf.offset_left = gap
+	%BackLeaf.offset_right = gap + 44
+	%NextLeaf.offset_left = -gap - 44
+	%NextLeaf.offset_right = -gap
+
+
+func _paginate() -> void:
+	if documents.is_empty() or not visible or %TextArea.size.y < 20: return
+	var doc := documents[current_index]
+	var paragraphs := PackedStringArray([doc.summary])
+	for note in doc.compliance_notes: paragraphs.append("• " + note)
+	if is_reassessment and not doc.reassessment_note.is_empty():
+		paragraphs.append("Shift update — " + doc.reassessment_note)
+	var label := %Copy as Label
+	pages.clear()
+	var page := ""
+	for paragraph in paragraphs:
+		var separator := "\n" if not page.is_empty() else ""
+		for word in paragraph.split(" ", false):
+			var candidate := page + separator + word
+			label.text = candidate
+			if not page.is_empty() and label.get_minimum_size().y > %TextArea.size.y:
+				pages.append(page)
+				page = word
+			else:
+				page = candidate
+			separator = " "
+	pages.append(page)
+	_flip(0)
+
+
+func _flip(delta: int) -> void:
+	if pages.is_empty(): return
+	leaf = clampi(leaf + delta, 0, pages.size() - 1)
+	%Copy.text = pages[leaf]
+	%BackLeaf.visible = leaf > 0
+	%NextLeaf.visible = leaf + 1 < pages.size()
+	if delta != 0: get_node("/root/AudioManager").cue("page")
+	status_label.text = "%d of %d reviewed" % [viewed_ids.size(), documents.size()]
+	if pages.size() > 1: status_label.text += "   ·   Sheet %d/%d" % [leaf + 1, pages.size()]

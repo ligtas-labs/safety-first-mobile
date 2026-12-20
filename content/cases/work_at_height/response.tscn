@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Font" path="res://ui/shared/branding/heading.tres" id="heading"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/fleet.tscn" id="fleet"]
 
 [ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="worker"]
@@ -65,7 +66,7 @@ size = Vector3(0.17, 0.015, 3.44)
 
 [sub_resource type="Curve3D" id="UpperExit"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -7, 6.4, -16.55, 0, 0, 0, 0, 0, 0, -10, 6.4, -16.55, 0, 0, 0, 0, 0, 0, -10, 6.4, -16, 0, 0, 0, 0, 0, 0, -10, 3.2, -8, 0, 0, 0, 0, 0, 0, -10, 3.2, -4.36, 0, 0, 0, 0, 0, 0, 8, 3.2, -4.36, 0, 0, 0, 0, 0, 0, 8, 3.2, -4, 0, 0, 0, 0, 0, 0, 8, 0, 4, 0, 0, 0, 0, 0, 0, 8, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 9.6, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 15.2, 0, 0, 0, 0, 0, 0, -6, 0, 16),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -7, 6.4, -16.55, 0, 0, 0, 0, 0, 0, -10, 6.4, -16.55, 0, 0, 0, 0, 0, 0, -10, 6.4, -16, 0, 0, 0, 0, 0, 0, -10, 3.2, -8, 0, 0, 0, 0, 0, 0, -10, 3.2, -6.55, 0, 0, 0, 0, 0, 0, 8, 3.2, -6.55, 0, 0, 0, 0, 0, 0, 8, 3.2, -4, 0, 0, 0, 0, 0, 0, 8, 0, 4, 0, 0, 0, 0, 0, 0, 8, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 9.6, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 15.2, 0, 0, 0, 0, 0, 0, -6, 0, 16),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 13
@@ -213,12 +214,15 @@ double_sided = false
 texture_filter = 5
 texture = ExtResource("exit_a")
 
-[node name="SignOutside" type="Sprite3D" parent="Main"]
-position = Vector3(0, 0, 0.095)
-pixel_size = 0.0028
+[node name="SignOutside" type="Label3D" parent="Main"]
+position = Vector3(0, 0, 0.103)
+font = ExtResource("heading")
+pixel_size = 0.0048
+font_size = 64
+outline_size = 0
+modulate = Color(1, 0.85, 0.3, 1)
 double_sided = false
-texture_filter = 5
-texture = ExtResource("exit_a")
+text = "SITE ENTRY"
 
 [node name="Upright0" type="MeshInstance3D" parent="Main"]
 position = Vector3(-1.49, -1.36, 0)
@@ -250,7 +254,7 @@ mesh = SubResource("post_assembly")
 
 [node name="Engineer" parent="." instance=ExtResource("worker")]
 indoor = true
-position = Vector3(-8.6, 0.18, 2.1)
+position = Vector3(5.1, 0.18, 14.25)
 rotation_degrees = Vector3(0, 15, 0)
 
 [node name="SafetyOfficer" parent="." instance=ExtResource("worker")]

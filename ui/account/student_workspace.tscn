@@ -108,7 +108,7 @@ accessibility_name = "Back"
 [node name="Title" type="Label" parent="Shell/WorkspaceLayout/AppChrome/DetailBar/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"AccountSectionHeading"
+theme_type_variation = &"AccountPageTitle"
 text_overrun_behavior = 3
 
 [node name="Balance" type="Control" parent="Shell/WorkspaceLayout/AppChrome/DetailBar/Row"]
@@ -129,8 +129,7 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Shell/WorkspaceLayout/AppChrome/PageBar/Row"]
 size_flags_horizontal = 3
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"AccountPageTitle"
 text = "Modules"
 text_overrun_behavior = 3
 

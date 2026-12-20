@@ -110,7 +110,7 @@ content_margin_bottom = 5.0
 [node name="CinematicBar" type="Control"]
 theme = ExtResource("sf_theme")
 script = ExtResource("manager")
-intro = Array[ExtResource("line")]([SubResource("intro1"), SubResource("intro2"), SubResource("intro3")])
+intro = Array[ExtResource("line")]([SubResource("intro2"), SubResource("intro1"), SubResource("intro3")])
 fire = Array[ExtResource("line")]([SubResource("fire1"), SubResource("fire2")])
 earthquake = Array[ExtResource("line")]([SubResource("quake1"), SubResource("quake2")])
 
@@ -172,7 +172,7 @@ custom_minimum_size = Vector2(1, 0)
 mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 3
-text = "Before you enter the site, put on the right personal protective equipment"
+text = "Go to the office and get the documents you need for your inspection"
 theme_override_fonts/font = ExtResource("sf_heading")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.97, 0.98, 1.0, 1)

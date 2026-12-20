@@ -54,7 +54,8 @@ static func start(level: Resource, history: Array, parent := {}, hazard_count_ov
 		return {}
 	return {
 		"required_records": level.documents.map(func(doc): return doc.record_id),
-		"required_ppe": Array(parent.get("required_ppe", level.required_ppe)),
+		"required_ppe": Array(parent.get("required_ppe", equipment_for(level, selection))).duplicate(),
+		"spawn_revision": parent.get("spawn_revision", 1),
 		"patrol_count": parent.get("patrol_count", level.patrol_count),
 		"enabled_conditions": Array(parent.get("enabled_conditions", level.enabled_conditions)),
 		"selection": selection.duplicate(true), "seed": parent.get("seed", seed_value),
@@ -68,6 +69,51 @@ static func start(level: Resource, history: Array, parent := {}, hazard_count_ov
 		"state": "initial", "events": [], "records": [], "photos": {},
 		"started": Time.get_datetime_string_from_system(true),
 	}
+
+
+static func equipment_for(level: Resource, selection: Dictionary) -> Array:
+	var items: Array = level.required_ppe.duplicate()
+	for pick in selection.values():
+		for item in level.variant_ppe.get(pick.id, []):
+			if not items.has(item): items.append(item)
+	return items
+
+
+static func _marker_slots(level: Resource) -> Array:
+	var slots := []
+	var occupied := {}
+	var scene := load(level.spawn_scene) as PackedScene
+	if scene == null: return slots
+	var state := scene.get_state()
+	for i in state.get_node_count():
+		if not str(state.get_node_path(i)).trim_prefix("./").begins_with("Site/HazardSpawns/"): continue
+		var point := Vector3.ZERO
+		var allowed := PackedStringArray()
+		for prop in state.get_node_property_count(i):
+			var value = state.get_node_property_value(i, prop)
+			match state.get_node_property_name(i, prop):
+				&"transform": point = value.origin
+				&"position": point = value
+				&"allowed_variants": allowed = value
+		if allowed.is_empty(): continue
+		if occupied.has(point):
+			push_warning("Ignoring overlapping hazard point %s at %s" % [state.get_node_path(i), point])
+			continue
+		occupied[point] = true
+		slots.append({"at": point, "ids": allowed})
+	return slots
+
+
+static func _assign_group(id: String, pool: Dictionary, slots: Array, owners: Dictionary, seen: Dictionary) -> bool:
+	for index in slots.size():
+		if seen.has(index): continue
+		var variants: Array = pool[id].variants
+		if not variants.any(func(v): return slots[index].ids.has(v)): continue
+		seen[index] = true
+		if not owners.has(index) or _assign_group(owners[index], pool, slots, owners, seen):
+			owners[index] = id
+			return true
+	return false
 
 
 static func select_hazards(level: Resource, variant: int, seed_value: int, hazard_count_override := 0) -> Dictionary:
@@ -86,6 +132,30 @@ static func select_hazards(level: Resource, variant: int, seed_value: int, hazar
 			selected[id] = {"id": id}
 		elif not pool.has(id):
 			return {}
+	if not level.spawn_scene.is_empty():
+		var slots := _marker_slots(level)
+		var owners := {}
+		var order := required.duplicate()
+		var options := pool.keys()
+		for list in [slots, options]:
+			for i in range(list.size() - 1, 0, -1):
+				var j := rng.randi_range(0, i)
+				var temp = list[i]
+				list[i] = list[j]
+				list[j] = temp
+		for id in options:
+			if not order.has(id): order.append(id)
+		for id in order:
+			if selected.size() + owners.size() >= target_count: break
+			if not pool.has(id): continue
+			if not _assign_group(id, pool, slots, owners, {}) and required.has(id): return {}
+		for index in owners:
+			var id: String = owners[index]
+			var allowed: Array = pool[id].variants.filter(func(v): return slots[index].ids.has(v))
+			selected[id] = {"id": allowed[rng.randi_range(0, allowed.size()-1)], "position": slots[index].at}
+		for id in required:
+			if not selected.has(id): return {}
+		return selected if selected.size() == target_count else {}
 	while selected.size() < target_count and not pool.is_empty():
 		var id: String = affected if pool.has(affected) else pool.keys()[rng.randi_range(0, pool.size()-1)]
 		for required_id in required:

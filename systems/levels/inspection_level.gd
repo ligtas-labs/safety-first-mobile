@@ -33,14 +33,13 @@ const Matrix = preload("res://content/cases/hot_work/hot_work_case.gd").DATA.ris
 ## Reusable per-level CinematicCameraManager node (instance res://systems/cinematics/cinematic_camera.tscn).
 @export var cinematic_camera_path := NodePath("CinematicCamera")
 
-@onready var ladders := [$Site/Ladder, $Site/Ladder2, $Site/Ladder3]
+@onready var ladders := [$Site/Ladder]
 
 @onready var ppe_station := $Practice/PpeStation
 @onready var gear := $Practice/PpeStation/Layout/Fitting/Gear
 @onready var preview := $Practice/PpeStation/Layout/Fitting/Preview
 @onready var fitting := $Practice/PpeStation/Layout/Fitting/Preview/Stage
 @onready var inspect_bar := $Practice/PpeStation/Layout/InspectBar/Row
-@onready var ppe_inspect := $Practice/PpeInspect
 @onready var tpass_minigame := $Practice/TpassMinigame
 @onready var event_banner := $Practice/EventBanner
 @onready var cinematic_bar := $Practice/CinematicBar
@@ -50,7 +49,6 @@ var warming_up := false
 var _intro_pending := false
 var climb_up := false
 var active_ladder_index := 0
-var _inspect_return_mode := ""
 @onready var object_pool: ObjectPool = $Simulation/ObjectPool
 @onready var task_manager: TaskManager = $Simulation/TaskManager
 @onready var hazard_manager: HazardManager = $Simulation/HazardManager
@@ -75,6 +73,8 @@ var pending: Dictionary
 
 
 var previous_scale_mode: Window.ContentScaleMode
+var previous_world_scale: float
+var previous_disable_3d: bool
 
 
 @onready var folder_tabs := $Practice/Menu/Center/Shell/FolderTabs
@@ -176,11 +176,15 @@ func _sync_folder_tabs(active_name: String) -> void:
 
 
 func _hold_crew(held: bool) -> void:
+	var workshop := $Site.get_node_or_null("Workshop") as AudioStreamPlayer3D
+	if workshop: workshop.stream_paused = held or not drill.is_empty() or not events_manager.active_event.is_empty()
 	for actor in $Site.get_children() + response.get_children():
 		if actor.has_meta("elevated"):
 			actor = actor.get_node("Observer")
 		if actor.has_node("Walker") or actor.has_method("apply_uniform"):
 			# Keep the capsule solid while the animation and patrol are paused.
+			if actor.has_node("Work/Sound"):
+				actor.get_node("Work/Sound").stream_paused = held
 			actor.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 			if actor in [$Site/YardPatrol, $Site/FloorPatrol] and not actor.visible:
 				continue
@@ -383,15 +387,21 @@ func _end_drill() -> void:
 
 func _enter_tree() -> void:
 	previous_scale_mode = get_window().content_scale_mode
+	previous_disable_3d = get_viewport().disable_3d
+	previous_world_scale = get_window().scaling_3d_scale
 	super()
 	if OS.has_feature("android"):
-		# Render once at the landscape design size on low-end phones.
-		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		# Keep text and controls at display resolution. Budget only the site for 390 vertical pixels.
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		var screen := DisplayServer.screen_get_size()
+		get_window().scaling_3d_scale = clampf(390.0 / maxf(1.0, minf(screen.x, screen.y)), 0.25, 1.0)
 
 
 func _exit_tree() -> void:
 	get_node("/root/AudioManager").leave_site()
 	get_window().content_scale_mode = previous_scale_mode
+	get_viewport().disable_3d = previous_disable_3d
+	get_window().scaling_3d_scale = previous_world_scale
 	super()
 
 
@@ -400,6 +410,10 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_prepare_site()
+	var review := $CameraLayer/SubmitAssessment as Button
+	review.text = "Check report"
+	review.tooltip_text = "Review HIRAC progress. Submit at the Site Office window."
+	review.accessibility_name = "Check HIRAC report"
 	if run.is_empty():
 		run = Generator.start(active_level(), [], {}, effective_hazard_count())
 	if run.is_empty():
@@ -417,6 +431,8 @@ func _ready() -> void:
 	for option in gear.get_children():
 		option.toggled.connect(_dress.bind(option.name))
 	_bind_inspector()
+	ppe_station.visibility_changed.connect(_update_site_rendering)
+	document_folder.visibility_changed.connect(_update_site_rendering)
 	for option in conditions.get_node("Options").get_children():
 		var allowed: Array = run.get("enabled_conditions", active_level().enabled_conditions)
 		option.visible = allowed.is_empty() or str(option.name).to_lower() in allowed
@@ -427,6 +443,7 @@ func _ready() -> void:
 	$Site/Outside/Model.material_override = $Site/Ground/Mesh.material_override
 	_place_hazards_for_case()
 	preview.apply_uniform(str(run.id).hash())
+	ppe_station.portrait.apply_uniform(str(run.id).hash())
 	for actor in $Site.get_children() + response.get_children():
 		if actor.has_method("apply_uniform"):
 			actor.apply_uniform(str(run.id).hash())
@@ -494,7 +511,7 @@ func _ready() -> void:
 			else:
 				_play_intro_cinematic()
 			return
-		_dialog("brief","Visitor check-in","Choose PPE at the blue locker on the left, then visit the Site Office window to collect your compliance files & tasks.",["Continue"])
+		_dialog("brief","Visitor check-in","Collect your site files at the office on the right. Equip required PPE at the blue locker, then enter through the gate.",["Continue"])
 		return
 	if run.has("legacy_response"):
 		_resume_response(run.legacy_response, run.response_stage)
@@ -539,12 +556,19 @@ func _setup_managers() -> void:
 	)
 
 
+func _update_site_rendering() -> void:
+	# The opaque panels cover the site. Their item previews have independent viewports.
+	if is_inside_tree():
+		get_viewport().disable_3d = previous_disable_3d or ppe_station.is_visible_in_tree() or document_folder.is_visible_in_tree()
+
+
 func _open_document_folder() -> void:
-	if not run.entered or not task_manager.is_office_briefed(run):
+	if not task_manager.is_office_briefed(run):
 		return
 	if dev_debugger != null and dev_debugger.popup_open:
 		dev_debugger.set_popup_open(false)
 	mode = "documents"
+	dev_debugger.hide()
 	$Practice/Interact.hide()
 	$Practice/Menu.hide()
 	$Practice/Shade.hide()
@@ -564,6 +588,7 @@ func _on_document_viewed(record_id: String) -> void:
 
 
 func _on_document_folder_closed() -> void:
+	dev_debugger.visible = development_mode
 	mode = ""
 	_hold_crew(crew_held)
 	_close_worksheet()
@@ -594,11 +619,13 @@ func _open_worksheet(opener: Button) -> void:
 
 func _open_assessment(opener: Button) -> void:
 	super(opener)
+	_assessment.get_node("%Submit").text = "Check report"
 	_sync_event_banner_visibility(false)
 
 
 func _close_worksheet() -> void:
 	super()
+	_refresh_tasks()
 	_sync_event_banner_visibility(mode == "")
 
 
@@ -641,7 +668,7 @@ func _on_cinematic_finished(tag: String, _skipped: bool) -> void:
 		if fps_hands != null:
 			fps_hands.visible = not _camera_layer.camera_equipped and not (held_extinguisher != null and held_extinguisher.visible)
 	if tag == "intro" and not run.entered:
-		_dialog("brief", "Visitor check-in", "Choose PPE at the blue locker on the left, then report to the Site Office to receive your pre-work inspection tasks.", ["Continue"])
+		_dialog("brief", "Visitor check-in", "Collect your site files at the office on the right. Equip required PPE at the blue locker, then enter through the gate.", ["Continue"])
 		return
 	if mode == "" and not _worksheet.visible and not _assessment.visible:
 		$HUD.show()
@@ -691,6 +718,8 @@ func _total_stage_hazards() -> int:
 
 
 func _set_workers_evacuating(evacuate: bool, duck_first: bool = false) -> void:
+	var workshop := $Site.get_node_or_null("Workshop") as AudioStreamPlayer3D
+	if workshop: workshop.stream_paused = evacuate or run.weather == "rainy"
 	CrewResponse.update($Site.get_children() + response.get_children(), run, evacuate, duck_first)
 
 
@@ -876,7 +905,7 @@ func _apply_world() -> void:
 	_camera_layer.set_documents_unlocked(run.entered and briefed)
 	var office_hi := $Site/Office.get_node_or_null("OfficeWindow/Highlight") as Node3D
 	if office_hi != null:
-		office_hi.visible = run.entered and not briefed
+		office_hi.visible = not briefed or _report_ready()
 	var office_folder := $Site/Office.get_node_or_null("OfficeWindow/FolderProp") as Node3D
 	if office_folder != null:
 		office_folder.visible = not briefed
@@ -888,7 +917,7 @@ func _apply_world() -> void:
 	var changed: bool = run.state == "reassessment" and run.event_id in Changes.LEGACY
 	for item in $Site.get_children():
 		if item.has_meta("variant"):
-			var enabled: bool = changed and item.get_meta("variant") == run.variant
+			var enabled: bool = changed and item.get_meta("variant") == run.variant and item.process_mode != Node.PROCESS_MODE_DISABLED
 			item.visible = enabled
 			item.get_node("Collision").disabled = not enabled
 	if run.weather == "rainy" and drill.is_empty() and events_manager.active_event.is_empty():
@@ -901,14 +930,14 @@ func _apply_world() -> void:
 func _refresh_tasks() -> void:
 	_refresh_guide_header()
 	if not run.entered:
-		objective_label.text = "☐ Equip PPE at blue locker\n☐ Enter site and visit Office window"
+		objective_label.text = task_manager.checklist_text(run, 0, 0)
 		_update_task_guide()
 		return
 	var count := 0
 	for key in run.photos:
 		if key.begins_with(run.state + "/"): count += 1
 	var total: int = _total_stage_hazards()
-	objective_label.text = task_manager.checklist_text(run, count, total, drill)
+	objective_label.text = task_manager.checklist_text(run, count, total, drill, _report_ready())
 	_update_task_guide()
 
 
@@ -927,7 +956,7 @@ func _update_task_guide() -> void:
 		_player.global_position,
 		$Site/Locker.global_position,
 		office_window,
-		[]
+		[], _report_ready()
 	)
 	if guide_info.active:
 		task_guide.set_target(guide_info.target)
@@ -1005,16 +1034,13 @@ func _restore_captured_photos(target_data: Dictionary, stage: String) -> void:
 func _inspect_record(target: Node) -> void:
 	if not drill.is_empty(): return
 	if target != null and target.has_meta("ppe_item"):
-		_open_ppe_inspect(StringName(str(target.get_meta("ppe_item"))), "")
+		_open_locker()
+		preview.set_inspected_piece(StringName(str(target.get_meta("ppe_item"))))
 		return
-	if not run.entered: return
 	if target != null and target.has_meta("office_window"):
-		run["office_briefed"] = true
-		_apply_world()
-		_save()
-		_open_document_folder()
+		_visit_office()
 		return
-	if target == null or not target.has_meta("record"):
+	if not run.entered or target == null or not target.has_meta("record"):
 		return
 	var id: String = target.get_meta("record")
 	_on_document_viewed(id)
@@ -1022,6 +1048,34 @@ func _inspect_record(target: Node) -> void:
 	if target.has_node("Paper") and target.has_node("Sign"):
 		$Practice/Shade/Card/Body/Sign.texture = target.get_node("Paper").texture
 		_dialog("record", target.get_node("Sign").text, "", ["Close"])
+
+
+func _report_ready() -> bool:
+	return (run.get("entered", false) and _attempt != null and _attempt.stage != "complete"
+		and events_manager.active_event.is_empty() and SiteRecords.remaining(run) == 0
+		and (run.state != "reassessment" or _has_changed_evidence()) and _attempt.completion_gap().is_empty())
+
+
+func _at_window() -> bool:
+	return _player.global_position.distance_to($Site/Office/OfficeWindow.global_position) < 2.6
+
+
+func _visit_office() -> void:
+	if not _at_window(): return
+	if _report_ready() and _at_window():
+		_dialog("office_submit", "Site Office", "Review your completed report.", ["Submit HIRAC Report", "Site Documents", "Return"])
+		return
+	run["office_briefed"] = true
+	_apply_world()
+	_save()
+	_open_document_folder()
+
+
+func _request_submission() -> void:
+	if not _attempt.completion_gap().is_empty():
+		super()
+		return
+	_assessment.show_notice("Site Office", "Return to the Site Office window to submit your HIRAC report.")
 
 
 func _submit_stage() -> void:
@@ -1035,6 +1089,9 @@ func _submit_stage() -> void:
 		return
 	if SiteRecords.remaining(run) > 0:
 		_dialog("record", "Checks outstanding", "Review the remaining site records before deciding", ["Return"])
+		return
+	if not _at_window() or not _report_ready():
+		_dialog("record", "Submission paused", "Return to the Site Office window.", ["Return"])
 		return
 	_dialog("decision", "May work proceed?", "Use the current records and conditions. Deferring for qualified review records a review request.", ["Proceed", "Defer for review", "Inspect more"])
 
@@ -1051,10 +1108,8 @@ func _has_changed_evidence() -> bool:
 func _decide(index: int) -> void:
 	if not pending.is_empty() or run.state == "complete":
 		return
-	if run.state == "reassessment" and not _has_changed_evidence():
+	if not _at_window() or not _report_ready():
 		return
-	if events_manager.active_event != "": return
-	if not _attempt.completion_gap().is_empty(): return
 	_snapshot()
 	var next := Changes.decide(run, ["Proceed", "Defer for review"][index], active_level().changes[run.variant])
 	if next.is_empty(): return
@@ -1349,8 +1404,21 @@ func _action(index: int) -> void:
 		"complete":
 			leave.emit(["retry","new","modules"][index], run)
 			return
+		"office_submit":
+			if index < 2:
+				mode = ""
+				$Practice/Shade.hide()
+				if index == 1 or not _at_window() or not _report_ready():
+					_open_document_folder()
+				else:
+					_open_assessment($CameraLayer/SubmitAssessment)
+					_assessment.show_confirmation()
+				return
 		"decision":
 			if index < 2:
+				if not _at_window() or not _report_ready():
+					_dialog("record", "Submission paused", "Review the report at the Site Office window.", ["Return"])
+					return
 				_decide(index)
 				return
 		"error":
@@ -1414,7 +1482,6 @@ func _notification(what: int) -> void:
 		if cinematic_manager != null and cinematic_manager.is_playing: cinematic_manager.skip()
 		elif dev_debugger.popup_open: dev_debugger.set_popup_open(false)
 		elif mode == "documents": document_folder.close_binder()
-		elif mode == "ppe_inspect": ppe_inspect.close_inspect()
 		elif mode == "tpass": tpass_minigame.close_btn.pressed.emit()
 		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
@@ -1425,7 +1492,7 @@ func _notification(what: int) -> void:
 			_show_pause()
 		elif mode in ["drill_pause","muster"]: _action(0)
 		elif mode == "pause": _action(0)
-		elif mode == "decision": _action(2)
+		elif mode in ["office_submit", "decision"]: _action(2)
 		elif mode in ["record", "brief", "change"]: _action(0)
 		elif _worksheet.visible or _assessment.visible: _close_worksheet()
 		else: pause_game()
@@ -1453,11 +1520,12 @@ func _update_prompt() -> void:
 		elif events_manager.event_stage == "extinguish" and pos.distance_to(events_manager.FIRE_POS) < 3.4:
 			nearby = "Use extinguisher (T-PASS)"
 	var office_win := $Site/Office.get_node_or_null("OfficeWindow") as Node3D
-	if nearby == "" and run.entered and office_win != null and (
+	if nearby == "" and office_win != null and (
 		(focused_record != null and focused_record.has_meta("office_window"))
 		or pos.distance_to(office_win.global_position) < 2.6
 	):
 		nearby = "Open office documents" if task_manager.is_office_briefed(run) else "Collect office documents"
+		if _at_window() and _report_ready(): nearby = "Submit HIRAC Report"
 	elif nearby == "" and run.entered:
 		for i in ladders.size():
 			var lad: Node3D = ladders[i]
@@ -1474,8 +1542,8 @@ func _update_prompt() -> void:
 	elif nearby == "" and sign:
 		nearby = "Read sign"
 		$Practice/Shade/Card/Body/Sign.texture = sign.get_node("Face").texture
-	elif nearby == "" and not run.entered and pos.distance_to(Vector3(-2.75,1,13.55)) < 2.8:
-		nearby = "Equip PPE"
+	elif nearby == "" and not run.entered and pos.distance_to($Site/Locker.global_position + Vector3.UP) < 2.8:
+		nearby = "Equip PPE" if task_manager.is_office_briefed(run) else "Collect files first"
 	elif nearby == "" and not run.entered and pos.distance_to(Vector3(0,1,12.4)) < 2.4:
 		nearby = "Find locker"
 	if nearby == "":
@@ -1509,21 +1577,12 @@ func _facing_sign() -> Node3D:
 
 func _bind_inspector() -> void:
 	var controls_bar := inspect_bar.get_node("Controls")
-	controls_bar.get_node("ModeToggle").pressed.connect(func():
-		preview.set_closeup_mode(not preview.closeup_active)
-	)
-	controls_bar.get_node("ArtifactInspect").pressed.connect(func():
-		_open_ppe_inspect(preview.inspected_piece, mode)
-	)
 	controls_bar.get_node("PrevItem").pressed.connect(preview.step_item.bind(-1))
 	controls_bar.get_node("NextItem").pressed.connect(preview.step_item.bind(1))
 	controls_bar.get_node("ToggleEquip").toggled.connect(_on_solo_equip_toggled)
 	controls_bar.get_node("EquipAction").pressed.connect(_equip)
-	controls_bar.get_node("CloseAction").pressed.connect(_action.bind(1))
 	ppe_station.get_node("Layout/TopBar/Row/CloseTop").pressed.connect(_action.bind(1))
 	preview.inspected_changed.connect(_refresh_inspector)
-	ppe_inspect.closed.connect(_close_ppe_inspect)
-	ppe_inspect.equip_toggled.connect(_on_ppe_inspect_equip_toggled)
 	_refresh_inspector(preview.inspected_piece, preview.closeup_active)
 
 
@@ -1537,54 +1596,6 @@ func _on_solo_equip_toggled(equipped: bool) -> void:
 	_refresh_inspector(preview.inspected_piece, preview.closeup_active)
 
 
-func _open_ppe_inspect(piece: StringName, return_mode: String = "") -> void:
-	if dev_debugger != null and dev_debugger.popup_open:
-		dev_debugger.set_popup_open(false)
-	_inspect_return_mode = return_mode
-	mode = "ppe_inspect"
-	$Practice/Interact.hide()
-	$Practice/Shade.hide()
-	$Practice/Menu.hide()
-	ppe_station.hide()
-	_sync_event_banner_visibility(false)
-	_hold_crew(true)
-	_player.set_input_enabled(false)
-	$HUD.hide()
-	_camera_layer.hide()
-	var current_equipped: Array = []
-	if return_mode == "locker":
-		current_equipped = ppe_station.selection()
-	else:
-		current_equipped = run.ppe.duplicate()
-	ppe_inspect.open_item(piece, current_equipped, not run.entered)
-
-
-func _close_ppe_inspect() -> void:
-	var back := _inspect_return_mode
-	_inspect_return_mode = ""
-	if back in ["locker", "outfit"]:
-		_open_locker()
-		return
-	mode = ""
-	_hold_crew(crew_held)
-	_close_worksheet()
-
-
-func _on_ppe_inspect_equip_toggled(piece: StringName, equipped: bool) -> void:
-	get_node("/root/AudioManager").cue("gear")
-	if run.entered:
-		return
-	var piece_name := String(piece)
-	var btn := gear.get_node_or_null(piece_name) as Button
-	if btn != null:
-		btn.button_pressed = equipped
-	if equipped and not run.ppe.has(piece_name):
-		run.ppe.append(piece_name)
-	elif not equipped and run.ppe.has(piece_name):
-		run.ppe.erase(piece_name)
-	_player.set_gloves_equipped("Gloves" in run.ppe)
-
-
 func _refresh_inspector(piece: StringName, closeup: bool) -> void:
 	ppe_station.refresh_preview(piece, closeup, run.entered, required_ppe())
 
@@ -1592,6 +1603,7 @@ func _refresh_inspector(piece: StringName, closeup: bool) -> void:
 func _dress(enabled: bool, piece: StringName) -> void:
 	if mode == "locker":
 		get_node("/root/AudioManager").cue("gear")
+	ppe_station.portrait.set_piece_equipped(piece, enabled)
 	preview.set_piece_equipped(piece, enabled)
 	preview.set_inspected_piece(piece)
 	ppe_station.refresh_badge(required_ppe())
@@ -1602,11 +1614,8 @@ func _interact() -> void:
 		_player._inspect()
 		return
 	match nearby:
-		"Collect office documents", "Open office documents":
-			run["office_briefed"] = true
-			_apply_world()
-			_save()
-			_open_document_folder()
+		"Collect office documents", "Open office documents", "Submit HIRAC Report":
+			_visit_office()
 		"Grab extinguisher":
 			events_manager.pickup_extinguisher()
 		"Use extinguisher (T-PASS)":
@@ -1630,6 +1639,7 @@ func _interact() -> void:
 				_camera.rotation.x = -0.18
 			tpass_minigame.open_minigame(hazard_manager.active_fire_node(), held_extinguisher)
 		"Read sign": _dialog("sign","Site notice","",["Close"])
+		"Collect files first": _dialog("record", "Site Office", "Collect the files at the office window before choosing PPE.", ["Return"])
 		"Find locker": _dialog("record","Gate closed","Use the blue PPE locker left of the entrance.",["Close"])
 		"Equip PPE":
 			_open_locker()
@@ -1640,13 +1650,18 @@ func _interact() -> void:
 
 
 func _open_locker() -> void:
+	if not run.entered and not task_manager.is_office_briefed(run):
+		_dialog("record", "Collect your site files", "Visit the Site Office window first.", ["Return"])
+		return
 	if dev_debugger != null and dev_debugger.popup_open:
 		dev_debugger.set_popup_open(false)
 	for option in gear.get_children():
 		option.mouse_filter = Control.MOUSE_FILTER_IGNORE if run.entered else Control.MOUSE_FILTER_STOP
 		option.focus_mode = Control.FOCUS_NONE if run.entered else Control.FOCUS_ALL
 		option.button_pressed = run.ppe.has(str(option.name))
-	preview.set_closeup_mode(false)
+		ppe_station.portrait.set_piece_equipped(option.name, option.button_pressed)
+		preview.set_piece_equipped(option.name, option.button_pressed)
+	preview.set_closeup_mode(true)
 	var first_item: StringName = StringName(run.ppe[0]) if not run.ppe.is_empty() else &"Helmet"
 	preview.set_inspected_piece(first_item)
 	mode = "outfit" if run.entered else "locker"
@@ -1661,7 +1676,6 @@ func _open_locker() -> void:
 	_camera_layer.hide()
 	var controls_bar := inspect_bar.get_node("Controls")
 	controls_bar.get_node("EquipAction").visible = not run.entered
-	controls_bar.get_node("CloseAction").text = "Close" if run.entered else "Cancel"
 	ppe_station.get_node("Layout/TopBar/Row/Title").text = "Your equipment" if run.entered else "Choose PPE"
 	if dev_debugger != null:
 		dev_debugger.visible = false
@@ -1670,10 +1684,11 @@ func _open_locker() -> void:
 
 
 func _equip() -> void:
+	if not task_manager.is_office_briefed(run): return
 	var chosen: Array = ppe_station.selection()
 	var missing := PackedStringArray()
 	for id in required_ppe():
-		if not chosen.has(id): missing.append(gear.get_node(id).text)
+		if not chosen.has(id): missing.append(preview.LABELS.get(id, id))
 	run.ppe = chosen
 	run.events.append({"ppe":chosen,"missing":Array(missing)})
 	run.entered = missing.is_empty()
@@ -1684,7 +1699,7 @@ func _equip() -> void:
 		return
 	ppe_station.hide()
 	fitting.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_dialog("record","Entry cleared","PPE equipped. Report to the Site Office first to receive your pre-work inspection tasks.",["Enter"])
+	_dialog("record","Entry cleared","PPE equipped. Enter through the gate, inspect the site and return to the office to submit your HIRAC report.",["Enter"])
 
 
 func _begin_climb(up: bool) -> void:

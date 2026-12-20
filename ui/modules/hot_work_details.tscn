@@ -52,8 +52,7 @@ theme_type_variation = &"AccountSecondaryAction"
 
 [node name="Tasks" type="Label" parent="Body"]
 custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 21
+theme_type_variation = &"AccountSectionHeading"
 text = "Tasks"
 autowrap_mode = 3
 
@@ -144,8 +143,7 @@ vertical_alignment = 1
 
 [node name="Rubric" type="Label" parent="Body"]
 custom_minimum_size = Vector2(1, 0)
-theme_type_variation = &"AccountHeading"
-theme_override_font_sizes/font_size = 21
+theme_type_variation = &"AccountSectionHeading"
 text = "Rubric"
 autowrap_mode = 3
 

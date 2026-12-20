@@ -44,10 +44,29 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 					targets.append(item)
 		for target: Node3D in targets:
 			var marker := "Control_%s_%s" % [parts[0], target.name]
+			# Stop work under a restriction. Keep physical barriers even when the crew leaves.
+			if id == "exposure" and result == "restrict" and target.has_node("Motor"):
+				target.get_node("Motor").hide()
+				target.get_node("Motor").stop()
+				target.get_node("SoundWaves").emitting = false
+				target.get_node("Panel/Power").hide()
+			var stop_work := target.has_method("start_evacuation") or target.is_in_group("dust_plumes")
+			if stop_work and result in ["restrict", "separate", "clear"]:
+				target.hide()
+				target.process_mode = Node.PROCESS_MODE_DISABLED
+				for shape in target.find_children("*", "CollisionShape3D", true, false):
+					shape.disabled = true
+			if result == "clear" and id in ["access", "housekeeping"] and site.has_node("Storage/MaterialStore"):
+				_store_loose_material(site, target, id)
 			if target.has_meta("elevated"):
 				var observer := target.get_node("Observer")
 				if observer.is_node_ready():
 					observer.preview_motion("Worried")
+				if result in ["restrict", "separate", "secure"]:
+					observer.hide()
+					observer.process_mode = Node.PROCESS_MODE_DISABLED
+					for shape in observer.find_children("*", "CollisionShape3D", true, false):
+						shape.disabled = true
 				if result == "secure":
 					target.get_node("Fixed").show()
 					if id == "drop_zone":
@@ -74,3 +93,16 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 				barrier.get_node("Sign").text = "POWER ISOLATED"
 			elif result == "separate":
 				barrier.get_node("Sign").text = "KEEP CLEAR"
+
+static func _store_loose_material(site: Node3D, target: Node3D, id: String) -> void:
+	var marker := "Returned_" + id
+	var shelf := site.get_node("Storage/MaterialStore") as Node3D
+	if shelf.has_node(marker) or target.has_method("start_evacuation"): return
+	var source := target.get_node_or_null("Art") as Node3D
+	if source == null: source = target.get_node_or_null("Model") as Node3D
+	if source == null: return
+	var stored := source.duplicate() as Node3D
+	stored.name = marker
+	shelf.add_child(stored)
+	stored.position = Vector3(0.36 if id == "access" else 1.08, 0.77, 0.14)
+	stored.scale *= 0.23

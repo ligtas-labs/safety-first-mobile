@@ -16,6 +16,10 @@ extends Resource
 @export var required_hazards: Array[String]
 ## Candidate hazard groups: each entry has {id, variants, position} or optional {positions: [Vector3, ...]}.
 @export var hazard_pool: Array[Dictionary]
+## Optional level scene with Marker3D children in Site/HazardSpawns. Each marker allows specific variant IDs.
+@export_file("*.tscn") var spawn_scene := ""
+## Additional inspection PPE by selected variant ID. Existing check-ins keep their original requirements.
+@export var variant_ppe: Dictionary = {}
 ## Map from variant ID -> HazardVariant .tres resource.
 @export var variants: Dictionary
 

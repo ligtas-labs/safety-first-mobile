@@ -5,6 +5,22 @@ func _initialize() -> void:
 
 
 func _check() -> void:
+	var sandbox = load("res://gyms/game_test_sandbox.tscn").instantiate()
+	assert(sandbox.has_node("ModelLibrary"), "Sandbox model library")
+	var library = sandbox.get_node("ModelLibrary")
+	var entries: Array = library.discover()
+	for asset in ["CementPallet", "Brickwork", "SpoilBay", "ScaffoldBoards", "GearStore", "OpenHelmet", "LinkedHarness", "HelmetMuffs", "WasteSkip", "Formwork", "SiteMixer"]:
+		assert(entries.has("res://content/shared/construction/models/" + asset + ".glb"), asset)
+	root.add_child(sandbox)
+	sandbox.jump(sandbox.get_node("Stops").get_child_count())
+	assert(library.visible and not sandbox.player.is_input_enabled())
+	for index in library.paths.size():
+		library.inspect(index)
+		assert(is_instance_valid(library.current), library.paths[index])
+		assert(library.pivot.get_child_count() == 1)
+	library.close()
+	assert(sandbox.player.is_input_enabled() and library.pivot.get_child_count() == 0)
+	sandbox.free()
 	var fleet = load("res://content/shared/construction/fleet.tscn").instantiate()
 	root.add_child(fleet)
 	await physics_frame

@@ -16,6 +16,13 @@ func verify() -> void:
 	root.add_child(game)
 	await physics_frame
 	var site = game.get_node("Site")
+	for obsolete in ["TowerDeck3", "TowerDeck4", "UpperDeck", "Walkway"]:
+		check(not site.has_node(obsolete), "Obsolete geometry: " + obsolete)
+	for ladder in game.ladders:
+		for marker in ["Bottom", "Top"]:
+			var foot: Vector3 = ladder.get_node(marker).global_position
+			var floor_hit := root.world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(foot, foot + Vector3.DOWN * 1.2))
+			check(not floor_hit.is_empty(), ladder.name + " unsupported " + marker)
 	var space = site.get_world_3d().direct_space_state
 	for j in range(-39,37):
 		for sign_x in [-1,1]:
