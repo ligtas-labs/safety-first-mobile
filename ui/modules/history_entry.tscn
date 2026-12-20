@@ -1,69 +1,282 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
+[ext_resource type="Script" path="res://ui/modules/history_entry.gd" id="script"]
+[ext_resource type="Texture2D" path="res://ui/modules/calendar.svg" id="calendar"]
+[ext_resource type="Texture2D" path="res://ui/modules/clock.svg" id="clock"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 bg_color = Color(1, 1, 1, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.84, 0.88, 0.93, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
 content_margin_left = 14.0
 content_margin_right = 14.0
 content_margin_top = 12.0
 content_margin_bottom = 12.0
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.87, 0.92, 1)
 
-[sub_resource type="StyleBoxFlat" id="pill_active"]
-bg_color = Color(1, 0.93, 0.72, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_left = 12
-corner_radius_bottom_right = 12
+[sub_resource type="StyleBoxFlat" id="active"]
+bg_color = Color(1, 0.91, 0.61, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 9.0
+content_margin_right = 9.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="complete"]
+bg_color = Color(0.77, 0.95, 0.85, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 9.0
+content_margin_right = 9.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="archived"]
+bg_color = Color(0.89, 0.92, 0.95, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 9.0
+content_margin_right = 9.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="Theme" id="pills"]
+PanelContainer/styles/panel = SubResource("active")
+HistoryComplete/base_type = &"PanelContainer"
+HistoryComplete/styles/panel = SubResource("complete")
+HistoryArchived/base_type = &"PanelContainer"
+HistoryArchived/styles/panel = SubResource("archived")
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.91, 0.95, 0.99, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
 content_margin_left = 10.0
 content_margin_right = 10.0
-content_margin_top = 3.0
-content_margin_bottom = 3.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="pressed"]
+bg_color = Color(0.79, 0.88, 0.98, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
 
 [node name="HistoryEntry" type="PanelContainer"]
 theme = ExtResource("app")
 theme_override_styles/panel = SubResource("card")
 size_flags_horizontal = 3
+script = ExtResource("script")
 
 [node name="Stack" type="VBoxContainer" parent="."]
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="Stack"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
-[node name="StatePill" type="PanelContainer" parent="Stack/Header"]
-theme_override_styles/panel = SubResource("pill_active")
-
-[node name="StateLabel" type="Label" parent="Stack/Header/StatePill"]
-text = "In Progress"
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.36, 0.24, 0.02, 1)
-
-[node name="Timestamp" type="Label" parent="Stack/Header"]
+[node name="Attempt" type="Label" parent="Stack/Header"]
+unique_name_in_owner = true
 size_flags_horizontal = 3
-horizontal_alignment = 2
-text = "2026-12-15 04:30 UTC"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.4, 0.47, 0.56, 1)
+theme_type_variation = &"AccountSectionHeading"
+text = "Attempt #3"
 
-[node name="Metrics" type="Label" parent="Stack"]
-text = "0 of 6 photos · 0 of 3 records"
+[node name="Pill" type="PanelContainer" parent="Stack/Header"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme = SubResource("pills")
+
+[node name="Status" type="Label" parent="Stack/Header/Pill"]
+unique_name_in_owner = true
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 12
+text = "In progress"
+
+[node name="Started" type="HBoxContainer" parent="Stack"]
+theme_override_constants/separation = 16
+
+[node name="Calendar" type="HBoxContainer" parent="Stack/Started"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Stack/Started/Calendar"]
+texture = ExtResource("calendar")
+stretch_mode = 3
+
+[node name="Date" type="Label" parent="Stack/Started/Calendar"]
+unique_name_in_owner = true
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.08, 0.14, 0.22, 1)
+text = "Dec 20, 2026"
+
+[node name="Clock" type="HBoxContainer" parent="Stack/Started"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Stack/Started/Clock"]
+texture = ExtResource("clock")
+stretch_mode = 3
+
+[node name="Time" type="Label" parent="Stack/Started/Clock"]
+unique_name_in_owner = true
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "10:25 AM"
+
+[node name="Summary" type="HBoxContainer" parent="Stack"]
+theme_override_constants/separation = 6
+
+[node name="Milestones" type="Label" parent="Stack/Summary"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+text = "3 of 6 milestones"
 autowrap_mode = 3
 
-[node name="Decisions" type="Label" parent="Stack"]
+[node name="Toggle" type="Button" parent="Stack/Summary"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 44)
+theme_override_styles/normal = SubResource("button")
+theme_override_styles/hover = SubResource("button")
+theme_override_styles/pressed = SubResource("pressed")
+theme_override_styles/hover_pressed = SubResource("pressed")
+theme_override_font_sizes/font_size = 14
+toggle_mode = true
+text = "View details"
+
+[node name="Details" type="VBoxContainer" parent="Stack"]
+unique_name_in_owner = true
 visible = false
-text = "Decisions: Defer for review"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.26, 0.35, 0.46, 1)
+theme_override_constants/separation = 10
+
+[node name="Rule" type="ColorRect" parent="Stack/Details"]
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.85, 0.89, 0.94, 1)
+
+[node name="Rows" type="GridContainer" parent="Stack/Details"]
+columns = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="KindLabel" type="Label" parent="Stack/Details/Rows"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "Practice"
+
+[node name="Kind" type="Label" parent="Stack/Details/Rows"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
 autowrap_mode = 3
+text = "Retry of attempt #1"
+
+[node name="PhotosLabel" type="Label" parent="Stack/Details/Rows"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "Photos"
+
+[node name="Photos" type="Label" parent="Stack/Details/Rows"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+autowrap_mode = 3
+text = "3"
+
+[node name="RecordsLabel" type="Label" parent="Stack/Details/Rows"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "Site records"
+
+[node name="Records" type="Label" parent="Stack/Details/Rows"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+autowrap_mode = 3
+text = "2 / 3"
+
+[node name="InitialLabel" type="Label" parent="Stack/Details/Rows"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "First decision"
+
+[node name="Initial" type="Label" parent="Stack/Details/Rows"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+autowrap_mode = 3
+text = "Proceed"
+
+[node name="ChangeLabel" type="Label" parent="Stack/Details/Rows"]
+unique_name_in_owner = true
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "Site change"
+
+[node name="Change" type="Label" parent="Stack/Details/Rows"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+autowrap_mode = 3
+text = "Rain"
+
+[node name="FinalLabel" type="Label" parent="Stack/Details/Rows"]
+theme_type_variation = &"AccountFieldLabel"
+theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "Final decision"
+
+[node name="Final" type="Label" parent="Stack/Details/Rows"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+autowrap_mode = 3
+text = "Defer for review"
+
+[node name="Next" type="Label" parent="Stack/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"AccountFieldLabel"
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = "Check the updated records"
+
+[connection signal="toggled" from="Stack/Summary/Toggle" to="." method="_on_toggle_toggled"]

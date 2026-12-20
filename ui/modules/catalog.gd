@@ -136,6 +136,10 @@ func _progress() -> void:
 
 
 func _error() -> void:
+	history = []
+	$Details/%HistoryTab.disabled = true
+	$Details/%HistoryTab.text = "Attempt history"
+	_populate_history()
 	current = {}
 	_progress()
 	$Details/%Status.text = "Practice storage unavailable. Reopen Modules to retry."
@@ -151,6 +155,7 @@ func _refresh() -> void:
 	current = {}
 	if history and history[0].state in ["initial", "reassessment"]:
 		current = history[0]
+	$Details/%HistoryTab.disabled = false
 	$Details/%Play.disabled = false
 	$Details/%Restart.visible = not current.is_empty()
 	$Details/%Play.text = "Start practice" if current.is_empty() else "Continue case"
@@ -167,31 +172,26 @@ func _refresh() -> void:
 			current = {}
 			$Details/%Play.text = "Start practice"
 			$Details/%Restart.hide()
-	_populate_history()
+	if $Details/%HistoryPanel.visible:
+		_populate_history()
 	_progress()
 
 
 func _populate_history() -> void:
-	var list_node: VBoxContainer = $Details/%HistoryList
-	for child in list_node.get_children():
+	var list: VBoxContainer = $Details/%HistoryList
+	for child in list.get_children():
+		list.remove_child(child)
 		child.queue_free()
 	$Details/%EmptyState.visible = history.is_empty()
+	var numbers := {}
+	for i in history.size():
+		numbers[history[i].id] = history.size() - i
+	var bias := int(Time.get_time_zone_from_system().bias)
 	for item in history:
-		var card: PanelContainer = HistoryEntryScene.instantiate()
-		var state_str := str(item.get("state", "initial"))
-		var state_label := "Completed" if state_str == "complete" else ("Reassessment" if state_str == "reassessment" else "In Progress")
-		card.get_node("Stack/Header/StatePill/StateLabel").text = state_label
-		card.get_node("Stack/Header/Timestamp").text = str(item.get("started", "")).replace("T", " ") + " UTC"
-		card.get_node("Stack/Metrics").text = "%d of 6 milestones" % Progress.completed(item)
-		var decisions := PackedStringArray()
-		for event in item.get("events", []):
-			if event.has("decision"):
-				decisions.append(str(event.decision))
-		var dec_label: Label = card.get_node("Stack/Decisions")
-		dec_label.visible = not decisions.is_empty()
-		if not decisions.is_empty():
-			dec_label.text = "Decisions   " + " / ".join(decisions)
-		list_node.add_child(card)
+		var card := HistoryEntryScene.instantiate()
+		list.add_child(card)
+		var archived: bool = item.state in ["initial", "reassessment"] and item.get("revision", Level.revision) != Level.revision
+		card.bind(item, numbers[item.id], numbers.get(item.get("parent", ""), 0), archived, bias)
 
 
 func _restart() -> void:
