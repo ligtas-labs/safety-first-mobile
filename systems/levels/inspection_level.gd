@@ -175,10 +175,16 @@ func _sync_folder_tabs(active_name: String) -> void:
 			tab.set_pressed_no_signal(tab.name == active_name)
 
 
+func _site_actors() -> Array[Node]:
+	var actors := $Site.get_children() + response.get_children()
+	actors.append($Site/Office/Engineer)
+	return actors
+
+
 func _hold_crew(held: bool) -> void:
 	var workshop := $Site.get_node_or_null("Workshop") as AudioStreamPlayer3D
 	if workshop: workshop.stream_paused = held or not drill.is_empty() or not events_manager.active_event.is_empty()
-	for actor in $Site.get_children() + response.get_children():
+	for actor in _site_actors():
 		if actor.has_meta("elevated"):
 			actor = actor.get_node("Observer")
 		if actor.has_node("Walker") or actor.has_method("apply_uniform"):
@@ -444,10 +450,10 @@ func _ready() -> void:
 	_place_hazards_for_case()
 	preview.apply_uniform(str(run.id).hash())
 	ppe_station.portrait.apply_uniform(str(run.id).hash())
-	for actor in $Site.get_children() + response.get_children():
+	for actor in _site_actors():
 		if actor.has_method("apply_uniform"):
 			actor.apply_uniform(str(run.id).hash())
-	get_node("/root/AudioManager/Voices").setup($Player, $Site.get_children() + response.get_children(), events_manager, cinematic_bar)
+	get_node("/root/AudioManager/Voices").setup($Player, _site_actors(), events_manager, cinematic_bar)
 	_set_weather(run.get("weather","afternoon"))
 	_optimize_backdrop()
 	var first := Generator.worksheet(active_level(), run, false, Matrix)
@@ -720,7 +726,7 @@ func _total_stage_hazards() -> int:
 func _set_workers_evacuating(evacuate: bool, duck_first: bool = false) -> void:
 	var workshop := $Site.get_node_or_null("Workshop") as AudioStreamPlayer3D
 	if workshop: workshop.stream_paused = evacuate or run.weather == "rainy"
-	CrewResponse.update($Site.get_children() + response.get_children(), run, evacuate, duck_first)
+	CrewResponse.update(_site_actors(), run, evacuate, duck_first)
 
 
 func _set_extinguisher_prop_visible(visible_state: bool) -> void:

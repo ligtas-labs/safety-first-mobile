@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://4ljtk7la3pvu"]
 
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/ShoringBundle.glb" id="ShoringBundle"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/ConcreteBreakout.glb" id="ConcreteBreakout"]
 [ext_resource type="Script" path="res://systems/hazards/inspection_spawn.gd" id="spawn_rule"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="6"]
@@ -67,7 +69,7 @@
 [ext_resource type="AudioStream" path="res://content/shared/construction/yard.wav" id="workshop_loop"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/storage.tscn" id="storage"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/JoineryBench.glb" id="JoineryBench"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/SpoilBay.glb" id="SpoilBay"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/spoil_bay.tscn" id="SpoilBay"]
 
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/SteelBench.glb" id="SteelBench"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/LumberStack.glb" id="LumberStack"]
@@ -77,6 +79,9 @@
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/WasteSkip.glb" id="WasteSkip"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/Brickwork.glb" id="Brickwork"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/models/Formwork.glb" id="Formwork"]
+
+[sub_resource type="BoxShape3D" id="bundle"]
+size = Vector3(2.46, 0.45, 0.8)
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("daylight")
@@ -249,14 +254,14 @@ material = SubResource("fence")
 size = Vector3(0.3, 5, 5.5)
 
 [sub_resource type="BoxShape3D" id="Hoarding1"]
-size = Vector3(11, 2.8, 0.2)
+size = Vector3(10, 2.8, 0.2)
 
 [sub_resource type="BoxMesh" id="mHoarding1"]
 material = SubResource("fence")
-size = Vector3(11, 2.8, 0.2)
+size = Vector3(10, 2.8, 0.2)
 
 [sub_resource type="BoxShape3D" id="Gate"]
-size = Vector3(3, 2.8, 0.22)
+size = Vector3(5, 2.8, 0.22)
 
 [sub_resource type="StandardMaterial3D" id="yellow"]
 albedo_color = Color(1, 0.65, 0.04, 1)
@@ -405,8 +410,6 @@ size = Vector3(2.5, 0.2, 1.3)
 
 [sub_resource type="BoxShape3D" id="bench_bounds"]
 size = Vector3(1.86, 0.98, 0.57)
-[sub_resource type="BoxShape3D" id="spoil_bounds"]
-size = Vector3(4.16, 0.96, 2.32)
 [sub_resource type="BoxShape3D" id="LumberStack"]
 size = Vector3(3.64, 0.9, 1.14)
 
@@ -863,7 +866,7 @@ shape = SubResource("Return1")
 mesh = SubResource("mReturn1")
 
 [node name="Hoarding1" type="StaticBody3D" parent="Site" unique_id=1410631500]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.4, 12.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.4, 12.4)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/Hoarding1" unique_id=1668149827]
 shape = SubResource("Hoarding1")
@@ -878,18 +881,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 12.4)
 shape = SubResource("Gate")
 
 [node name="Model" type="MeshInstance3D" parent="Site/Gate" unique_id=1266557481]
+scale = Vector3(1.666667, 1, 1)
 mesh = SubResource("mGate")
 
 [node name="GatePost0" type="MeshInstance3D" parent="Site/Gate" unique_id=984236469]
-transform = Transform3D(-4.1088704e-08, -0.45, 0, 0.94, -1.9670125e-08, 0, 0, 0, 1, -1.39, 0, 0)
+transform = Transform3D(-4.1088704e-08, -0.45, 0, 0.94, -1.9670125e-08, 0, 0, 0, 1, -2.39, 0, 0)
 mesh = SubResource("mGate")
 
 [node name="GatePost1" type="MeshInstance3D" parent="Site/Gate" unique_id=811329764]
-transform = Transform3D(-4.1088704e-08, -0.45, 0, 0.94, -1.9670125e-08, 0, 0, 0, 1, 1.39, 0, 0)
+transform = Transform3D(-4.1088704e-08, -0.45, 0, 0.94, -1.9670125e-08, 0, 0, 0, 1, 2.39, 0, 0)
 mesh = SubResource("mGate")
 
 [node name="Locker" type="StaticBody3D" parent="Site" unique_id=657964619]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, 13.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.66, 0, 13.55)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/Locker" unique_id=265931053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -932,7 +936,7 @@ font_size = 34
 outline_size = 8
 
 [node name="Entrance" parent="Site" unique_id=1051515567 instance=ExtResource("Notice")]
-transform = Transform3D(0.88294756, 0, -0.46947157, 0, 1, 0, 0.46947157, 0, 0.88294756, 2.5, 0, 13)
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, 3.09, 0, 13.48)
 
 [node name="Face" type="Sprite3D" parent="Site/Entrance" unique_id=287999689]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
@@ -942,7 +946,7 @@ texture_filter = 5
 texture = ExtResource("Entrance")
 
 [node name="PPE" parent="Site" unique_id=1405506462 instance=ExtResource("Notice")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 0, 13.55)
+transform = Transform3D(0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, 0.743145, -5.25, 0, 14.62)
 
 [node name="Face" type="Sprite3D" parent="Site/PPE" unique_id=1902229750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
@@ -1522,6 +1526,7 @@ position = Vector3(0, 0, 12.36)
 
 [node name="Overhead" type="MeshInstance3D" parent="Site/MeshEntrance"]
 position = Vector3(0, 2.58, -0.73)
+scale = Vector3(1.637, 1, 1)
 mesh = SubResource("net_head")
 
 [node name="UpperEntry" type="MeshInstance3D" parent="Site"]
@@ -1572,38 +1577,38 @@ position = Vector3(1.695, 1.415, 0)
 mesh = SubResource("entry_net")
 
 [node name="Side-1" type="MeshInstance3D" parent="Site/MeshEntrance"]
-position = Vector3(-1.48, 1.415, -0.68)
+position = Vector3(-2.48, 1.415, -0.68)
 rotation_degrees = Vector3(0, 90, 0)
 mesh = SubResource("entry_net")
 
 [node name="Post-1" type="MeshInstance3D" parent="Site/MeshEntrance"]
-position = Vector3(-1.5, 1.46, -1.35)
+position = Vector3(-2.5, 1.46, -1.35)
 mesh = SubResource("pole")
 
 [node name="Front-1" type="MeshInstance3D" parent="Site/MeshEntrance"]
-position = Vector3(-2.15, 1.415, 0.205)
+position = Vector3(-3.15, 1.415, 0.205)
 mesh = SubResource("entry_net")
 
 [node name="Side1" type="MeshInstance3D" parent="Site/MeshEntrance"]
-position = Vector3(1.48, 1.415, -0.68)
+position = Vector3(2.48, 1.415, -0.68)
 rotation_degrees = Vector3(0, 90, 0)
 mesh = SubResource("entry_net")
 
 [node name="Post1" type="MeshInstance3D" parent="Site/MeshEntrance"]
-position = Vector3(1.5, 1.46, -1.35)
+position = Vector3(2.5, 1.46, -1.35)
 mesh = SubResource("pole")
 
 [node name="Front1" type="MeshInstance3D" parent="Site/MeshEntrance"]
-position = Vector3(2.15, 1.415, 0.205)
+position = Vector3(3.15, 1.415, 0.205)
 mesh = SubResource("entry_net")
 
-[node name="Spoil" type="StaticBody3D" parent="Site"]
+[node name="Spoil" parent="Site" instance=ExtResource("SpoilBay")]
 position = Vector3(-7.45, 0, 2.53)
 rotation_degrees = Vector3(0, 90, 0)
-[node name="Earth" parent="Site/Spoil" instance=ExtResource("SpoilBay")]
-[node name="Bounds" type="CollisionShape3D" parent="Site/Spoil"]
-position = Vector3(0,0.45,0)
-shape = SubResource("spoil_bounds")
+
+[node name="ScaffoldStock" parent="Site" instance=ExtResource("SpoilBay")]
+position = Vector3(-3, 0, -6.55)
+scale = Vector3(0.78, 0.78, 0.78)
 
 [node name="Storage" parent="Site" instance=ExtResource("storage")]
 
@@ -1614,3 +1619,32 @@ volume_db = -10.0
 unit_size = 9.0
 max_distance = 36.0
 bus = &"Ambience"
+
+[node name="WestFragments" parent="Site" instance=ExtResource("ConcreteBreakout")]
+position = Vector3(-7.9, 0, -6.4)
+rotation_degrees = Vector3(0, 15, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="EastFragments" parent="Site" instance=ExtResource("ConcreteBreakout")]
+position = Vector3(5.7, 0, -6.22)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Offcuts" parent="Site" instance=ExtResource("ConcreteBreakout")]
+position = Vector3(9.65, 0, -2.6)
+rotation_degrees = Vector3(0, 43, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="Apron" parent="Site" instance=ExtResource("ConcreteBreakout")]
+position = Vector3(-5.25, 0, -5.6)
+rotation_degrees = Vector3(0, -18, 0)
+scale = Vector3(0.66, 0.66, 0.66)
+
+[node name="Shoring" type="StaticBody3D" parent="Site"]
+position = Vector3(2.85, 0, -6.55)
+
+[node name="Tubes" parent="Site/Shoring" instance=ExtResource("ShoringBundle")]
+
+[node name="Bounds" type="CollisionShape3D" parent="Site/Shoring"]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("bundle")

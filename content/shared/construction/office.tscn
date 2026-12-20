@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="worker"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Office.glb" id="Office"]
 
 [sub_resource type="BoxShape3D" id="Office"]
@@ -80,9 +81,14 @@ mesh = SubResource("highlight_ring")
 cast_shadow = 0
 
 [node name="WindowLabel" type="Label3D" parent="OfficeWindow"]
-position = Vector3(0, 0.56, 0.04)
+position = Vector3(0, 1.4, 0.04)
 pixel_size = 0.0028
-text = "SITE OFFICE WINDOW · PERMITS & LOGS"
-font_size = 34
+text = "SITE OFFICE"
+font_size = 54
 modulate = Color(1, 0.88, 0.38, 1)
 outline_size = 8
+
+[node name="Engineer" parent="." instance=ExtResource("worker")]
+indoor = true
+position = Vector3(-0.37, 0.18, 0.85)
+rotation_degrees = Vector3(0, 15, 0)

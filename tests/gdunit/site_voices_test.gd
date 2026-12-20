@@ -10,7 +10,7 @@ func test_site_voices_follow_proximity_and_emergencies() -> void:
 	auto_free(game)
 	await get_tree().process_frame
 	var voices = get_node("/root/AudioManager/Voices")
-	var officer = game.get_node("Site/Response/Engineer")
+	var officer = game.get_node("Site/Office/Engineer")
 	var worker = game.get_node("Site/Crew")
 	var player = game.get_node("Player")
 	var events = game.events_manager

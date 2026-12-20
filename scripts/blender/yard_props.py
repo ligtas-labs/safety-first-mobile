@@ -15,6 +15,10 @@ woods=['b7814c','ce9759','ab7749','c29265','d5a875']
 bricks=['b76840','d07a48','b4603b','c76c43','e38950']
 
 def save(name):
+    if '--yard-update' in sys.argv and name not in ('SpoilBay', 'ConcreteBreakout', 'ShoringBundle'):
+        for array in (verts,faces,coords,shades):
+            array.clear()
+        return
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(verts,[],faces)
     mesh.update()
@@ -106,8 +110,38 @@ for i in range(30):
     rubble(rng.uniform(-.75,.78),rng.uniform(.64,1.14),rng.uniform(.011,.066))
 save('CementPallet')
 
-heap(-.68,0,1.25,1.05,1.28,'e4bb87')
-heap(.91,-.1,1.02,1.08,.998,'b9b5ac')
+# The walking hull in spoil_bay.tscn follows the base and crown of each mound.
+def stockpile(cx,rx,rz,height,tone):
+    previous = None
+    for step in range(11):
+        u = step / 10
+        rim = []
+        for j in range(28):
+            angle = tau*j/28
+            radius = (1-.88*u)*(1+.045*sin(3*angle)+rng.uniform(-.03,.03))
+            rim.append((cx+rx*radius*cos(angle),rz*radius*sin(angle),
+                        max(.003, height*u+rng.uniform(-.012,.012))))
+        if previous:
+            for j in range(len(rim)):
+                quad = [previous[j-1],previous[j],rim[j],rim[j-1]]
+                # Planar mapping keeps aggregate grain the same size around the heap.
+                tint = rng.uniform(.94,1.04)
+                color = ''.join(f'{int(v*tint):02x}' for v in bytes.fromhex(tone))
+                face(quad,color,[(.48*a,.85+.073*b) for a,b,_ in quad])
+        previous = rim
+    surface(previous,tone)
+    for _ in range(96):
+        a,u = rng.uniform(0,tau),rng.uniform(.08,.985)
+        d = 1-.88*u
+        x,z = cx+rx*d*cos(a),rz*d*sin(a)
+        size = rng.uniform(.012,.045)
+        color = rng.choice(['887767','c9b79e','787571','807466'] if cx>0 else ['ce955c','ddbc90','ae804d'])
+        tri = [(x+size*cos(j*tau/3),z+size*sin(j*tau/3),height*u-.012) for j in range(3)]
+        for j in range(3):
+            surface([tri[j-1],tri[j],(x,z,height*u+size*.86)],color)
+
+stockpile(-.76,1.17,1.19,.89,'d4aa74')
+stockpile(.91,1.02,1.16,.72,'aaa59e')
 for i in range(175):
     rubble(rng.uniform(.08,1.92),rng.uniform(-.83,1.05),rng.uniform(.02,.15))
 for x in [-2,2]:
@@ -324,3 +358,38 @@ save("ClawHammer")
 tube((0,0,0),(0,.2,-.12),.026,ink)
 tube((0,.2,-.12),(0,.25,-.16),.014,orange)
 save("ArcTorch")
+
+
+# Chipped slab ends, masonry fragments and a small apron of loose aggregate.
+rng.seed(126)
+for i in range(86):
+    a = rng.uniform(0,tau)
+    r = rng.random()**.5
+    rubble(1.18*r*cos(a), .62*r*sin(a), rng.uniform(.025,.13)*(1.3-.7*r))
+for i in range(13):
+    x,d = rng.uniform(-.7,.7),rng.uniform(-.32,.32)
+    scale = rng.uniform(.135,.295)
+    z = .006 + .058*(i//5)
+    rim = [(x+scale*cos(j*tau/6)*rng.uniform(.74,1.14),
+            d+scale*sin(j*tau/6)*rng.uniform(.47,.86),z) for j in range(6)]
+    top = [(a+.018,b,z+.102+(a-x)*.17) for a,b,z in rim]
+    surface(top,rng.choice(['c5bdae','b4aa96','b7b6af','b26747']))
+    for j in range(6):
+        surface([rim[j-1],rim[j],top[j],top[j-1]],rng.choice(['91887d','857d73','a29284']))
+save('ConcreteBreakout')
+
+# Bundled galvanized scaffold tubes on two timber bearers.
+for x in (-.76,.76):
+    board(x,0,.055,.13,.84,.11)
+for row in range(4):
+    for i in range(8-row):
+        d = (i-(7-row)*.5)*.087
+        z = .154+row*.076
+        tube((-1.23,d,z),(1.23,d,z),.043,rng.choice(['7b8991','9aa5a7','879390']))
+        for side in (-1,1):
+            tube((1.23*side,d,z),(1.233*side,d,z),.032,ink)
+for x in [-.85,.85]:
+    for side in [-1,1]:
+        tube((x,side*.36,.12),(x,side*.206,.43),.018,amber)
+    box((x,0,.43),(.047,.43,.012),amber)
+save('ShoringBundle')
