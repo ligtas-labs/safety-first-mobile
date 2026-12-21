@@ -1,0 +1,108 @@
+extends RefCounted
+
+const Barrier = preload("res://content/shared/hazards/control_barrier.tscn")
+const POOLS := {
+	"event_fire": HazardManager.POOL_FIRE,
+	"quake_debris": HazardManager.POOL_DEBRIS,
+	"slippery_floor": HazardManager.POOL_SLIPPERY,
+	"wet_wiring": HazardManager.POOL_WET_WIRING,
+}
+
+
+static func effect(level: LevelDefinition, id: String, draft: Dictionary, defer: bool, replacement: bool) -> String:
+	if defer:
+		return "restrict"
+	var table := level.replacement_outcomes if replacement else level.outcomes
+	var rules: Dictionary = table.get(id, {})
+	var key := str(draft.get("control_option_id", "")) + "/"
+	return rules.get(key + str(draft.get("control_reason_id", "")), rules.get(key + "*", ""))
+
+
+static func record(level: LevelDefinition, run: Dictionary, session, stage: String, defer: bool) -> void:
+	var replacement: bool = stage == "reassessment" and run.event_id in ["equipment", "delivery", "activity"]
+	var effects: Dictionary = run.get("effects", {})
+	for id in session.identified_hazard_ids():
+		var result := effect(level, id, session.draft_for(id), defer, replacement)
+		if not result.is_empty():
+			effects[stage + "/" + str(id)] = result
+	run.effects = effects
+
+
+static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
+	for key: String in run.get("effects", {}):
+		var parts := key.split("/")
+		var id := parts[1]
+		var result: String = run.effects[key]
+		var targets := []
+		if POOLS.has(id):
+			targets = pool.active_nodes(POOLS[id]).duplicate()
+		else:
+			for item in site.get_children():
+				if item.has_meta("variant") != (parts[0] == "reassessment"):
+					continue
+				if item.name == id or item.get_meta("hazard_id", "") == id:
+					targets.append(item)
+		for target: Node3D in targets:
+			var marker := "Control_%s_%s" % [parts[0], target.name]
+			# Stop work under a restriction. Keep physical barriers even when the crew leaves.
+			if id == "exposure" and result == "restrict" and target.has_node("Motor"):
+				target.get_node("Motor").hide()
+				target.get_node("Motor").stop()
+				target.get_node("SoundWaves").emitting = false
+				target.get_node("Panel/Power").hide()
+			var stop_work := target.has_method("start_evacuation") or target.is_in_group("dust_plumes")
+			if stop_work and result in ["restrict", "separate", "clear"]:
+				target.hide()
+				target.process_mode = Node.PROCESS_MODE_DISABLED
+				for shape in target.find_children("*", "CollisionShape3D", true, false):
+					shape.disabled = true
+			if result == "clear" and id in ["access", "housekeeping"] and site.has_node("Storage/MaterialStore"):
+				_store_loose_material(site, target, id)
+			if target.has_meta("elevated"):
+				var observer := target.get_node("Observer")
+				if observer.is_node_ready():
+					observer.preview_motion("Worried")
+				if result in ["restrict", "separate", "secure"]:
+					observer.hide()
+					observer.process_mode = Node.PROCESS_MODE_DISABLED
+					for shape in observer.find_children("*", "CollisionShape3D", true, false):
+						shape.disabled = true
+				if result == "secure":
+					target.get_node("Fixed").show()
+					if id == "drop_zone":
+						target.get_node("Unsafe").position.z = -0.48
+			if result in ["clear", "isolate"]:
+				target.hide()
+				target.process_mode = Node.PROCESS_MODE_DISABLED
+				for shape in target.find_children("*", "CollisionShape3D", true, false):
+					(shape as CollisionShape3D).disabled = true
+			if result == "clear" or site.has_node(marker):
+				continue
+			var barrier := Barrier.instantiate() as Node3D
+			barrier.name = marker
+			site.add_child(barrier)
+			barrier.position = target.position + Vector3(0, 0, 0.75)
+			if id == "drop_zone":
+				barrier.position.y = 0
+			elif id == "edge_bay":
+				barrier.position = target.position + Vector3(-1.45, 0, 0)
+				barrier.rotation.y = PI / 2.0
+			elif id == "lanyard":
+				barrier.position = Vector3(target.position.x, 0, -8.1)
+			if result == "isolate":
+				barrier.get_node("Sign").text = "POWER ISOLATED"
+			elif result == "separate":
+				barrier.get_node("Sign").text = "KEEP CLEAR"
+
+static func _store_loose_material(site: Node3D, target: Node3D, id: String) -> void:
+	var marker := "Returned_" + id
+	var shelf := site.get_node("Storage/MaterialStore") as Node3D
+	if shelf.has_node(marker) or target.has_method("start_evacuation"): return
+	var source := target.get_node_or_null("Art") as Node3D
+	if source == null: source = target.get_node_or_null("Model") as Node3D
+	if source == null: return
+	var stored := source.duplicate() as Node3D
+	stored.name = marker
+	shelf.add_child(stored)
+	stored.position = Vector3(0.36 if id == "access" else 1.08, 0.77, 0.14)
+	stored.scale *= 0.23

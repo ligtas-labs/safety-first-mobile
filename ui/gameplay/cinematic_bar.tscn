@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="sf_theme"]
+[ext_resource type="Script" path="res://ui/gameplay/dialogue_manager.gd" id="manager"]
+[ext_resource type="Script" path="res://systems/audio/dialogue_line.gd" id="line"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro1.wav" id="intro1"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro2.wav" id="intro2"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro3.wav" id="intro3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fire1.wav" id="fire1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fire2.wav" id="fire2"]
+[ext_resource type="AudioStream" path="res://assets/audio/quake1.wav" id="quake1"]
+[ext_resource type="AudioStream" path="res://assets/audio/quake2.wav" id="quake2"]
+
+[sub_resource type="Resource" id="intro1"]
+script = ExtResource("line")
+voice = ExtResource("intro1")
+english = "Before you enter the site, put on the right personal protective equipment"
+filipino = "Bago ka pumasok ng site, magsuot ka muna ng wastong personal protective equipment"
+seconds = 3.8
+
+[sub_resource type="Resource" id="intro2"]
+script = ExtResource("line")
+voice = ExtResource("intro2")
+english = "Go to the office and get the documents you need for your inspection"
+filipino = "Pumunta ka sa opisina, tapos kunin mo dun ang mga kailangan mong dokumento para sa inspeksyon mo"
+seconds = 3.8
+
+[sub_resource type="Resource" id="intro3"]
+script = ExtResource("line")
+voice = ExtResource("intro3")
+english = "Check that the crew is working safely and correctly at height"
+filipino = "Tignan mo kung ligtas at tama ang ginagawa nilang trabaho sa taas"
+seconds = 3.8
+
+[sub_resource type="Resource" id="fire1"]
+script = ExtResource("line")
+english = "Fire! Everybody out!"
+filipino = "May sunog! Lahat kayo, lumabas na!"
+seconds = 2.5
+voice = ExtResource("fire1")
+
+[sub_resource type="Resource" id="fire2"]
+script = ExtResource("line")
+english = "The extinguisher is by the red sign"
+filipino = "Ang pamatay-sunog, nasa tabi ng pulang karatula!"
+seconds = 2.5
+voice = ExtResource("fire2")
+
+[sub_resource type="Resource" id="quake1"]
+script = ExtResource("line")
+english = "Earthquake! Drop, cover your head and hold on!"
+filipino = "Lindol! Yumuko kayo. Takpan ang ulo, at kumapit!"
+seconds = 2.5
+voice = ExtResource("quake1")
+
+[sub_resource type="Resource" id="quake2"]
+script = ExtResource("line")
+english = "When the shaking stops, meet at the assembly point for a headcount"
+filipino = "Kapag tumigil na ang pagyanig, sa assembly point tayo. Doon tayo magbilangan."
+seconds = 2.5
+voice = ExtResource("quake2")
+
+
+[sub_resource type="Gradient" id="top_grad"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.02, 0.04, 0.07, 0.68, 0.02, 0.04, 0.07, 0)
+
+[sub_resource type="GradientTexture2D" id="top_fade_tex"]
+gradient = SubResource("top_grad")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Gradient" id="bot_grad"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.02, 0.04, 0.07, 0, 0.02, 0.04, 0.07, 0.52, 0.02, 0.04, 0.07, 0.88)
+
+[sub_resource type="GradientTexture2D" id="bot_fade_tex"]
+gradient = SubResource("bot_grad")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="skip_btn"]
+bg_color = Color(0.06, 0.10, 0.16, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.76, 0.18, 0.92)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="skip_hover"]
+bg_color = Color(0.99, 0.74, 0.12, 0.96)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[node name="CinematicBar" type="Control"]
+theme = ExtResource("sf_theme")
+script = ExtResource("manager")
+intro = Array[ExtResource("line")]([SubResource("intro2"), SubResource("intro1"), SubResource("intro3")])
+fire = Array[ExtResource("line")]([SubResource("fire1"), SubResource("fire2")])
+earthquake = Array[ExtResource("line")]([SubResource("quake1"), SubResource("quake2")])
+
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopFade" type="TextureRect" parent="."]
+anchor_right = 1.0
+offset_bottom = 68.0
+mouse_filter = 2
+texture = SubResource("top_fade_tex")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="BottomFade" type="TextureRect" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -114.0
+mouse_filter = 2
+texture = SubResource("bot_fade_tex")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="SkipButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -108.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 42.0
+text = "Skip"
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("skip_btn")
+theme_override_styles/hover = SubResource("skip_hover")
+theme_override_styles/pressed = SubResource("skip_hover")
+
+[node name="DialogueBox" type="VBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = -84.0
+offset_right = -44.0
+offset_bottom = -12.0
+mouse_filter = 2
+alignment = 2
+
+[node name="DialogueLabel" type="Label" parent="DialogueBox"]
+custom_minimum_size = Vector2(1, 0)
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "Go to the office and get the documents you need for your inspection"
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.97, 0.98, 1.0, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.08, 0.95)
+theme_override_constants/outline_size = 5
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"

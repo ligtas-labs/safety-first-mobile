@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="crew"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.51,0.57,0.61,1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.59,0.345,0.16,1)
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(1,0.55,0.02,1)
+
+[sub_resource type="BoxMesh" id="Bearer0"]
+material = SubResource("Steel")
+size = Vector3(0.08, 0.22, 1.9)
+
+[sub_resource type="BoxMesh" id="EndPost0"]
+material = SubResource("Amber")
+size = Vector3(0.065, 1.15, 0.065)
+
+[sub_resource type="BoxMesh" id="Bearer1"]
+material = SubResource("Steel")
+size = Vector3(0.08, 0.22, 1.9)
+
+[sub_resource type="BoxMesh" id="EndPost1"]
+material = SubResource("Amber")
+size = Vector3(0.065, 1.15, 0.065)
+
+[sub_resource type="BoxMesh" id="Plank0"]
+material = SubResource("Wood")
+size = Vector3(1.24, 0.07, 0.266)
+
+[sub_resource type="BoxMesh" id="Plank1"]
+material = SubResource("Wood")
+size = Vector3(1.24, 0.07, 0.266)
+
+[sub_resource type="BoxMesh" id="Plank2"]
+material = SubResource("Wood")
+size = Vector3(1.24, 0.07, 0.266)
+
+[sub_resource type="BoxMesh" id="Plank3"]
+material = SubResource("Wood")
+size = Vector3(1.24, 0.07, 0.266)
+
+[sub_resource type="BoxMesh" id="Plank4"]
+material = SubResource("Wood")
+size = Vector3(1.24, 0.07, 0.266)
+
+[sub_resource type="BoxMesh" id="Plank5"]
+material = SubResource("Wood")
+size = Vector3(1.24, 0.07, 0.266)
+
+[sub_resource type="BoxMesh" id="EndRail"]
+material = SubResource("Amber")
+size = Vector3(1.13, 0.07, 0.07)
+
+[sub_resource type="BoxShape3D" id="target"]
+size = Vector3(1.2, 1.6, 0.58)
+
+[node name="deck_gap" type="StaticBody3D"]
+metadata/hazard_id = "deck_gap"
+metadata/elevated = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.8,0)
+shape = SubResource("target")
+
+[node name="Unsafe" type="Node3D" parent="."]
+
+[node name="Fixed" type="Node3D" parent="."]
+visible = false
+
+[node name="Observer" parent="." instance=ExtResource("crew")]
+position = Vector3(-1.52, 0, -0.6)
+idle_clip = "Survey"
+metadata/hazard_id = "deck_gap"
+
+[node name="Bearer0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(-0.51, 0.11, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Bearer0")
+
+[node name="EndPost0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(-0.51, 0.68, -0.9)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("EndPost0")
+
+[node name="Bearer1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.51, 0.11, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Bearer1")
+
+[node name="EndPost1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.51, 0.68, -0.9)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("EndPost1")
+
+[node name="Plank0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, -0.72)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Plank0")
+
+[node name="Plank1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, -0.43)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Plank1")
+
+[node name="Plank2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, 0.43)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Plank2")
+
+[node name="Plank3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, 0.72)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Plank3")
+
+[node name="Plank4" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0, 0.25, -0.14)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Plank4")
+
+[node name="Plank5" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0, 0.25, 0.14)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Plank5")
+
+[node name="EndRail" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 1.2, -0.9)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("EndRail")

@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://content/shared/hazards/exposure/dust_cloud.gdshader" id="cloud_shader"]
+
+[ext_resource type="Texture2D" path="res://content/shared/hazards/exposure/dust_wisp.png" id="wisp"]
+
+[sub_resource type="BoxShape3D" id="photo"]
+size = Vector3(1.7, 1.58, 1.08)
+
+[sub_resource type="StandardMaterial3D" id="fine_dust"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("wisp")
+billboard_mode = 3
+billboard_keep_scale = true
+
+
+[sub_resource type="ShaderMaterial" id="cloud_material"]
+shader = ExtResource("cloud_shader")
+shader_parameter/wisp = ExtResource("wisp")
+
+[sub_resource type="QuadMesh" id="cloud"]
+material = SubResource("cloud_material")
+size = Vector2(1.12, 0.96)
+
+[sub_resource type="Gradient" id="disperse"]
+offsets = PackedFloat32Array(0, 0.15, 0.46, 0.78, 1)
+colors = PackedColorArray(0.6, 0.4, 0.21, 0, 0.72, 0.52, 0.31, 0.65, 0.85, 0.69, 0.48, 0.62, 0.95, 0.83, 0.66, 0.32, 1, 0.93, 0.82, 0)
+
+[sub_resource type="Curve" id="expand"]
+_data = [Vector2(0, 0.24), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="QuadMesh" id="grain"]
+material = SubResource("fine_dust")
+size = Vector2(0.028, 0.024)
+
+[sub_resource type="Gradient" id="motes"]
+offsets = PackedFloat32Array(0, 0.16, 0.6, 1)
+colors = PackedColorArray(0.75, 0.56, 0.32, 0, 0.96, 0.77, 0.48, 1, 1, 0.91, 0.7, 0.82, 1, 0.93, 0.77, 0)
+
+[node name="exposure1" type="StaticBody3D" groups=["dust_plumes"]]
+collision_layer = 2
+collision_mask = 0
+metadata/hazard_id = "exposure"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.79, 0)
+shape = SubResource("photo")
+
+[node name="Plume" type="CPUParticles3D" parent="."]
+position = Vector3(-0.25, 0.085, 0)
+cast_shadow = 0
+amount = 28
+lifetime = 2.75
+preprocess = 2.75
+randomness = 0.42
+fixed_fps = 24
+mesh = SubResource("cloud")
+emission_shape = 3
+emission_box_extents = Vector3(0.37, 0.05, 0.22)
+direction = Vector3(0.12, 1, 0)
+spread = 24.0
+initial_velocity_min = 0.53
+initial_velocity_max = 0.94
+gravity = Vector3(0.13, -0.09, 0.015)
+angle_min = -175.0
+angle_max = 175.0
+angular_velocity_min = -36.0
+angular_velocity_max = 42.0
+scale_amount_min = 0.86
+scale_amount_max = 1.62
+scale_amount_curve = SubResource("expand")
+color_ramp = SubResource("disperse")
+
+[node name="AirborneGrains" type="CPUParticles3D" parent="."]
+position = Vector3(-0.2, 0.1, 0)
+cast_shadow = 0
+amount = 96
+lifetime = 2.25
+preprocess = 2.25
+fixed_fps = 24
+mesh = SubResource("grain")
+emission_shape = 3
+emission_box_extents = Vector3(0.55, 0.09, 0.35)
+direction = Vector3(0.12, 1, 0)
+spread = 29.0
+initial_velocity_min = 0.66
+initial_velocity_max = 1.38
+gravity = Vector3(0.14, -0.53, 0)
+scale_amount_min = 0.36
+scale_amount_max = 1.34
+color_ramp = SubResource("motes")

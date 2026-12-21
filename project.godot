@@ -21,6 +21,12 @@ boot_splash/bg_color=Color(0.918, 0.945, 0.976, 1)
 boot_splash/stretch_mode=0
 boot_splash/image="res://ui/shared/branding/safety-first-boot-mark.png"
 config/icon="res://ui/shared/branding/safety-first-icon.png"
+run/main_scene.sandbox="res://gyms/game_test_sandbox.tscn"
+
+[autoload]
+
+SettingsManager="*res://systems/settings/settings_manager.gd"
+AudioManager="*res://systems/audio/audio_manager.tscn"
 
 [display]
 
@@ -29,6 +35,9 @@ window/size/viewport_height=640
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=6
+window/handheld/orientation.sandbox=4
+window/size/viewport_width.sandbox=960
+window/size/viewport_height.sandbox=540
 
 [editor_plugins]
 
@@ -48,6 +57,8 @@ pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=3
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

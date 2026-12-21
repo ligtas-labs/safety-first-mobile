@@ -1,6 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://ui/shared/hirac/assessment_panel.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/shared/hirac/hirac_theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/shared/touch_scroll.gd" id="touch_scroll"]
 [node name="AssessmentPanel" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -33,12 +34,14 @@ size_flags_vertical = 3
 layout_mode = 2
 horizontal_scroll_mode = 0
 follow_focus = true
+script = ExtResource("touch_scroll")
 [node name="Content" type="VBoxContainer" parent="Card/Body/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 [node name="Heading" type="Label" parent="Card/Body/Scroll/Content"]
+custom_minimum_size = Vector2(1, 0)
 unique_name_in_owner = true
 layout_mode = 2
 text = "Assessment"
@@ -46,12 +49,14 @@ theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 theme_type_variation = &"WorksheetTitle"
 [node name="Status" type="Label" parent="Card/Body/Scroll/Content"]
+custom_minimum_size = Vector2(1, 0)
 unique_name_in_owner = true
 layout_mode = 2
 text = "Assessment · In progress"
 autowrap_mode = 3
 theme_type_variation = &"WorksheetText"
 [node name="Message" type="Label" parent="Card/Body/Scroll/Content"]
+custom_minimum_size = Vector2(1, 0)
 unique_name_in_owner = true
 layout_mode = 2
 text = ""
