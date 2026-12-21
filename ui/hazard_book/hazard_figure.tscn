@@ -20,7 +20,7 @@ script = ExtResource("1")
 unique_name_in_owner = true
 size_flags_horizontal = 3
 ratio = 1.77778
-custom_minimum_size = Vector2(0, 115)
+custom_minimum_size = Vector2(0, 56)
 
 [node name="Image" type="TextureRect" parent="." ]
 unique_name_in_owner = true

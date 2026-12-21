@@ -11,10 +11,19 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	for size in [Vector2i(512, 320), Vector2i(844, 390), Vector2i(867, 390)]:
+		await check_tutorial_buttons(size)
+	if failures:
+		quit(1)
+		return
 	var host = load("res://content/controls_test.tscn").instantiate()
 	root.add_child(host)
 	await process_frame
 	var book = host.get_node("HUD/HazardBook")
+	if not book.has_node("%IndexNext"):
+		check(false, "missing paginated index")
+		quit(1)
+		return
 	var controls = host.get_node("HUD/MobileControls")
 	controls.move_input = Vector2.ONE
 	controls.open_book_button.pressed.emit()
@@ -32,11 +41,75 @@ func run() -> void:
 		check(book.find_ids("  ", category).size() == counts[category], category)
 	check(book.find_ids(" kUrYeNtE ", "Electrical").size() == 4, "Filipino electrical search")
 	check(book.find_ids("alikabok", "Chemical").has("paint_dust"), "Filipino dust search")
-	book.get_node("%Tabs").get_child(book.CATEGORIES.find("Electrical")).pressed.emit()
+	await process_frame
+	await process_frame
+	var tabs = book.get_node("%Tabs")
+	var area = book.get_node("%BookPanel").get_global_rect()
+	if book.get_node("%Search").global_position.y < area.position.y + area.size.y * 0.026 + 5:
+		check(false, "search needs space below the curved paper edge")
+		quit(1)
+		return
+	check(is_equal_approx(book.get_theme_stylebox("panel").bg_color.a, 0.9), "translucent surround")
+	var electrical = tabs.get_child(book.CATEGORIES.find("Electrical"))
+	var all_tab = tabs.get_child(0)
+	electrical.grab_focus()
+	electrical.pressed.emit()
+	all_tab.grab_focus()
+	all_tab.pressed.emit()
+	if not all_tab.has_focus() or electrical.has_focus():
+		check(false, "reselecting All must not restore focus to the opener")
+		quit(1)
+		return
+	electrical.pressed.emit()
+	if not book.category.is_empty():
+		check(false, "first tap should only expand bookmarks")
+		quit(1)
+		return
+	await create_timer(0.25).timeout
+	check(tabs.size.x > 48 and book.get_node("%BookPanel").get_global_rect() == area, "expand without reflow")
+	book.request_back()
+	check(book.visible and book.category.is_empty(), "dismiss without choosing")
+	check(all_tab.has_focus() and not electrical.has_focus(), "dismissal restores the highlighted bookmark")
+	electrical.pressed.emit()
+	electrical.pressed.emit()
+	await process_frame
+	await process_frame
 	var visible_ids := PackedStringArray()
-	for card in book.get_node("%ActivityGrid").get_children():
-		if card.visible:
-			visible_ids.append(book.Entries.DATA[str(card.name)].id)
+	for page in book.pages.size():
+		for card in book.get_node("%ActivityGrid").get_children():
+			if card.visible:
+				visible_ids.append(book.Entries.DATA[str(card.name)].id)
+		if book.get_node("%IndexNext").disabled:
+			break
+		book.get_node("%IndexNext").pressed.emit()
+		await create_timer(0.5).timeout
+	for step in book.page_index:
+		book.get_node("%IndexPrevious").pressed.emit()
+		await create_timer(0.5).timeout
+	check(book.page_index == 0, "return to first filtered page")
+	var origin = book.results[0]
+	origin.pressed.emit()
+	var next = book.get_node("%Detail").get_node("%NextHazard")
+	for i in range(1, 4):
+		next.pressed.emit()
+		next.pressed.emit()
+		await create_timer(0.5).timeout
+		check(book.current_index == i, "single filtered advance")
+	check(next.disabled and book.current_index == 3, "stop at last filtered hazard")
+	book.request_back()
+	check(origin.has_focus() and book.category == "Electrical", "return to filtered origin")
+	origin.pressed.emit()
+	book.get_node("%Tabs").get_child(0).pressed.emit()
+	check(book.get_node("%Detail").visible, "opening bookmarks preserves detail")
+	book.get_node("%Tabs").get_child(book.CATEGORIES.find("Ergonomic")).pressed.emit()
+	check(book.results.size() == 1 and not book.get_node("%Pager").visible, "bookmark from detail")
+	book.results[0].pressed.emit()
+	check(next.disabled, "only hazard")
+	book.get_node("%Detail").turn_page()
+	book.get_node("%Detail").get_node("%DetailClose").pressed.emit()
+	check(not book.visible and not book.get_node("%Leaf").visible, "close during turn")
+	controls.open_book_button.pressed.emit()
+	check(book.results.size() == 20 and book.page_index == 0, "fresh open")
 	check(visible_ids == PackedStringArray(["damaged_cable", "power_lines", "grounding", "welding"]), "Electrical tab")
 	book.get_node("%ClearFilters").pressed.emit()
 	var seen := {}
@@ -46,8 +119,7 @@ func run() -> void:
 	book.filter_entries("zzzz", "Physical")
 	check(book.get_node("%EmptyResults").text == "No hazards found.", "empty")
 	book.get_node("%ClearFilters").pressed.emit()
-	for card in book.get_node("%ActivityGrid").get_children():
-		check(card.visible, "reset restores " + str(card.name))
+	check(book.results.size() == 20 and book.page_index == 0, "reset restores first page")
 	var search = book.get_node("%Search")
 	search.text = " TRuC "
 	search.text_changed.emit(search.text)
@@ -61,6 +133,13 @@ func run() -> void:
 	search.clear()
 	search.text_changed.emit("")
 	for card in book.get_node("%ActivityGrid").get_children():
+		if not card.visible:
+			book.get_node("%IndexNext").pressed.emit()
+			await create_timer(0.5).timeout
+		check(card.visible, "reachable " + str(card.name))
+		if not card.visible:
+			quit(1)
+			return
 		card.pressed.emit()
 		await process_frame
 		var entry = book.Entries.DATA[str(card.name)]
@@ -103,7 +182,8 @@ func run() -> void:
 		figure.get_node("Play").pressed.emit()
 		detail.turn_page()
 		await create_timer(0.5).timeout
-		check(detail.get_node("%Overview").visible and not detail.get_node("%Leaf").visible, "reverse turn")
+		check(detail.get_node("%Overview").visible and not book.get_node("%Leaf").visible, "reverse turn")
+		check(clip.is_playing(), "video continues through the curl")
 		var copy = entry.duplicate()
 		copy.sources = []
 		detail.bind_entry(copy)
@@ -113,8 +193,10 @@ func run() -> void:
 		figure.get_node("Play").pressed.emit()
 		book.request_back()
 		check(not clip.is_playing() and clip.stream == null, "stop video on back")
-		check(not detail.get_node("%Leaf").visible, "cancel turn on back")
+		check(not book.get_node("%Leaf").visible, "cancel turn on back")
 		check(card.has_focus(), "restore focus")
+		await process_frame
+		await process_frame
 	book.request_back()
 	check(not book.visible and controls.visible, "close")
 	host.queue_free()
@@ -137,9 +219,47 @@ func run() -> void:
 	tutorial.queue_free()
 	await process_frame
 	await check_layout(Vector2i(512, 320))
+	await check_layout(Vector2i(640, 360))
+	await check_layout(Vector2i(844, 390))
 	await check_layout(Vector2i(800, 360))
 	print("Book failures: ", failures)
 	quit(int(failures > 0))
+
+
+func click_center(viewport: SubViewport, button: Button) -> void:
+	var center := button.get_global_rect().get_center()
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = center
+		event.pressed = down
+		viewport.push_input(event, true)
+		await process_frame
+
+
+func check_tutorial_buttons(view_size: Vector2i) -> void:
+	var viewport := SubViewport.new()
+	viewport.size = view_size
+	viewport.world_3d = World3D.new()
+	root.add_child(viewport)
+	var scene = load("res://content/cases/hot_work/hirac_tutorial.tscn").instantiate()
+	viewport.add_child(scene)
+	await process_frame
+	await process_frame
+	var opener: Button = scene.get_node("HUD/MobileControls/OpenBook")
+	var submit: Button = scene.get_node("CameraLayer/SubmitAssessment")
+	var book = scene.get_node("HUD/HazardBook")
+	var assessment = scene.get_node("WorksheetLayer/AssessmentPanel")
+	check(opener.get_global_rect().end.x < submit.get_global_rect().position.x, "book left of Submit at " + str(view_size))
+	await click_center(viewport, opener)
+	check(book.is_visible_in_tree() and not assessment.visible, "tap opens only the book at " + str(view_size))
+	if book.visible:
+		await click_center(viewport, book.get_node("%CloseButton"))
+		check(opener.is_visible_in_tree() and submit.is_visible_in_tree(), "HUD restored after close")
+		await click_center(viewport, submit)
+		check(assessment.is_visible_in_tree() and not book.visible, "Submit opens only the assessment")
+	viewport.queue_free()
+	await process_frame
 
 
 func check_layout(view_size: Vector2i) -> void:
@@ -152,11 +272,45 @@ func check_layout(view_size: Vector2i) -> void:
 	await process_frame
 	await process_frame
 	check(book.size.x <= view_size.x, "index fits viewport")
-	check(book.get_node("%Category").visible == (view_size.x < 560), "compact categories")
+	check(book.get_node("%Tabs").is_visible_in_tree(), "persistent bookmarks")
+	check(book.get_node("%Tabs").size.x == 48, "compact icons")
+	var panel = book.get_node("%BookPanel").get_global_rect()
+	var header = book.get_node("%Filters").get_global_rect()
+	check(header.position.y >= panel.position.y + panel.size.y * 0.026 + 5, "header inset")
+	book.get_node("%IndexNext").pressed.emit()
+	book.turn.pause()
+	book.turn.custom_step(0.12)
+	check(book.get_node("%Leaf").get_global_rect().encloses(panel), "curl spans paper edges")
+	check(book.get_node("%Filters").get_global_rect().size.x < header.size.x, "header moves with paper")
+	book.filter_entries("", "")
+	check(book.get_node("%Filters").get_global_rect() == header, "cancel restores header")
+	for i in book.pages.size():
+		book.show_page(i)
+		await process_frame
+		await process_frame
+		for card in book.pages[i]:
+			check(book.get_node("%Rows").get_global_rect().encloses(card.get_global_rect()), "whole row " + str(card.name) + str(view_size))
+	var detail = book.get_node("%Detail")
+	for i in book.pages.size():
+		book.show_page(i)
+		for card in book.pages[i]:
+			card.pressed.emit()
+			await process_frame
+			await process_frame
+			var figure = detail.get_node("%Figure").get_global_rect()
+			var gap = detail.get_node("%HazardName").global_position.y - detail.get_node("%Figure/Image").get_global_rect().end.y
+			check(gap >= 5 and gap <= 9, "image gap " + str(gap) + str(card.name))
+			check(detail.get_node("%LeftPage").get_global_rect().encloses(detail.get_node("%Caption").get_global_rect()), "caption fits " + str(card.name) + str(view_size))
+			detail._set_page(true)
+			await process_frame
+			await process_frame
+			check(figure == detail.get_node("%Figure").get_global_rect(), "stationary figure " + str(card.name) + str(view_size))
+			check(book.size.x <= view_size.x and book.size.y <= view_size.y, "long detail fits " + str(card.name) + str(view_size))
+			book.request_back()
+	book.show_page(0)
 	book.get_node("%ActivityGrid").get_child(0).pressed.emit()
 	await process_frame
 	await process_frame
-	var detail = book.get_node("%Detail")
 	check(detail.get_node("%Left").visible, "left page stays visible")
 	check(book.size.x <= view_size.x and book.size.y <= view_size.y, "detail fits viewport")
 	var sample = book.Entries.DATA.HousekeepingCard.duplicate()
@@ -169,4 +323,3 @@ func check_layout(view_size: Vector2i) -> void:
 	book.close_book()
 	viewport.queue_free()
 	await process_frame
-

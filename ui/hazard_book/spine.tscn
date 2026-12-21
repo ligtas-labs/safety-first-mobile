@@ -8,7 +8,24 @@ colors = PackedColorArray(0.27,0.14,0.04,0, 0.36,0.18,0.04,0.21, 0.28,0.13,0.05,
 gradient = SubResource("crease")
 width = 64
 
+[sub_resource type="Shader" id="feather"]
+code = "shader_type canvas_item;
+
+void vertex() {
+    VERTEX.y += (UV.y * 2.0 - 1.0) * 7.0;
+}
+
+void fragment() {
+    float end_distance = min(UV.y, 1.0 - UV.y);
+    COLOR.a *= smoothstep(0.0, 0.085, end_distance);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="soft_binding"]
+shader = SubResource("feather")
+
 [node name="Spine" type="TextureRect"]
+material = SubResource("soft_binding")
 custom_minimum_size = Vector2(32,0)
 mouse_filter = 2
 texture = SubResource("binding")
