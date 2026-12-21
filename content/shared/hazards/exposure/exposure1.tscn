@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://content/shared/hazards/exposure/dust_cloud.gdshader" id="cloud_shader"]
+
 [ext_resource type="Texture2D" path="res://content/shared/hazards/exposure/dust_wisp.png" id="wisp"]
 
 [sub_resource type="BoxShape3D" id="photo"]
@@ -12,16 +14,19 @@ vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("wisp")
 billboard_mode = 3
 billboard_keep_scale = true
-proximity_fade_enabled = true
-proximity_fade_distance = 0.38
+
+
+[sub_resource type="ShaderMaterial" id="cloud_material"]
+shader = ExtResource("cloud_shader")
+shader_parameter/wisp = ExtResource("wisp")
 
 [sub_resource type="QuadMesh" id="cloud"]
-material = SubResource("fine_dust")
+material = SubResource("cloud_material")
 size = Vector2(1.12, 0.96)
 
 [sub_resource type="Gradient" id="disperse"]
 offsets = PackedFloat32Array(0, 0.15, 0.46, 0.78, 1)
-colors = PackedColorArray(0.6, 0.4, 0.21, 0, 0.72, 0.52, 0.31, 0.48, 0.85, 0.69, 0.48, 0.43, 0.95, 0.83, 0.66, 0.21, 1, 0.93, 0.82, 0)
+colors = PackedColorArray(0.6, 0.4, 0.21, 0, 0.72, 0.52, 0.31, 0.65, 0.85, 0.69, 0.48, 0.62, 0.95, 0.83, 0.66, 0.32, 1, 0.93, 0.82, 0)
 
 [sub_resource type="Curve" id="expand"]
 _data = [Vector2(0, 0.24), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
@@ -47,7 +52,7 @@ shape = SubResource("photo")
 [node name="Plume" type="CPUParticles3D" parent="."]
 position = Vector3(-0.25, 0.085, 0)
 cast_shadow = 0
-amount = 49
+amount = 28
 lifetime = 2.75
 preprocess = 2.75
 randomness = 0.42

@@ -57,7 +57,7 @@ pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
-lights_and_shadows/directional_shadow/size.mobile=1024
+lights_and_shadows/directional_shadow/size.mobile=2048
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
