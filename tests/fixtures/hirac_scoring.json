@@ -1,0 +1,152 @@
+{
+  "cases": [
+    {
+      "name": "mixed_item_maxima",
+      "items": [
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 2,
+          "possible": 3
+        }
+      ],
+      "areaRatings": {
+        "identification": 3
+      },
+      "overallRating": 3,
+      "passes": true
+    },
+    {
+      "name": "changed_hazard_missed_again",
+      "items": [
+        {
+          "area": "initial",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "initial",
+          "earned": 3,
+          "possible": 3
+        },
+        {
+          "area": "changed",
+          "earned": 0,
+          "possible": 1
+        },
+        {
+          "area": "changed",
+          "earned": 0,
+          "possible": 3
+        }
+      ],
+      "areaRatings": {
+        "initial": 4,
+        "changed": 1
+      },
+      "overallRating": 2.5,
+      "passes": false
+    },
+    {
+      "name": "exact_lower_band",
+      "items": [
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 0,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 0,
+          "possible": 1
+        }
+      ],
+      "areaRatings": {
+        "identification": 2
+      },
+      "overallRating": 2,
+      "passes": false
+    },
+    {
+      "name": "exact_upper_band",
+      "items": [
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "identification",
+          "earned": 0,
+          "possible": 1
+        }
+      ],
+      "areaRatings": {
+        "identification": 3
+      },
+      "overallRating": 3,
+      "passes": true
+    },
+    {
+      "name": "area_floor_overrides_passing_mean",
+      "items": [
+        {
+          "area": "initial",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "priority",
+          "earned": 1,
+          "possible": 1
+        },
+        {
+          "area": "changed",
+          "earned": 0,
+          "possible": 3
+        }
+      ],
+      "areaRatings": {
+        "initial": 4,
+        "priority": 4,
+        "changed": 1
+      },
+      "overallRating": 3,
+      "passes": false
+    }
+  ]
+}

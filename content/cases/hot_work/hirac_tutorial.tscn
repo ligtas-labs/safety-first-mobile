@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://content/cases/hot_work/walkway_box.tscn" id="12"]
 
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/assessment_panel.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://ui/shared/hirac/assessment_result.tscn" id="14"]
 
 [sub_resource type="Environment" id="WorkshopEnvironment"]
 background_mode = 1
@@ -325,6 +326,14 @@ visible = false
 position = Vector3(2.65, 0.35, 2.2)
 
 [node name="AssessmentPanel" parent="WorksheetLayer" instance=ExtResource("13")]
+
+[node name="AssessmentResult" parent="WorksheetLayer" instance=ExtResource("14")]
+
+[node name="LeaveConfirmation" type="ConfirmationDialog" parent="WorksheetLayer"]
+title = "Leave with unsaved changes?"
+initial_position = 1
+ok_button_text = "Discard and leave"
+dialog_text = "The latest edits could not be saved. You can return and try saving again, or leave with the last saved draft."
 
 [node name="Preview" type="CanvasLayer" parent="."]
 layer = 3

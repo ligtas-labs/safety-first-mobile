@@ -2,7 +2,16 @@ extends MarginContainer
 
 const ClassEntry = preload("res://ui/classes/class_entry.tscn")
 const AccountClient = preload("res://systems/account/account_client.gd")
+const HotWork = preload("res://content/cases/hot_work/hirac_tutorial.tscn")
+const HiracStore = preload("res://systems/attempts/hirac_checkpoint_store.gd")
+const HiracSync = preload("res://systems/sync/hirac_attempt_sync.gd")
 var client := AccountClient.new()
+var _hirac_store := HiracStore.new()
+var _hirac_sync := HiracSync.new()
+var _tutorial: Node
+var _chosen_checkpoint: Dictionary = {}
+var _chosen_scope := ""
+var _new_attempt_button: Button
 const SPLIT_WIDTH := 680.0
 const CLASS_REFRESH_MS := 60_000
 const PULL_THRESHOLD := 64.0
@@ -95,6 +104,19 @@ func _ready() -> void:
 		for child in screen.get_children():
 			if child is Button:
 				child.pressed.connect(open_student_destination.bind(str(child.name)))
+	_new_attempt_button = $HotWorkPicker.add_button("Start new", true, "new")
+	$HotWorkPicker.confirmed.connect(_open_hot_work.bind(false))
+	$DiscardHotWork.confirmed.connect(_open_hot_work.bind(true))
+	$DiscardHotWork.close_requested.connect($DiscardHotWork.hide)
+	$HotWorkPicker.custom_action.connect(func(action: StringName):
+		if action == &"new":
+			$HotWorkPicker.hide()
+			if _chosen_checkpoint.stage == "complete":
+				_open_hot_work(true)
+			else:
+				$DiscardHotWork.popup_centered()
+				$DiscardHotWork.get_cancel_button().grab_focus())
+	$HiracSyncTimer.timeout.connect(_sync_hot_work)
 	detail_bar.get_node("Row/Back").pressed.connect(close_detail_screen)
 	connect_screen_actions()
 	offline_chip.pressed.connect(resume_session)
@@ -171,7 +193,8 @@ func connect_screen_actions() -> void:
 		update_character_count(field)
 
 func configure_scale() -> void:
-	if process_mode == Node.PROCESS_MODE_DISABLED: return
+	if is_instance_valid(_tutorial) or process_mode == Node.PROCESS_MODE_DISABLED:
+		return
 	var window := get_window()
 	var display := DisplayServer.screen_get_size() if OS.has_feature("android") else window.size
 	var base := Vector2i(640, 360) if display.x > display.y else Vector2i(360, 640)
@@ -525,6 +548,74 @@ func open_student_destination(destination: String, from_session := false) -> voi
 		var screen := student_pages.get_node(destination) as Control
 		if current_screen != screen:
 			page(screen, true)
+	if from_session:
+		_sync_hot_work()
+
+
+func _choose_hot_work() -> void:
+	if busy or is_instance_valid(_tutorial):
+		return
+	_chosen_scope = client.cache_scope()
+	if _chosen_scope.is_empty():
+		notice("Sign in to save a hot-work attempt.", true)
+		return
+	var saved: Array = _hirac_store.list_checkpoints(_chosen_scope, "hot-work")
+	_chosen_checkpoint = {}
+	for index in range(saved.size() - 1, -1, -1):
+		var checkpoint: Dictionary = saved[index].checkpoint
+		if _chosen_checkpoint.is_empty() or checkpoint.stage != "complete":
+			_chosen_checkpoint = checkpoint
+		if checkpoint.stage != "complete":
+			break
+	if _chosen_checkpoint.is_empty():
+		_open_hot_work(true)
+		return
+	var finished: bool = _chosen_checkpoint.stage == "complete"
+	$HotWorkPicker.ok_button_text = "Review assessment" if finished else "Resume"
+	_new_attempt_button.text = "Start new" if finished else "Start over"
+	$HotWorkPicker.dialog_text = "Review the last assessment or start a new attempt." if finished else (
+		"Resume with your saved answers, or discard this unfinished attempt and start over."
+	)
+	$HotWorkPicker.popup_centered()
+
+
+func _open_hot_work(start_new: bool) -> void:
+	if is_instance_valid(_tutorial) or _chosen_scope.is_empty() or client.cache_scope() != _chosen_scope:
+		return
+	if start_new and not _chosen_checkpoint.is_empty() and _chosen_checkpoint.stage != "complete":
+		if not _hirac_store.discard_checkpoint(_chosen_scope, "hot-work", _chosen_checkpoint.attempt_id):
+			notice("Could not discard the draft. Your saved answers are still available.", true)
+			return
+	var level := HotWork.instantiate()
+	level.account_launch = true
+	var resume_id: String = "" if start_new else _chosen_checkpoint.get("attempt_id", "")
+	if not level.configure_checkpoint(_chosen_scope, _hirac_store, resume_id):
+		level.free()
+		notice("This checkpoint could not be opened with the available case version.", true)
+		return
+	_tutorial = level
+	level.exit_requested.connect(_close_hot_work)
+	level.attempt_completed.connect(_sync_hot_work)
+	_hirac_sync.confirmation_saved.connect(level.refresh_confirmation)
+	hide()
+	get_parent().add_child(level)
+	_sync_hot_work()
+
+
+func _close_hot_work() -> void:
+	if not is_instance_valid(_tutorial):
+		return
+	_tutorial.tree_exited.connect(func():
+		_tutorial = null
+		show()
+		configure_scale()
+	, CONNECT_ONE_SHOT)
+	_tutorial.queue_free()
+
+
+func _sync_hot_work() -> void:
+	if not busy and not client.cache_scope().is_empty():
+		await _hirac_sync.flush(client, _hirac_store)
 
 func show_classes() -> void:
 	if current_screen != classes_screen:
