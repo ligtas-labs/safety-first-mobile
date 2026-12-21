@@ -79,7 +79,7 @@ Edit **`systems/hazards/hazard_manager.gd`**:
 
 - **Special Events (`systems/events/events_manager.gd`):**
   - Strictly **at most 1 special event** (`fire` or `earthquake`) triggers per attempt (`urgent_event_triggered` persisted in the run save).
-  - Delay window (`38.0`–`72.0`s after Office briefing) is configured in `configure_for_attempt()`.
+  - Emergencies are triggered upon initial HIRAC submission (rotated via `LevelDefinition.event_order` across site changes and incidents); only earthquake aftershocks use elapsed timers.
   - Special events are automatically **disabled on `rainy`** weather (rain spawns `slippery_floor` + `wet_wiring` hazards and does **not** require site evacuation).
 - **Day-Time / Weather Presets (`systems/events/conditions_manager.gd`):**
   - Built-in presets: `morning`, `afternoon`, `evening` (night/dusk with floodlights), and `rainy` (rain particles + wet paving + slippery/spark hazards, `allow_special_events = false`).

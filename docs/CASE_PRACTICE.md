@@ -34,7 +34,7 @@ Collect the files at the Site Office window outside the gate. Use the blue locke
 
 ## Variant library
 
-The practice_v2 layout retains earlier history and starts fresh when the saved revision is incompatible. The scene currently selects four hazards. Equipment, platform and activity are fixed. Additional hazards come from distinct groups under `content/shared/hazards`. An access change reserves one of those slots. PPE entry is a separate activity.
+The practice_v3 layout backs up and migrates earlier history when needed and starts fresh when the saved revision is incompatible. The scene currently selects four hazards. Equipment, platform and activity are fixed. Additional hazards come from distinct groups under `content/shared/hazards`. An access change reserves one of those slots. PPE entry is a separate activity.
 
 Each group has three Blender GLBs with editable scene, evidence image and worksheet resource. Use the group ID as collider metadata, add the resource to the level variants dictionary and list its key under hazard_pool. Set the scene hazard count and edit allowed variants under Site/HazardSpawns as described in [Level authoring](LEVEL_AUTHORING.md). Set required_hazards, required_ppe and variant_ppe on the level resource. The saved selection stores resolved keys and positions. Linked retries reuse these values while starting outside without equipment.
 
