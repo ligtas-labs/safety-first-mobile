@@ -198,7 +198,7 @@ func _populate_history() -> void:
 		var card := HistoryEntryScene.instantiate()
 		list.add_child(card)
 		var archived := _archived_layout(item)
-		card.bind(item, numbers[item.id], numbers.get(item.get("parent", ""), 0), archived, bias)
+		card.bind(item, numbers[item.id], numbers.get(item.get("parent", ""), 0), archived, bias, Level)
 
 
 func _restart() -> void:

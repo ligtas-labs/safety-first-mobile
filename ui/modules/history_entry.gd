@@ -12,7 +12,7 @@ const CHANGES := {
 }
 
 
-func bind(run: Dictionary, number: int, parent_number: int, archived: bool, bias_minutes: int) -> void:
+func bind(run: Dictionary, number: int, parent_number: int, archived: bool, bias_minutes: int, level: LevelDefinition = null) -> void:
 	%Attempt.text = "Attempt #%d" % number
 	var state: String = "abandoned" if archived else run.get("state", "initial")
 	%Status.text = STATES.get(state, "Unknown")
@@ -33,15 +33,16 @@ func bind(run: Dictionary, number: int, parent_number: int, archived: bool, bias
 		snapshot = run.duplicate()
 		snapshot.state = "reassessment"
 	%Milestones.text = "%d of %d milestones" % [Progress.completed(snapshot), Progress.TASKS.size() - 1]
-	%Photos.text = str(run.get("photos", {}).size())
+	var paths: Array = run.get("photos", {}).values()
+	%Photos.text = str(paths.filter(func(path): return path is String and not path.is_empty()).size())
 	%Records.text = SiteRecords.progress(run)
 	%Initial.text = decisions.get("initial", "Not submitted")
 	%Final.text = decisions.get("reassessment", "Not submitted")
 	%Change.visible = decisions.has("initial") or state in ["complete", "reassessment"]
 	%ChangeLabel.visible = %Change.visible
 	%Change.text = CHANGES.get(run.get("event_id", ""), "Site change")
-	%Next.visible = state in ["initial", "reassessment"]
-	%Next.text = Progress.next_task(snapshot)
+	%Next.visible = state in ["initial", "reassessment", "complete"]
+	%Next.text = Progress.debrief(run, level) if state == "complete" else Progress.next_task(snapshot)
 
 
 # Practice saves store the UTC start without a zone suffix.

@@ -7,7 +7,7 @@ func test_history_opens_only_the_selected_attempt_without_changing_its_save() ->
 	var catalog = auto_free(Catalog.instantiate())
 	add_child(catalog)
 	catalog.history = [
-		{"id": "b", "parent": "a", "state": "complete", "photos": {"initial/1": true},
+		{"id": "b", "parent": "a", "state": "complete", "missed": ["wet_wiring"], "photos": {"initial/1": true},
 		 "events": [{"stage": "initial", "decision": "Proceed"}, {"stage": "reassessment", "decision": "Defer for review"}]},
 		{"id": "a", "state": "abandoned", "entered": true, "records": [], "events": []},
 	]
@@ -28,9 +28,23 @@ func test_history_opens_only_the_selected_attempt_without_changing_its_save() ->
 	assert_str(newest.get_node("%Kind").text).is_equal("Retry of attempt #1")
 	assert_str(newest.get_node("%Initial").text).is_equal("Proceed")
 	assert_str(newest.get_node("%Final").text).is_equal("Defer for review")
+	assert_str(newest.get_node("%Next").text).contains("Access restricted pending review")
+	assert_str(newest.get_node("%Next").text).contains("Exposed wet electrical outlet")
+	assert_bool(newest.get_node("%Next").visible).is_true()
+	assert_str(newest.get_node("%Photos").text).is_equal("0")
 	toggle.button_pressed = false
 	assert_bool(newest.get_node("%Details").visible).is_false()
 	assert_array(catalog.history).is_equal(before)
+
+
+func test_saved_debrief_survives_changes_to_case_content() -> void:
+	var entry = auto_free(load("res://ui/modules/history_entry.tscn").instantiate())
+	add_child(entry)
+	var saved := "Review remaining risks before authorizing work\nMissed: Original hazard name"
+	entry.bind({"state": "complete", "debrief": saved}, 1, 0, false, 0)
+	assert_str(entry.get_node("%Next").text).is_equal(saved)
+	entry.bind({"state": "complete"}, 1, 0, false, 0)
+	assert_str(entry.get_node("%Next").text).contains("Unavailable")
 
 
 func test_local_start_handles_midnight_noon_and_invalid_saves() -> void:

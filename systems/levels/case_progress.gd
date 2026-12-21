@@ -29,3 +29,31 @@ static func completed(run: Dictionary) -> int:
 
 static func next_task(run: Dictionary) -> String:
 	return TASKS[completed(run)]
+
+
+## Prefer the original wording when reviewing a completed attempt after a case update.
+static func debrief(run: Dictionary, level: LevelDefinition) -> String:
+	if not run.get("debrief", "").is_empty():
+		return run.debrief
+	var restricted: bool = "restrict" in run.get("effects", {}).values()
+	var feedback := "Unavailable"
+	for event in run.get("events", []):
+		if event.has("decision"):
+			feedback = "Review remaining risks before authorizing work"
+			restricted = restricted or event.decision == "Defer for review"
+	if restricted:
+		feedback = "Access restricted pending review"
+	var names := PackedStringArray()
+	for id in run.get("missed", []):
+		var pick: Dictionary = run.get("selection", {}).get(id, {})
+		var variant = level.variants.get(pick.get("id", "")) if level else null
+		var fields: Dictionary = level.hazards.get(id, {}) if level else {}
+		if variant:
+			fields = variant.fields
+		if id in ["wet_wiring", "slippery_floor", "event_fire", "quake_debris"]:
+			fields = HazardManager.build_event_hazard_entry(id)
+		names.append(fields.get("hazard", str(id).capitalize()))
+	var missed := ", ".join(names) if names.size() else "None"
+	if not run.has("missed"):
+		missed = "Unavailable"
+	return "%s\nMissed: %s" % [feedback, missed]

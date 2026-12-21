@@ -1162,6 +1162,7 @@ func _decide(index: int) -> void:
 	if next.state == "complete":
 		next.completed = Time.get_datetime_string_from_system(true)
 		next.missed = _attempt.evidence().initial.missed
+		next.debrief = Progress.debrief(next, active_level())
 		# LIG-85 handoff: local practice only. Do not enqueue for class submission.
 	if not _persist(next): return
 	_finish_transition()
@@ -1178,24 +1179,11 @@ func _finish_transition() -> void:
 		_apply_world()
 		_dialog("change", "Site conditions changed", "A shift update has arrived. Review the updated records, photograph the changed condition and reassess before your final decision.", ["Review site"])
 	else:
-		var missed := PackedStringArray()
-		for id in _attempt.evidence().initial.missed:
-			if run.selection.has(id):
-				var asset = active_level().variants.get(run.selection[id].id)
-				missed.append(asset.fields.hazard if asset else active_level().hazards[id].hazard)
-			else:
-				var fallback_name := str(id)
-				for entry in _attempt.initial_data.get("hazards", []):
-					if entry.get("hazard_id") == id:
-						fallback_name = str(entry.get("hazard", fallback_name))
-						break
-				missed.append(fallback_name)
 		var choices := PackedStringArray()
 		for event in run.events:
 			if event.has("decision"): choices.append(event.decision)
-		var held: bool = "restrict" in run.effects.values() or "Defer for review" in choices
-		var feedback := "Access restricted pending review" if held else "Review remaining risks before authorizing work"
-		_dialog("complete", "Local practice complete", "%s\n%s\nMissed: %s" % [" / ".join(choices), feedback, ", ".join(missed) if missed.size() else "None"], ["Retry", "New practice", "Modules"])
+		var summary := " / ".join(choices) + "\n" + Progress.debrief(run, active_level())
+		_dialog("complete", "Local practice complete", summary, ["Retry", "New practice", "Modules"])
 
 
 func _snapshot() -> void:
