@@ -58,13 +58,17 @@ func _ready() -> void:
 	_worksheet.general_requested.connect(_show_general)
 	_worksheet.priority_move_requested.connect(_move_priority)
 	_worksheet.rating_order_requested.connect(_use_rating_order)
-	_worksheet.draft_changed.connect(func(draft): _session.update_draft(draft))
+	_worksheet.draft_changed.connect(_apply_worksheet_draft)
 	_assessment.worksheet_requested.connect(_panel_worksheet)
 	_assessment.submit_requested.connect(_request_submission)
 	_assessment.confirmed.connect(_submit_stage)
 	_assessment.close_requested.connect(_close_worksheet)
 	_worksheet.hazard_requested.connect(_switch_hazard)
 	_worksheet.close_requested.connect(_close_worksheet)
+
+
+func _apply_worksheet_draft(draft: Dictionary) -> void:
+	_session.update_draft(draft)
 
 
 func _physics_process(_delta: float) -> void:
@@ -103,6 +107,7 @@ func _take_photo() -> void:
 		_camera_layer.show_message("Photo not saved. Check device storage and try again.")
 		return
 	_session.identify_hazard(hazard_id)
+	_after_hazard_identified()
 	var photo: Texture2D = null
 	if captured_image != null and not captured_image.is_empty():
 		photo = ImageTexture.create_from_image(captured_image)
@@ -116,6 +121,10 @@ func _take_photo() -> void:
 	await _camera_layer.play_capture(photo)
 	_capture_in_progress = false
 	_open_worksheet(_camera_layer.capture_button)
+
+
+func _after_hazard_identified() -> void:
+	pass
 
 
 func _capture_live_frame() -> Image:

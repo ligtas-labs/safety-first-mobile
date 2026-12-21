@@ -72,18 +72,18 @@ func _run() -> void:
 	assert(tutorial._attempt.stage == "complete")
 	var evidence: Dictionary = tutorial.attempt_evidence()
 	assert(not evidence.attempt_id.is_empty())
-	assert(evidence.initial.fixture_version == "hot_work_v5")
-	assert(evidence.reassessment.fixture_version == "hot_work_reassessment_v3")
+	assert(evidence.initial.fixture_version == Case.DATA.fixture_version)
+	assert(evidence.reassessment.fixture_version == Case.reassessment_data().fixture_version)
 	assert(evidence.initial.missed == [Case.CABLE_HAZARD_ID])
 	assert(evidence.reassessment.identified == [Case.CABLE_HAZARD_ID])
 	assert(evidence.reassessment.missed.is_empty())
 	assert(evidence.initial.drafts[Case.SPARK_HAZARD_ID] == initial_answers)
 	assert(evidence.reassessment.drafts[Case.CABLE_HAZARD_ID] == reassessment_answers)
-	panel.get_node("%Resume").pressed.emit()
+	tutorial._result.get_node("%Close").pressed.emit()
 	await physics_frame
 	await process_frame
 	var shutter: Button = hud.get_node("TakePhoto")
-	assert(shutter.disabled and submit.disabled)
+	assert(shutter.disabled and not submit.disabled)
 	hud.get_node("ItemSelector/EmptyHands").pressed.emit()
 	camera.pressed.emit()
 	await physics_frame

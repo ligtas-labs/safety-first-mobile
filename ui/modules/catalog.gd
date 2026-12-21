@@ -43,7 +43,7 @@ func _ready() -> void:
 			if not $Confirm/Scrim/Center/Card.get_global_rect().has_point(ev.global_position):
 				$Confirm.hide()
 	)
-	$Workshop/%Tutorial.pressed.connect(_launch.bind(DEMO, {}))
+	$Workshop/%Tutorial.pressed.connect(_open_tutorial)
 	resized.connect(_update_responsive_hero)
 
 
@@ -86,6 +86,13 @@ func _list() -> void:
 		host.set_module_detail_title("")
 	if host != null:
 		host.scroll.set_deferred("scroll_vertical", list_scroll)
+
+
+func _open_tutorial() -> void:
+	if guest:
+		_launch(DEMO, {})
+	else:
+		host._choose_hot_work()
 
 
 func _open_case() -> void:

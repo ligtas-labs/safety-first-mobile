@@ -13,7 +13,7 @@ const TRIP_REASON := {
 }
 
 const DATA := {
-	"fixture_version": "hot_work_v5",
+	"fixture_version": "hot_work_v6",
 	"hazards": [
 		{
 			"hazard_id": SPARK_HAZARD_ID,
@@ -63,6 +63,14 @@ const DATA := {
 						{"id": &"visibility", "label": "It gives the operator a clearer view of the grinding wheel."},
 					],
 				},
+				{
+					"id": &"extend_spark_screen", "label": "Extend the spark screen toward the open side",
+					"reasons": [
+						{"id": &"intercept_sparks", "label": "Intercepts sparks headed toward the exposed cardboard."},
+						IGNITION_REASON,
+						{"id": &"visibility", "label": "It gives the operator a clearer view of the grinding wheel."},
+					],
+				},
 			],
 		},
 		{
@@ -80,7 +88,7 @@ const DATA := {
 			],
 			"possible_harm_options": [
 				{"id": &"trip_fall", "label": "Trips and falls"},
-				{"id": &"smoke_exposure", "label": "Smoke exposure"},
+				{"id": &"stumble_strain", "label": "Strain from stumbling without falling"},
 				{"id": &"hearing_damage", "label": "Hearing damage"},
 			],
 			"existing_control_options": [
@@ -110,6 +118,14 @@ const DATA := {
 						{"id": &"storage", "label": "It makes the storage rack easier to see from the bench."},
 					],
 				},
+				{
+					"id": &"close_and_divert", "label": "Close the crossing and direct people to a clear alternate route",
+					"reasons": [
+						{"id": &"avoid_crossing", "label": "Keeps walkers away from the crossing while it is closed."},
+						TRIP_REASON,
+						{"id": &"storage", "label": "It makes the storage rack easier to see from the bench."},
+					],
+				},
 			],
 		},
 	],
@@ -125,9 +141,19 @@ const DATA := {
 	],
 }
 
-static func reassessment_data() -> Dictionary:
+## Earlier saves used two controls and stored worksheet answers without a rubric.
+static func legacy_initial_data() -> Dictionary:
 	var data: Dictionary = DATA.duplicate(true)
-	data.fixture_version = "hot_work_reassessment_v3"
+	data.fixture_version = "hot_work_v5"
+	for hazard: Dictionary in data.hazards:
+		hazard.control_options.pop_back()
+	data.hazards[1].possible_harm_options[1] = {"id": &"smoke_exposure", "label": "Smoke exposure"}
+	return data
+
+
+static func reassessment_data(legacy := false) -> Dictionary:
+	var data: Dictionary = legacy_initial_data() if legacy else DATA.duplicate(true)
+	data.fixture_version = "hot_work_reassessment_v3" if legacy else "hot_work_reassessment_v4"
 	data.transition_message = "A box now narrows the walkway beside the cable. Return to the activity, photograph the changed walkway again, and reassess it."
 	data.capture_prompt = "Photograph the changed walkway again to begin reassessment."
 	var cable: Dictionary = data.hazards[1]
@@ -143,6 +169,12 @@ static func reassessment_data() -> Dictionary:
 		"id": &"cover_narrow_crossing",
 		"label": "A cover secures the cable where the box leaves little room to step around it, reducing the risk of a fall.",
 	}
+	if not legacy:
+		cable.control_options[2].label = "Close the narrowed route and direct people to a clear alternate route"
+		cable.control_options[2].reasons[0] = {
+			"id": &"avoid_narrowed_route",
+			"label": "Keeps people off the narrowed route until it is cleared.",
+		}
 	# Same hazard identity, with a photo illustrating its changed conditions.
 	cable.photos = [preload("res://content/cases/hot_work/changed-walkway.svg")]
 	data.hazards = [cable]
