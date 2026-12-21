@@ -72,7 +72,15 @@ func _run() -> void:
 	game.nearby = "Equip PPE"
 	game._interact()
 	check(game.mode == "locker", "Locker opened")
+	await process_frame
 	for slot in game.gear.get_children():
+		var bounds: Rect2 = slot.get_global_rect()
+		var title: Rect2 = slot.get_node("Card/Name").get_global_rect()
+		var purpose: Rect2 = slot.get_node("Card/Use").get_global_rect()
+		check(title.position.y >= bounds.end.y - 36.1 and title.size.x == bounds.size.x, "Caption below icon on " + str(slot.name))
+		check(purpose.position.y >= title.end.y and bounds.encloses(purpose), "Purpose fits " + str(slot.name))
+		if slot.get_node("Card/Required").visible:
+			check(bounds.encloses(slot.get_node("Card/Required").get_global_rect()), "Badge inside " + str(slot.name))
 		check(slot.has_node("Card/Name") and slot.has_node("Card/Use"), "Label and purpose under " + str(slot.name))
 	check(root.disable_3d and not game.fitting.disable_3d, "Only equipment renders behind locker")
 	check(game.inspect_bar.visible, "InspectBar visible in locker")

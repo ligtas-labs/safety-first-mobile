@@ -74,7 +74,7 @@ shadow_offset = Vector2(0, 2)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 2.0
-content_margin_bottom = 31.0
+content_margin_bottom = 36.0
 
 [sub_resource type="StyleBoxFlat" id="slot_hover"]
 bg_color = Color(1.0, 0.97, 0.90, 1.0)
@@ -93,7 +93,7 @@ shadow_offset = Vector2(0, 2)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 2.0
-content_margin_bottom = 31.0
+content_margin_bottom = 36.0
 
 [sub_resource type="StyleBoxFlat" id="slot_equipped"]
 bg_color = Color(0.84, 0.98, 0.92, 1)
@@ -112,7 +112,7 @@ shadow_offset = Vector2(0, 2)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 2.0
-content_margin_bottom = 31.0
+content_margin_bottom = 36.0
 
 [sub_resource type="StyleBoxFlat" id="btn_primary"]
 bg_color = Color(0.99, 0.72, 0.08, 1)
