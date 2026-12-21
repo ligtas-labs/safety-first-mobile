@@ -334,3 +334,5 @@ title = "Leave with unsaved changes?"
 initial_position = 1
 ok_button_text = "Discard and leave"
 dialog_text = "The latest edits could not be saved. You can return and try saving again, or leave with the last saved draft."
+
+[editable path="Player"]

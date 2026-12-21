@@ -4,6 +4,10 @@ signal close_requested
 signal worksheet_requested(review_initial: bool)
 signal retry_requested
 
+const HazardRow := preload("res://ui/shared/hirac/assessment_hazard.tscn")
+const ItemRow := preload("res://ui/shared/hirac/assessment_item.tscn")
+const AreaRow := preload("res://ui/shared/hirac/assessment_area.tscn")
+
 const AREA_LABELS := {
 	"hazard_identification": "Hazard identification",
 	"risk_assessment": "Risk assessment",
@@ -19,6 +23,8 @@ var _tab := "initial"
 
 
 func _ready() -> void:
+	resized.connect(_update_layout)
+	_update_layout()
 	%Close.pressed.connect(func(): close_requested.emit())
 	%ReviewInitial.pressed.connect(func(): worksheet_requested.emit(true))
 	%ReviewReassessment.pressed.connect(func(): worksheet_requested.emit(false))
@@ -30,8 +36,8 @@ func _ready() -> void:
 
 
 func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Dictionary, previous := false) -> void:
-	$Paper/Content/Header/Title.text = "Previous assessment" if previous else "Assessment"
-	$Paper/Content/Actions.visible = not previous
+	%Title.text = "Previous assessment" if previous else "Assessment results"
+	%Actions.visible = not previous
 	_provisional = provisional
 	_result = provisional if confirmed.is_empty() else confirmed
 	_hazard_labels = hazard_labels
@@ -46,7 +52,12 @@ func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Diction
 	%Status.text = "Provisional · Saved on device" if confirmed.is_empty() else (
 		"Confirmed · Result revised" if changed else "Confirmed · Synced"
 	)
-	%Outcome.text = _summary(_result)
+	%Outcome.text = "Pass" if _result.get("passes", false) else "Retry"
+	%Rating.text = "%.2f" % _result.get("overall_rating", 0.0)
+	%Note.text = "You can review and retry now. Your result will be confirmed after sync." if confirmed.is_empty() else (
+		"The confirmed result counts. Review the changed scores below." if changed else "This result counts toward confirmed progress."
+	)
+	%Outcome.add_theme_color_override("font_color", Color("34553d") if _result.get("passes", false) else Color("823e2d"))
 	%Changes.visible = changed
 	_clear(%Areas)
 	%SummaryScroll.scroll_vertical = 0
@@ -65,13 +76,12 @@ func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Diction
 
 
 func _add_area(area: String, rating: int, percentage: String) -> void:
-	var button := Button.new()
-	button.toggle_mode = true
-	button.theme_type_variation = &"WorksheetButton"
-	button.custom_minimum_size.y = 48
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.text = "%s\n%d / 4%s" % [AREA_LABELS[area], rating, percentage]
+	var button := AreaRow.instantiate()
 	%Areas.add_child(button)
+	var title: Label = button.get_node("Content/Title")
+	title.text = "› " + AREA_LABELS[area]
+	button.get_node("Content/Score").text = "%s\n%d / 4" % [percentage.trim_prefix(" · "), rating]
+	button.tooltip_text = "%s · %s · Rating %d / 4. Expand for item scores." % [AREA_LABELS[area], percentage.trim_prefix(" · "), rating]
 	var lines := PackedStringArray()
 	var points := 0.0
 	for item: Dictionary in _result.get("items", []):
@@ -86,11 +96,9 @@ func _add_area(area: String, rating: int, percentage: String) -> void:
 	details.text = "%.2f points / %d items\n\n%s" % [points, lines.size(), "\n\n".join(lines)]
 	details.hide()
 	%Areas.add_child(details)
-	var summary := button.text
-	button.text = summary + "\nShow details"
 	button.toggled.connect(func(expanded: bool):
 		details.visible = expanded
-		button.text = summary + ("\nHide details" if expanded else "\nShow details")
+		title.text = ("⌄ " if expanded else "› ") + AREA_LABELS[area]
 	)
 	if rating < 2:
 		_label(%Areas, "%s must reach rating 2." % AREA_LABELS[area])
@@ -98,6 +106,8 @@ func _add_area(area: String, rating: int, percentage: String) -> void:
 
 func _show_tab(tab: String) -> void:
 	_tab = tab
+	%StageHeading.visible = tab != "changes"
+	%StageTitle.text = "Initial assessment" if tab == "initial" else "After conditions changed"
 	%Changes.set_pressed_no_signal(tab == "changes")
 	%Initial.set_pressed_no_signal(tab == "initial")
 	%Reassessment.set_pressed_no_signal(tab == "reassessment")
@@ -113,27 +123,76 @@ func _show_tab(tab: String) -> void:
 		for change: Dictionary in _changes:
 			_card(change.title, change.body)
 		return
-	var previous_group := ""
-	var shown := false
+	var groups := {}
 	for item: Dictionary in _result.get("items", []):
 		if item.stage != tab:
 			continue
-		var group := _group(item)
-		if group != previous_group:
-			_label(%Items, group, &"SectionHeading")
-			previous_group = group
-		var explanation: String = item.get("feedback", "")
-		var choice: String = item.get("answer_label", "")
-		if not choice.is_empty() and item.has("hazard"):
-			explanation = "Your answer · " + choice + "\n" + explanation
-		if item.has("best_label"):
-			explanation += "\nBest answer · %s (%d/%d)" % [item.best_label, item.possible, item.possible]
-		if item.has("risk_label"):
-			explanation += "\n" + item.risk_label
-		_card("%s · %s" % [item.label, _points(item)], explanation)
-		shown = true
-	if not shown:
+		# Anonymous missed items retain generic labels and never reveal their identity.
+		var key: String = item.get("hazard", "")
+		if key.is_empty():
+			key = "missed" if item.get("feedback") == "Missed hazard." else "priority"
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(item)
+	for key: String in groups:
+		_add_hazard(groups[key])
+	var identified := 0
+	for key: String in groups:
+		if key not in ["missed", "priority"]:
+			identified += 1
+	%StageCount.text = "%d identified %s" % [identified, "hazard" if identified == 1 else "hazards"]
+	if groups.is_empty():
 		_label(%Items, "No saved item feedback for this worksheet.")
+
+
+func _add_hazard(items: Array) -> void:
+	var row := HazardRow.instantiate()
+	%Items.add_child(row)
+	var button: Button = row.get_node("Summary")
+	var details: PanelContainer = row.get_node("Details")
+	var evaluations: VBoxContainer = details.get_node("Evaluations")
+	var points := 0.0
+	var count := 0
+	for item: Dictionary in items:
+		if item.earned != null:
+			points += float(item.earned) / item.possible
+			count += 1
+		_add_evaluation(evaluations, item)
+	var title := _group(items[0])
+	row.get_node("Summary/Content/Labels/Title").text = title
+	row.get_node("Summary/Content/Labels/Count").text = "%d evaluated requirements" % count
+	if not items[0].has("hazard") and items[0].get("feedback") != "Missed hazard.":
+		row.get_node("Summary/Content/Labels/Count").text = "Across identified hazards"
+	row.get_node("Summary/Content/Metrics/Score").text = (
+		"%.1f%%" % (100 * points / count)
+		if count > 0 else "Not applicable"
+	)
+	row.get_node("Summary/Content/Metrics/Points").text = "%.2f / %d points" % [points, count] if count > 0 else "Excluded"
+	button.tooltip_text = title
+	button.toggled.connect(func(expanded: bool):
+		details.visible = expanded
+		row.get_node("Summary/Content/ArrowSlot/IconFrame/Arrow").rotation = 0.0 if expanded else -PI / 2
+	)
+
+
+func _add_evaluation(parent: Control, item: Dictionary) -> void:
+	var card := ItemRow.instantiate()
+	parent.add_child(card)
+	var score := _points(item)
+	if item.earned != null:
+		score += " · %.1f%%" % (100.0 * item.earned / item.possible)
+	card.get_node("Content/Heading").text = "%s · %s" % [item.label, score]
+	var answer: Label = card.get_node("Content/Answer")
+	var choice: String = item.get("answer_label", "")
+	answer.text = "Your answer · " + choice if not choice.is_empty() else ""
+	answer.visible = not answer.text.is_empty() and item.get("feedback") != "Missed hazard."
+	card.get_node("Content/Feedback").text = item.get("feedback", "")
+	var best: Label = card.get_node("Content/Best")
+	best.text = "Best answer · %s (%d/%d)" % [item.get("best_label", ""), item.possible, item.possible]
+	best.visible = item.has("best_label")
+	var risk: Label = card.get_node("Content/Risk")
+	risk.text = item.get("risk_label", "")
+	risk.visible = not risk.text.is_empty()
 
 
 func _same_percentages(left: Dictionary, right: Dictionary) -> bool:
@@ -168,7 +227,7 @@ func _find_changes(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 func _group(item: Dictionary) -> String:
 	if item.get("feedback") == "Missed hazard.":
 		return "Missed hazard"
-	return _hazard_labels.get(item.get("hazard", ""), "Worksheet items")
+	return _hazard_labels.get(item.get("hazard", ""), "Priority comparison")
 
 
 func _points(item: Dictionary) -> String:
@@ -210,3 +269,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close_requested.emit()
+
+
+func _update_layout() -> void:
+	var compact := size.x <= 650
+	%SummaryScroll.custom_minimum_size.x = 180 if compact else 222
+	%Rating.add_theme_font_size_override("font_size", 20 if compact else 24)
+	%Initial.text = "Initial" if compact else "Initial worksheet"
