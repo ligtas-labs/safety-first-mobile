@@ -252,7 +252,7 @@ func _open_previous_result() -> void:
 	_open_result(parent)
 
 
-func _open_result(previous: RefCounted = null) -> void:
+func _open_result(previous: RefCounted = null, preserve_review := false) -> void:
 	_displayed_attempt = previous if previous != null else _attempt
 	_assessment.hide()
 	_worksheet.hide()
@@ -278,13 +278,16 @@ func _open_result(previous: RefCounted = null) -> void:
 				break
 	if not confirmation.is_empty():
 		_add_answer_labels(confirmation)
-	_result.open(result, confirmation, labels, previous != null)
+	_result.open(result, confirmation, labels, previous != null, preserve_review)
+	_result.set_sync_state(state, _upload_guidance(code) if state == "attention" else "")
 	if state == "blocked":
 		_result.get_node("%Status").text = "Provisional · Upload blocked\nThe original attempt was rejected. Review its result and contact your instructor. Start a new independent attempt to submit fresh work."
 	elif state == "pending" and code == "hirac_version_unavailable":
 		_result.get_node("%Status").text = "Provisional · Pending upload\nThis activity version is unavailable on the server. Upload will be retried when you reconnect."
 	elif state == "attention":
 		_result.get_node("%Status").text = "Provisional · Needs attention\n" + _upload_guidance(code)
+	elif state == "pending" and code == "invalid_confirmation":
+		_result.get_node("%Status").text = "Provisional · Pending upload\nThe server confirmation could not be verified. Your saved result is retained and upload will be retried. If this continues, contact support."
 	elif state == "pending" and code == "sign_in_required":
 		_result.get_node("%Status").text = "Provisional · Pending upload\nSign in again with this account to resume."
 	elif state == "pending":
@@ -342,7 +345,7 @@ func _add_answer_labels(result: Dictionary) -> void:
 
 func refresh_confirmation(attempt_id: String, _assessment_data: Dictionary) -> void:
 	if is_node_ready() and _result.visible and attempt_id == _displayed_attempt.attempt_id:
-		_open_result(null if _displayed_attempt == _attempt else _displayed_attempt)
+		_open_result(null if _displayed_attempt == _attempt else _displayed_attempt, true)
 
 
 func _request_leave() -> void:
@@ -364,8 +367,7 @@ func _retry_attempt() -> void:
 	if _checkpoint_store != null and not _checkpoint_store.save_checkpoint(
 		_checkpoint_scope, LEVEL_ID, retry.checkpoint()
 	):
-		_result.hide()
-		_assessment.show_notice("Could not save retry", "Your completed assessment is still available under Results.")
+		_result.get_node("%Note").text = "Could not save retry. Free device storage and try again. Your completed assessment is saved."
 		return
 	_attempt = retry
 	_session = _attempt.active

@@ -26,6 +26,21 @@ func _run() -> void:
 	hazard.get_node("Summary").button_pressed = true
 	if not _check(hazard.get_node("Details") is PanelContainer and hazard.get_node("Details").visible and hazard.get_node("Details/Evaluations").get_child_count() == 2):
 		return
+	screen.get_node("%Reassessment").pressed.emit()
+	var items_before := screen.get_node("%Items").get_children()
+	screen.open(provisional, {}, {"cable": "Walkway"})
+	if not _check(screen._tab == "reassessment" and screen.get_node("%Items").get_children() == items_before):
+		return
+	screen.get_node("%Initial").pressed.emit()
+	hazard = screen.get_node("%Items").get_child(0)
+	hazard.get_node("Summary").button_pressed = true
+	screen.open(provisional, {}, {"cable": "Walkway"})
+	if not _check(hazard.get_node("Details").visible and screen.get_node("%Items").get_child(0) == hazard):
+		return
+	for state in ["pending", "attention", "blocked", "confirmed", ""]:
+		screen.set_sync_state(state, "Check the saved result.")
+		if not _check(not screen.get_node("%Note").text.contains("will be confirmed")):
+			return
 	var evaluation = hazard.get_node("Details/Evaluations").get_child(0)
 	if not _check(evaluation.get_node("Content/Answer").text == "Your answer · 3 out of 5"):
 		return
@@ -81,6 +96,34 @@ func _run() -> void:
 		await process_frame
 		if not _check(title.get_global_rect().is_equal_approx(title_rect) and score.get_global_rect().is_equal_approx(score_rect) and arrow.size.is_equal_approx(arrow_size) and is_equal_approx(arrow.rotation, -PI / 2)):
 			return
+	# A background confirmation updates scores without moving the student's review.
+	root.size = Vector2i(568, 320)
+	root.content_scale_size = root.size
+	var long_result := provisional.duplicate(true)
+	long_result.items[0].feedback = "Detailed feedback. ".repeat(100)
+	long_result.items.append({"id": "changed", "stage": "reassessment", "area": "risk_assessment", "hazard": "cable", "label": "Changed condition", "earned": 1, "possible": 3, "feedback": "Reassessment feedback. ".repeat(100)})
+	screen.open(long_result, {}, {"cable": "Walkway"})
+	screen.get_node("%Reassessment").pressed.emit()
+	screen.get_node("%Items").get_child(0).get_node("Summary").button_pressed = true
+	screen.get_node("%Areas").get_child(0).button_pressed = true
+	for frame in 4: await process_frame
+	screen.get_node("%Scroll").scroll_vertical = 80
+	screen.get_node("%SummaryScroll").scroll_vertical = 20
+	var scroll: int = screen.get_node("%Scroll").scroll_vertical
+	var summary_scroll: int = screen.get_node("%SummaryScroll").scroll_vertical
+	if not _check(scroll > 0): return
+	var confirmed := long_result.duplicate(true)
+	confirmed.status = "confirmed"
+	for revised in [false, true]:
+		if revised:
+			confirmed.items[3].earned = 2
+			confirmed.overall_rating = 3.2
+		screen.open(long_result, confirmed, {"cable": "Walkway"}, false, true)
+		for frame in 4: await process_frame
+		if not _check(screen._tab == "reassessment" and screen.get_node("%Items").get_child(0).get_node("Details").visible): return
+		if not _check(screen.get_node("%Areas").get_child(0).button_pressed): return
+		if not _check(screen.get_node("%Scroll").scroll_vertical == scroll and screen.get_node("%SummaryScroll").scroll_vertical == summary_scroll): return
+		if not _check(screen.get_node("%Status").text.begins_with("Confirmed")): return
 	screen.queue_free()
 	print("Landscape assessment states passed")
 	quit()

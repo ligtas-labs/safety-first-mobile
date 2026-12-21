@@ -1,6 +1,7 @@
 extends RefCounted
 ## Uploads immutable student checkpoints in local creation order.
 
+const Receipt := preload("res://systems/assessment/hirac_receipt.gd")
 const Attempt := preload("res://systems/assessment/hirac_attempt.gd")
 const LEVEL := "hot-work"
 const PATH := "attempts/hirac"
@@ -40,7 +41,7 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 		if not parent.is_empty() and not acknowledged.has(parent):
 			if rejected.has(parent):
 				rejected[id] = true
-				if store.record_sync(scope, LEVEL, id, "blocked", {"code": "retry_parent_rejected", "parent_id": parent}):
+				if (entry.status != "blocked" or entry.receipt != {"code": "retry_parent_rejected", "parent_id": parent}) and store.record_sync(scope, LEVEL, id, "blocked", {"code": "retry_parent_rejected", "parent_id": parent}):
 					confirmation_saved.emit(id, {})
 			elif entry.status == "blocked":
 				if store.record_sync(scope, LEVEL, id, "pending", {"code": "retry_parent_pending"}):
@@ -49,19 +50,28 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 		var reply: Dictionary = await client.api(PATH, HTTPClient.METHOD_POST, _payload(saved, device))
 		if client.cache_scope() != scope:
 			return
-		if reply.status == 200 and reply.data is Dictionary:
+		if reply.status == 200:
+			if not Receipt.matches(reply.data, saved):
+				var reason := {"code": "invalid_confirmation"}
+				if entry.status != "pending" or entry.receipt != reason:
+					if not store.record_sync(scope, LEVEL, id, "pending", reason):
+						return
+					confirmation_saved.emit(id, {})
+				continue
 			if store.record_sync(scope, LEVEL, id, "confirmed", reply.data):
 				acknowledged[id] = true
 				confirmation_saved.emit(id, reply.data.assessment)
 			else:
 				return
 		elif reply.status == 401:
-			if store.record_sync(scope, LEVEL, id, "pending", {"code": "sign_in_required"}):
+			if (entry.status != "pending" or entry.receipt != {"code": "sign_in_required"}) and store.record_sync(scope, LEVEL, id, "pending", {"code": "sign_in_required"}):
 				confirmation_saved.emit(id, {})
 			return
 		elif reply.status in [400, 409, 413, 422]:
 			var code: String = reply.data.get("code", "submission_rejected") if reply.data is Dictionary else "submission_rejected"
 			if code == "hirac_version_unavailable":
+				if entry.status == "pending" and entry.receipt == {"code": code}:
+					continue
 				if not store.record_sync(scope, LEVEL, id, "pending", {"code": code}):
 					return
 				confirmation_saved.emit(id, {})

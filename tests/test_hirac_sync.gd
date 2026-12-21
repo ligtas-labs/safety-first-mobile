@@ -8,6 +8,13 @@ const Rubric = preload("res://content/cases/hot_work/hot_work_rubric_v1.gd")
 const Fixture = preload("res://tests/test_hirac_reassessment.gd")
 const LEVEL := "hot-work"
 
+class FailingStore extends "res://systems/attempts/hirac_checkpoint_store.gd":
+	func record_sync(scope: String, level_id: String, attempt_id: String, status: String, receipt: Dictionary) -> bool:
+		if status == "confirmed":
+			return false
+		return super.record_sync(scope, level_id, attempt_id, status, receipt)
+
+
 class FakeTransport extends Node:
 	var scope := "student-fixture"
 	var lose_first_reply := true
@@ -15,6 +22,7 @@ class FakeTransport extends Node:
 	var assessment := {}
 	var calls: Array[Dictionary] = []
 	var failures := {}
+	var receipts := {}
 
 	func cache_scope() -> String:
 		return scope
@@ -23,6 +31,8 @@ class FakeTransport extends Node:
 		if path != "attempts/hirac" or method != HTTPClient.METHOD_POST:
 			return {"status": 400, "data": null}
 		calls.append(body.duplicate(true))
+		if receipts.has(body.clientAttemptId):
+			return {"status": 200, "data": receipts[body.clientAttemptId]}
 		if failures.has(body.clientAttemptId):
 			return {"status": 409, "data": {"code": failures[body.clientAttemptId]}}
 		if lose_first_reply:
@@ -114,6 +124,12 @@ func _run() -> void:
 		if not _check(rows[2].status == "confirmed", "independent uploads continue"): return
 		if not _check(rows[0].status == ("pending" if code == "hirac_version_unavailable" else "attention"), "parent status retained"): return
 		if not _check(rows[1].status == ("pending" if code == "hirac_version_unavailable" else "blocked"), "dependent status follows parent"): return
+		var notifications: Array = []
+		var capture := func(id: String, _assessment: Dictionary): notifications.append(id)
+		sync.confirmation_saved.connect(capture)
+		await sync.flush(client, store)
+		sync.confirmation_saved.disconnect(capture)
+		if not _check(notifications.is_empty(), "unchanged sync state emits no notification"): return
 		var reopened := Store.new()
 		reopened.path = store.path
 		await Sync.new().flush(client, reopened)
@@ -123,6 +139,38 @@ func _run() -> void:
 		client.failures.erase(parent.attempt_id)
 		await sync.flush(client, store)
 		if not _check(store.list_checkpoints(client.scope, LEVEL)[1].status == "confirmed", "recovered parent releases retry"): return
+	for malformed in [{}, null, {"assessment": {"status": "confirmed"}}]:
+		client.scope = "invalid-receipt-%s" % Time.get_ticks_usec()
+		var parent := Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package())
+		if not _finish(parent, store, client.scope): return
+		var child := parent.corrective_retry()
+		if not _finish(child, store, client.scope): return
+		var independent := Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package())
+		if not _finish(independent, store, client.scope): return
+		client.receipts[parent.attempt_id] = malformed
+		client.assessment = valid
+		await sync.flush(client, store)
+		var rows: Array = store.list_checkpoints(client.scope, LEVEL)
+		if not _check(rows[0].status == "pending" and rows[0].receipt.code == "invalid_confirmation", "invalid receipt remains recoverable"): return
+		if not _check(rows[1].status == "pending" and rows[2].status == "confirmed", "invalid receipt blocks only dependent retry"): return
+		var notices: Array = []
+		var capture := func(id: String, _assessment: Dictionary): notices.append(id)
+		sync.confirmation_saved.connect(capture)
+		await sync.flush(client, store)
+		sync.confirmation_saved.disconnect(capture)
+		if not _check(notices.is_empty(), "repeated invalid receipt preserves review"): return
+		client.receipts.erase(parent.attempt_id)
+		await sync.flush(client, store)
+		if not _check(store.list_checkpoints(client.scope, LEVEL)[1].status == "confirmed", "corrected receipt releases child"): return
+	client.scope = "confirmation-storage-failure"
+	for index in 2:
+		if not _finish(Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package()), store, client.scope): return
+	var failing_store := FailingStore.new()
+	failing_store.path = store.path
+	var previous_calls := client.calls.size()
+	await sync.flush(client, failing_store)
+	if not _check(client.calls.size() == previous_calls + 1, "confirmation storage failure pauses uploads"): return
+	if not _check(store.list_checkpoints(client.scope, LEVEL)[0].status == "pending", "storage failure preserves pending evidence"): return
 	DirAccess.remove_absolute(store.path)
 	client.queue_free()
 	print("HIRAC upload replay, parent order and owner isolation passed")

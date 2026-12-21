@@ -20,6 +20,10 @@ var _provisional: Dictionary
 var _changes: Array[Dictionary]
 var _hazard_labels: Dictionary
 var _tab := "initial"
+var _opened := false
+var _previous := false
+var _confirmed: Dictionary
+var _changed := false
 
 
 func _ready() -> void:
@@ -35,10 +39,17 @@ func _ready() -> void:
 	%ConfirmRetry.confirmed.connect(func(): retry_requested.emit())
 
 
-func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Dictionary, previous := false) -> void:
+func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Dictionary, previous := false, preserve_review := false) -> void:
+	if _opened and _provisional == provisional and _confirmed == confirmed and _hazard_labels == hazard_labels and _previous == previous:
+		show()
+		return
+	var review := _review_state() if preserve_review and visible and _previous == previous else {}
+	_opened = true
+	_previous = previous
+	_confirmed = confirmed.duplicate(true)
 	%Title.text = "Previous assessment" if previous else "Assessment results"
 	%Actions.visible = not previous
-	_provisional = provisional
+	_provisional = provisional.duplicate(true)
 	_result = provisional if confirmed.is_empty() else confirmed
 	_hazard_labels = hazard_labels
 	_changes = _find_changes(provisional, confirmed)
@@ -49,12 +60,13 @@ func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Diction
 			or not _same_percentages(confirmed, provisional)
 		)
 	)
+	_changed = changed
 	%Status.text = "Provisional · Saved on device" if confirmed.is_empty() else (
 		"Confirmed · Result revised" if changed else "Confirmed · Synced"
 	)
 	%Outcome.text = "Pass" if _result.get("passes", false) else "Retry"
 	%Rating.text = "%.2f" % _result.get("overall_rating", 0.0)
-	%Note.text = "You can review and retry now. Your result will be confirmed after sync." if confirmed.is_empty() else (
+	%Note.text = "You can review and retry this saved result." if confirmed.is_empty() else (
 		"The confirmed result counts. Review the changed scores below." if changed else "This result counts toward confirmed progress."
 	)
 	%Outcome.add_theme_color_override("font_color", Color("34553d") if _result.get("passes", false) else Color("823e2d"))
@@ -71,12 +83,54 @@ func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Diction
 		var percentage := " · %.1f%%" % percentages[area] if percentages.has(area) else ""
 		_add_area(area, ratings[area], percentage)
 	show()
-	_show_tab("changes" if changed else "initial")
-	%Close.grab_focus()
+	_show_tab(review.get("tab", "changes" if changed else "initial"))
+	if review.is_empty():
+		%Close.grab_focus()
+	else:
+		_restore_review(review)
+
+
+func _review_state() -> Dictionary:
+	var expanded := []
+	for row: Node in %Items.get_children():
+		if row.has_meta("review_key") and row.get_node("Summary").button_pressed:
+			expanded.append(row.get_meta("review_key"))
+	var areas := []
+	for row: Node in %Areas.get_children():
+		if row is Button and row.button_pressed:
+			areas.append(row.get_meta("review_key"))
+	return {"tab": _tab, "expanded": expanded, "areas": areas,
+		"scroll": %Scroll.scroll_vertical, "summary_scroll": %SummaryScroll.scroll_vertical}
+
+
+func _restore_review(review: Dictionary) -> void:
+	for row: Node in %Items.get_children():
+		if row.has_meta("review_key") and row.get_meta("review_key") in review.expanded:
+			row.get_node("Summary").button_pressed = true
+	for row: Node in %Areas.get_children():
+		if row is Button and row.get_meta("review_key") in review.areas:
+			row.button_pressed = true
+	%Scroll.set_deferred("scroll_vertical", review.scroll)
+	%SummaryScroll.set_deferred("scroll_vertical", review.summary_scroll)
+
+
+func set_sync_state(state: String, guidance := "") -> void:
+	match state:
+		"attention":
+			%Note.text = "This upload was rejected. " + guidance
+		"blocked":
+			%Note.text = "This retry cannot upload because its original attempt was rejected. Review the original result or start a new independent attempt."
+		"pending":
+			%Note.text = "Saved on device. Awaiting synchronization."
+		"confirmed":
+			%Note.text = "The confirmed result counts. Review the changed scores below." if _changed else "Successfully synchronized. This result counts toward confirmed progress."
+		_:
+			%Note.text = "You can review and retry this local practice result."
 
 
 func _add_area(area: String, rating: int, percentage: String) -> void:
 	var button := AreaRow.instantiate()
+	button.set_meta("review_key", area)
 	%Areas.add_child(button)
 	var title: Label = button.get_node("Content/Title")
 	title.text = "› " + AREA_LABELS[area]
@@ -147,6 +201,7 @@ func _show_tab(tab: String) -> void:
 
 func _add_hazard(items: Array) -> void:
 	var row := HazardRow.instantiate()
+	row.set_meta("review_key", items[0].get("hazard", "missed" if items[0].get("feedback") == "Missed hazard." else "priority"))
 	%Items.add_child(row)
 	var button: Button = row.get_node("Summary")
 	var details: PanelContainer = row.get_node("Details")

@@ -48,6 +48,12 @@ func _run() -> void:
 	var completed := store.load_checkpoint("student:fixture", "hot-work", attempt_id)
 	if not _check(completed.get("stage") == "complete", "confirmed empty reassessment saved"):
 		return
+	store.path = "user://missing-hirac-test-directory/attempt.sqlite"
+	var original_attempt = reopened._attempt
+	reopened._retry_attempt()
+	if not _check(reopened._result.visible and reopened._attempt == original_attempt and reopened._result.get_node("%Note").text.contains("Could not save retry"), "failed retry keeps visible results and original attempt"):
+		return
+	store.path = path
 	var assessment: Dictionary = completed.get("assessment", {})
 	if not _check(not assessment.is_empty(), "assessment saved with worksheets"):
 		return
