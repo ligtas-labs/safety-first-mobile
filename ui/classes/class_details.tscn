@@ -1,79 +1,82 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d3cww2yw1jfq7"]
 
+[ext_resource type="Texture2D" uid="uid://s86nlmhnf6e7" path="res://ui/shared/branding/auth-construction.webp" id="banner"]
 [ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="feedback"]
-[ext_resource type="Texture2D" path="res://ui/shared/branding/auth-construction.webp" id="banner"]
 
-[node name="ClassDetails" type="VBoxContainer"]
+[node name="ClassDetails" type="VBoxContainer" unique_id=1990069573]
 theme_override_constants/separation = 14
 
-[node name="Banner" type="TextureRect" parent="."]
+[node name="Banner" type="TextureRect" parent="." unique_id=1919138953]
 custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 texture = ExtResource("banner")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1960941715]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountHeading"
 autowrap_mode = 3
 
-[node name="Badges" type="HFlowContainer" parent="."]
+[node name="Badges" type="HFlowContainer" parent="." unique_id=1005511385]
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 6
 
-[node name="Status" type="PanelContainer" parent="Badges"]
+[node name="Status" type="PanelContainer" parent="Badges" unique_id=1389176132]
 layout_mode = 2
 theme_type_variation = &"StudentBadge"
 
-[node name="Value" type="Label" parent="Badges/Status"]
+[node name="Value" type="Label" parent="Badges/Status" unique_id=433600047]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 
-[node name="Course" type="PanelContainer" parent="Badges"]
+[node name="Course" type="PanelContainer" parent="Badges" unique_id=556016394]
 layout_mode = 2
 theme_type_variation = &"StudentBadge"
 
-[node name="Value" type="Label" parent="Badges/Course"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text_overrun_behavior = 3
-
-[node name="Stub" type="PanelContainer" parent="Badges"]
-layout_mode = 2
-theme_type_variation = &"StudentBadge"
-
-[node name="Value" type="Label" parent="Badges/Stub"]
+[node name="Value" type="Label" parent="Badges/Course" unique_id=1747915066]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text_overrun_behavior = 3
 
-[node name="Metadata" type="PanelContainer" parent="."]
+[node name="Stub" type="PanelContainer" parent="Badges" unique_id=1757735978]
+layout_mode = 2
+theme_type_variation = &"StudentBadge"
+
+[node name="Value" type="Label" parent="Badges/Stub" unique_id=368266001]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text_overrun_behavior = 3
+
+[node name="Metadata" type="PanelContainer" parent="." unique_id=972896704]
 layout_mode = 2
 theme_type_variation = &"StudentClassCard"
 
-[node name="Fields" type="VBoxContainer" parent="Metadata"]
+[node name="Fields" type="VBoxContainer" parent="Metadata" unique_id=762517966]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="InstructorLabel" type="Label" parent="Metadata/Fields"]
+[node name="InstructorLabel" type="Label" parent="Metadata/Fields" unique_id=1139063703]
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Instructor"
 
-[node name="Instructor" type="Label" parent="Metadata/Fields"]
+[node name="Instructor" type="Label" parent="Metadata/Fields" unique_id=82668422]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="ScheduleLabel" type="Label" parent="Metadata/Fields"]
+[node name="ScheduleLabel" type="Label" parent="Metadata/Fields" unique_id=2023556981]
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
 text = "Schedule"
 
-[node name="Schedule" type="Label" parent="Metadata/Fields"]
+[node name="Schedule" type="Label" parent="Metadata/Fields" unique_id=1920110423]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="Feedback" parent="." instance=ExtResource("feedback")]
+[node name="Feedback" parent="." unique_id=339609303 instance=ExtResource("feedback")]
 layout_mode = 2

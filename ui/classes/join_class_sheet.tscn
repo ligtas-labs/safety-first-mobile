@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/shared/touch_scroll.gd" id="touch_scroll"]
 
 [node name="JoinClassSheet" type="Control"]
 layout_mode = 2
@@ -48,6 +49,7 @@ theme_type_variation = &"JoinSheetGrip"
 layout_mode = 2
 horizontal_scroll_mode = 0
 follow_focus = true
+script = ExtResource("touch_scroll")
 
 [node name="Content" type="VBoxContainer" parent="Layout/Sheet/Stack/Scroll"]
 layout_mode = 2

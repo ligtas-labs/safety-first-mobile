@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="crew"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.51,0.57,0.61,1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.59,0.345,0.16,1)
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(1,0.55,0.02,1)
+
+[sub_resource type="StandardMaterial3D" id="White"]
+albedo_color = Color(0.98,0.95,0.87,1)
+
+[sub_resource type="CylinderMesh" id="Can"]
+material = SubResource("Amber")
+top_radius = 0.194
+bottom_radius = 0.165
+height = 0.39
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rim"]
+material = SubResource("Steel")
+top_radius = 0.21
+bottom_radius = 0.21
+height = 0.043
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Paint"]
+material = SubResource("White")
+top_radius = 0.186
+bottom_radius = 0.186
+height = 0.009
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="Handle"]
+material = SubResource("Wood")
+size = Vector3(0.032, 0.52, 0.032)
+
+[sub_resource type="BoxMesh" id="ToeBoard"]
+material = SubResource("Wood")
+size = Vector3(1.62, 0.21, 0.055)
+
+[sub_resource type="BoxMesh" id="Holder"]
+material = SubResource("Steel")
+size = Vector3(0.5, 0.085, 0.05)
+
+[sub_resource type="BoxShape3D" id="target"]
+size = Vector3(1.2, 1.6, 0.58)
+
+[node name="drop_zone" type="StaticBody3D"]
+metadata/hazard_id = "drop_zone"
+metadata/elevated = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.8,0)
+shape = SubResource("target")
+
+[node name="Unsafe" type="Node3D" parent="."]
+
+[node name="Fixed" type="Node3D" parent="."]
+visible = false
+
+[node name="Observer" parent="." instance=ExtResource("crew")]
+position = Vector3(0.68, 0, -0.45)
+idle_clip = "Survey"
+metadata/hazard_id = "drop_zone"
+
+[node name="Can" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.205, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Can")
+
+[node name="Rim" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.406, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Rim")
+
+[node name="Paint" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.429, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Paint")
+
+[node name="Handle" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.12, 0.57, 0)
+rotation_degrees = Vector3(0,0,-19)
+mesh = SubResource("Handle")
+
+[node name="ToeBoard" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0, 0.105, 0.24)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("ToeBoard")
+
+[node name="Holder" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0, 0.24, 0.2)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Holder")

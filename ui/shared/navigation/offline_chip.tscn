@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://ui/shared/navigation/cloud_offline.svg" id="cloud"]
+
+[sub_resource type="StyleBoxFlat" id="amber"]
+bg_color = Color(1,0.93,0.75,1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+expand_margin_top = -8.0
+expand_margin_bottom = -8.0
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[node name="OfflineChip" type="Button"]
+custom_minimum_size = Vector2(48,48)
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("amber")
+theme_override_styles/hover = SubResource("amber")
+theme_override_styles/pressed = SubResource("amber")
+theme_override_styles/disabled = SubResource("amber")
+theme_override_constants/icon_max_width = 18
+theme_override_constants/h_separation = 5
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.34,0.2,0.02,1)
+theme_override_colors/icon_normal_color = Color(0.34,0.2,0.02,1)
+theme_override_colors/icon_hover_color = Color(0.34,0.2,0.02,1)
+theme_override_colors/icon_pressed_color = Color(0.34,0.2,0.02,1)
+theme_override_colors/icon_focus_color = Color(0.34,0.2,0.02,1)
+icon = ExtResource("cloud")
+text = "Offline"
+tooltip_text = "Reconnect"
+accessibility_name = "Offline. Reconnect"

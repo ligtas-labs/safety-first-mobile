@@ -43,6 +43,12 @@ Edit `ui/shared/hirac/hazard_camera_hud.tscn` to change the camera HUD and item 
 
 Worksheet icons: [File by Magnific](https://www.flaticon.com/free-icon/file_1011288) and [Document by Magnific](https://www.flaticon.com/free-icon/document_9208045), via Flaticon. Attribution is required under the Flaticon license.
 
+## Case 1 voice credits
+
+The site officer's Filipino lines are AI-generated offline with [QnVoice and VoxCPM2](https://huggingface.co/CholoAsis/qnvoice-filipino-voxcpm2-gguf) using QnSub Software Solutions' synthetic reference. See the [recording and caption notes](assets/audio/README.md) to edit them in Godot.
+
+Asis, O. P. (2026). *Offline Filipino Speech on iOS with Quantized VoxCPM2* [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24022272](https://doi.org/10.5281/zenodo.24022272)
+
 ## Configuration
 
 The foundation needs no environment file or API URL. For Android export, install matching Godot export templates and configure the Android SDK and JDK in Godot. Keep signing keys and passwords outside Git. The Android device range and online API settings are pending.
@@ -58,9 +64,11 @@ godot --headless --path . --script res://tests/test_hirac_priority.gd
 
 The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks use the synthetic `hot_work_v5` and `alternate_hirac_v2` fixtures. They cover camera shots, photo order, risk mapping, draft restoration, Phase 2 dropdowns, exposed groups, and measure-dependent reasons. Landscape checks at 844 × 390, 640 × 360, and 568 × 320 exercise the new controls and scrolling. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
-The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `content/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
+The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `tests/fixtures/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
 
 ## Repository layout
+
+Building a new inspection level? Follow the [Case 1 contributor walkthrough](docs/NEW_CASE.md) from scene setup through both HIRAC submissions and Android verification.
 
 | Path | Purpose |
 | --- | --- |
@@ -118,7 +126,7 @@ godot --headless --path . --import
 godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/gdunit --ignoreHeadlessMode
 ```
 
-The gdUnit4 suites cover bottom navigation and SQLite persistence using synthetic data. To use the gdUnit4 panel, enable it under **Project Settings > Plugins** after installing it. Test code and gdUnit4 are excluded from exports. Godot-SQLite ships as a native GDExtension and automatically registers after import. Writable database files belong under `user://`. After a successful online student sign-in, SQLite caches the verified profile and organization. Opening My Classes online also caches active enrollments, request statuses and archived classes from the API. The cache is scoped to the verified student and app environment. Android keeps the refresh token in encrypted storage.
+The gdUnit4 suites cover Case 1 emergency response, bottom navigation and SQLite persistence using synthetic data. To use the gdUnit4 panel, enable it under **Project Settings > Plugins** after installing it. Test code and gdUnit4 are excluded from exports. Godot-SQLite ships as a native GDExtension and automatically registers after import. Writable database files belong under `user://`. After a successful online student sign-in, SQLite caches the verified profile and organization. Opening My Classes online also caches active enrollments, request statuses and archived classes from the API. The cache is scoped to the verified student and app environment. Android keeps the refresh token in encrypted storage.
 
 To smoke-test the fallback, sign in and open My Classes while online. Close the app, disable connectivity and reopen it. After the connection check, the app shows the cached profile and classes with an offline indicator. Restore connectivity and choose **Reconnect** from the avatar menu to revalidate the session and refresh the records. Signing out clears the account cache. Offline viewing starts after the first successful sync. Name edits and enrollment requests require a connection.
 

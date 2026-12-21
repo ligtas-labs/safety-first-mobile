@@ -1,0 +1,306 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/debug/level_debug_adapter.gd" id="adapter"]
+[ext_resource type="Script" path="res://ui/debug/dev_debugger.gd" id="script"]
+
+[sub_resource type="StyleBoxFlat" id="bar_style"]
+bg_color = Color(0.03, 0.08, 0.14, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27, 0.48, 0.62, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+content_margin_left = 10.0
+content_margin_right = 6.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="btn_pill"]
+bg_color = Color(0.11, 0.25, 0.36, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="btn_pill_hover"]
+bg_color = Color(0.18, 0.38, 0.52, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="popup_style"]
+bg_color = Color(0.04, 0.09, 0.15, 0.96)
+border_width_left = 1
+border_width_top = 3
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.73, 0.13, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="stats_style"]
+bg_color = Color(0.02, 0.05, 0.09, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.34, 0.46, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="action_btn"]
+bg_color = Color(0.1, 0.21, 0.31, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.47, 0.6, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="action_btn_hover"]
+bg_color = Color(0.16, 0.32, 0.45, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.73, 0.13, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[node name="DevDebugger" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Bar" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -78.0
+offset_top = -34.0
+offset_right = 78.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("bar_style")
+
+[node name="Row" type="HBoxContainer" parent="Bar"]
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="FpsLabel" type="Label" parent="Bar/Row"]
+custom_minimum_size = Vector2(56, 0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.42, 0.94, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "60 FPS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="Bar/Row"]
+custom_minimum_size = Vector2(1, 14)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(1, 1, 1, 0.28)
+
+[node name="DebugButton" type="Button" parent="Bar/Row"]
+custom_minimum_size = Vector2(68, 22)
+theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("btn_pill")
+theme_override_styles/hover = SubResource("btn_pill_hover")
+theme_override_styles/pressed = SubResource("btn_pill_hover")
+text = "Debug"
+
+[node name="PopupBackdrop" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Shade" type="ColorRect" parent="PopupBackdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.42)
+
+[node name="PopupCard" type="PanelContainer" parent="PopupBackdrop"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -344.0
+offset_right = 220.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("popup_style")
+
+[node name="Content" type="VBoxContainer" parent="PopupBackdrop/PopupCard"]
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="PopupBackdrop/PopupCard/Content"]
+
+[node name="Title" type="Label" parent="PopupBackdrop/PopupCard/Content/Header"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.77, 0.23, 1)
+theme_override_font_sizes/font_size = 14
+text = "DEV DEBUGGER"
+
+[node name="CloseButton" type="Button" parent="PopupBackdrop/PopupCard/Content/Header"]
+custom_minimum_size = Vector2(58, 26)
+theme_override_colors/font_color = Color(0.86, 0.93, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("btn_pill")
+theme_override_styles/hover = SubResource("btn_pill_hover")
+theme_override_styles/pressed = SubResource("btn_pill_hover")
+text = "Close"
+
+[node name="StatsBox" type="PanelContainer" parent="PopupBackdrop/PopupCard/Content"]
+theme_override_styles/panel = SubResource("stats_style")
+
+[node name="StatsLabel" type="Label" parent="PopupBackdrop/PopupCard/Content/StatsBox"]
+custom_minimum_size = Vector2(1, 0)
+theme_override_colors/font_color = Color(0.84, 0.93, 0.97, 1)
+theme_override_font_sizes/font_size = 12
+text = "FPS: 60"
+autowrap_mode = 2
+
+[node name="Actions" type="GridContainer" parent="PopupBackdrop/PopupCard/Content"]
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
+[node name="OpenConditions" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "Site conditions"
+
+[node name="OpenPpe" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "View PPE"
+
+[node name="EquipRequired" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "Equip required PPE"
+
+[node name="ToggleFreeze" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "Freeze crew"
+
+[node name="TriggerFire" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "Fire event (T-PASS)"
+
+[node name="TriggerQuake" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.85, 0.52, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "Earthquake event"
+
+[node name="OpenPause" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "Pause / Settings"
+
+[node name="TogglePaths" type="Button" parent="PopupBackdrop/PopupCard/Content/Actions"]
+custom_minimum_size = Vector2(0, 34)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.56, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("action_btn")
+theme_override_styles/hover = SubResource("action_btn_hover")
+theme_override_styles/pressed = SubResource("action_btn_hover")
+text = "Show NPC paths"
+
+[node name="LevelAdapter" type="Node" parent="."]
+script = ExtResource("adapter")

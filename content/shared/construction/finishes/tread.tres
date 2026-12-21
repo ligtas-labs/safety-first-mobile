@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://content/shared/construction/finishes/finish.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://content/shared/construction/textures/concrete_floor_02.jpg" id="texture"]
+[resource]
+shader = ExtResource("finish")
+shader_parameter/tint = Color(0.525,0.576,0.608,1)
+shader_parameter/aggregate = ExtResource("texture")
+shader_parameter/finish = 5
