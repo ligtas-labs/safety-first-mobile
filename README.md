@@ -68,6 +68,8 @@ The movement integration test exercises walking, collision blocking, multi-touch
 
 ## Repository layout
 
+Building a new inspection level? Follow the [Case 1 contributor walkthrough](docs/NEW_CASE.md) from scene setup through both HIRAC submissions and Android verification.
+
 | Path | Purpose |
 | --- | --- |
 | `project.godot`, `icon.svg`, `icon.svg.import` | Engine settings and icon resources |

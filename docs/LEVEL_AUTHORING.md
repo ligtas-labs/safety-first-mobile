@@ -1,5 +1,7 @@
 # Level Authoring & Configuration Guide
 
+**Starting another level?** Read the [new case walkthrough](NEW_CASE.md) first. It covers the shared controller, saved attempts, event rotation and Modules integration.
+
 This guide explains where to edit **NPC walk/evacuation paths**, **hazard count**, **hazard types & spawn locations**, **Site Office documents**, **equippable items**, **special events**, and **day-time / weather conditions** — and how to reuse the modular classes when creating new cases.
 
 ---
@@ -14,8 +16,8 @@ This guide explains where to edit **NPC walk/evacuation paths**, **hazard count*
 | `HazardManager` | `systems/hazards/hazard_manager.gd` | Pooled dynamic hazards: rainy (`slippery_floor`, `wet_wiring`) + special events (`event_fire`, `quake_debris`). |
 | `SiteDocument` | `systems/levels/site_document.gd` | Office compliance file page (code, title, compliance checklist, sheet texture, reassessment update). |
 | `EquippableItem` / `EquippableManager` | `systems/levels/equippable_item.gd`, `equippable_manager.gd` | Hotbar tools (`hands`, `camera`, `documents`, `extinguisher`, or custom items per case). |
-| `ConditionsManager` / `SiteConditionConfig` | `systems/events/conditions_manager.gd`, `site_condition_config.gd` | Time of day (`morning`, `afternoon`, `evening`) + weather (`rainy`). Suppresses fire/quake events during rain. |
-| `EventsManager` | `systems/events/events_manager.gd` | Controlled special events (`fire`, `earthquake`). Max **1 event per attempt**; blocked on `rainy`. |
+| `ConditionsManager` / `SiteConditionConfig` | `systems/events/conditions_manager.gd`, `site_condition_config.gd` | Time of day (`morning`, `afternoon`, `evening`) + weather (`rainy`). Applies lighting and weather presets. |
+| `EventsManager` | `systems/events/events_manager.gd` | Handles fire and earthquake responses. `changing_hazards.gd` schedules the reassessment event. |
 | `TaskManager` | `systems/levels/task_manager.gd` | Checklist progression, Site Office task unlock, urgent event overrides, and 3D floor task guide target. |
 | `CinematicCameraManager` | `systems/cinematics/cinematic_camera_manager.gd` | Skippable level-intro (new attempts only), fire alarm cut-in, and earthquake cut-in cameras. |
 | `ObjectPool` | `systems/levels/object_pool.gd` | Reusable 3D node pooling for puddles, wet sparks, fire, and quake debris. |
@@ -58,7 +60,7 @@ Open `content/cases/work_at_height/work_at_height.tscn` and select its root. The
   3. Add its variant keys to the allowed lists at suitable points.
 
 ### B. Rainy Weather Hazards & Special Event Hazards
-Edit **`systems/hazards/hazard_manager.gd`**:
+These positions are shared. For a different layout, supply case-specific positions before changing the defaults in `systems/hazards/hazard_manager.gd`.
 - `SLIPPERY_SPOTS` — World positions where pooled slippery wet-floor puddles (`slippery_floor`) spawn in `rainy` weather.
 - `WET_WIRING_SPOTS` — World positions where pooled sparking wet outlets/cables (`wet_wiring`) spawn in `rainy` weather.
 - `DEBRIS_SPOTS` — World positions where fallen concrete rubble (`quake_debris`) spawns during an Earthquake event.
@@ -77,10 +79,8 @@ Edit **`systems/hazards/hazard_manager.gd`**:
 
 ## 5. Editing Special Events & Day-Time / Weather Conditions
 
-- **Special Events (`systems/events/events_manager.gd`):**
-  - Strictly **at most 1 special event** (`fire` or `earthquake`) triggers per attempt (`urgent_event_triggered` persisted in the run save).
-  - Emergencies are triggered upon initial HIRAC submission (rotated via `LevelDefinition.event_order` across site changes and incidents); only earthquake aftershocks use elapsed timers.
-  - Special events are automatically **disabled on `rainy`** weather (rain spawns `slippery_floor` + `wet_wiring` hazards and does **not** require site evacuation).
+- **Event rotation** lives in [changing_hazards.gd](../systems/hazards/changing_hazards.gd). Set `LevelDefinition.event_order` to select one change per new attempt. The first committed HIRAC decision activates it. A linked retry keeps the same event.
+- **Incident response** uses [events_manager.gd](../systems/events/events_manager.gd) for fire and earthquake. Rain changes the weather and requires evidence for both slippery ground and wet wiring. A weather preset and the scheduled event are separate settings.
 - **Day-Time / Weather Presets (`systems/events/conditions_manager.gd`):**
   - Built-in presets: `morning`, `afternoon`, `evening` (night/dusk with floodlights), and `rainy` (rain particles + wet paving + slippery/spark hazards, `allow_special_events = false`).
   - Add or override presets by passing `SiteConditionConfig` resources into `ConditionsManager.register_preset()`.
