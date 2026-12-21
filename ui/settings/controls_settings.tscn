@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://ui/settings/audio_channel.tscn" id="channel"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="body"]
 
 [ext_resource type="Script" path="res://ui/settings/controls_settings.gd" id="script"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
@@ -45,6 +47,8 @@ theme_override_constants/separation = 6
 script = ExtResource("script")
 
 [node name="SensitivityLabel" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 16
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountFieldLabel"
@@ -80,64 +84,38 @@ theme_override_styles/panel = SubResource("value_box")
 [node name="Value" type="Label" parent="SensitivityRow/ValueBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 15
 text = "100%"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Sound" type="HBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 12
+[node name="Sound" type="GridContainer" parent="."]
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 8
 
-[node name="Channel" type="OptionButton" parent="Sound"]
-layout_mode = 2
-custom_minimum_size = Vector2(135, 40)
-item_count = 6
-selected = 0
-popup/item_0/text = "All sound"
-popup/item_1/text = "Interface"
-popup/item_2/text = "Effects"
-popup/item_3/text = "Ambience"
-popup/item_4/text = "Dialogue"
-popup/item_5/text = "Music"
+[node name="Master" parent="Sound" instance=ExtResource("channel")]
 
-[node name="Slider" type="HSlider" parent="Sound"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-accessibility_name = "Volume"
-theme_override_styles/slider = SubResource("track")
-theme_override_styles/grabber_area = SubResource("filled")
-theme_override_styles/grabber_area_highlight = SubResource("filled")
-theme_override_icons/grabber = ExtResource("thumb")
-theme_override_icons/grabber_highlight = ExtResource("thumb")
-min_value = 0.0
-max_value = 100.0
-step = 1.0
-value = 100.0
+[node name="Interface" parent="Sound" instance=ExtResource("channel")]
 
-[node name="ValueBox" type="PanelContainer" parent="Sound"]
-custom_minimum_size = Vector2(64, 34)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("value_box")
+[node name="Effects" parent="Sound" instance=ExtResource("channel")]
 
-[node name="Value" type="Label" parent="Sound/ValueBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 14
-text = "100%"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Ambience" parent="Sound" instance=ExtResource("channel")]
+
+[node name="Dialogue" parent="Sound" instance=ExtResource("channel")]
+
+[node name="Music" parent="Sound" instance=ExtResource("channel")]
 
 [node name="Actions" type="HBoxContainer" parent="."]
 layout_mode = 2
 
 [node name="Captions" type="OptionButton" parent="Actions"]
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 16
 layout_mode = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 42)
+fit_to_longest_item = true
 item_count = 2
 selected = 0
 popup/item_0/text = "English captions"
@@ -152,6 +130,8 @@ text = "Adjusts touch look speed during site inspections."
 autowrap_mode = 3
 
 [node name="ResetControls" type="Button" parent="."]
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 16
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"AccountSecondaryAction"

@@ -1,0 +1,165 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://ui/shared/navigation/back.svg" id="back"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="body"]
+[ext_resource type="Script" path="res://ui/settings/case_settings.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://ui/settings/controls_settings.tscn" id="prefs"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="font"]
+[sub_resource type="StyleBoxFlat" id="base"]
+bg_color = Color(0.055,0.1,0.17,1)
+content_margin_left = 20.0
+content_margin_right = 20.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.09,0.16,0.25,1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+[sub_resource type="StyleBoxFlat" id="yellow"]
+bg_color = Color(1,0.75,0.15,1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+[sub_resource type="StyleBoxFlat" id="row"]
+bg_color = Color(0.055,0.105,0.18,1)
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+[node name="Settings" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_styles/panel = SubResource("base")
+script = ExtResource("logic")
+[node name="Stack" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 12
+[node name="Header" type="HBoxContainer" parent="Stack"]
+theme_override_constants/separation = 16
+[node name="Back" type="Button" parent="Stack/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48,44)
+icon = ExtResource("back")
+icon_alignment = 1
+accessibility_name = "Back to pause menu"
+theme_override_styles/normal = SubResource("yellow")
+theme_override_styles/hover = SubResource("yellow")
+theme_override_styles/pressed = SubResource("yellow")
+[node name="Title" type="Label" parent="Stack/Header"]
+text = "Settings"
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1,1,1,1)
+[node name="Body" type="HBoxContainer" parent="Stack"]
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+[node name="Tabs" type="VBoxContainer" parent="Stack/Body"]
+theme_override_constants/separation = 8
+[node name="General" type="Button" parent="Stack/Body/Tabs"]
+unique_name_in_owner = true
+text = "General"
+toggle_mode = true
+custom_minimum_size = Vector2(138,48)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("panel")
+theme_override_styles/hover = SubResource("panel")
+theme_override_styles/pressed = SubResource("yellow")
+theme_override_styles/hover_pressed = SubResource("yellow")
+theme_override_colors/font_color = Color(0.85,0.91,1,1)
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(0.05,0.09,0.14,1)
+theme_override_colors/font_hover_pressed_color = Color(0.05,0.09,0.14,1)
+[node name="Audio" type="Button" parent="Stack/Body/Tabs"]
+unique_name_in_owner = true
+text = "Audio"
+toggle_mode = true
+custom_minimum_size = Vector2(138,48)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("panel")
+theme_override_styles/hover = SubResource("panel")
+theme_override_styles/pressed = SubResource("yellow")
+theme_override_styles/hover_pressed = SubResource("yellow")
+theme_override_colors/font_color = Color(0.85,0.91,1,1)
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(0.05,0.09,0.14,1)
+theme_override_colors/font_hover_pressed_color = Color(0.05,0.09,0.14,1)
+[node name="Graphics" type="Button" parent="Stack/Body/Tabs"]
+unique_name_in_owner = true
+text = "Graphics"
+toggle_mode = true
+custom_minimum_size = Vector2(138,48)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("panel")
+theme_override_styles/hover = SubResource("panel")
+theme_override_styles/pressed = SubResource("yellow")
+theme_override_styles/hover_pressed = SubResource("yellow")
+theme_override_colors/font_color = Color(0.85,0.91,1,1)
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(0.05,0.09,0.14,1)
+theme_override_colors/font_hover_pressed_color = Color(0.05,0.09,0.14,1)
+[node name="Surface" type="PanelContainer" parent="Stack/Body"]
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("panel")
+[node name="Scroll" type="ScrollContainer" parent="Stack/Body/Surface"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+[node name="Page" type="VBoxContainer" parent="Stack/Body/Surface/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+[node name="Heading" type="Label" parent="Stack/Body/Surface/Scroll/Page"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1,0.8,0.3,1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 18
+[node name="Task" type="Label" parent="Stack/Body/Surface/Scroll/Page"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("body")
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.93,0.96,1,1)
+[node name="Controls" parent="Stack/Body/Surface/Scroll/Page" instance=ExtResource("prefs")]
+unique_name_in_owner = true
+dark_surface = true
+[node name="Shadows" type="CheckButton" parent="Stack/Body/Surface/Scroll/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,48)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("row")
+theme_override_styles/pressed = SubResource("row")
+theme_override_styles/hover_pressed = SubResource("row")
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_hover_pressed_color = Color(1,1,1,1)
+theme_override_colors/button_checked_color = Color(1,0.76,0.2,1)
+theme_override_colors/button_unchecked_color = Color(0.7,0.76,0.86,1)
+text = "Shadows"
+theme_override_colors/font_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(1,1,1,1)
+[node name="AA" type="CheckButton" parent="Stack/Body/Surface/Scroll/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,48)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("row")
+theme_override_styles/pressed = SubResource("row")
+theme_override_styles/hover_pressed = SubResource("row")
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_hover_pressed_color = Color(1,1,1,1)
+theme_override_colors/button_checked_color = Color(1,0.76,0.2,1)
+theme_override_colors/button_unchecked_color = Color(0.7,0.76,0.86,1)
+text = "Anti-aliasing (2× MSAA)"
+theme_override_colors/font_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(1,1,1,1)

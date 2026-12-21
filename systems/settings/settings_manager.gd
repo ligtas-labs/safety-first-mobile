@@ -4,6 +4,7 @@ extends Node
 
 const SettingsRepository := preload("res://systems/settings/settings_repository.gd")
 
+signal graphics_changed
 signal settings_changed
 signal look_sensitivity_changed(value: float)
 signal invert_y_changed(enabled: bool)
@@ -25,7 +26,11 @@ const MIX := {"Master": 90, "Interface": 72, "Effects": 83, "Ambience": 62, "Dia
 var volumes := MIX.duplicate()
 var caption_language := "en"
 
+var shadows := true
+var anti_aliasing := false
+
 const DEFAULTS := {
+	"graphics": {"shadows": true, "anti_aliasing": false},
 	"sound": MIX,
 	"captions": {"language": "en"},
 	"controls": {
@@ -51,6 +56,9 @@ func reload(custom_path: String = "") -> void:
 	if not custom_path.is_empty():
 		repository = SettingsRepository.new(custom_path)
 	var loaded := repository.load_settings(DEFAULTS)
+	shadows = loaded.graphics.shadows
+	anti_aliasing = loaded.graphics.anti_aliasing
+	graphics_changed.emit()
 	volumes = loaded.sound
 	for bus in MIX:
 		volumes[bus] = clampi(int(volumes[bus]), 0, 100)
@@ -130,9 +138,18 @@ func set_caption_language(language: String) -> void:
 	settings_changed.emit()
 
 
+func set_graphics(show_shadows: bool, smooth_edges: bool) -> void:
+	shadows = show_shadows
+	anti_aliasing = smooth_edges
+	_persist()
+	graphics_changed.emit()
+	settings_changed.emit()
+
+
 func _persist() -> bool:
 	return repository.save_settings({
 		"sound": volumes,
+		"graphics": {"shadows": shadows, "anti_aliasing": anti_aliasing},
 		"captions": {"language": caption_language},
 		"controls": {
 			"look_sensitivity": look_sensitivity,

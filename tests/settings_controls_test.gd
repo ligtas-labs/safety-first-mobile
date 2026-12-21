@@ -33,9 +33,11 @@ func _run() -> void:
 	manager.set_look_sensitivity_percent(180.0)
 	manager.set_invert_y(true)
 	manager.set_skin_tone(3)
+	manager.set_graphics(false, true)
 
 	var reloaded := SettingsManagerScript.new()
 	reloaded.reload(test_path)
+	check(not reloaded.shadows and reloaded.anti_aliasing, "graphics persist together")
 	check(reloaded.look_sensitivity_percent() == 180, "persisted sensitivity")
 	check(reloaded.invert_y == true, "persisted invert_y")
 	check(reloaded.skin_tone == 3, "persisted skin_tone")
@@ -54,6 +56,17 @@ func _run() -> void:
 	check(manager.look_sensitivity_percent() == 150, "slider updates manager immediately")
 	panel.reset_button.emit_signal("pressed")
 	check(manager.look_sensitivity_percent() == 100, "reset restores defaults")
+	for bus in manager.MIX:
+		var slider: HSlider = panel.get_node("Sound/" + bus + "/Level/Slider")
+		var before: Dictionary = manager.volumes.duplicate()
+		slider.value = 37
+		before[bus] = 37
+		check(manager.volumes == before, "independent volume " + bus)
+		var mute: Button = panel.get_node("Sound/" + bus + "/Mute")
+		mute.pressed.emit()
+		check(slider.value == 0 and manager.volumes[bus] == 0, "mute " + bus)
+		mute.pressed.emit()
+		check(manager.volumes == before and slider.value == 37, "restore " + bus)
 	panel.queue_free()
 
 	# 3. Live application in Case 1 without resetting inspection state.
@@ -67,6 +80,19 @@ func _run() -> void:
 	var start_pos: Vector3 = game._player.position
 	game.pause_game()
 	game._show_settings()
+	check(not game.get_node("Sun").shadow_enabled, "saved shadows off")
+	check(root.msaa_3d == Viewport.MSAA_2X, "saved anti-aliasing")
+	for tab in ["General", "Audio", "Graphics"]:
+		game.settings_panel.get_node("%" + tab).pressed.emit()
+		await process_frame
+		check(game.settings_panel.size == game.settings_panel.get_parent_area_size(), "fullscreen " + tab)
+	game.settings_panel.get_node("%Shadows").button_pressed = true
+	game._set_weather("afternoon")
+	check(game.get_node("Sun").shadow_enabled, "shadows enabled in daylight")
+	game._set_weather("rainy")
+	check(not game.get_node("Sun").shadow_enabled, "rain keeps overcast lighting")
+	game.settings_panel.get_node("%AA").button_pressed = false
+	check(root.msaa_3d == Viewport.MSAA_DISABLED, "anti-aliasing switches off")
 	check(game.mode == "settings" and game.settings_panel.visible, "pause settings panel visible")
 	manager.set_look_sensitivity_percent(200.0)
 	check(is_equal_approx(game._player.look_sensitivity, 0.006), "player receives live sensitivity")

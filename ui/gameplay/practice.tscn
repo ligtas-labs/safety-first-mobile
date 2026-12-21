@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Texture2D" path="res://ui/gameplay/settings_gear.svg" id="gear_icon"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/site_menu.tscn" id="menu"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/ppe_station_overlay.tscn" id="ppe_station"]
 [ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass_hud"]
@@ -9,6 +10,7 @@
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
 
 [ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[sub_resource type="StyleBoxEmpty" id="gear_clear"]
 [sub_resource type="SystemFont" id="handwritten_font"]
 font_names = PackedStringArray("Segoe Script", "Comic Sans MS", "Bradley Hand", "cursive", "serif")
 font_italic = true
@@ -184,10 +186,17 @@ layer = 4
 [node name="Pause" type="Button" parent="."]
 offset_left = 16.0
 offset_top = 14.0
-offset_right = 110.0
-offset_bottom = 58.0
+offset_right = 64.0
+offset_bottom = 62.0
 theme = ExtResource("theme")
-text = "Pause"
+icon = ExtResource("gear_icon")
+icon_alignment = 1
+tooltip_text = "Pause and settings"
+accessibility_name = "Pause and settings"
+theme_override_styles/normal = SubResource("gear_clear")
+theme_override_styles/pressed = SubResource("gear_clear")
+theme_override_styles/hover = SubResource("gear_clear")
+theme_override_colors/icon_hover_color = Color(1.25, 1.25, 1.25, 1)
 
 [node name="GuidePanel" type="PanelContainer" parent="."]
 offset_left = 16.0

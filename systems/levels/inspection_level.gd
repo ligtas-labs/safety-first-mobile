@@ -80,7 +80,7 @@ var previous_disable_3d: bool
 @onready var folder_tabs := $Practice/Menu/Center/Shell/FolderTabs
 @onready var menu := $Practice/Menu/Center/Shell/Card/Stack
 @onready var conditions := $Practice/Menu/Center/Shell/Card/Stack/Conditions
-@onready var settings_panel := $Practice/Menu/Center/Shell/Card/Stack/Settings
+@onready var settings_panel := $Practice/Menu/Settings
 @onready var progress_panel := $Practice/Menu/Center/Shell/Card/Stack/Progress
 @onready var exit_confirm := $Practice/Menu/Center/Shell/Card/Stack/ExitConfirm
 @onready var guide_panel := $Practice/GuidePanel
@@ -114,6 +114,12 @@ func effective_hazard_count() -> int:
 
 
 func _bind_menu() -> void:
+	settings_panel.back.connect(_show_pause)
+	settings_panel.visibility_changed.connect(func():
+		$Practice/Menu/Center.visible = not settings_panel.visible
+		if dev_debugger:
+			dev_debugger.visible = development_mode and not settings_panel.visible
+	)
 	folder_tabs.get_node("MenuTab").pressed.connect(_show_pause)
 	folder_tabs.get_node("SettingsTab").pressed.connect(_show_settings)
 	folder_tabs.get_node("ProgressTab").pressed.connect(_show_progress)
@@ -245,8 +251,7 @@ func _show_settings() -> void:
 	conditions.hide()
 	progress_panel.hide()
 	exit_confirm.hide()
-	settings_panel.show()
-	settings_panel.get_node("Controls").refresh()
+	settings_panel.open(run)
 
 
 func _show_progress() -> void:
@@ -391,7 +396,19 @@ func _end_drill() -> void:
 	_refresh_tasks()
 
 
+var previous_msaa: Viewport.MSAA
+
+
+func _apply_graphics() -> void:
+	var prefs := get_node("/root/SettingsManager")
+	get_viewport().msaa_3d = Viewport.MSAA_2X if prefs.anti_aliasing else Viewport.MSAA_DISABLED
+	var weather := conditions_manager.current_id
+	var preset := conditions_manager.get_preset(weather)
+	$Sun.shadow_enabled = prefs.shadows and not preset.is_rainy and not (weather == "evening" and OS.has_feature("android"))
+
+
 func _enter_tree() -> void:
+	previous_msaa = get_viewport().msaa_3d
 	previous_scale_mode = get_window().content_scale_mode
 	previous_disable_3d = get_viewport().disable_3d
 	previous_world_scale = get_window().scaling_3d_scale
@@ -404,6 +421,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	get_viewport().msaa_3d = previous_msaa
 	get_node("/root/AudioManager").leave_site()
 	get_window().content_scale_mode = previous_scale_mode
 	get_viewport().disable_3d = previous_disable_3d
@@ -456,6 +474,8 @@ func _ready() -> void:
 	get_node("/root/AudioManager/Voices").setup($Player, _site_actors(), events_manager, cinematic_bar)
 	_set_weather(run.get("weather","afternoon"))
 	_optimize_backdrop()
+	get_node("/root/SettingsManager").graphics_changed.connect(_apply_graphics)
+	_apply_graphics()
 	var first := Generator.worksheet(active_level(), run, false, Matrix)
 	var second := Generator.worksheet(active_level(), run, true, Matrix)
 	_restore_captured_photos(first, "initial")
@@ -1746,6 +1766,7 @@ func _set_weather(key: String) -> void:
 		$Atmosphere/Lights
 	)
 	run.weather = preset.condition_id
+	_apply_graphics()
 	for group in ["weather", "electrical"]:
 		var surface := $Site.get_node_or_null(group)
 		if surface != null and surface.has_method("set_rainfall"):
