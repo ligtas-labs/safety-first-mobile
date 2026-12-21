@@ -360,8 +360,21 @@ func _review_result_worksheet(review_initial: bool) -> void:
 	_panel_worksheet(review_initial)
 
 
-func _retry_attempt() -> void:
-	var retry: RefCounted = _attempt.corrective_retry()
+func _retry_attempt(independent := false) -> void:
+	if _checkpoint_store != null and account_launch:
+		var found := false
+		for entry: Dictionary in _checkpoint_store.list_checkpoints(_checkpoint_scope, LEVEL_ID):
+			if entry.checkpoint.attempt_id == _attempt.attempt_id:
+				found = true
+				if independent != (entry.status in ["attention", "blocked"]):
+					_open_result(null, true)
+					_result.get_node("%Note").text = "The upload status changed. Please review it and choose again."
+					return
+				break
+		if not found:
+			_result.get_node("%Note").text = "Could not check the saved result. Try again."
+			return
+	var retry: RefCounted = Attempt.new(HotWorkCase.DATA, HotWorkCase.reassessment_data(), Rubric.package()) if independent else _attempt.corrective_retry()
 	if retry == null:
 		return
 	if _checkpoint_store != null and not _checkpoint_store.save_checkpoint(

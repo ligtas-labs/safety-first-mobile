@@ -21,4 +21,5 @@ jobs:
       - run: godot --headless --path . --import
       - run: godot --headless --path . --script tests/student_account_test.gd
       - run: godot --headless --path . --script tests/test_hirac_sync.gd
+      - run: godot --headless --path . --script tests/test_hirac_retry_eligibility.gd
       - run: godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/gdunit --ignoreHeadlessMode

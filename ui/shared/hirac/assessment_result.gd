@@ -2,7 +2,7 @@ extends Control
 
 signal close_requested
 signal worksheet_requested(review_initial: bool)
-signal retry_requested
+signal retry_requested(independent: bool)
 
 const HazardRow := preload("res://ui/shared/hirac/assessment_hazard.tscn")
 const ItemRow := preload("res://ui/shared/hirac/assessment_item.tscn")
@@ -24,6 +24,7 @@ var _opened := false
 var _previous := false
 var _confirmed: Dictionary
 var _changed := false
+var _independent_retry := false
 
 
 func _ready() -> void:
@@ -36,7 +37,7 @@ func _ready() -> void:
 	%Reassessment.pressed.connect(_show_tab.bind("reassessment"))
 	%Changes.pressed.connect(_show_tab.bind("changes"))
 	%Retry.pressed.connect(func(): %ConfirmRetry.popup_centered())
-	%ConfirmRetry.confirmed.connect(func(): retry_requested.emit())
+	%ConfirmRetry.confirmed.connect(func(): retry_requested.emit(_independent_retry))
 
 
 func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Dictionary, previous := false, preserve_review := false) -> void:
@@ -115,6 +116,14 @@ func _restore_review(review: Dictionary) -> void:
 
 
 func set_sync_state(state: String, guidance := "") -> void:
+	var independent := state in ["attention", "blocked"]
+	if independent != _independent_retry and %ConfirmRetry.visible:
+		%ConfirmRetry.hide()
+	_independent_retry = independent
+	%Retry.text = "Start new attempt →" if independent else "Retry level →"
+	%ConfirmRetry.title = "Start a new independent attempt?" if independent else "Retry the level?"
+	%ConfirmRetry.ok_button_text = "Start new attempt" if independent else "Start retry"
+	%ConfirmRetry.dialog_text = "A new independent attempt starts with empty worksheets. This result stays saved." if independent else "A new attempt starts with empty worksheets. This assessment stays saved."
 	match state:
 		"attention":
 			%Note.text = "This upload was rejected. " + guidance
