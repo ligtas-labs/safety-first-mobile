@@ -968,6 +968,13 @@ hazard_pool = Array[Dictionary]([{
 "position": Vector3(-1, 0, 3),
 "variants": ["exposure0", "exposure1", "exposure2"]
 }])
+spawn_scene = "res://content/cases/work_at_height/work_at_height.tscn"
+variant_ppe = {
+"exposure1": ["Mask"],
+"exposure2": ["Earplugs"],
+"lanyard": ["Harness"],
+"loose_ladder": ["Gloves"]
+}
 variants = {
 "access0": ExtResource("access0"),
 "access1": ExtResource("access1"),
@@ -1008,13 +1015,6 @@ variants = {
 "weather0": ExtResource("weather0"),
 "weather1": ExtResource("weather1"),
 "weather2": ExtResource("weather2")
-}
-spawn_scene = "res://content/cases/work_at_height/work_at_height.tscn"
-variant_ppe = {
-"exposure1": ["Mask"],
-"exposure2": ["Earplugs"],
-"lanyard": ["Harness"],
-"loose_ladder": ["Gloves"]
 }
 required_ppe = Array[String](["Helmet", "Boots", "Vest"])
 documents = Array[ExtResource("record")]([SubResource("d1"), SubResource("d2"), SubResource("d3")])

@@ -1,7 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://cum6kfnjqngcw"]
 
-[ext_resource type="FontFile" path="res://ui/shared/branding/Nunito.ttf" id="1_2es0n"]
-
+[ext_resource type="FontFile" uid="uid://0ivmy220wf5j" path="res://ui/shared/branding/Nunito.ttf" id="1_2es0n"]
 [ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="display"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lja7t"]
@@ -30,7 +29,9 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="FontVariation" id="FontVariation_hy6lp"]
 base_font = ExtResource("1_2es0n")
-variation_opentype = {2003265652: 650.0}
+variation_opentype = {
+2003265652: 650.0
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dvpu4"]
 content_margin_left = 14.0
@@ -647,6 +648,9 @@ AccountMasthead/base_type = &"PanelContainer"
 AccountMasthead/styles/panel = SubResource("StyleBoxFlat_m5lpg")
 AccountNotice/base_type = &"PanelContainer"
 AccountNotice/styles/panel = SubResource("StyleBoxFlat_orstj")
+AccountPageTitle/base_type = &"AccountHeading"
+AccountPageTitle/font_sizes/font_size = 26
+AccountPageTitle/fonts/font = ExtResource("display")
 AccountSecondaryAction/base_type = &"Button"
 AccountSecondaryAction/styles/hover = SubResource("Secondary_hover")
 AccountSecondaryAction/styles/normal = SubResource("Secondary_normal")
@@ -654,6 +658,9 @@ AccountSecondaryAction/styles/pressed = SubResource("Secondary_pressed")
 AccountSectionHeading/base_type = &"AccountFieldLabel"
 AccountSectionHeading/font_sizes/font_size = 19
 AccountSectionHeading/fonts/font = ExtResource("display")
+AccountSubheading/base_type = &"AccountFieldLabel"
+AccountSubheading/font_sizes/font_size = 16
+AccountSubheading/fonts/font = SubResource("FontVariation_hy6lp")
 AccountWorkspace/base_type = &"PanelContainer"
 AccountWorkspace/styles/panel = SubResource("StyleBoxFlat_nemir")
 AccountWorkspaceCompact/base_type = &"AccountWorkspace"
@@ -733,9 +740,3 @@ VScrollBar/styles/grabber = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_uccg4")
 VScrollBar/styles/scroll = SubResource("StyleBoxFlat_08p77")
-AccountPageTitle/base_type = &"AccountHeading"
-AccountPageTitle/font_sizes/font_size = 26
-AccountPageTitle/fonts/font = ExtResource("display")
-AccountSubheading/base_type = &"AccountFieldLabel"
-AccountSubheading/font_sizes/font_size = 16
-AccountSubheading/fonts/font = SubResource("FontVariation_hy6lp")

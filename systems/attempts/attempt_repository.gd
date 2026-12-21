@@ -1,5 +1,5 @@
 extends RefCounted
-## Local practice only. LIG-85 can consume completed evidence separately.
+
 var db
 var scope: String
 var path := "user://simulation-practice-v1.sqlite"
