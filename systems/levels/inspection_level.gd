@@ -74,6 +74,7 @@ var pending: Dictionary
 
 var previous_scale_mode: Window.ContentScaleMode
 var previous_world_scale: float
+var quit_requested := false
 var previous_disable_3d: bool
 
 
@@ -123,8 +124,10 @@ func _bind_menu() -> void:
 	folder_tabs.get_node("MenuTab").pressed.connect(_show_pause)
 	folder_tabs.get_node("SettingsTab").pressed.connect(_show_settings)
 	folder_tabs.get_node("ProgressTab").pressed.connect(_show_progress)
+	menu.get_node("Main/Options").pressed.connect(_show_settings)
 	menu.get_node("Main/Resume").pressed.connect(_action.bind(0))
-	menu.get_node("Main/Exit").pressed.connect(_action.bind(1))
+	menu.get_node("Main/Destinations/Exit").pressed.connect(_action.bind(1))
+	menu.get_node("Main/Destinations/Quit").pressed.connect(_show_exit_confirm.bind(true))
 	exit_confirm.get_node("Actions/Confirm").pressed.connect(_action.bind(0))
 	exit_confirm.get_node("Actions/Cancel").pressed.connect(_action.bind(1))
 	conditions.get_node("Back").pressed.connect(func(): _action(0))
@@ -321,13 +324,15 @@ func _refresh_progress_panel() -> void:
 	)
 
 
-func _show_exit_confirm() -> void:
+func _show_exit_confirm(quit_app := false) -> void:
+	quit_requested = quit_app
 	mode = "exit"
 	$Practice/Shade.hide()
 	sign_overlay.hide()
 	$Practice/Menu.show()
-	folder_tabs.hide()
-	menu.get_node("Top/Heading").text = "Save and exit"
+	folder_tabs.show()
+	menu.get_node("Top/Heading").text = "Quit game?" if quit_app else "Return to main menu?"
+	exit_confirm.get_node("Actions/Confirm").text = "Save and quit" if quit_app else "Save and return"
 	menu.get_node("Main").hide()
 	conditions.hide()
 	settings_panel.hide()
@@ -401,6 +406,9 @@ var previous_msaa: Viewport.MSAA
 
 func _apply_graphics() -> void:
 	var prefs := get_node("/root/SettingsManager")
+	var sky_material := $Sky.environment.sky.sky_material as ShaderMaterial
+	if sky_material:
+		sky_material.set_shader_parameter("show_clouds", prefs.clouds)
 	get_viewport().msaa_3d = Viewport.MSAA_2X if prefs.anti_aliasing else Viewport.MSAA_DISABLED
 	var weather := conditions_manager.current_id
 	var preset := conditions_manager.get_preset(weather)
@@ -1466,7 +1474,11 @@ func _action(index: int) -> void:
 				return
 		"exit":
 			if index == 0:
-				if _save(): leave.emit("modules", run)
+				if _save():
+					if quit_requested:
+						get_tree().quit()
+					else:
+						leave.emit("main_menu", run)
 				return
 			if index == 1:
 				_show_pause()
@@ -1523,7 +1535,7 @@ func _notification(what: int) -> void:
 		elif _worksheet.visible or _assessment.visible: _close_worksheet()
 		else: pause_game()
 
-@onready var signs := $Site.get_children().filter(func(item): return item.has_node("Face"))
+@onready var signs := $Site.find_children("Face", "Sprite3D", true, true).map(func(face): return face.get_parent())
 var nearby := ""
 var climbing: Tween
 var climb_origin: Vector3

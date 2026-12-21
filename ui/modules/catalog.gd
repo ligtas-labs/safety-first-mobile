@@ -294,6 +294,8 @@ func _return(action: String, previous: Dictionary) -> void:
 	host.configure_scale()
 	if store and store.db:
 		_refresh()
+	if action == "main_menu":
+		_list()
 	if action in ["new", "retry"] and not $Details/%Play.disabled:
 		var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
 		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}, count))

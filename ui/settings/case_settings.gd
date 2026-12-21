@@ -9,13 +9,15 @@ var summary: String
 
 func _ready() -> void:
 	%Back.pressed.connect(back.emit)
-	for tab in [%General, %Audio, %Graphics]:
+	for tab in [%Audio, %Graphics, %ControlsTab, %Gameplay]:
 		tab.pressed.connect(_select.bind(tab))
 	%Shadows.toggled.connect(_save)
 	%AA.toggled.connect(_save)
+	%Clouds.toggled.connect(_save)
 
 
 func open(run: Dictionary) -> void:
+	%Clouds.set_pressed_no_signal(prefs.clouds)
 	summary = "Case progress   %d / %d" % [Progress.completed(run), Progress.TASKS.size() - 1]
 	%Task.text = Progress.next_task(run)
 	%Controls.refresh()
@@ -23,22 +25,23 @@ func open(run: Dictionary) -> void:
 	%AA.set_pressed_no_signal(prefs.anti_aliasing)
 	show()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_select(%General)
+	_select(%Audio)
 
 
 func _select(selected: Button) -> void:
-	for tab in [%General, %Audio, %Graphics]:
+	for tab in [%Audio, %Graphics, %ControlsTab, %Gameplay]:
 		tab.set_pressed_no_signal(tab == selected)
 	%Scroll.scroll_vertical = 0
-	%Heading.text = summary if selected == %General else ("Volume" if selected == %Audio else "Graphics")
-	%Task.visible = selected == %General
+	%Heading.text = summary if selected == %Gameplay else selected.text
+	%Task.visible = selected == %Gameplay
 	%Controls.visible = selected != %Graphics
-	for field in ["SensitivityLabel", "SensitivityRow", "ResetControls", "Actions"]:
-		%Controls.get_node(field).visible = selected == %General
+	for field in ["SensitivityLabel", "SensitivityRow", "ResetControls"]:
+		%Controls.get_node(field).visible = selected == %ControlsTab
+	%Controls.get_node("Actions").visible = selected == %Gameplay
 	%Controls.get_node("Sound").visible = selected == %Audio
-	%Shadows.visible = selected == %Graphics
-	%AA.visible = selected == %Graphics
+	for option in [%Shadows, %AA, %Clouds]:
+		option.visible = selected == %Graphics
 
 
 func _save(_enabled: bool) -> void:
-	prefs.set_graphics(%Shadows.button_pressed, %AA.button_pressed)
+	prefs.set_graphics(%Shadows.button_pressed, %AA.button_pressed, %Clouds.button_pressed)

@@ -27,8 +27,8 @@ border_color = Color(0.99, 0.72, 0.08, 0.9)
 bg_color = Color(0.085, 0.115, 0.165, 0.96)
 content_margin_left = 13.0
 content_margin_right = 13.0
-content_margin_top = 9.0
-content_margin_bottom = 9.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_left = 8
@@ -195,14 +195,14 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Shell" type="VBoxContainer" parent="Center"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(540, 274)
 theme_override_constants/separation = 0
 
 [node name="FolderTabs" type="HBoxContainer" parent="Center/Shell"]
 theme_override_constants/separation = 6
 
 [node name="MenuTab" type="Button" parent="Center/Shell/FolderTabs"]
-custom_minimum_size = Vector2(118, 38)
+custom_minimum_size = Vector2(176, 42)
 toggle_mode = true
 button_pressed = true
 icon = ExtResource("icon_pause")
@@ -222,8 +222,28 @@ theme_override_styles/pressed = SubResource("tab_active")
 theme_override_styles/hover_pressed = SubResource("tab_active")
 text = "Menu"
 
+[node name="ProgressTab" type="Button" parent="Center/Shell/FolderTabs"]
+custom_minimum_size = Vector2(176, 42)
+toggle_mode = true
+icon = ExtResource("icon_progress")
+theme_override_constants/h_separation = 8
+theme_override_colors/font_color = Color(0.99, 0.82, 0.3, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9, 0.55, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_normal_color = Color(0.99, 0.78, 0.2, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.9, 0.55, 1)
+theme_override_colors/icon_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("tab_idle")
+theme_override_styles/hover = SubResource("tab_hover")
+theme_override_styles/pressed = SubResource("tab_active")
+theme_override_styles/hover_pressed = SubResource("tab_active")
+text = "Case progress"
+
 [node name="SettingsTab" type="Button" parent="Center/Shell/FolderTabs"]
-custom_minimum_size = Vector2(132, 38)
+custom_minimum_size = Vector2(176, 42)
 toggle_mode = true
 icon = ExtResource("icon_controls")
 theme_override_constants/h_separation = 8
@@ -247,28 +267,8 @@ visible = false
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="ProgressTab" type="Button" parent="Center/Shell/FolderTabs"]
-custom_minimum_size = Vector2(164, 38)
-toggle_mode = true
-icon = ExtResource("icon_progress")
-theme_override_constants/h_separation = 8
-theme_override_colors/font_color = Color(0.99, 0.82, 0.3, 1)
-theme_override_colors/font_hover_color = Color(1, 0.9, 0.55, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/icon_normal_color = Color(0.99, 0.78, 0.2, 1)
-theme_override_colors/icon_hover_color = Color(1, 0.9, 0.55, 1)
-theme_override_colors/icon_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_colors/icon_hover_pressed_color = Color(0.05, 0.08, 0.13, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("tab_idle")
-theme_override_styles/hover = SubResource("tab_hover")
-theme_override_styles/pressed = SubResource("tab_active")
-theme_override_styles/hover_pressed = SubResource("tab_active")
-text = "Case progress"
-
 [node name="Card" type="PanelContainer" parent="Center/Shell"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(540, 274)
 theme_override_styles/panel = SubResource("card_dark")
 
 [node name="Stack" type="VBoxContainer" parent="Center/Shell/Card"]
@@ -296,12 +296,14 @@ theme_override_constants/separation = 10
 theme_override_styles/panel = SubResource("inset_tile")
 
 [node name="Summary" type="Label" parent="Center/Shell/Card/Stack/Main/SummaryCard"]
+clip_text = true
+text_overrun_behavior = 3
 text = "Review the three site records"
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
 
 [node name="Resume" type="Button" parent="Center/Shell/Card/Stack/Main"]
-text = "Resume inspection"
+text = "Resume"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 46)
 theme_override_fonts/font = ExtResource("sf_heading")
@@ -312,8 +314,31 @@ theme_override_styles/normal = SubResource("btn_primary")
 theme_override_styles/hover = SubResource("btn_primary_hover")
 theme_override_styles/pressed = SubResource("btn_primary_hover")
 
-[node name="Exit" type="Button" parent="Center/Shell/Card/Stack/Main"]
-text = "Save and exit"
+[node name="Options" type="Button" parent="Center/Shell/Card/Stack/Main"]
+text = "Settings"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Destinations" type="HBoxContainer" parent="Center/Shell/Card/Stack/Main"]
+theme_override_constants/separation = 10
+
+[node name="Exit" type="Button" parent="Center/Shell/Card/Stack/Main/Destinations"]
+text = "Main menu"
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Quit" type="Button" parent="Center/Shell/Card/Stack/Main/Destinations"]
+text = "Quit"
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 42)
 theme_override_font_sizes/font_size = 14
@@ -335,6 +360,8 @@ theme_override_constants/separation = 5
 [node name="Row" type="HBoxContainer" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack"]
 
 [node name="Label" type="Label" parent="Center/Shell/Card/Stack/Progress/ProgressCard/BarStack/Row"]
+clip_text = true
+text_overrun_behavior = 3
 size_flags_horizontal = 3
 text = "Case milestones"
 theme_override_font_sizes/font_size = 10
@@ -365,16 +392,22 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "Current stage"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
 [node name="StageValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "Check-In"
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
 
 [node name="WeatherValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/StageTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "Afternoon    Site ready"
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.7, 0.78, 0.86, 1)
@@ -387,16 +420,22 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "Hazards and HIRAC"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
 [node name="HazardsValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "0 of 6 photographed"
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
 
 [node name="HiracValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Metrics/HazardsTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "HIRAC: 0 of 6 identified"
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.7, 0.78, 0.86, 1)
@@ -412,11 +451,15 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/RecordsTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "Site records"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
 [node name="RecordsValue" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/RecordsTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "○ Office log\n○ Unit plate\n○ Work permit"
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
@@ -429,16 +472,23 @@ theme_override_styles/panel = SubResource("inset_tile")
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "PPE check"
 theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
 
 [node name="PpeStatus" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile/Box"]
+clip_text = true
+text_overrun_behavior = 3
 text = "Required at blue locker"
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
 
 [node name="PpeItems" type="Label" parent="Center/Shell/Card/Stack/Progress/Details/PpeTile/Box"]
+custom_minimum_size = Vector2(0, 30)
+max_lines_visible = 2
+text_overrun_behavior = 3
 text = "No gear equipped yet"
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.7, 0.78, 0.86, 1)

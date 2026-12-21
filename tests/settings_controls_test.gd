@@ -79,13 +79,30 @@ func _run() -> void:
 	var start_id: String = game.run.id
 	var start_pos: Vector3 = game._player.position
 	game.pause_game()
-	game._show_settings()
+	await process_frame
+	var frame := game.get_node("Practice/Menu/Center/Shell") as Control
+	var bounds := frame.get_global_rect()
+	game._show_progress()
+	await process_frame
+	check(frame.get_global_rect() == bounds, "pause and progress share bounds")
+	game._show_pause()
+	game.menu.get_node("Main/Destinations/Quit").pressed.emit()
+	check(game.quit_requested and game.mode == "exit", "quit asks for confirmation")
+	game._action(1)
+	game.menu.get_node("Main/Destinations/Exit").pressed.emit()
+	check(not game.quit_requested and game.mode == "exit", "main menu clears quit intent")
+	game._action(1)
+	game.menu.get_node("Main/Options").pressed.emit()
 	check(not game.get_node("Sun").shadow_enabled, "saved shadows off")
 	check(root.msaa_3d == Viewport.MSAA_2X, "saved anti-aliasing")
-	for tab in ["General", "Audio", "Graphics"]:
+	for tab in ["Gameplay", "ControlsTab", "Audio", "Graphics"]:
 		game.settings_panel.get_node("%" + tab).pressed.emit()
 		await process_frame
 		check(game.settings_panel.size == game.settings_panel.get_parent_area_size(), "fullscreen " + tab)
+	game.settings_panel.get_node("%Clouds").button_pressed = false
+	manager.reload(test_path)
+	check(not manager.clouds, "cloud preference persists")
+	check(not game.get_node("Sky").environment.sky.sky_material.get_shader_parameter("show_clouds"), "sky follows preference")
 	game.settings_panel.get_node("%Shadows").button_pressed = true
 	game._set_weather("afternoon")
 	check(game.get_node("Sun").shadow_enabled, "shadows enabled in daylight")

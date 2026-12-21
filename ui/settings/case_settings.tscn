@@ -65,20 +65,6 @@ size_flags_vertical = 3
 theme_override_constants/separation = 16
 [node name="Tabs" type="VBoxContainer" parent="Stack/Body"]
 theme_override_constants/separation = 8
-[node name="General" type="Button" parent="Stack/Body/Tabs"]
-unique_name_in_owner = true
-text = "General"
-toggle_mode = true
-custom_minimum_size = Vector2(138,48)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("panel")
-theme_override_styles/hover = SubResource("panel")
-theme_override_styles/pressed = SubResource("yellow")
-theme_override_styles/hover_pressed = SubResource("yellow")
-theme_override_colors/font_color = Color(0.85,0.91,1,1)
-theme_override_colors/font_hover_color = Color(1,1,1,1)
-theme_override_colors/font_pressed_color = Color(0.05,0.09,0.14,1)
-theme_override_colors/font_hover_pressed_color = Color(0.05,0.09,0.14,1)
 [node name="Audio" type="Button" parent="Stack/Body/Tabs"]
 unique_name_in_owner = true
 text = "Audio"
@@ -96,6 +82,34 @@ theme_override_colors/font_hover_pressed_color = Color(0.05,0.09,0.14,1)
 [node name="Graphics" type="Button" parent="Stack/Body/Tabs"]
 unique_name_in_owner = true
 text = "Graphics"
+toggle_mode = true
+custom_minimum_size = Vector2(138,48)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("panel")
+theme_override_styles/hover = SubResource("panel")
+theme_override_styles/pressed = SubResource("yellow")
+theme_override_styles/hover_pressed = SubResource("yellow")
+theme_override_colors/font_color = Color(0.85,0.91,1,1)
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(0.05,0.09,0.14,1)
+theme_override_colors/font_hover_pressed_color = Color(0.05,0.09,0.14,1)
+[node name="ControlsTab" type="Button" parent="Stack/Body/Tabs"]
+unique_name_in_owner = true
+text = "Controls"
+toggle_mode = true
+custom_minimum_size = Vector2(138,48)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("panel")
+theme_override_styles/hover = SubResource("panel")
+theme_override_styles/pressed = SubResource("yellow")
+theme_override_styles/hover_pressed = SubResource("yellow")
+theme_override_colors/font_color = Color(0.85,0.91,1,1)
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(0.05,0.09,0.14,1)
+theme_override_colors/font_hover_pressed_color = Color(0.05,0.09,0.14,1)
+[node name="Gameplay" type="Button" parent="Stack/Body/Tabs"]
+unique_name_in_owner = true
+text = "Gameplay"
 toggle_mode = true
 custom_minimum_size = Vector2(138,48)
 theme_override_font_sizes/font_size = 16
@@ -161,5 +175,22 @@ theme_override_colors/font_hover_pressed_color = Color(1,1,1,1)
 theme_override_colors/button_checked_color = Color(1,0.76,0.2,1)
 theme_override_colors/button_unchecked_color = Color(0.7,0.76,0.86,1)
 text = "Anti-aliasing (2× MSAA)"
+theme_override_colors/font_color = Color(1,1,1,1)
+theme_override_colors/font_pressed_color = Color(1,1,1,1)
+
+[node name="Clouds" type="CheckButton" parent="Stack/Body/Surface/Scroll/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,48)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("row")
+theme_override_styles/hover = SubResource("row")
+theme_override_styles/pressed = SubResource("row")
+theme_override_styles/hover_pressed = SubResource("row")
+theme_override_colors/font_hover_color = Color(1,1,1,1)
+theme_override_colors/font_hover_pressed_color = Color(1,1,1,1)
+theme_override_colors/button_checked_color = Color(1,0.76,0.2,1)
+theme_override_colors/button_unchecked_color = Color(0.7,0.76,0.86,1)
+text = "Clouds"
 theme_override_colors/font_color = Color(1,1,1,1)
 theme_override_colors/font_pressed_color = Color(1,1,1,1)
