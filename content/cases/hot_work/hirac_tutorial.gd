@@ -279,7 +279,11 @@ func _open_result(previous: RefCounted = null) -> void:
 	if not confirmation.is_empty():
 		_add_answer_labels(confirmation)
 	_result.open(result, confirmation, labels, previous != null)
-	if state == "attention":
+	if state == "blocked":
+		_result.get_node("%Status").text = "Provisional · Upload blocked\nThe original attempt was rejected. Review its result and contact your instructor. Start a new independent attempt to submit fresh work."
+	elif state == "pending" and code == "hirac_version_unavailable":
+		_result.get_node("%Status").text = "Provisional · Pending upload\nThis activity version is unavailable on the server. Upload will be retried when you reconnect."
+	elif state == "attention":
 		_result.get_node("%Status").text = "Provisional · Needs attention\n" + _upload_guidance(code)
 	elif state == "pending" and code == "sign_in_required":
 		_result.get_node("%Status").text = "Provisional · Pending upload\nSign in again with this account to resume."

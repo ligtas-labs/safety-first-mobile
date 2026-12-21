@@ -14,6 +14,7 @@ class FakeTransport extends Node:
 	var response_status := 0
 	var assessment := {}
 	var calls: Array[Dictionary] = []
+	var failures := {}
 
 	func cache_scope() -> String:
 		return scope
@@ -22,6 +23,8 @@ class FakeTransport extends Node:
 		if path != "attempts/hirac" or method != HTTPClient.METHOD_POST:
 			return {"status": 400, "data": null}
 		calls.append(body.duplicate(true))
+		if failures.has(body.clientAttemptId):
+			return {"status": 409, "data": {"code": failures[body.clientAttemptId]}}
 		if lose_first_reply:
 			lose_first_reply = false
 			return {"status": response_status, "data": null}
@@ -96,6 +99,30 @@ func _run() -> void:
 	await sync.flush(client, store)
 	if not _check(store.list_checkpoints(client.scope, LEVEL)[0].status == "confirmed", "valid session replaces sign-in guidance"):
 		return
+	for code in ["hirac_version_unavailable", "invalid_answer_field"]:
+		client.scope = code
+		var parent := Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package())
+		if not _finish(parent, store, client.scope): return
+		var child := parent.corrective_retry()
+		if not _finish(child, store, client.scope): return
+		var independent := Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package())
+		if not _finish(independent, store, client.scope): return
+		client.failures[parent.attempt_id] = code
+		client.assessment = valid
+		await sync.flush(client, store)
+		var rows: Array = store.list_checkpoints(client.scope, LEVEL)
+		if not _check(rows[2].status == "confirmed", "independent uploads continue"): return
+		if not _check(rows[0].status == ("pending" if code == "hirac_version_unavailable" else "attention"), "parent status retained"): return
+		if not _check(rows[1].status == ("pending" if code == "hirac_version_unavailable" else "blocked"), "dependent status follows parent"): return
+		var reopened := Store.new()
+		reopened.path = store.path
+		await Sync.new().flush(client, reopened)
+		if not _check(reopened.list_checkpoints(client.scope, LEVEL)[1].status == rows[1].status, "dependency status survives restart"): return
+		if code == "invalid_answer_field":
+			if not _check(store.record_sync(client.scope, LEVEL, parent.attempt_id, "pending", {}), "parent recovery saved"): return
+		client.failures.erase(parent.attempt_id)
+		await sync.flush(client, store)
+		if not _check(store.list_checkpoints(client.scope, LEVEL)[1].status == "confirmed", "recovered parent releases retry"): return
 	DirAccess.remove_absolute(store.path)
 	client.queue_free()
 	print("HIRAC upload replay, parent order and owner isolation passed")

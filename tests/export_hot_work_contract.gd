@@ -17,6 +17,7 @@ func _initialize() -> void:
 		return
 	var changed := Case.reassessment_data()
 	file.store_string(JSON.stringify({
+		"moduleCode": "hot_work",
 		"caseVersionId": Case.DATA.fixture_version,
 		"reassessmentVersionId": changed.fixture_version,
 		"rubricVersionId": Rubric.VERSION_ID,

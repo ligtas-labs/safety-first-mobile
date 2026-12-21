@@ -22,6 +22,7 @@ func flush(client: Node, store: RefCounted) -> void:
 
 func _flush_pending(client: Node, store: RefCounted, scope: String, device: String) -> void:
 	var acknowledged := {}
+	var rejected := {}
 	for entry: Dictionary in store.list_checkpoints(scope, LEVEL):
 		var saved: Dictionary = entry.checkpoint
 		var id: String = saved.attempt_id
@@ -30,10 +31,20 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 			continue
 		if client.cache_scope() != scope:
 			return
-		if entry.status == "attention" or not _eligible(saved):
+		if entry.status == "attention":
+			rejected[id] = true
+			continue
+		if not _eligible(saved):
 			continue
 		var parent: String = saved.get("retry_of_id", "")
 		if not parent.is_empty() and not acknowledged.has(parent):
+			if rejected.has(parent):
+				rejected[id] = true
+				if store.record_sync(scope, LEVEL, id, "blocked", {"code": "retry_parent_rejected", "parent_id": parent}):
+					confirmation_saved.emit(id, {})
+			elif entry.status == "blocked":
+				if store.record_sync(scope, LEVEL, id, "pending", {"code": "retry_parent_pending"}):
+					confirmation_saved.emit(id, {})
 			continue
 		var reply: Dictionary = await client.api(PATH, HTTPClient.METHOD_POST, _payload(saved, device))
 		if client.cache_scope() != scope:
@@ -51,7 +62,11 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 		elif reply.status in [400, 409, 413, 422]:
 			var code: String = reply.data.get("code", "submission_rejected") if reply.data is Dictionary else "submission_rejected"
 			if code == "hirac_version_unavailable":
-				return
+				if not store.record_sync(scope, LEVEL, id, "pending", {"code": code}):
+					return
+				confirmation_saved.emit(id, {})
+				continue
+			rejected[id] = true
 			if store.record_sync(scope, LEVEL, id, "attention", {"code": code}):
 				confirmation_saved.emit(id, {})
 		else:
