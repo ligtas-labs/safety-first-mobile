@@ -34,8 +34,8 @@ pixel_size = 0.005
 font_size = 42
 
 [node name="GearStore" type="StaticBody3D" parent="."]
-position = Vector3(-10.5,0,13.55)
-rotation_degrees = Vector3(0,0,0)
+position = Vector3(-11.88,0,16.94)
+rotation_degrees = Vector3(0,90,0)
 [node name="Rack" parent="GearStore" instance=ExtResource("GearStore")]
 [node name="Collision" type="CollisionShape3D" parent="GearStore"]
 position = Vector3(0,1.2,0)

@@ -24,10 +24,6 @@ size = Vector3(5.12, 0.62, 0.18)
 material = SubResource("steel_frame")
 size = Vector3(2.56, 0.58, 0.18)
 
-[sub_resource type="BoxMesh" id="header_assembly"]
-material = SubResource("green")
-size = Vector3(2.6, 0.5, 0.12)
-
 [sub_resource type="BoxMesh" id="post_main"]
 material = SubResource("steel_frame")
 size = Vector3(0.14, 3.05, 0.18)
@@ -35,10 +31,6 @@ size = Vector3(0.14, 3.05, 0.18)
 [sub_resource type="BoxMesh" id="post_west"]
 material = SubResource("steel_frame")
 size = Vector3(0.14, 2.85, 0.18)
-
-[sub_resource type="BoxMesh" id="post_assembly"]
-material = SubResource("steel_frame")
-size = Vector3(0.09, 2.3, 0.09)
 
 [sub_resource type="BoxShape3D" id="panel"]
 size = Vector3(4.4, 2.8, 0.04)
@@ -60,15 +52,15 @@ size = Vector3(2.2, 2.3, 0.17)
 size = Vector3(2.2, 2.3, 0.17)
 
 [sub_resource type="BoxShape3D" id="zone"]
-size = Vector3(5.2, 2.6, 3.6)
+size = Vector3(7, 2.6, 4.6)
 
 [sub_resource type="BoxMesh" id="stripe"]
 material = SubResource("green")
-size = Vector3(5.2, 0.015, 0.17)
+size = Vector3(7, 0.015, 0.17)
 
 [sub_resource type="BoxMesh" id="side"]
 material = SubResource("green")
-size = Vector3(0.17, 0.015, 3.44)
+size = Vector3(0.17, 0.015, 4.44)
 
 [sub_resource type="Curve3D" id="UpperExit"]
 _data = {
@@ -121,7 +113,7 @@ curve = SubResource("UpperExit")
 [node name="Roadside" parent="." instance=ExtResource("fleet")]
 
 [node name="Muster" type="Area3D" parent="."]
-position = Vector3(-7, 0.018, 15.8)
+position = Vector3(-7.1, 0.018, 15.65)
 collision_layer = 0
 collision_mask = 1
 
@@ -130,19 +122,19 @@ position = Vector3(0, 1.2, 0)
 shape = SubResource("zone")
 
 [node name="Near" type="MeshInstance3D" parent="Muster"]
-position = Vector3(0, 0, -1.72)
+position = Vector3(0, 0, -2.22)
 mesh = SubResource("stripe")
 
 [node name="Far" type="MeshInstance3D" parent="Muster"]
-position = Vector3(0, 0, 1.72)
+position = Vector3(0, 0, 2.22)
 mesh = SubResource("stripe")
 
 [node name="Left" type="MeshInstance3D" parent="Muster"]
-position = Vector3(-2.52, 0, 0)
+position = Vector3(-3.42, 0, 0)
 mesh = SubResource("side")
 
 [node name="Right" type="MeshInstance3D" parent="Muster"]
-position = Vector3(2.52, 0, 0)
+position = Vector3(3.42, 0, 0)
 mesh = SubResource("side")
 
 [node name="GroundStencil" type="Label3D" parent="Muster"]
@@ -237,26 +229,6 @@ mesh = SubResource("post_main")
 [node name="Upright2" type="MeshInstance3D" parent="Main"]
 position = Vector3(2.49, -1.36, 0)
 mesh = SubResource("post_main")
-
-[node name="Assembly" type="MeshInstance3D" parent="."]
-mesh = SubResource("header_assembly")
-position = Vector3(-7, 2.12, 17.93)
-
-[node name="Face" type="Label3D" parent="Assembly"]
-rotation_degrees = Vector3(0, 180, 0)
-position = Vector3(0, 0, -0.065)
-font_size = 60
-pixel_size = 0.004
-outline_size = 0
-text = "ASSEMBLY POINT"
-
-[node name="Upright0" type="MeshInstance3D" parent="Assembly"]
-position = Vector3(-1.22, -0.98, 0)
-mesh = SubResource("post_assembly")
-
-[node name="Upright2" type="MeshInstance3D" parent="Assembly"]
-position = Vector3(1.22, -0.98, 0)
-mesh = SubResource("post_assembly")
 
 [node name="SafetyOfficer" parent="." instance=ExtResource("worker")]
 position = Vector3(3, 0, 7)

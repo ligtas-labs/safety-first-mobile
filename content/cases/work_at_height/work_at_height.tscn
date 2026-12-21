@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://4ljtk7la3pvu"]
 
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/evacuation.svg" id="evac_map"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/hirac_worksheet.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="7"]
@@ -873,7 +874,7 @@ transform = Transform3D(-4.1088704e-08, -0.45, 0, 0.94, -1.9670125e-08, 0, 0, 0,
 mesh = SubResource("mGate")
 
 [node name="Locker" type="StaticBody3D" parent="Site" unique_id=657964619]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.66, 0, 13.55)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.88, 0, 13.98)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/Locker" unique_id=265931053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -915,22 +916,35 @@ text = "SCAFFOLD ↑"
 font_size = 34
 outline_size = 8
 
-[node name="Entrance" parent="Site" unique_id=1051515567 instance=ExtResource("Notice")]
-transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, 3.09, 0, 13.48)
+[node name="EvacuationPlan" type="Node3D" parent="Site/Office"]
+position = Vector3(-2.06, 0, 0.33)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Face" type="Sprite3D" parent="Site/Office/EvacuationPlan"]
+position = Vector3(0, 1.52, 0)
+pixel_size = 0.0016
+double_sided = false
+texture_filter = 5
+texture = ExtResource("evac_map")
+
+[node name="Entrance" type="Node3D" parent="Site"]
+position = Vector3(3.1, 0, 12.435)
+rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Face" type="Sprite3D" parent="Site/Entrance" unique_id=287999689]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
-pixel_size = 0.00188
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+pixel_size = 0.00134
 double_sided = false
 texture_filter = 5
 texture = ExtResource("Entrance")
 
-[node name="PPE" parent="Site" unique_id=1405506462 instance=ExtResource("Notice")]
-transform = Transform3D(0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, 0.743145, -5.25, 0, 14.62)
+[node name="PPE" type="Node3D" parent="Site"]
+position = Vector3(-12.46, 0, 13.98)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Face" type="Sprite3D" parent="Site/PPE" unique_id=1902229750]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
-pixel_size = 0.00188
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.77, 0)
+pixel_size = 0.00152
 double_sided = false
 texture_filter = 5
 texture = ExtResource("PPE")
@@ -945,11 +959,12 @@ double_sided = false
 texture_filter = 5
 texture = ExtResource("Height")
 
-[node name="Power" parent="Site" unique_id=1543959803 instance=ExtResource("Notice")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.98, 0, 6.04)
+[node name="Power" type="Node3D" parent="Site"]
+position = Vector3(12.463, 0, 6.04)
+rotation_degrees = Vector3(0, -90, 0)
 
 [node name="Face" type="Sprite3D" parent="Site/Power" unique_id=890474474]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 pixel_size = 0.00188
 double_sided = false
 texture_filter = 5
@@ -965,11 +980,12 @@ double_sided = false
 texture_filter = 5
 texture = ExtResource("Traffic")
 
-[node name="Fire" parent="Site" unique_id=2081532682 instance=ExtResource("Notice")]
-transform = Transform3D(-0.99996454, 0, 0.0084272325, 0, 1, 0, -0.0084272325, 0, -0.99996454, -4.34, 0, 11.91)
+[node name="Fire" type="Node3D" parent="Site"]
+position = Vector3(-4.34, 0, 12.365)
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Face" type="Sprite3D" parent="Site/Fire" unique_id=115266972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 pixel_size = 0.00188
 double_sided = false
 texture_filter = 5
@@ -988,11 +1004,12 @@ double_sided = false
 texture_filter = 5
 texture = ExtResource("Drop")
 
-[node name="Assembly" parent="Site" unique_id=895288712 instance=ExtResource("Notice")]
-transform = Transform3D(-0.7890147, 0, 0.6143743, 0, 1, 0, -0.6143743, 0, -0.7890147, -9.2, 0, 16.9)
+[node name="Assembly" type="Node3D" parent="Site"]
+position = Vector3(-9.75, 0, 12.435)
+rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Face" type="Sprite3D" parent="Site/Assembly" unique_id=1462205502]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.061)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
 pixel_size = 0.00188
 double_sided = false
 texture_filter = 5

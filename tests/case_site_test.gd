@@ -59,7 +59,7 @@ func walk() -> void:
 	var spawn = game._player.position
 	for board in game.signs:
 		var face = board.get_node("Face")
-		game._player.position = board.position + Vector3.UP + board.basis.z * 1.55
+		game._player.global_position = board.global_position + Vector3.UP + board.global_basis.z * 1.55
 		game._camera.look_at(face.global_position)
 		game._update_prompt()
 		check(game.nearby == "Read sign", "readable front of " + str(board.name))
@@ -75,10 +75,14 @@ func walk() -> void:
 	check(game.mode == "documents", "Collect files before PPE")
 	game.document_folder.close_binder()
 	await travel(game, Vector2.LEFT, 0, 0)
-	await travel(game, Vector2.LEFT, 0, -2.6)
-	await travel(game, Vector2.UP, 2, 15.1)
+	var locker := game.get_node("Site/Locker") as Node3D
+	var approach := locker.to_global(Vector3(0, 0, 1.65))
+	await travel(game, Vector2.LEFT, 0, approach.x)
+	await travel(game, Vector2.UP, 2, approach.z)
+	game._camera.look_at(locker.global_position + Vector3.UP)
 	game._update_prompt()
 	check(game.nearby == "Equip PPE", "locker prompt")
+	game._camera.rotation = Vector3.ZERO
 	game._interact()
 	for id in game.required_ppe():
 		game.gear.get_node(id).button_pressed = true
