@@ -1,5 +1,6 @@
 extends PanelContainer
 
+const Changes = preload("res://systems/hazards/changing_hazards.gd")
 const Progress = preload("res://systems/levels/case_progress.gd")
 const Repository = preload("res://systems/attempts/attempt_repository.gd")
 const Generator = preload("res://systems/hazards/hazard_generator.gd")
@@ -167,7 +168,7 @@ func _refresh() -> void:
 			$Details/%Status.text = "Unsupported save format. Your progress is preserved."
 			$Details/%Play.disabled = true
 			$Details/%Restart.hide()
-		elif current.revision != Level.revision:
+		elif _archived_layout(current):
 			$Details/%Status.text = "Earlier layout archived. Start a new practice."
 			current = {}
 			$Details/%Play.text = "Start practice"
@@ -175,6 +176,12 @@ func _refresh() -> void:
 	if $Details/%HistoryPanel.visible:
 		_populate_history()
 	_progress()
+
+
+func _archived_layout(item: Dictionary) -> bool:
+	return (item.state in ["initial", "reassessment"]
+		and item.get("revision", Level.revision) != Level.revision
+		and not Changes.can_upgrade_layout(item, Level))
 
 
 func _populate_history() -> void:
@@ -190,7 +197,7 @@ func _populate_history() -> void:
 	for item in history:
 		var card := HistoryEntryScene.instantiate()
 		list.add_child(card)
-		var archived: bool = item.state in ["initial", "reassessment"] and item.get("revision", Level.revision) != Level.revision
+		var archived := _archived_layout(item)
 		card.bind(item, numbers[item.id], numbers.get(item.get("parent", ""), 0), archived, bias)
 
 

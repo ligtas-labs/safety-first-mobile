@@ -81,6 +81,7 @@ func test_emergencies_dispatch_only_after_committed_change() -> void:
 		game.run.records = game.run.required_records.duplicate()
 		add_child(game)
 		game._action(0)
+		game._on_photo_captured(&"equipment", Image.create(16, 16, false, Image.FORMAT_RGB8))
 		var draft = game._session.identify_hazard(&"equipment")
 		for key in ["hazard", "possible_harm", "existing_control", "control"]:
 			draft[key + "_option_id"] = "choice_0"
@@ -100,6 +101,7 @@ func test_emergencies_dispatch_only_after_committed_change() -> void:
 		else:
 			assert_str(game.events_manager.active_event).is_equal(kind)
 		assert_int(game._attempt.current_data().hazards.size()).is_equal(Flow.INCIDENTS[kind].size())
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.run.photos["initial/equipment"]))
 		remove_child(game)
 
 
@@ -203,6 +205,7 @@ func test_failed_save_blocks_duplicate_submit_and_recovers_on_retry() -> void:
 	game.run.records = game.run.required_records.duplicate()
 	add_child(game)
 	game._action(0)
+	game._on_photo_captured(&"equipment", Image.create(16, 16, false, Image.FORMAT_RGB8))
 	var draft = game._session.identify_hazard(&"equipment")
 	for key in ["hazard", "possible_harm", "existing_control", "control"]:
 		draft[key + "_option_id"] = "choice_0"
@@ -222,6 +225,7 @@ func test_failed_save_blocks_duplicate_submit_and_recovers_on_retry() -> void:
 	game._action(0)
 	assert_str(game.run.state).is_equal("reassessment")
 	assert_int(repo.saves).is_equal(saves_before + 1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.run.photos["initial/equipment"]))
 	remove_child(game)
 
 

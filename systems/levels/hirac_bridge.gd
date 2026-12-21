@@ -89,18 +89,24 @@ func _take_photo() -> void:
 	if not _camera_layer.camera_equipped or _worksheet.visible or _assessment.visible or _capture_in_progress:
 		return
 	var hazard_id := _aimed_hazard_id()
-	if _session.identify_hazard(hazard_id).is_empty():
+	if _session.read_only or not _session.is_configured_hazard(hazard_id):
 		_camera_layer.show_message("No hazard in the center of the view. Aim again.")
 		return
 	_capture_in_progress = true
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	var captured_image := await _capture_live_frame()
+	if not _on_photo_captured(hazard_id, captured_image):
+		_capture_in_progress = false
+		_player.set_input_enabled(true)
+		$HUD.show()
+		_camera_layer.show_message("Photo not saved. Check device storage and try again.")
+		return
+	_session.identify_hazard(hazard_id)
 	var photo: Texture2D = null
 	if captured_image != null and not captured_image.is_empty():
 		photo = ImageTexture.create_from_image(captured_image)
 		_apply_captured_photo(_worksheet_data(), hazard_id, photo)
-		_on_photo_captured(hazard_id, captured_image)
 	else:
 		for hazard: Dictionary in _worksheet_data().hazards:
 			if hazard.hazard_id == hazard_id:
@@ -129,8 +135,9 @@ func _set_capture_chrome_visible(_visible_state: bool) -> void:
 	pass
 
 
-func _on_photo_captured(_hazard_id: StringName, _image: Image) -> void:
-	pass
+## The tutorial accepts its supplied images. Inspection levels require a stored capture.
+func _on_photo_captured(_hazard_id: StringName, _image: Image) -> bool:
+	return true
 
 
 func _apply_captured_photo(target_data: Dictionary, hazard_id: StringName, photo: Texture2D) -> void:

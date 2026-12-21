@@ -62,6 +62,7 @@ var _ui_tick := 0.0
 var _quake_rng := RandomNumberGenerator.new()
 var _shake_bases: Dictionary = {}
 var _props_shaken := false
+const PAUSE_MODES := ["pause", "settings", "progress", "conditions", "exit", "drill_pause"]
 var _facade_wobble_t := 0.0
 
 var repository
@@ -452,7 +453,7 @@ func _ready() -> void:
 		push_error("No compatible hazard selection. Review Level Setup and the required hazard groups.")
 		set_process(false)
 		return
-	Changes.migrate(run)
+	Changes.migrate(run, active_level())
 	_setup_managers()
 	for i in 2:
 		var patrol: Node3D = [$Site/YardPatrol, $Site/FloorPatrol][i]
@@ -1025,12 +1026,6 @@ func _set_camera_hands(equipped: bool) -> void:
 
 func _take_photo() -> void:
 	if _capture_in_progress: return
-	var id := _aimed_hazard_id()
-	if id != &"" and _camera_layer.camera_equipped:
-		run.events.append({"photo": id, "stage": run.state})
-		var key: String = str(run.state) + "/" + str(id)
-		if not run.photos.has(key):
-			run.photos[key] = true
 	await super()
 	_refresh_tasks()
 	_save()
@@ -1046,23 +1041,27 @@ func _set_capture_chrome_visible(visible_state: bool) -> void:
 		dev_debugger.visible = visible_state and development_mode
 
 
-func _on_photo_captured(hazard_id: StringName, image: Image) -> void:
+func _on_photo_captured(hazard_id: StringName, image: Image) -> bool:
 	var saved_path := PhotoStore.save_photo(str(run.id), str(run.state), hazard_id, image)
-	if not saved_path.is_empty():
-		run.photos[str(run.state) + "/" + str(hazard_id)] = saved_path
+	if saved_path.is_empty():
+		return false
+	run.photos[str(run.state) + "/" + str(hazard_id)] = saved_path
+	run.events.append({"photo": hazard_id, "stage": run.state})
+	return true
 
 
 func _restore_captured_photos(target_data: Dictionary, stage: String) -> void:
 	var prefix := stage + "/"
-	for key in run.get("photos", {}):
+	for key in run.photos.keys():
 		var key_str := str(key)
 		if not key_str.begins_with(prefix):
 			continue
 		var entry = run.photos[key]
-		if entry is String and not entry.is_empty():
-			var tex := PhotoStore.load_photo(entry)
-			if tex != null:
-				_apply_captured_photo(target_data, StringName(key_str.substr(prefix.length())), tex)
+		var tex := PhotoStore.load_photo(entry) if entry is String else null
+		if tex == null:
+			run.photos.erase(key)
+			continue
+		_apply_captured_photo(target_data, StringName(key_str.substr(prefix.length())), tex)
 
 
 func _inspect_record(target: Node) -> void:
@@ -1087,7 +1086,7 @@ func _inspect_record(target: Node) -> void:
 func _report_ready() -> bool:
 	return (run.get("entered", false) and _attempt != null and _attempt.stage != "complete"
 		and events_manager.active_event.is_empty() and SiteRecords.remaining(run) == 0
-		and (run.state != "reassessment" or _has_changed_evidence()) and _attempt.completion_gap().is_empty())
+		and (run.state != "reassessment" or _has_changed_evidence(false)) and _attempt.completion_gap().is_empty())
 
 
 func _at_window() -> bool:
@@ -1130,11 +1129,14 @@ func _submit_stage() -> void:
 	_dialog("decision", "May work proceed?", "Use the current records and conditions. Deferring for qualified review records a review request.", ["Proceed", "Defer for review", "Inspect more"])
 
 
-func _has_changed_evidence() -> bool:
+func _has_changed_evidence(verify_files := true) -> bool:
 	var required: Array = Changes.INCIDENTS.get(run.event_id, [active_level().changes[run.variant].affected])
 	var identified: Array = _attempt.active.identified_hazard_ids()
 	for id in required:
-		if id not in identified or not run.photos.has("reassessment/" + str(id)):
+		var path = run.photos.get("reassessment/" + str(id))
+		if id not in identified or not path is String or path.is_empty():
+			return false
+		if verify_files and PhotoStore.load_photo(path) == null:
 			return false
 	return true
 
@@ -1144,6 +1146,11 @@ func _decide(index: int) -> void:
 		return
 	if not _at_window() or not _report_ready():
 		return
+	for id in _attempt.active.identified_hazard_ids():
+		var path = run.photos.get(run.state + "/" + str(id))
+		if not path is String or PhotoStore.load_photo(path) == null:
+			_dialog("record", "Photo unavailable", "Retake the photo for " + str(id).capitalize(), ["Return"])
+			return
 	_snapshot()
 	var next := Changes.decide(run, ["Proceed", "Defer for review"][index], active_level().changes[run.variant])
 	if next.is_empty(): return
@@ -1222,6 +1229,8 @@ func _at_muster() -> bool:
 
 
 func _process(delta: float) -> void:
+	if mode in PAUSE_MODES:
+		return
 	if mode == "tpass":
 		var offset: Vector3 = events_manager.FIRE_POS - _player.global_position
 		var distance := Vector2(offset.x, offset.z).length()
@@ -1322,6 +1331,11 @@ func _dialog(kind: String, title: String, text: String, actions: Array) -> void:
 	if dev_debugger != null and dev_debugger.popup_open:
 		dev_debugger.set_popup_open(false)
 	mode = kind
+	if kind in ["pause", "drill_pause"]:
+		if _props_shaken:
+			_clear_quake_world_shake()
+		if cinematic_manager:
+			cinematic_manager.set_process(false)
 	$Practice/Interact.hide()
 	$Practice/Menu.hide()
 	ppe_station.hide()
@@ -1401,6 +1415,8 @@ func _begin_site_change() -> void:
 
 
 func _action(index: int) -> void:
+	if cinematic_manager and mode in PAUSE_MODES and mode != "exit" and (index == 0 or mode == "drill_pause"):
+		cinematic_manager.set_process(true)
 	var start_change := mode == "change"
 	var inspect_more := mode == "decision" and index == 2
 	match mode:

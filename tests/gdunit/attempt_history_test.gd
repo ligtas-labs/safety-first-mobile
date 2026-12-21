@@ -44,3 +44,36 @@ func test_local_start_handles_midnight_noon_and_invalid_saves() -> void:
 	entry.show_start("bad date", 0)
 	assert_str(entry.get_node("%Date").text).is_equal("Date unavailable")
 	assert_bool(entry.get_node("%Clock").visible).is_false()
+
+
+class DraftStore extends RefCounted:
+	var draft: Dictionary
+	func history(_level: String) -> Array:
+		return [draft.duplicate(true)]
+
+
+func test_catalog_resumes_supported_draft_and_preserves_original_until_save() -> void:
+	var catalog = auto_free(Catalog.instantiate())
+	add_child(catalog)
+	var store := DraftStore.new()
+	catalog.store = store
+	store.draft = catalog.Generator.start(catalog.Level, [])
+	store.draft.revision = "practice_v2"
+	store.draft.erase("flow_version")
+	store.draft.erase("event_id")
+	catalog._refresh()
+	assert_bool(catalog.current.is_empty()).is_false()
+	catalog._select_module_tab(true)
+	var entry = catalog.get_node("Details/%HistoryList").get_child(0)
+	assert_str(entry.get_node("%Status").text).is_equal("In progress")
+	if not catalog.current.is_empty():
+		var game = auto_free(load(catalog.MAP).instantiate())
+		game.run = catalog.current
+		add_child(game)
+		assert_str(game.run.revision).is_equal("practice_v3")
+		assert_str(game.run.id).is_equal(store.draft.id)
+		assert_bool(game.run.get("backup_pending", false)).is_true()
+		assert_str(store.draft.revision).is_equal("practice_v2")
+	store.draft.revision = "practice_v99"
+	catalog._refresh()
+	assert_bool(catalog.current.is_empty()).is_true()

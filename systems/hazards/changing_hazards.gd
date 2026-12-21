@@ -7,7 +7,18 @@ const INCIDENTS := {
 }
 
 
-static func migrate(run: Dictionary) -> void:
+static func can_upgrade_layout(run: Dictionary, level: LevelDefinition) -> bool:
+	return (level.level_id == "work_at_height" and level.revision == "practice_v3"
+		and run.get("level") == level.level_id and run.get("revision") == "practice_v2"
+		and run.get("state") in ["initial", "reassessment"]
+		and run.get("flow_version", 1) in [1, 2] and run.get("variant") in [0, 1, 2]
+		and run.get("selection") is Dictionary and not run.selection.is_empty())
+
+
+static func migrate(run: Dictionary, level: LevelDefinition = null) -> void:
+	if level and can_upgrade_layout(run, level):
+		run.backup_pending = true
+		run.revision = level.revision
 	if run.get("flow_version", 1) >= 2:
 		return
 	run.flow_version = 2

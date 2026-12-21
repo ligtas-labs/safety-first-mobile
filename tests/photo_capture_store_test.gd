@@ -55,6 +55,13 @@ func _run() -> void:
 	var access_path = game.run.photos.get("initial/access", "")
 	check(access_path is String and FileAccess.file_exists(access_path), "_on_photo_captured persists photo path in run.photos")
 
+	check(game._on_photo_captured(&"access", img2), "successful retake replaces previous file")
+	var blocked := ProjectSettings.globalize_path(str(access_path)) + ".pending.jpg"
+	check(DirAccess.make_dir_absolute(blocked) == OK, "simulate unwritable retake")
+	var before: int = game.run.events.size()
+	check(not game._on_photo_captured(&"access", img), "report failed write")
+	check(game.run.events.size() == before and PhotoStore.load_photo(access_path).get_width() == 640, "keep original evidence")
+	DirAccess.remove_absolute(blocked)
 	game.free()
 
 	# Cleanup temporary test photos.

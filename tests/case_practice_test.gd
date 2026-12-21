@@ -73,6 +73,7 @@ func test() -> void:
 		game.document_folder.show_page(2)
 		game.document_folder.close_binder()
 		check(game.run.records.size() == 3, "all 3 office compliance documents reviewed")
+		game._on_photo_captured(&"equipment", Image.create(16, 16, false, Image.FORMAT_RGB8))
 		answer(game, &"equipment")
 		# Editor visibility on the shared canvas must not suppress either panel.
 		var layer = game.get_node("WorksheetLayer")
@@ -110,7 +111,7 @@ func test() -> void:
 		root.add_child(game)
 		game._action(0)
 		check(game._attempt.initial.read_only and game.identified_hazard_ids().is_empty(), "fresh evidence required")
-		check(game.run.events.size() == 7 and game.run.entered, "one change")
+		check(game.run.events.filter(func(event): return event.has("decision")).size() == 1 and game.run.entered, "one change")
 		game._open_document_folder()
 		game.document_folder.show_page(0)
 		game.document_folder.show_page(1)
@@ -121,13 +122,26 @@ func test() -> void:
 		game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
 		game._decide(1)
 		check(game.run.state == "reassessment", "final submission needs a new photo")
-		game.run.photos["reassessment/" + affected] = true
+		var key := "reassessment/" + affected
+		game.run.photos[key] = true
+		check(not game._has_changed_evidence(), "boolean is not a photo")
+		game.run.photos[key] = "user://missing-evidence.jpg"
+		check(not game._has_changed_evidence(), "missing file is not evidence")
+		game.run.photos.erase(key)
+		var event_count: int = game.run.events.size()
+		game._on_photo_captured(affected, null)
+		check(not game.run.photos.has(key) and game.run.events.size() == event_count, "failed photo leaves no evidence")
+		game._on_photo_captured(affected, Image.create(16, 16, false, Image.FORMAT_RGB8))
+		check(game._has_changed_evidence(), "stored photo unlocks final decision")
+		var captured_path: String = game.run.photos[key]
 		game._inspect_record(game.get_node("Site/Office/OfficeWindow"))
 		check(game.mode == "office_submit", "reassessment returns to office")
 		game._action(0)
 		game._assessment.confirmed.emit()
 		game._action(1)
 		check(game.mode == "complete", "debrief")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(captured_path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.run.photos["initial/equipment"]))
 		var retry = Gen.start(Level, [], game.run)
 		check(retry.selection == game.run.selection and not retry.entered and retry.id != id and retry.parent == id and retry.variant == variant, "retry")
 		game.free()

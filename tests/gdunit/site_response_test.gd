@@ -124,3 +124,27 @@ func test_aftershocks_recur_until_the_emergency_ends() -> void:
 	events.resolve_event()
 	events.tick(4.0, false)
 	assert_float(events.quake_shake_remaining).is_equal(0.0)
+
+
+func test_pause_freezes_quake_until_resume() -> void:
+	var game = auto_free(load("res://content/cases/work_at_height/work_at_height.tscn").instantiate())
+	game.run = game.Generator.start(game.LEVEL, [])
+	game.run.entered = true
+	add_child(game)
+	game._action(0)
+	game.events_manager.trigger_event("earthquake", true)
+	game.cinematic_manager.skip()
+	game.events_manager.quake_shake_remaining = 2.0
+	game._process(0.1)
+	var remaining: float = game.events_manager.quake_shake_remaining
+	game.pause_game()
+	for screen in ["pause", "progress", "settings", "conditions", "exit", "drill_pause"]:
+		game.mode = screen
+		game._process(0.5)
+		assert_float(game.events_manager.quake_shake_remaining).is_equal(remaining)
+		assert_bool(game._props_shaken).is_false()
+		assert_float(game._camera.h_offset).is_zero()
+	game.mode = "pause"
+	game._action(0)
+	game._process(0.1)
+	assert_float(game.events_manager.quake_shake_remaining).is_less(remaining)

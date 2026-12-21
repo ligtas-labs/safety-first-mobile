@@ -28,9 +28,22 @@ static func save_photo(attempt_id: String, stage: String, hazard_id: StringName,
 		var scale := float(MAX_WIDTH) / float(copy.get_width())
 		var new_h := maxi(1, roundi(copy.get_height() * scale))
 		copy.resize(MAX_WIDTH, new_h, Image.INTERPOLATE_BILINEAR)
-	if copy.save_jpg(ProjectSettings.globalize_path(out_path), JPG_QUALITY) != OK:
+	# Keep the last good capture if a retake fails or storage fills mid-write.
+	var target := ProjectSettings.globalize_path(out_path)
+	var temporary := target + ".pending.jpg"
+	var bytes := copy.save_jpg_to_buffer(JPG_QUALITY)
+	if bytes.is_empty():
 		return ""
-	return out_path
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if not file:
+		return ""
+	file.store_buffer(bytes)
+	file.close()
+	if FileAccess.get_file_as_bytes(temporary) == bytes and DirAccess.rename_absolute(temporary, target) == OK:
+		return out_path
+	if FileAccess.file_exists(temporary):
+		DirAccess.remove_absolute(temporary)
+	return ""
 
 
 static func load_photo(path: String) -> Texture2D:
