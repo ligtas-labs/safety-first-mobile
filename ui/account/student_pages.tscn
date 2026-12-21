@@ -30,7 +30,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
-text = "Choose a training activity."
+text = "Practice is saved locally without class credit."
 autowrap_mode = 3
 
 [node name="Catalog" parent="Modules" instance=ExtResource("catalog")]
@@ -38,11 +38,6 @@ layout_mode = 2
 
 [node name="Feedback" parent="Modules" instance=ExtResource("feedback")]
 layout_mode = 2
-
-[node name="HotWork" type="Button" parent="Modules"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "Hot-work tutorial"
 
 [node name="Manual" type="Button" parent="Modules"]
 custom_minimum_size = Vector2(0, 44)

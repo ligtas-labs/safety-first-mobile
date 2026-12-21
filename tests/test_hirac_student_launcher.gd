@@ -28,7 +28,10 @@ func _run() -> void:
 	root.add_child(screen)
 	await process_frame
 	screen.busy = false
-	screen._choose_hot_work()
+	screen.open_student_destination("Modules")
+	var catalog: Control = screen.student_pages.get_node("Modules/Catalog")
+	catalog.get_node("%OpenTutorialCard").pressed.emit()
+	catalog.get_node("Workshop/%Tutorial").pressed.emit()
 	if not _check(is_instance_valid(screen._tutorial), "signed-in student can launch"):
 		return
 	var first_id: String = screen._tutorial._attempt.attempt_id

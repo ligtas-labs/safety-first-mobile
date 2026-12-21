@@ -335,4 +335,20 @@ initial_position = 1
 ok_button_text = "Discard and leave"
 dialog_text = "The latest edits could not be saved. You can return and try saving again, or leave with the last saved draft."
 
-[editable path="Player"]
+[node name="Preview" type="CanvasLayer" parent="."]
+layer = 3
+[node name="Exit" type="Button" parent="Preview"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 106.0
+offset_bottom = 48.0
+text = "Modules"
+
+[node name="Goal" type="Label" parent="Preview"]
+offset_left = 14.0
+offset_top = 55.0
+offset_right = 245.0
+offset_bottom = 102.0
+theme_override_colors/font_outline_color = Color(0,0,0,1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14

@@ -103,10 +103,7 @@ func _ready() -> void:
 	for screen in student_pages.get_children():
 		for child in screen.get_children():
 			if child is Button:
-				if child.name == &"HotWork":
-					child.pressed.connect(_choose_hot_work)
-				else:
-					child.pressed.connect(open_student_destination.bind(str(child.name)))
+				child.pressed.connect(open_student_destination.bind(str(child.name)))
 	_new_attempt_button = $HotWorkPicker.add_button("Start new", true, "new")
 	$HotWorkPicker.confirmed.connect(_open_hot_work.bind(false))
 	$DiscardHotWork.confirmed.connect(_open_hot_work.bind(true))
@@ -196,7 +193,7 @@ func connect_screen_actions() -> void:
 		update_character_count(field)
 
 func configure_scale() -> void:
-	if is_instance_valid(_tutorial):
+	if is_instance_valid(_tutorial) or process_mode == Node.PROCESS_MODE_DISABLED:
 		return
 	var window := get_window()
 	var display := DisplayServer.screen_get_size() if OS.has_feature("android") else window.size
