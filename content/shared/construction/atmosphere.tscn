@@ -4,8 +4,9 @@
 shading_mode = 0
 albedo_color = Color(0.63,0.76,0.88,0.46)
 transparency = 1
-[sub_resource type="BoxMesh" id="streak"]
-size = Vector3(0.012,0.22,0.012)
+billboard_mode = 2
+[sub_resource type="QuadMesh" id="streak"]
+size = Vector2(0.012, 0.22)
 material = SubResource("drop")
 
 [sub_resource type="StandardMaterial3D" id="light"]
@@ -18,6 +19,7 @@ size = Vector3(1.1,0.16,0.22)
 [node name="Rain" type="CPUParticles3D" parent="."]
 position = Vector3(0,14,7.2)
 emitting = false
+cast_shadow = 0
 amount = 1700
 lifetime = 1.05
 preprocess = 1.0

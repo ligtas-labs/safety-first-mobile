@@ -22,7 +22,7 @@ height = 3.39
 radial_segments = 7
 material = SubResource("steel")
 
-[node name="ScaffoldBay" type="StaticBody3D"]
+[node name="ScaffoldBay" type="StaticBody3D" groups=["static_site_module"]]
 
 [node name="Floor" type="CollisionShape3D" parent="."]
 position = Vector3(0, 3.12, 0)

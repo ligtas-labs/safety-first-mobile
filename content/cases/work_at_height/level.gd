@@ -1,5 +1,6 @@
 extends "res://systems/levels/inspection_level.gd"
 
+const StaticBatch = preload("res://content/shared/construction/static_batch.gd")
 const LEVEL = preload("res://content/cases/work_at_height/work_at_height.tres")
 const PLATE := preload("res://content/cases/work_at_height/textures/plate.png")
 const REPLACEMENT := preload("res://content/cases/work_at_height/textures/replacement.png")
@@ -19,23 +20,59 @@ func _prepare_site() -> void:
 
 
 func _optimize_backdrop() -> void:
-	if OS.has_feature("android"):
-		# Mobile 30+ FPS optimization: disable shadow casting on heavy backdrop & net meshes,
-		# tighten shadow distance, and prevent per-frame sky radiance cubemap rebaking.
-		for branch in [$Neighborhood, response.get_node("Roadside"), $Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1, $Site/MeshScreenWest, $Site/MeshScreenWest2, $Site/MeshScreenEast, $Site/MeshScreenBack, $Site/MeshScreenBlockwork, $Site/City0, $Site/City1, $Site/City2, $Site/City3]:
-			if branch == null:
-				continue
-			for mesh in branch.find_children("*", "MeshInstance3D", true, false):
-				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if branch is MeshInstance3D:
-				branch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		$Sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		$Sun.directional_shadow_max_distance = 16.0
-		if $Sky.environment != null:
-			$Sky.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-			if $Sky.environment.sky != null:
-				$Sky.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
-				$Sky.environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	if not OS.has_feature("android"):
+		return
+	StaticBatch.group_site($Site)
+	_project_floodlights()
+	# Background scenery, thin netting and the locker contents add redundant
+	# shadow passes. Keep the building, scaffold, cabinet and crew silhouettes.
+	for branch in [
+		$Neighborhood, response.get_node("Roadside"), $Site/Locker/Display, $Site/Ground,
+		$Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1, $Site/MeshScreenWest,
+		$Site/MeshScreenWest2, $Site/MeshScreenEast, $Site/MeshScreenBack,
+		$Site/MeshScreenBlockwork, $Site/City0, $Site/City1, $Site/City2, $Site/City3,
+	]:
+		if branch is MeshInstance3D:
+			branch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for mesh in branch.find_children("*", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	$Sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	$Sun.directional_shadow_max_distance = 16.0
+	var environment: Environment = $Sky.environment
+	if environment:
+		environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		if environment.sky:
+			environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+			environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
+
+
+# The four fixed spotlights overlap most of the yard. On mobile, project their
+# spill onto both paving meshes once per weather change via the shared material.
+func _project_floodlights() -> void:
+	var lights := $Atmosphere/Lights
+	var ground := $Site/Ground/Mesh.material_override as ShaderMaterial
+	var near_lamp: Vector3 = lights.get_node("Flood0").global_position
+	var far_lamp: Vector3 = lights.get_node("Flood3").global_position
+	ground.set_shader_parameter("lamp_banks", Vector4(near_lamp.x, near_lamp.z, far_lamp.x, far_lamp.z))
+	for light in lights.get_children():
+		if light is SpotLight3D:
+			light.hide()
+	# Keep the luminous fixture visible from the yard and light the deck up close.
+	var deck := lights.get_node("DeckLight") as OmniLight3D
+	deck.distance_fade_enabled = true
+	deck.distance_fade_begin = 8.0
+	deck.distance_fade_length = 4.0
+	conditions_manager.condition_changed.connect(_sync_mobile_lighting)
+	var current := conditions_manager.current_id
+	_sync_mobile_lighting(current, conditions_manager.get_preset(current))
+
+
+func _sync_mobile_lighting(_id: String, preset: SiteConditionConfig) -> void:
+	var ground := $Site/Ground/Mesh.material_override as ShaderMaterial
+	ground.set_shader_parameter("projected_lights", preset.enable_floodlights)
+	var spill := 0.17 if preset.enable_floodlights else 0.0
+	$Sky.environment.ambient_light_energy = preset.ambient_energy + spill
 
 
 func _sync_plate(changed: bool) -> void:

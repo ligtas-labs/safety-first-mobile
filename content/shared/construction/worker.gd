@@ -41,6 +41,15 @@ func _ready() -> void:
 			animator.seek(0.0, true)
 			animator.pause()
 		return
+	if OS.has_feature("android"):
+		# Keep the full visible rig. Accessories inside its silhouette don't need
+		# another skinned sun-shadow pass.
+		for part in model.get_children():
+			if part is MeshInstance3D and part.name in [
+				&"IDCard", &"Harness", &"Glasses", &"Stubble", &"Mustache",
+				&"Earplugs", &"HelmetMuffs", &"Mask",
+			]:
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if has_node("Bench"):
 		$Bench.top_level = true
 	apply_uniform()

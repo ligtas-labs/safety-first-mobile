@@ -3,6 +3,9 @@ render_mode cull_back;
 uniform sampler2D slab : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D soil : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float rain = 0.0;
+uniform bool projected_lights = false;
+// Site-space XZ positions of the paired floodlight banks.
+uniform vec4 lamp_banks;
 varying vec2 yard;
 
 void vertex() {
@@ -32,4 +35,14 @@ void fragment() {
 	float wet = rain * smoothstep(0.15,0.55,dust.g + paving.r * 0.5);
 	ALBEDO *= 1.0 - 0.36 * wet;
 	ROUGHNESS = mix(0.92,0.54,wet);
+	if (projected_lights) {
+		// Use the nearer lamp on each bank. The elongated falloff follows the beam.
+		vec2 dx = abs(yard.x - lamp_banks.xz);
+		vec2 dz = abs(yard.y - lamp_banks.yw);
+		float across = min(dx.x, dx.y);
+		float along = min(dz.x, dz.y);
+		vec2 offset = vec2((across - 4.6) * 0.14, along * 0.17);
+		float pool = max(0.0, 1.0 - dot(offset, offset));
+		EMISSION = (ALBEDO + vec3(0.08)) * vec3(1.0, 0.88, 0.70) * pool * pool * (0.88 + 0.12 * wet);
+	}
 }
