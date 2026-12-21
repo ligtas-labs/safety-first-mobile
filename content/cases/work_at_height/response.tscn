@@ -41,16 +41,16 @@ material = SubResource("steel_frame")
 size = Vector3(0.09, 2.3, 0.09)
 
 [sub_resource type="BoxShape3D" id="panel"]
-size = Vector3(4.4, 2.8, 0.2)
+size = Vector3(4.4, 2.8, 0.04)
 
 [sub_resource type="BoxShape3D" id="panel_short"]
-size = Vector3(3.4, 2.8, 0.2)
+size = Vector3(3.4, 2.8, 0.04)
 
 [sub_resource type="BoxMesh" id="clad"]
-size = Vector3(4.4, 2.8, 0.2)
+size = Vector3(4.4, 2.8, 0.04)
 
 [sub_resource type="BoxMesh" id="clad_short"]
-size = Vector3(3.4, 2.8, 0.2)
+size = Vector3(3.4, 2.8, 0.04)
 
 [sub_resource type="BoxMesh" id="door"]
 material = SubResource("green")

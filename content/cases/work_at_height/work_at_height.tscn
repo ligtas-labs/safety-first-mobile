@@ -129,7 +129,7 @@ size = Vector3(20, 6.2, 6.9)
 size = Vector3(2.4, 0.12, 8.64)
 
 [sub_resource type="BoxShape3D" id="Side0"]
-size = Vector3(0.3, 5, 33)
+size = Vector3(0.04, 5, 33)
 
 [sub_resource type="ShaderMaterial" id="fence"]
 render_priority = 0
@@ -139,7 +139,7 @@ shader_parameter/fence = true
 
 [sub_resource type="BoxMesh" id="mSide0"]
 material = SubResource("fence")
-size = Vector3(0.3, 5, 33)
+size = Vector3(0.04, 5, 33)
 
 [sub_resource type="BoxShape3D" id="StairSide0"]
 size = Vector3(0.12, 2.16, 8.65)
@@ -156,11 +156,11 @@ material = SubResource("concrete")
 size = Vector3(0.12, 2.16, 8.65)
 
 [sub_resource type="BoxShape3D" id="Side1"]
-size = Vector3(0.3, 5, 21)
+size = Vector3(0.04, 5, 21)
 
 [sub_resource type="BoxMesh" id="mSide1"]
 material = SubResource("fence")
-size = Vector3(0.3, 5, 21)
+size = Vector3(0.04, 5, 21)
 
 [sub_resource type="BoxShape3D" id="StairSide1"]
 size = Vector3(0.12, 2.16, 8.65)
@@ -170,7 +170,7 @@ material = SubResource("concrete")
 size = Vector3(0.12, 2.16, 8.65)
 
 [sub_resource type="BoxShape3D" id="Back"]
-size = Vector3(25, 4, 0.25)
+size = Vector3(25, 4, 0.04)
 
 [sub_resource type="ShaderMaterial" id="wire_fence_mat"]
 render_priority = 0
@@ -178,7 +178,7 @@ shader = ExtResource("wire_fence")
 
 [sub_resource type="BoxMesh" id="mBack"]
 material = SubResource("wire_fence_mat")
-size = Vector3(25, 3.8, 0.12)
+size = Vector3(25, 3.8, 0.04)
 
 [sub_resource type="BoxShape3D" id="Rail_0_4"]
 size = Vector3(0.8, 1.1, 0.1)
@@ -228,32 +228,32 @@ material = SubResource("paving")
 size = Vector3(25, 0.3, 5.5)
 
 [sub_resource type="BoxShape3D" id="Return0"]
-size = Vector3(0.3, 5, 5.5)
+size = Vector3(0.04, 5, 5.5)
 
 [sub_resource type="BoxMesh" id="mReturn0"]
 material = SubResource("fence")
-size = Vector3(0.3, 5, 5.5)
+size = Vector3(0.04, 5, 5.5)
 
 [sub_resource type="BoxShape3D" id="Hoarding0"]
-size = Vector3(11, 2.8, 0.2)
+size = Vector3(11, 2.8, 0.04)
 
 [sub_resource type="BoxMesh" id="mHoarding0"]
 material = SubResource("fence")
-size = Vector3(11, 2.8, 0.2)
+size = Vector3(11, 2.8, 0.04)
 
 [sub_resource type="BoxShape3D" id="Return1"]
-size = Vector3(0.3, 5, 5.5)
+size = Vector3(0.04, 5, 5.5)
 
 [sub_resource type="BoxMesh" id="mReturn1"]
 material = SubResource("fence")
-size = Vector3(0.3, 5, 5.5)
+size = Vector3(0.04, 5, 5.5)
 
 [sub_resource type="BoxShape3D" id="Hoarding1"]
-size = Vector3(10, 2.8, 0.2)
+size = Vector3(10, 2.8, 0.04)
 
 [sub_resource type="BoxMesh" id="mHoarding1"]
 material = SubResource("fence")
-size = Vector3(10, 2.8, 0.2)
+size = Vector3(10, 2.8, 0.04)
 
 [sub_resource type="BoxShape3D" id="Gate"]
 size = Vector3(5, 2.8, 0.22)
@@ -331,11 +331,11 @@ _data = {
 point_count = 5
 
 [sub_resource type="BoxShape3D" id="RearFence"]
-size = Vector3(30.8, 5, 0.3)
+size = Vector3(30.8, 5, 0.04)
 
 [sub_resource type="BoxMesh" id="mRearFence"]
 material = SubResource("fence")
-size = Vector3(30.8, 5, 0.3)
+size = Vector3(30.8, 5, 0.04)
 
 [sub_resource type="BoxShape3D" id="RearWestBlocker"]
 size = Vector3(5.2, 6.2, 0.5)
@@ -351,11 +351,11 @@ material = SubResource("fence")
 size = Vector3(5.8, 5, 0.3)
 
 [sub_resource type="BoxShape3D" id="CraneOuter"]
-size = Vector3(0.3, 5, 11.7)
+size = Vector3(0.04, 5, 11.7)
 
 [sub_resource type="BoxMesh" id="mCraneOuter"]
 material = SubResource("fence")
-size = Vector3(0.3, 5, 11.7)
+size = Vector3(0.04, 5, 11.7)
 
 [sub_resource type="BoxShape3D" id="CranePad"]
 size = Vector3(5.5, 0.3, 12)
@@ -1147,7 +1147,7 @@ patrol_path = NodePath("../NpcPaths/FloorPatrolPath")
 evacuation_path = NodePath("../Response/UpperExit")
 
 [node name="RearFence" type="StaticBody3D" parent="Site" unique_id=1877922978]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2, -20.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2, -20.0)
 
 [node name="Collision" type="CollisionShape3D" parent="Site/RearFence" unique_id=1394017711]
 shape = SubResource("RearFence")
