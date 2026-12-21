@@ -74,7 +74,7 @@ shadow_offset = Vector2(0, 2)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 2.0
-content_margin_bottom = 26.0
+content_margin_bottom = 31.0
 
 [sub_resource type="StyleBoxFlat" id="slot_hover"]
 bg_color = Color(1.0, 0.97, 0.90, 1.0)
@@ -93,7 +93,7 @@ shadow_offset = Vector2(0, 2)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 2.0
-content_margin_bottom = 26.0
+content_margin_bottom = 31.0
 
 [sub_resource type="StyleBoxFlat" id="slot_equipped"]
 bg_color = Color(0.84, 0.98, 0.92, 1)
@@ -112,7 +112,7 @@ shadow_offset = Vector2(0, 2)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 2.0
-content_margin_bottom = 26.0
+content_margin_bottom = 31.0
 
 [sub_resource type="StyleBoxFlat" id="btn_primary"]
 bg_color = Color(0.99, 0.72, 0.08, 1)
@@ -205,22 +205,22 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Layout/TopBar/Row"]
 text = "Choose PPE"
 theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(1, 0.78, 0.22, 1)
 
 [node name="Subtitle" type="Label" parent="Layout/TopBar/Row"]
 size_flags_horizontal = 3
 autowrap_mode = 3
 horizontal_alignment = 1
-text = "Tap to equip    Drag to rotate"
-theme_override_font_sizes/font_size = 12
+text = "Tap to equip   Drag to rotate"
+theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.82, 0.89, 0.95, 1)
 max_lines_visible = 3
 
 [node name="EquippedBadge" type="Label" parent="Layout/TopBar/Row"]
-text = "Required: 0/3"
+text = "Required 0 / 3"
 theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 0.82, 0.34, 1)
 
 [node name="CloseTop" type="Button" parent="Layout/TopBar/Row"]
@@ -526,7 +526,7 @@ size_flags_horizontal = 3
 text = "Select required PPE before entering the construction site."
 autowrap_mode = 3
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.90, 0.94, 0.98, 1)
 max_lines_visible = 3
 vertical_alignment = 1
@@ -550,7 +550,7 @@ custom_minimum_size = Vector2(114, 44)
 toggle_mode = true
 text = "Equip item"
 theme_override_fonts/font = ExtResource("sf_heading")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
 theme_override_colors/font_pressed_color = Color(0.96, 1, 0.98, 1)
 theme_override_styles/normal = SubResource("btn_secondary")

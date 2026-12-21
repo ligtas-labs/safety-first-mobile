@@ -9,12 +9,12 @@ extends Control
 const CARDS := {
 	&"Helmet": ["Hard hat", "Head impacts"],
 	&"Glasses": ["Glasses", "Flying chips"],
-	&"Mask": ["Respirator", "Dust filtration"],
-	&"Gloves": ["Gloves", "Hand protection"],
-	&"Earplugs": ["Earmuffs", "Loud machinery"],
+	&"Mask": ["Respirator", "Airborne dust"],
+	&"Gloves": ["Gloves", "Hand injuries"],
+	&"Earplugs": ["Earmuffs", "Loud noise"],
 	&"Vest": ["Safety vest", "High visibility"],
 	&"Harness": ["Harness", "Fall arrest"],
-	&"Boots": ["Boots", "Toe protection"],
+	&"Boots": ["Boots", "Foot injuries"],
 }
 const MOUNTED_ICON := preload("res://ui/gameplay/icons/ppe_mounted.png")
 const BAND_ICON := preload("res://ui/gameplay/icons/ppe_earplugs.png")
@@ -80,7 +80,7 @@ func refresh_badge(required: Array[String]) -> void:
 
 
 func refresh_preview(piece: StringName, closeup: bool, entered: bool, required: Array[String]) -> void:
-	$Layout/TopBar/Row/Subtitle.text = "Drag to rotate" if entered else "Tap to equip    Drag to rotate"
+	$Layout/TopBar/Row/Subtitle.text = "Drag to rotate" if entered else "Tap to equip   Drag to rotate"
 	var controls_bar := inspect_bar.get_node("Controls")
 	controls_bar.get_node("PrevItem").visible = closeup
 	controls_bar.get_node("NextItem").visible = closeup
@@ -89,9 +89,8 @@ func refresh_preview(piece: StringName, closeup: bool, entered: bool, required: 
 	toggle_btn.disabled = entered
 	var gear_btn := gear.get_node_or_null(String(piece)) as Button
 	var is_on: bool = gear_btn != null and gear_btn.button_pressed
-	var item_label: String = str(preview.LABELS.get(piece, String(piece)))
 	toggle_btn.set_pressed_no_signal(is_on)
-	toggle_btn.text = ("✓ %s" % item_label) if is_on else ("Equip %s" % item_label)
+	toggle_btn.text = "Equipped" if is_on else "Equip item"
 	inspect_bar.get_node("Caption").text = preview.caption_text()
 	refresh_badge(required)
 	if gear != null and "show_lines" in gear:
