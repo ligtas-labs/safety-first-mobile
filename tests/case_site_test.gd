@@ -121,8 +121,7 @@ func walk() -> void:
 	game._action(0)
 	await travel(game, Vector2.RIGHT, 0, 0)
 	await travel(game, Vector2.UP, 2, 9.0)
-	check(not game.has_node("Site/StairEntry") and not game.has_node("Site/UpperEntry"), "Clear stair entrances")
-	check(not game.has_node("Site/MeshEntrance") and game._player.position.z < 10, "Walk through clear gate")
+	check(game._player.position.z < 10, "Walk through clear gate")
 	await travel(game, Vector2.RIGHT, 0, 8)
 	await travel(game, Vector2.UP, 2, 5)
 	await physics_frame

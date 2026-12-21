@@ -12,7 +12,6 @@ This guide explains where to edit **NPC walk/evacuation paths**, **hazard count*
 | --- | --- | --- |
 | `LevelDefinition` | `systems/levels/level_definition.gd` | Per-case `.tres` definition (hazard count, pool, variants, required PPE, documents, equippables, conditions). |
 | `Marker3D` | `systems/hazards/inspection_spawn.gd` | Editable point and allowed variant keys in a level scene. |
-| `HazardSpawnConfig` | `systems/hazards/hazard_spawn_config.gd` | Typed hazard group + candidate spawn positions resource. |
 | `HazardManager` | `systems/hazards/hazard_manager.gd` | Pooled dynamic hazards: rainy (`slippery_floor`, `wet_wiring`) + special events (`event_fire`, `quake_debris`). |
 | `SiteDocument` | `systems/levels/site_document.gd` | Office compliance file page (code, title, compliance checklist, sheet texture, reassessment update). |
 | `EquippableItem` / `EquippableManager` | `systems/levels/equippable_item.gd`, `equippable_manager.gd` | Hotbar tools (`hands`, `camera`, `documents`, `extinguisher`, or custom items per case). |

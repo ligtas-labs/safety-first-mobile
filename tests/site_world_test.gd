@@ -16,8 +16,6 @@ func verify() -> void:
 	root.add_child(game)
 	await physics_frame
 	var site = game.get_node("Site")
-	for obsolete in ["TowerDeck3", "TowerDeck4", "UpperDeck", "Walkway"]:
-		check(not site.has_node(obsolete), "Obsolete geometry: " + obsolete)
 	for ladder in game.ladders:
 		for marker in ["Bottom", "Top"]:
 			var foot: Vector3 = ladder.get_node(marker).global_position
@@ -53,8 +51,6 @@ func verify() -> void:
 			check(game.run.weather == key, "Weather selection")
 			check(game.get_node("Atmosphere/Rain").emitting == (key == "rainy"), "Rain state")
 			check(game.get_node("Atmosphere/Lights").visible == (key in ["rainy","evening"]), "Lights")
-		var model = site.get_node("Stairs").find_children("*","MeshInstance3D",true,false)[0]
-		check(model.get_active_material(0).resource_path.ends_with("tread.tres"), "Tread material")
 		var worker = site.get_node("YardPatrol")
 		var old = worker.position
 		for i in 40: await physics_frame

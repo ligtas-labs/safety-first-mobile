@@ -39,3 +39,19 @@ func test_player_walks_onto_both_spoil_heaps() -> void:
 		game._controls.move_input = Vector2.ZERO
 		assert_float(peak).is_greater(1.46)
 		assert_float(pile.to_local(player.global_position).z).is_less(0.15)
+
+
+func test_parked_vehicles_block_walkers() -> void:
+	var fleet := auto_free(preload("res://content/shared/construction/fleet.tscn").instantiate()) as Node3D
+	add_child(fleet)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var space := fleet.get_world_3d().direct_space_state
+	assert_int(fleet.get_child_count()).is_greater(0)
+	for vehicle: Node3D in fleet.get_children():
+		var center := vehicle.global_position + Vector3.UP
+		var across := vehicle.global_basis.z * 4.0
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(center + across, center - across, 1))
+		assert_bool(not hit.is_empty() and vehicle.is_ancestor_of(hit.collider)).override_failure_message(
+			"Missing pedestrian collision on " + str(vehicle.name)
+		).is_true()

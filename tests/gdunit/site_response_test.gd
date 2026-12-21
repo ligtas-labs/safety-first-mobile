@@ -109,3 +109,18 @@ func test_case_emergency_response() -> void:
 	game._process(.01)
 	assert_bool(game.events_manager.active_event.is_empty()).is_true()
 	assert_bool(not game._props_shaken and game._camera.h_offset == 0 and game._camera.v_offset == 0).is_true()
+
+
+func test_aftershocks_recur_until_the_emergency_ends() -> void:
+	var events = auto_free(preload("res://systems/events/events_manager.gd").new())
+	events.trigger_event("earthquake")
+	var pulses := 0
+	for tick in 240:
+		var quiet: bool = events.quake_shake_remaining <= 0
+		events.tick(0.05, false)
+		if quiet and events.quake_shake_remaining > 0:
+			pulses += 1
+	assert_int(pulses).is_greater_equal(2)
+	events.resolve_event()
+	events.tick(4.0, false)
+	assert_float(events.quake_shake_remaining).is_equal(0.0)

@@ -10,7 +10,7 @@ func _initialize() -> void:
 func _run() -> void:
 	for size in [Vector2i(844, 390), Vector2i(568, 320), Vector2i(1512, 648), Vector2i(400, 700)]:
 		await _check_scene("res://content/cases/hot_work/hirac_tutorial.tscn", size)
-	await _check_scene("res://content/controls_test.tscn", Vector2i(844, 390))
+	await _check_scene("res://tests/fixtures/controls_test.tscn", Vector2i(844, 390))
 	print("Movement integration: %d failures" % failures)
 	quit(1 if failures else 0)
 
