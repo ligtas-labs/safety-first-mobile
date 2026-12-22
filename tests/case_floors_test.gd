@@ -26,7 +26,12 @@ func walk() -> void:
 	check(game.has_node("Site/ScaffoldBay2/FrontPost"), "scaffold post has a collider")
 
 	check(game._restore_stair_position(Vector3(-10, 10.4, -7.1)).is_equal_approx(Vector3(-10.82, 10.62, -11.1)), "old balcony recovery")
-	check(game._restore_stair_position(Vector3(8, 3, -1)).is_equal_approx(Vector3(8.3, 4.22, -4.6)), "old yard flight recovery")
+	var midpoint := Vector3(8, 2.65, 0)
+	check(game._resume_position(midpoint) == midpoint, "preserve saves on the straight flight")
+	game.run.erase("straight_yard_layout")
+	check(game._resume_position(Vector3(4, 2.7, -2)) == Vector3(8, 4.22, -4.65), "retired switchback to landing")
+	check(game._resume_position(Vector3(7, 1.3, -1)) == Vector3(8, 1.02, 4.65), "retired switchback to yard")
+	game.run.straight_yard_layout = true
 	check(game._clear_entrance_pier(Vector3(-8.1, 7.4, -9)).is_equal_approx(Vector3(-9.18, 7.42, -11.1)), "resume clear of new pier on same floor")
 	for point in [Vector3(-8.1, 13.8, -9), Vector3(-8.1, 4.2, -11.1)]:
 		check(game._clear_entrance_pier(point) == point, "preserve roof and doorway saves")

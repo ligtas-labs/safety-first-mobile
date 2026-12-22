@@ -1592,7 +1592,7 @@ func _update_prompt() -> void:
 	var office_win := $Site/Office.get_node_or_null("OfficeWindow") as Node3D
 	if nearby == "" and office_win != null and (
 		(focused_record != null and focused_record.has_meta("office_window"))
-		or pos.distance_to(office_win.global_position) < 2.6
+		or (not sign and pos.distance_to(office_win.global_position) < 2.6)
 	):
 		nearby = "Open office documents" if task_manager.is_office_briefed(run) else "Collect office documents"
 		if _at_window() and _report_ready(): nearby = "Submit HIRAC Report"

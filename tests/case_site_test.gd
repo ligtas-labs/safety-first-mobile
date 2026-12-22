@@ -24,7 +24,9 @@ func walk() -> void:
 	var truck = preload("res://content/shared/hazards/traffic/traffic1.tscn").instantiate()
 	check(truck.has_node("Pedestrian"), "visible pedestrian")
 	truck.free()
-	for stairs in [game.get_node("Site/Stairs"), game.get_node("Site/Facade/Flight0")]:
+	check(game.has_node("Site/Stairs/Model"), "single yard flight")
+	for floor_index in 4:
+		var stairs = game.get_node("Site/Facade/Flight%d" % floor_index)
 		check(stairs.has_node("HalfLandingCollision"), "switchback landing")
 		check(stairs.has_node("DividerCollision"), "protected center")
 	check(not game.has_node("Site/Platform"), "carrier and roof assembly removed")
@@ -35,6 +37,13 @@ func walk() -> void:
 	check(is_equal_approx(spot.position.y, 3.2) and spot.position.z > -8.0, "worker on scaffold")
 	await physics_frame
 	var space = game.get_world_3d().direct_space_state
+	for z in [-9.4, -14.0, -18.5]:
+		var path := PhysicsRayQueryParameters3D.create(Vector3(12.05, 1, z), Vector3(13.9, 1, z))
+		check(space.intersect_ray(path).is_empty(), "open crane approach at %s" % z)
+	var crane := PhysicsRayQueryParameters3D.create(Vector3(13.5, 0.4, -11.5), Vector3(15.5, 0.4, -11.5))
+	check(space.intersect_ray(crane).get("collider") == game.get_node("Site/CraneBase"), "solid crane base")
+	var shoring := PhysicsRayQueryParameters3D.create(Vector3(9.6, 1, 0.7), Vector3(12.1, 1, 0.7))
+	check(space.intersect_ray(shoring).is_empty(), "open shoring bay")
 	for x in [-0.6, 0.0, 0.6]:
 		var sight := PhysicsRayQueryParameters3D.create(Vector3(x, 4.85, -7), Vector3(x, 3.55, -5))
 		check(space.intersect_ray(sight).get("collider") == rail, "photograph scaffold edge from deck")
@@ -126,10 +135,7 @@ func walk() -> void:
 	await travel(game, Vector2.UP, 2, 9.0)
 	check(game._player.position.z < 10, "Walk through clear gate")
 	await travel(game, Vector2.RIGHT, 0, 8.35)
-	await travel(game, Vector2.UP, 2, -1.53)
-	await travel(game, Vector2.LEFT, 0, 3.72)
-	await travel(game, Vector2.UP, 2, -3.17)
-	await travel(game, Vector2.RIGHT, 0, 8.35)
+	await travel(game, Vector2.UP, 2, -4.5)
 	check(game._player.position.y > 4, "yard ascent")
 	await travel(game, Vector2.UP, 2, -6.5)
 	# Follow the scaffold to its ground access ladder and return.
@@ -153,10 +159,6 @@ func walk() -> void:
 	await travel(game, Vector2.UP, 2, -16)
 	await travel(game, Vector2.LEFT, 0, -10.82)
 	await travel(game, Vector2.DOWN, 2, -6.5)
-	await travel(game, Vector2.RIGHT, 0, 8.35)
-	await travel(game, Vector2.DOWN, 2, -3.17)
-	await travel(game, Vector2.LEFT, 0, 3.72)
-	await travel(game, Vector2.DOWN, 2, -1.53)
 	await travel(game, Vector2.RIGHT, 0, 8.35)
 	await travel(game, Vector2.DOWN, 2, 5.0)
 	check(game._player.position.y < 1.2, "cannot return to yard")

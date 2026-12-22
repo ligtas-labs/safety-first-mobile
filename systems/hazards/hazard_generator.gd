@@ -42,10 +42,7 @@ static func start(level: Resource, history: Array, parent := {}, hazard_count_ov
 	var target_count := resolve_hazard_count(level, hazard_count_override)
 	var selection: Dictionary = parent.get("selection", {})
 	if parent.is_empty():
-		selection = select_hazards(level, variant, seed_value, target_count)
-		if history and selection == history[0].get("selection", {}):
-			seed_value += 1
-			selection = select_hazards(level, variant, seed_value, target_count)
+		selection = select_hazards(level, variant, seed_value, target_count, history)
 		if selection.size() != target_count:
 			push_error("Incomplete hazard pool")
 			return {}
@@ -116,7 +113,31 @@ static func _assign_group(id: String, pool: Dictionary, slots: Array, owners: Di
 	return false
 
 
-static func select_hazards(level: Resource, variant: int, seed_value: int, hazard_count_override := 0) -> Dictionary:
+# History is newest first and scoped to the current learner and level.
+# A higher age wins. An unseen variant beats every previously seen one.
+static func _variant_ages(history: Array) -> Dictionary:
+	var ages := {}
+	for i in history.size():
+		for pick in history[i].get("selection", {}).values():
+			if not ages.has(pick.id):
+				ages[pick.id] = i
+	return ages
+
+
+static func _oldest(ids: Array, ages: Dictionary) -> Array:
+	var oldest := []
+	var best := -1
+	for id in ids:
+		var age: int = ages.get(id, 2147483647)
+		if age > best:
+			oldest.clear()
+			best = age
+		if age == best:
+			oldest.append(id)
+	return oldest
+
+
+static func select_hazards(level: Resource, variant: int, seed_value: int, hazard_count_override := 0, history: Array = []) -> Dictionary:
 	var target_count := resolve_hazard_count(level, hazard_count_override)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -143,6 +164,17 @@ static func select_hazards(level: Resource, variant: int, seed_value: int, hazar
 				var temp = list[i]
 				list[i] = list[j]
 				list[j] = temp
+		var ages := _variant_ages(history)
+		if not ages.is_empty():
+			# Keep the seeded shuffle for equal priorities, then prefer fresh groups.
+			var previous: Dictionary = history.front().get("selection", {})
+			var priority := {}
+			for id in options:
+				var oldest := _oldest(pool[id].variants, ages)
+				if oldest.is_empty(): continue
+				var age: int = ages.get(oldest.front(), history.size())
+				priority[id] = age * 2 + int(not previous.has(id))
+			options.sort_custom(func(a, b): return priority.get(a, -1) > priority.get(b, -1))
 		# Reserve a top-floor inspection after mandatory and change targets.
 		if level.level_id == "work_at_height" and target_count > required.size():
 			for candidate in options:
@@ -158,6 +190,7 @@ static func select_hazards(level: Resource, variant: int, seed_value: int, hazar
 		for index in owners:
 			var id: String = owners[index]
 			var allowed: Array = pool[id].variants.filter(func(v): return slots[index].ids.has(v))
+			allowed = _oldest(allowed, ages)
 			selected[id] = {"id": allowed[rng.randi_range(0, allowed.size()-1)], "position": slots[index].at}
 		for id in required:
 			if not selected.has(id): return {}

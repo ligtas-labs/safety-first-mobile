@@ -18,6 +18,45 @@ func check(ok: bool, message: String) -> void:
 
 
 func test() -> void:
+	var history := []
+	var seen := {}
+	var count := Gen.scene_hazard_count(Map.resource_path, Level.hazard_count)
+	for i in 26:
+		var run := Gen.start(Level, history, {}, count)
+		check(run.selection.size() == count, "configured hazard count")
+		for group in run.selection:
+			var id = run.selection[group].id
+			if not history.is_empty() and not Level.required_hazards.has(group):
+				check(history[0].selection.get(group, {}).get("id") != id, "fresh attempt repeated " + id)
+			seen[id] = true
+		var inspection = Map.instantiate()
+		inspection.run = run
+		root.add_child(inspection)
+		for group in run.selection:
+			if group in Level.required_hazards: continue
+			var target = inspection.get_node_or_null("Site/" + group)
+			check(target != null and target.visible and target.get_meta("hazard_id", "") == group, "spawned " + run.selection[group].id)
+		inspection.free()
+		history.push_front(run)
+	check(seen.has_all(Level.variants.keys()), "all variants must rotate through fresh mobile attempts")
+	var retry := Gen.start(Level, history, history.front(), count)
+	check(retry.selection == history.front().selection, "corrective retry keeps original hazards")
+	# Exercise the catalog action used by the Android Restart button.
+	if DisplayServer.get_name() == "headless":
+		var host := Control.new()
+		root.add_child(host)
+		var catalog = preload("res://ui/modules/catalog.tscn").instantiate()
+		host.add_child(catalog)
+		catalog.host = host
+		catalog.history = history
+		catalog.current = history.front()
+		catalog._restart()
+		var fresh: Dictionary = catalog.scene.run
+		check(fresh.replaces == history.front().id and fresh.parent.is_empty(), "restart is independent")
+		check(fresh.selection != history.front().selection, "restart rotates the hazards")
+		quit_on_go_back = catalog.back_default
+		catalog.scene.free()
+		host.free()
 	var four: Dictionary = Gen.select_hazards(Level, 0, 42, 4)
 	check(four.size() == 4 and four.has_all(Level.required_hazards), "select_hazards should honor hazard_count override of 4")
 

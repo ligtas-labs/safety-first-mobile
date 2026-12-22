@@ -230,7 +230,7 @@ func _show_attempt(open: bool, card: Control) -> void:
 
 func _restart() -> void:
 	var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
-	var replacement := Generator.start(Level, history, current, count)
+	var replacement := Generator.start(Level, history, {}, count)
 	if not replacement.is_empty():
 		replacement.replaces = current.id
 	_launch(MAP, replacement)
