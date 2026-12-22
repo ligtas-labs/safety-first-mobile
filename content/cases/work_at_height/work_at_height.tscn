@@ -31,7 +31,7 @@
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/facade.tscn" id="Facade"]
 [ext_resource type="Texture2D" uid="uid://c475gpd2u8lka" path="res://content/shared/signage/Fire.png" id="Fire"]
 [ext_resource type="PackedScene" uid="uid://c2yt7m72t4t6q" path="res://content/shared/construction/models/FireExtinguisher.glb" id="FireExt"]
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/concrete_flight.tscn" id="flight"]
+[ext_resource type="PackedScene" uid="uid://dmhfxjnvy5ist" path="res://content/cases/work_at_height/models/Stair.glb" id="Stair"]
 [ext_resource type="PackedScene" uid="uid://doqvt0gmqmmj" path="res://content/shared/construction/models/Formwork.glb" id="Formwork"]
 [ext_resource type="PackedScene" uid="uid://bh6a2xmn8lvex" path="res://content/shared/construction/models/FrontRoad.glb" id="front_road"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/task_guide_3d.tscn" id="guide"]
@@ -78,7 +78,6 @@
 [ext_resource type="PackedScene" uid="uid://dr3o0n3v78vwj" path="res://content/shared/construction/worker.tscn" id="Worker"]
 [ext_resource type="AudioStream" uid="uid://cy1byepkkq227" path="res://content/shared/construction/yard.wav" id="workshop_loop"]
 [ext_resource type="Shader" uid="uid://d11vdpbi6p5wb" path="res://content/shared/construction/shaders/yard.gdshader" id="yard"]
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/yard_landing.tscn" id="yard_landing"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("daylight")
@@ -275,9 +274,6 @@ size = Vector3(30.8, 5, 0.04)
 [sub_resource type="BoxShape3D" id="RearWestBlocker"]
 size = Vector3(5.2, 6.2, 0.5)
 
-[sub_resource type="BoxShape3D" id="RearEastBlocker"]
-size = Vector3(0.5, 5.2, 12.4)
-
 [sub_resource type="BoxShape3D" id="CraneReturn"]
 size = Vector3(5.8, 5, 0.3)
 
@@ -312,8 +308,17 @@ size = Vector3(2.55, 0.68, 2.55)
 [sub_resource type="BoxShape3D" id="CraneTower"]
 size = Vector3(1.2, 2.4, 1.2)
 
+[sub_resource type="BoxShape3D" id="Stairs"]
+size = Vector3(2.4, 0.12, 8.64)
+
+[sub_resource type="BoxShape3D" id="StairSide0"]
+size = Vector3(0.12, 2.16, 8.65)
+
+[sub_resource type="BoxShape3D" id="StairSide1"]
+size = Vector3(0.12, 2.16, 8.65)
+
 [sub_resource type="BoxShape3D" id="EastShoring"]
-size = Vector3(1.48, 3, 6.42)
+size = Vector3(0.18, 4, 0.18)
 
 [sub_resource type="BoxShape3D" id="RearPost0"]
 size = Vector3(0.42, 2.9, 0.45)
@@ -397,10 +402,26 @@ mesh = SubResource("mGround")
 
 [node name="Facade" parent="Site" unique_id=2080245457 instance=ExtResource("Facade")]
 
-[node name="Stairs" parent="Site" unique_id=2091593166 instance=ExtResource("flight")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.55, 0, -2.35)
+[node name="Stairs" type="StaticBody3D" parent="Site" unique_id=761822500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
 
-[node name="YardLanding" parent="Site" unique_id=1171627553 instance=ExtResource("yard_landing")]
+[node name="Collision" type="CollisionShape3D" parent="Site/Stairs" unique_id=1040604729]
+transform = Transform3D(1, 0, 0, 0, 0.92847675, -0.3713905, 0, 0.3713905, 0.92847675, 0, 1.618, 0)
+shape = SubResource("Stairs")
+
+[node name="Model" parent="Site/Stairs" unique_id=872783206 instance=ExtResource("Stair")]
+
+[node name="StairSide0" type="StaticBody3D" parent="Site" unique_id=1999637334]
+transform = Transform3D(1, 0, 0, 0, 0.9284858, -0.3713678, 0, 0.3713678, 0.9284858, 6.8, 1.6, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Site/StairSide0" unique_id=1099906603]
+shape = SubResource("StairSide0")
+
+[node name="StairSide1" type="StaticBody3D" parent="Site" unique_id=1546187997]
+transform = Transform3D(1, 0, 0, 0, 0.9284858, -0.3713678, 0, 0.3713678, 0.9284858, 9.2, 1.6, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Site/StairSide1" unique_id=734288417]
+shape = SubResource("StairSide1")
 
 [node name="Side0" type="StaticBody3D" parent="Site" unique_id=1189086359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 2, -3.5)
@@ -935,12 +956,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.1, -17.75)
 [node name="Collision" type="CollisionShape3D" parent="Site/RearWestBlocker" unique_id=1840721871]
 shape = SubResource("RearWestBlocker")
 
-[node name="RearEastBlocker" type="StaticBody3D" parent="Site" unique_id=1043864433]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, 2.6, -14.15)
-
-[node name="Collision" type="CollisionShape3D" parent="Site/RearEastBlocker" unique_id=1901151881]
-shape = SubResource("RearEastBlocker")
-
 [node name="CraneReturn" type="StaticBody3D" parent="Site" unique_id=1643318776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 2, -8.15)
 
@@ -981,9 +996,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.85, -11.5)
 shape = SubResource("CraneTower")
 
 [node name="EastShoring" type="StaticBody3D" parent="Site" unique_id=1636793706]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 1.5, -0.8)
+position = Vector3(11.1, 2, -0.8)
 
-[node name="Collision" type="CollisionShape3D" parent="Site/EastShoring" unique_id=27628676]
+[node name="Post0" type="CollisionShape3D" parent="Site/EastShoring"]
+position = Vector3(-0.7, 0, -3.17)
+shape = SubResource("EastShoring")
+
+[node name="Post1" type="CollisionShape3D" parent="Site/EastShoring"]
+position = Vector3(-0.7, 0, 0)
+shape = SubResource("EastShoring")
+
+[node name="Post2" type="CollisionShape3D" parent="Site/EastShoring"]
+position = Vector3(-0.7, 0, 3.17)
+shape = SubResource("EastShoring")
+
+[node name="Post3" type="CollisionShape3D" parent="Site/EastShoring"]
+position = Vector3(0.7, 0, -3.17)
+shape = SubResource("EastShoring")
+
+[node name="Post4" type="CollisionShape3D" parent="Site/EastShoring"]
+position = Vector3(0.7, 0, 0)
+shape = SubResource("EastShoring")
+
+[node name="Post5" type="CollisionShape3D" parent="Site/EastShoring"]
+position = Vector3(0.7, 0, 3.17)
 shape = SubResource("EastShoring")
 
 [node name="RearPost0" type="StaticBody3D" parent="Site" unique_id=312992803]

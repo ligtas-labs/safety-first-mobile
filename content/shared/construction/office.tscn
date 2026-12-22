@@ -55,7 +55,7 @@ shape = SubResource("Office")
 [node name="Model" parent="." unique_id=374880129 instance=ExtResource("Office")]
 
 [node name="OfficeWindow" type="StaticBody3D" parent="." unique_id=941906645 groups=["inspectable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 1.62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6084348, 1.18, 0.95485425)
 metadata/office_window = true
 
 [node name="Collision" type="CollisionShape3D" parent="OfficeWindow" unique_id=54631688]

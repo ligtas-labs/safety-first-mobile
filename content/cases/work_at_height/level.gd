@@ -91,6 +91,7 @@ func _place_hazards_for_case() -> void:
 		run.position = _resume_position(run.position)
 	run.switchback_layout = true
 	run.scaffold_layout = true
+	run.straight_yard_layout = true
 	for id in run.selection:
 		var pick: Dictionary = run.selection[id]
 		if not level_def.variants.has(pick.id): continue
@@ -105,6 +106,11 @@ func _place_hazards_for_case() -> void:
 				observer.model.get_node("Harness").show()
 
 func _resume_position(saved: Vector3) -> Vector3:
+	# The retired yard switchback crossed the new straight flight and its side rails.
+	if run.has("switchback_layout") and not run.has("straight_yard_layout"):
+		var old_stairs := AABB(Vector3(2.7, 0, -4.05), Vector3(6.9, 5.4, 4.2))
+		if old_stairs.has_point(saved):
+			return Vector3(8, 4.22, -4.65) if saved.y > 2.6 else Vector3(8, 1.02, 4.65)
 	if not run.has("scaffold_layout"):
 		var carrier := AABB(Vector3(-2.6, 4.1, -10.1), Vector3(5.2, 2.0, 1.45))
 		if carrier.has_point(saved):
@@ -126,10 +132,6 @@ static func _restore_stair_position(saved: Vector3) -> Vector3:
 	var balcony := saved.x >= -12.0 and saved.x < -6.0 and saved.z > -8.0 and saved.z < -5.3 and saved.y > 4.6
 	if west_bay or balcony:
 		return Vector3(-10.82, floor_index * 3.2 + 1.02, -11.1)
-	if saved.x > 2.7 and saved.x < 9.6 and saved.z > -4.1 and saved.z < 0.1:
-		if saved.y > 2.6:
-			return Vector3(8.3, 4.22, -4.6)
-		return Vector3(8.6, 1.02, -1.53)
 	return saved
 
 # The entrance pier occupies part of the old landing. Include capsule clearance.
