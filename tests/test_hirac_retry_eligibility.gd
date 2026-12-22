@@ -20,7 +20,7 @@ func run() -> void:
 		root.add_child(scene)
 		await process_frame
 		scene._open_result()
-		assert(scene._result.get_node("%Retry").text.begins_with("Retry"))
+		assert(scene._result.get_node("%Retry").text.begins_with("Try again"))
 		scene._result.get_node("%Retry").pressed.emit()
 		assert(store.record_sync("student", "hot-work", original.attempt_id, status, {"code": "fixture"}))
 		scene.refresh_confirmation(original.attempt_id, {})

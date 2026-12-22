@@ -81,6 +81,29 @@ func _run() -> void:
 		return
 	screen._tutorial._request_leave()
 	await process_frame
+	screen.open_student_destination("Progress")
+	var progress: Control = screen.student_pages.get_node("Progress")
+	if not _check(progress.has_node("Actions/Sync"), "progress offers manual sync"):
+		return
+	if not _check(progress.get_node("Summary").text.contains("Complete a Hot Work"), "draft stays out of history"):
+		return
+	var attempt = preload("res://systems/assessment/hirac_attempt.gd").new(Case.DATA, Case.reassessment_data(), preload("res://content/cases/hot_work/hot_work_rubric_v1.gd").package())
+	preload("res://tests/test_hirac_reassessment.gd").fill(attempt.active, Case.DATA, Case.SPARK_HAZARD_ID)
+	if not _check(attempt.complete().is_empty() and attempt.complete(true).is_empty() and screen._hirac_store.save_checkpoint(screen.client.cache_scope(), "hot-work", attempt.checkpoint()), "save complete"):
+		return
+	progress.get_node("Actions/Sync").pressed.emit()
+	await process_frame
+	if not _check(progress.get_node("Summary").text.contains("1 attempt waiting to sync") and progress.get_node("Records").get_child_count() == 1, "offline sync retains one pending attempt"):
+		return
+	var row = progress.get_node("Records").get_child(0)
+	if not _check(row.get_node("Title").text == "Hot Work · First attempt" and row.get_node("Rating").text.contains("out of 4"), "readable practice result"):
+		return
+	if not _check(progress.format_completion(1704067200, 480) == "Jan 1, 2024 at 8:00 AM" and progress.format_completion(1704067200, -300) == "Dec 31, 2023 at 7:00 PM", "device date and time across midnight"):
+		return
+	screen.client.session.student_id = "second-student"
+	screen.open_student_destination("Progress")
+	if not _check(progress.get_node("Records").get_child_count() == 0, "account switch clears progress"):
+		return
 	DirAccess.remove_absolute(screen._hirac_store.path)
 	if FileAccess.file_exists(screen.client.cache.path):
 		DirAccess.remove_absolute(screen.client.cache.path)

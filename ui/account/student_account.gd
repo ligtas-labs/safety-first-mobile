@@ -116,6 +116,8 @@ func _ready() -> void:
 			else:
 				$DiscardHotWork.popup_centered()
 				$DiscardHotWork.get_cancel_button().grab_focus())
+	student_pages.get_node("Progress").sync_requested.connect(_sync_hot_work.bind(true))
+	student_pages.get_node("Progress").review_requested.connect(_review_hot_work)
 	$HiracSyncTimer.timeout.connect(_sync_hot_work)
 	detail_bar.get_node("Row/Back").pressed.connect(close_detail_screen)
 	connect_screen_actions()
@@ -548,6 +550,8 @@ func open_student_destination(destination: String, from_session := false) -> voi
 		var screen := student_pages.get_node(destination) as Control
 		if current_screen != screen:
 			page(screen, true)
+	if destination == "Progress":
+		_refresh_progress()
 	if from_session:
 		_sync_hot_work()
 
@@ -607,15 +611,50 @@ func _close_hot_work() -> void:
 		return
 	_tutorial.tree_exited.connect(func():
 		_tutorial = null
+		_refresh_progress()
 		show()
 		configure_scale()
 	, CONNECT_ONE_SHOT)
 	_tutorial.queue_free()
 
 
-func _sync_hot_work() -> void:
-	if not busy and not client.cache_scope().is_empty():
-		await _hirac_sync.flush(client, _hirac_store)
+func _review_hot_work(id: String) -> void:
+	_chosen_scope = client.cache_scope()
+	if busy or _chosen_scope.is_empty() or is_instance_valid(_tutorial):
+		return
+	_chosen_checkpoint = _hirac_store.load_checkpoint(_chosen_scope, "hot-work", id)
+	if _chosen_checkpoint.get("stage") == "complete":
+		_open_hot_work(false)
+
+
+func _refresh_progress(syncing := false) -> void:
+	var progress := student_pages.get_node("Progress")
+	if current_screen != progress:
+		return
+	var scope: String = client.cache_scope()
+	if scope.is_empty():
+		progress.clear_records()
+		return
+	progress.present(_hirac_store.list_checkpoints(scope, "hot-work"), syncing or _hirac_sync.busy)
+
+
+func _sync_hot_work(manual := false) -> void:
+	var scope: String = client.cache_scope()
+	if busy or scope.is_empty() or _hirac_sync.busy:
+		return
+	var entries: Array = _hirac_store.list_checkpoints(scope, "hot-work")
+	if not entries.any(func(entry): return entry.status in ["pending", "blocked"] and entry.checkpoint.stage == "complete"):
+		_refresh_progress()
+		return
+	_refresh_progress(true)
+	await _hirac_sync.flush(client, _hirac_store)
+	if client.cache_scope() != scope:
+		return
+	_refresh_progress()
+	if manual and current_screen == student_pages.get_node("Progress"):
+		var remaining: Array = _hirac_store.list_checkpoints(scope, "hot-work")
+		if remaining.any(func(entry): return entry.status == "pending" and entry.checkpoint.stage == "complete"):
+			notice("Your work is saved on this device. Check the message under your score.", true)
 
 func show_classes() -> void:
 	if current_screen != classes_screen:
@@ -1176,6 +1215,7 @@ func sign_out() -> void:
 	show_login()
 
 func clear_student_view() -> void:
+	student_pages.get_node("Progress").clear_records()
 	student_destination = "Modules"
 	set_saved_data_mode(false)
 	reset_class_cache()

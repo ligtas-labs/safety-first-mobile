@@ -280,30 +280,26 @@ func _open_result(previous: RefCounted = null, preserve_review := false) -> void
 		_add_answer_labels(confirmation)
 	_result.open(result, confirmation, labels, previous != null, preserve_review)
 	_result.set_sync_state(state, _upload_guidance(code) if state == "attention" else "")
-	if state == "blocked":
-		_result.get_node("%Status").text = "Provisional · Upload blocked\nThe original attempt was rejected. Review its result and contact your instructor. Start a new independent attempt to submit fresh work."
-	elif state == "pending" and code == "hirac_version_unavailable":
-		_result.get_node("%Status").text = "Provisional · Pending upload\nThis activity version is unavailable on the server. Upload will be retried when you reconnect."
-	elif state == "attention":
-		_result.get_node("%Status").text = "Provisional · Needs attention\n" + _upload_guidance(code)
-	elif state == "pending" and code == "invalid_confirmation":
-		_result.get_node("%Status").text = "Provisional · Pending upload\nThe server confirmation could not be verified. Your saved result is retained and upload will be retried. If this continues, contact support."
-	elif state == "pending" and code == "sign_in_required":
-		_result.get_node("%Status").text = "Provisional · Pending upload\nSign in again with this account to resume."
-	elif state == "pending":
-		_result.get_node("%Status").text = "Provisional · Pending upload"
+	if state == "pending":
+		match code:
+			"hirac_version_unavailable":
+				_result.get_node("%Note").text = "This activity can’t sync yet. Your results are safe on this device."
+			"invalid_confirmation":
+				_result.get_node("%Note").text = "We couldn’t confirm your score yet. We’ll try again automatically."
+			"sign_in_required":
+				_result.get_node("%Note").text = "Sign in again with the same account to sync your score."
 
 
 func _upload_guidance(code: String) -> String:
 	match code:
 		"attempt_payload_conflict":
-			return "A different submission already uses this attempt ID. Keep the saved result and contact support."
+			return "Your account has a different result for this attempt. Keep this copy and contact support."
 		"retry_parent_unavailable":
-			return "The original attempt is unavailable. Ask your instructor to check its sync status."
+			return "We couldn’t find your first attempt. Check My progress or contact support."
 		"incomplete_answer", "missing_stage":
 			return "The saved worksheet is incomplete. Review both worksheets and start a new attempt."
 		_:
-			return "The server rejected this upload (%s). Keep this result and report the code to support." % code
+			return "We couldn’t sync this attempt. Keep your saved copy and contact support."
 
 
 func _add_answer_labels(result: Dictionary) -> void:
