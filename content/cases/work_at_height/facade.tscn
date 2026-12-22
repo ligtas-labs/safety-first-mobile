@@ -11,6 +11,85 @@
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/site_supplies.tscn" id="site_supplies"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/return_bridge.tscn" id="return_bridge"]
 
+[ext_resource type="Material" path="res://content/cases/work_at_height/hollow_block.tres" id="block"]
+
+
+[sub_resource type="BoxShape3D" id="RoofPost0shape"]
+size = Vector3(0.96, 3.2, 0.96)
+
+[sub_resource type="BoxShape3D" id="Standard0_0shape"]
+size = Vector3(0.135, 12, 0.135)
+
+[sub_resource type="BoxMesh" id="Masonry0_0mesh"]
+size = Vector3(1.18, 1.8, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry0_0shape"]
+size = Vector3(1.18, 1.8, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry0_1mesh"]
+size = Vector3(1.18, 1.4, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry0_1shape"]
+size = Vector3(1.18, 1.4, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry0_2mesh"]
+size = Vector3(1.18, 1.0, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry0_2shape"]
+size = Vector3(1.18, 1.0, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry1_1mesh"]
+size = Vector3(1.18, 0.6, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry1_1shape"]
+size = Vector3(1.18, 0.6, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry1_2mesh"]
+size = Vector3(1.18, 0.2, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry1_2shape"]
+size = Vector3(1.18, 0.2, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry3_0mesh"]
+size = Vector3(1.18, 0.8, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry3_0shape"]
+size = Vector3(1.18, 0.8, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry3_1mesh"]
+size = Vector3(1.18, 0.4, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry3_1shape"]
+size = Vector3(1.18, 0.4, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry5_0mesh"]
+size = Vector3(1.18, 2.0, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry5_0shape"]
+size = Vector3(1.18, 2.0, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry5_1mesh"]
+size = Vector3(1.18, 1.6, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry5_1shape"]
+size = Vector3(1.18, 1.6, 0.19)
+
+[sub_resource type="BoxMesh" id="Masonry5_2mesh"]
+size = Vector3(1.18, 1.2, 0.19)
+material = ExtResource("block")
+
+[sub_resource type="BoxShape3D" id="Masonry5_2shape"]
+size = Vector3(1.18, 1.2, 0.19)
+
 [sub_resource type="BoxMesh" id="CornerPiermesh"]
 size = Vector3(0.32, 12.8, 0.34)
 material = ExtResource("column")
@@ -175,38 +254,259 @@ mesh = SubResource("RoofWestmesh")
 position = Vector3(-11.88, 13.35, -12.8)
 shape = SubResource("RoofWestshape")
 
-[node name="Entrance" type="Label3D" parent="."]
-position = Vector3(-8, 2.55, -5.2)
-pixel_size = 0.003
-font_size = 60
-text = "← STAIRS"
-outline_size = 15
-modulate = Color(1, 0.82, 0.17, 1)
 
-[node name="Landing1" type="Label3D" parent="."]
-position = Vector3(-10, 4.65, -17.51)
-pixel_size = 0.004
-font_size = 64
-text = "LEVEL 2  →"
-outline_size = 10
+[node name="RoofPost0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-6, 14.4, -11)
+shape = SubResource("RoofPost0shape")
 
-[node name="Landing2" type="Label3D" parent="."]
-position = Vector3(-10, 7.8500000000000005, -17.51)
-pixel_size = 0.004
-font_size = 64
-text = "LEVEL 3  →"
-outline_size = 10
+[node name="RoofPost1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-6, 14.4, -17.18)
+shape = SubResource("RoofPost0shape")
 
-[node name="Landing3" type="Label3D" parent="."]
-position = Vector3(-10, 11.05, -17.51)
-pixel_size = 0.004
-font_size = 64
-text = "LEVEL 4  →"
-outline_size = 10
+[node name="RoofPost2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-2, 14.4, -11)
+shape = SubResource("RoofPost0shape")
 
-[node name="Landing4" type="Label3D" parent="."]
-position = Vector3(-10, 13.4, -17.51)
-pixel_size = 0.004
-font_size = 64
-text = "ROOF"
-outline_size = 10
+[node name="RoofPost3Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-2, 14.4, -17.18)
+shape = SubResource("RoofPost0shape")
+
+[node name="RoofPost4Collision" type="CollisionShape3D" parent="."]
+position = Vector3(2, 14.4, -11)
+shape = SubResource("RoofPost0shape")
+
+[node name="RoofPost5Collision" type="CollisionShape3D" parent="."]
+position = Vector3(2, 14.4, -17.18)
+shape = SubResource("RoofPost0shape")
+
+[node name="RoofPost6Collision" type="CollisionShape3D" parent="."]
+position = Vector3(6, 14.4, -11)
+shape = SubResource("RoofPost0shape")
+
+[node name="RoofPost7Collision" type="CollisionShape3D" parent="."]
+position = Vector3(6, 14.4, -17.18)
+shape = SubResource("RoofPost0shape")
+
+[node name="RoofPost8Collision" type="CollisionShape3D" parent="."]
+position = Vector3(10, 14.4, -11)
+shape = SubResource("RoofPost0shape")
+
+[node name="RoofPost9Collision" type="CollisionShape3D" parent="."]
+position = Vector3(10, 14.4, -17.18)
+shape = SubResource("RoofPost0shape")
+
+[node name="Standard0_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-5.05, 6, -10.34)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard0_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-5.05, 6, -8.61)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard1_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-2.16, 6, -10.34)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard1_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-2.16, 6, -8.61)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard2_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(2.16, 6, -10.34)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard2_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(2.16, 6, -8.61)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard3_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(5.05, 6, -10.34)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard3_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(5.05, 6, -8.61)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard4_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(7.94, 6, -10.34)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard4_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(7.94, 6, -8.61)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard5_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(10.83, 6, -10.34)
+shape = SubResource("Standard0_0shape")
+
+[node name="Standard5_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(10.83, 6, -8.61)
+shape = SubResource("Standard0_0shape")
+
+[node name="Masonry0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-5.18, 0.9, -11.0)
+mesh = SubResource("Masonry0_0mesh")
+
+[node name="Masonry0_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-5.18, 0.9, -11.0)
+shape = SubResource("Masonry0_0shape")
+
+[node name="Masonry0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-4.0, 0.7, -11.0)
+mesh = SubResource("Masonry0_1mesh")
+
+[node name="Masonry0_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-4.0, 0.7, -11.0)
+shape = SubResource("Masonry0_1shape")
+
+[node name="Masonry0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-2.82, 0.5, -11.0)
+mesh = SubResource("Masonry0_2mesh")
+
+[node name="Masonry0_2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-2.82, 0.5, -11.0)
+shape = SubResource("Masonry0_2shape")
+
+[node name="Masonry1_0" type="MeshInstance3D" parent="."]
+position = Vector3(6.82, 0.5, -11)
+mesh = SubResource("Masonry0_2mesh")
+
+[node name="Masonry1_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(6.82, 0.5, -11)
+shape = SubResource("Masonry0_2shape")
+
+[node name="Masonry1_1" type="MeshInstance3D" parent="."]
+position = Vector3(8.0, 0.3, -11)
+mesh = SubResource("Masonry1_1mesh")
+
+[node name="Masonry1_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(8.0, 0.3, -11)
+shape = SubResource("Masonry1_1shape")
+
+[node name="Masonry1_2" type="MeshInstance3D" parent="."]
+position = Vector3(9.18, 0.1, -11)
+mesh = SubResource("Masonry1_2mesh")
+
+[node name="Masonry1_2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(9.18, 0.1, -11)
+shape = SubResource("Masonry1_2shape")
+
+[node name="Masonry2_0" type="MeshInstance3D" parent="."]
+position = Vector3(2.82, 3.9, -11)
+mesh = SubResource("Masonry0_1mesh")
+
+[node name="Masonry2_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(2.82, 3.9, -11)
+shape = SubResource("Masonry0_1shape")
+
+[node name="Masonry2_1" type="MeshInstance3D" parent="."]
+position = Vector3(4.0, 3.7, -11)
+mesh = SubResource("Masonry0_2mesh")
+
+[node name="Masonry2_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(4.0, 3.7, -11)
+shape = SubResource("Masonry0_2shape")
+
+[node name="Masonry2_2" type="MeshInstance3D" parent="."]
+position = Vector3(5.18, 3.5, -11)
+mesh = SubResource("Masonry1_1mesh")
+
+[node name="Masonry2_2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(5.18, 3.5, -11)
+shape = SubResource("Masonry1_1shape")
+
+[node name="Masonry3_0" type="MeshInstance3D" parent="."]
+position = Vector3(-5.18, 6.8, -11)
+mesh = SubResource("Masonry3_0mesh")
+
+[node name="Masonry3_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-5.18, 6.8, -11)
+shape = SubResource("Masonry3_0shape")
+
+[node name="Masonry3_1" type="MeshInstance3D" parent="."]
+position = Vector3(-4.0, 6.6, -11)
+mesh = SubResource("Masonry3_1mesh")
+
+[node name="Masonry3_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-4.0, 6.6, -11)
+shape = SubResource("Masonry3_1shape")
+
+[node name="Masonry4_0" type="MeshInstance3D" parent="."]
+position = Vector3(6.82, 9.9, -11)
+mesh = SubResource("Masonry1_1mesh")
+
+[node name="Masonry4_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(6.82, 9.9, -11)
+shape = SubResource("Masonry1_1shape")
+
+[node name="Masonry4_1" type="MeshInstance3D" parent="."]
+position = Vector3(8.0, 9.7, -11)
+mesh = SubResource("Masonry1_2mesh")
+
+[node name="Masonry4_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(8.0, 9.7, -11)
+shape = SubResource("Masonry1_2shape")
+
+[node name="Masonry5_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 4.2, -17.24)
+mesh = SubResource("Masonry5_0mesh")
+
+[node name="Masonry5_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-1.18, 4.2, -17.24)
+shape = SubResource("Masonry5_0shape")
+
+[node name="Masonry5_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 4.0, -17.24)
+mesh = SubResource("Masonry5_1mesh")
+
+[node name="Masonry5_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0.0, 4.0, -17.24)
+shape = SubResource("Masonry5_1shape")
+
+[node name="Masonry5_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.18, 3.8, -17.24)
+mesh = SubResource("Masonry5_2mesh")
+
+[node name="Masonry5_2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(1.18, 3.8, -17.24)
+shape = SubResource("Masonry5_2shape")
+
+[node name="Masonry6_0" type="MeshInstance3D" parent="."]
+position = Vector3(6.82, 7.0, -17.24)
+mesh = SubResource("Masonry5_2mesh")
+
+[node name="Masonry6_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(6.82, 7.0, -17.24)
+shape = SubResource("Masonry5_2shape")
+
+[node name="Masonry6_1" type="MeshInstance3D" parent="."]
+position = Vector3(8.0, 6.8, -17.24)
+mesh = SubResource("Masonry3_0mesh")
+
+[node name="Masonry6_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(8.0, 6.8, -17.24)
+shape = SubResource("Masonry3_0shape")
+
+[node name="Masonry6_2" type="MeshInstance3D" parent="."]
+position = Vector3(9.18, 6.6, -17.24)
+mesh = SubResource("Masonry3_1mesh")
+
+[node name="Masonry6_2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(9.18, 6.6, -17.24)
+shape = SubResource("Masonry3_1shape")
+
+[node name="Masonry7_0" type="MeshInstance3D" parent="."]
+position = Vector3(-5.18, 10.0, -17.24)
+mesh = SubResource("Masonry3_0mesh")
+
+[node name="Masonry7_0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-5.18, 10.0, -17.24)
+shape = SubResource("Masonry3_0shape")
+
+[node name="Masonry7_1" type="MeshInstance3D" parent="."]
+position = Vector3(-4.0, 9.8, -17.24)
+mesh = SubResource("Masonry3_1mesh")
+
+[node name="Masonry7_1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-4.0, 9.8, -17.24)
+shape = SubResource("Masonry3_1shape")

@@ -18,7 +18,12 @@ func walk() -> void:
 	game.run = game.Generator.start(game.LEVEL, [])
 	game.run.weather = "afternoon"
 	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
+	game.run.position = Vector3(-8.339689, 7.1246595, -8.3621645)
 	root.add_child(game)
+	check(game.run.position.distance_to(Vector3(-7.1, 7.42, -9.2)) < 0.1, "recover trapped save on its floor")
+	check(not game.has_node("Site/Facade/Landing1"), "remove landing labels")
+	check(game.has_node("Site/Facade/RoofPost0Collision"), "roof shuttering has a collider")
+	check(game.has_node("Site/ScaffoldBay2/FrontPost"), "scaffold post has a collider")
 
 	game._action(0)
 	game.run.entered = true
@@ -31,7 +36,19 @@ func walk() -> void:
 		await travel(game, Vector2.UP, 2, -16.65)
 		print("landing ", i+1, game._player.position)
 		check(absf(game._player.position.y - (4.2 + 3.2*i)) < 0.15, "incorrect landing")
-		if i == 3: break
+		if i == 3:
+			await travel(game, Vector2.RIGHT, 0, -7.1)
+			await travel(game, Vector2.DOWN, 2, -14.0)
+			await travel(game, Vector2.RIGHT, 0, 10.0)
+			game._controls.move_input = Vector2.UP
+			for frame in 85: await physics_frame
+			game._controls.move_input = Vector2.ZERO
+			check(game._player.position.z > -16.55 and game._player.position.z < -16.15, "roof formwork stops the player")
+			await travel(game, Vector2.DOWN, 2, -14.0)
+			await travel(game, Vector2.LEFT, 0, -7.1)
+			await travel(game, Vector2.UP, 2, -16.65)
+			await travel(game, Vector2.LEFT, 0, -10.0)
+			break
 		await travel(game, Vector2.RIGHT, 0, -7.06)
 		await travel(game, Vector2.DOWN, 2, -7.18)
 		await travel(game, Vector2.LEFT, 0, -10.0)

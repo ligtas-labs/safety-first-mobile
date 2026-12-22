@@ -87,7 +87,15 @@ func _place_hazards_for_case() -> void:
 		if not run.has("spawn_revision") and run.selection.has(group.id) and group.id in ["edge_bay", "deck_gap", "bay_tag", "loose_ladder", "drop_zone", "lanyard"]:
 			run.selection[group.id].position = group.position
 	var saved: Vector3 = run.get("position", Vector3.ZERO)
-	if saved.z >= -8.2 and saved.z <= -3.9 and absf(saved.x) <= 12.5 and saved.y > 3.9:
+	# Old saves can be wedged between the right stringer and the return.
+	var floor_index := clampi(roundi((saved.y - 1.0) / 3.2), 0, 4)
+	var in_stringer_gap := (-8.86 < saved.x and saved.x < -7.75) or (-12.0 < saved.x and saved.x < -11.15)
+	if in_stringer_gap and saved.z > -15.95 and saved.z < -8.0:
+		run.position = Vector3(-7.1, floor_index * 3.2 + 1.02, -14.0 if floor_index == 4 else -9.2)
+	elif saved.x >= -11.55 and saved.x <= -6.6 and saved.z >= -8.2 and saved.z <= -6.62 and floor_index >= 2:
+		# The new upper return decks support saved positions here.
+		pass
+	elif saved.z >= -8.2 and saved.z <= -3.9 and absf(saved.x) <= 12.5 and saved.y > 3.9:
 		var on_bay := saved.y < 4.6 and saved.z <= -5.3 and absf(saved.x) < 10.8
 		var on_stairs := saved.y < 4.6 and absf(saved.x - 8.0) < 1.2
 		if not on_bay and not on_stairs:

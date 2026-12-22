@@ -8,361 +8,329 @@
 [ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
 
 [sub_resource type="BoxMesh" id="Column0mesh"]
-size = Vector3(0.4, 2.94, 0.4)
+size = Vector3(0.42, 2.94, 0.42)
 material = ExtResource("column")
 
 [sub_resource type="BoxShape3D" id="Column0shape"]
-size = Vector3(0.4, 2.94, 0.4)
+size = Vector3(0.42, 2.94, 0.42)
 
 [sub_resource type="BoxMesh" id="RearPier0mesh"]
-size = Vector3(0.44, 2.94, 0.27)
+size = Vector3(0.44, 2.94, 0.32)
 material = ExtResource("column")
 
 [sub_resource type="BoxShape3D" id="RearPier0shape"]
-size = Vector3(0.44, 2.94, 0.27)
+size = Vector3(0.44, 2.94, 0.32)
 
-[sub_resource type="BoxMesh" id="Sill0mesh"]
-size = Vector3(3.6, 1, 0.24)
+[sub_resource type="BoxMesh" id="Beammesh"]
+size = Vector3(20, 0.42, 0.45)
+material = ExtResource("slab")
+
+[sub_resource type="BoxShape3D" id="Beamshape"]
+size = Vector3(20, 0.42, 0.45)
+
+[sub_resource type="BoxMesh" id="Rib0mesh"]
+size = Vector3(0.3, 0.32, 6.2)
+material = ExtResource("slab")
+
+[sub_resource type="BoxShape3D" id="Frontshape"]
+size = Vector3(17.96, 1.12, 0.13)
+
+[sub_resource type="BoxMesh" id="FrontRail0mesh"]
+size = Vector3(17.96, 0.18, 0.085)
 material = ExtResource("brick_dark")
 
-[sub_resource type="BoxShape3D" id="Sill0shape"]
-size = Vector3(3.6, 1, 0.24)
+[sub_resource type="BoxMesh" id="FrontRail1mesh"]
+size = Vector3(17.96, 0.06, 0.085)
+material = ExtResource("yellow")
 
-[sub_resource type="BoxMesh" id="Lintel0mesh"]
-size = Vector3(3.6, 0.44, 0.24)
-material = ExtResource("column")
+[sub_resource type="BoxMesh" id="FrontPost0mesh"]
+size = Vector3(0.07, 1.12, 0.07)
+material = ExtResource("steel")
 
-[sub_resource type="BoxShape3D" id="Lintel0shape"]
-size = Vector3(3.6, 0.44, 0.24)
+[sub_resource type="BoxShape3D" id="Rearshape"]
+size = Vector3(24, 1.12, 0.13)
 
-[sub_resource type="BoxMesh" id="Jamb0_Left1mesh"]
-size = Vector3(0.69, 1.5, 0.24)
-material = ExtResource("brick")
-
-[sub_resource type="BoxShape3D" id="Jamb0_Left1shape"]
-size = Vector3(0.69, 1.5, 0.24)
-
-[sub_resource type="BoxMesh" id="Course0_Left1mesh"]
-size = Vector3(0.2, 0.2, 0.24)
+[sub_resource type="BoxMesh" id="RearRail0mesh"]
+size = Vector3(24, 0.18, 0.085)
 material = ExtResource("brick_dark")
 
-[sub_resource type="BoxShape3D" id="Course0_Left1shape"]
-size = Vector3(0.2, 0.2, 0.24)
+[sub_resource type="BoxMesh" id="RearRail1mesh"]
+size = Vector3(24, 0.06, 0.085)
+material = ExtResource("yellow")
 
-[sub_resource type="BoxMesh" id="Jamb0_1mesh"]
-size = Vector3(0.56, 1.5, 0.24)
-material = ExtResource("brick")
+[sub_resource type="BoxShape3D" id="Eastshape"]
+size = Vector3(0.14, 1.12, 6.9)
 
-[sub_resource type="BoxShape3D" id="Jamb0_1shape"]
-size = Vector3(0.56, 1.5, 0.24)
+[sub_resource type="BoxMesh" id="EndRail0mesh"]
+size = Vector3(0.09, 0.09, 6.9)
+material = ExtResource("yellow")
 
-[sub_resource type="BoxMesh" id="Jamb1_Left1mesh"]
-size = Vector3(0.43, 1.5, 0.24)
-material = ExtResource("brick")
-
-[sub_resource type="BoxShape3D" id="Jamb1_Left1shape"]
-size = Vector3(0.43, 1.5, 0.24)
-
-[sub_resource type="BoxMesh" id="EndPanelmesh"]
-size = Vector3(1.6, 2.94, 0.24)
-material = ExtResource("brick_dark")
-
-[sub_resource type="BoxShape3D" id="EndPanelshape"]
-size = Vector3(1.6, 2.94, 0.24)
-
-[sub_resource type="BoxMesh" id="DoorHeadmesh"]
-size = Vector3(1.6, 0.5, 0.24)
-material = ExtResource("column")
-
-[sub_resource type="BoxShape3D" id="DoorHeadshape"]
-size = Vector3(1.6, 0.5, 0.24)
+[sub_resource type="BoxMesh" id="EndPost0mesh"]
+size = Vector3(0.09, 1.12, 0.09)
+material = ExtResource("steel")
 
 [node name="Envelope" type="StaticBody3D"]
 
 [node name="Column0" type="MeshInstance3D" parent="."]
-position = Vector3(-6, 1.47, -10.8)
+position = Vector3(-6, 1.47, -10.83)
 mesh = SubResource("Column0mesh")
 
 [node name="Column0Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-6, 1.47, -10.8)
+position = Vector3(-6, 1.47, -10.83)
 shape = SubResource("Column0shape")
 
 [node name="RearPier0" type="MeshInstance3D" parent="."]
-position = Vector3(-6, 1.47, -17.42)
+position = Vector3(-6, 1.47, -17.4)
 mesh = SubResource("RearPier0mesh")
 
 [node name="RearPier0Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-6, 1.47, -17.42)
+position = Vector3(-6, 1.47, -17.4)
 shape = SubResource("RearPier0shape")
 
 [node name="Column1" type="MeshInstance3D" parent="."]
-position = Vector3(-2, 1.47, -10.8)
+position = Vector3(-2, 1.47, -10.83)
 mesh = SubResource("Column0mesh")
 
 [node name="Column1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-2, 1.47, -10.8)
+position = Vector3(-2, 1.47, -10.83)
 shape = SubResource("Column0shape")
 
 [node name="RearPier1" type="MeshInstance3D" parent="."]
-position = Vector3(-2, 1.47, -17.42)
+position = Vector3(-2, 1.47, -17.4)
 mesh = SubResource("RearPier0mesh")
 
 [node name="RearPier1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-2, 1.47, -17.42)
+position = Vector3(-2, 1.47, -17.4)
 shape = SubResource("RearPier0shape")
 
 [node name="Column2" type="MeshInstance3D" parent="."]
-position = Vector3(2, 1.47, -10.8)
+position = Vector3(2, 1.47, -10.83)
 mesh = SubResource("Column0mesh")
 
 [node name="Column2Collision" type="CollisionShape3D" parent="."]
-position = Vector3(2, 1.47, -10.8)
+position = Vector3(2, 1.47, -10.83)
 shape = SubResource("Column0shape")
 
 [node name="RearPier2" type="MeshInstance3D" parent="."]
-position = Vector3(2, 1.47, -17.42)
+position = Vector3(2, 1.47, -17.4)
 mesh = SubResource("RearPier0mesh")
 
 [node name="RearPier2Collision" type="CollisionShape3D" parent="."]
-position = Vector3(2, 1.47, -17.42)
+position = Vector3(2, 1.47, -17.4)
 shape = SubResource("RearPier0shape")
 
 [node name="Column3" type="MeshInstance3D" parent="."]
-position = Vector3(6, 1.47, -10.8)
+position = Vector3(6, 1.47, -10.83)
 mesh = SubResource("Column0mesh")
 
 [node name="Column3Collision" type="CollisionShape3D" parent="."]
-position = Vector3(6, 1.47, -10.8)
+position = Vector3(6, 1.47, -10.83)
 shape = SubResource("Column0shape")
 
 [node name="RearPier3" type="MeshInstance3D" parent="."]
-position = Vector3(6, 1.47, -17.42)
+position = Vector3(6, 1.47, -17.4)
 mesh = SubResource("RearPier0mesh")
 
 [node name="RearPier3Collision" type="CollisionShape3D" parent="."]
-position = Vector3(6, 1.47, -17.42)
+position = Vector3(6, 1.47, -17.4)
 shape = SubResource("RearPier0shape")
 
 [node name="Column4" type="MeshInstance3D" parent="."]
-position = Vector3(10, 1.47, -10.8)
+position = Vector3(10, 1.47, -10.83)
 mesh = SubResource("Column0mesh")
 
 [node name="Column4Collision" type="CollisionShape3D" parent="."]
-position = Vector3(10, 1.47, -10.8)
+position = Vector3(10, 1.47, -10.83)
 shape = SubResource("Column0shape")
 
 [node name="RearPier4" type="MeshInstance3D" parent="."]
-position = Vector3(10, 1.47, -17.42)
+position = Vector3(10, 1.47, -17.4)
 mesh = SubResource("RearPier0mesh")
 
 [node name="RearPier4Collision" type="CollisionShape3D" parent="."]
-position = Vector3(10, 1.47, -17.42)
+position = Vector3(10, 1.47, -17.4)
 shape = SubResource("RearPier0shape")
 
-[node name="Sill0" type="MeshInstance3D" parent="."]
-position = Vector3(-4, 0.5, -10.83)
-mesh = SubResource("Sill0mesh")
+[node name="Beam" type="MeshInstance3D" parent="."]
+position = Vector3(2, 2.73, -10.83)
+mesh = SubResource("Beammesh")
 
-[node name="Sill0Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-4, 0.5, -10.83)
-shape = SubResource("Sill0shape")
+[node name="BeamCollision" type="CollisionShape3D" parent="."]
+position = Vector3(2, 2.73, -10.83)
+shape = SubResource("Beamshape")
 
-[node name="Lintel0" type="MeshInstance3D" parent="."]
-position = Vector3(-4, 2.72, -10.83)
-mesh = SubResource("Lintel0mesh")
+[node name="BackBeam" type="MeshInstance3D" parent="."]
+position = Vector3(2, 2.73, -17.4)
+mesh = SubResource("Beammesh")
 
-[node name="Lintel0Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-4, 2.72, -10.83)
-shape = SubResource("Lintel0shape")
+[node name="BackBeamCollision" type="CollisionShape3D" parent="."]
+position = Vector3(2, 2.73, -17.4)
+shape = SubResource("Beamshape")
 
-[node name="Jamb0_-1" type="MeshInstance3D" parent="."]
-position = Vector3(-5.455, 1.75, -10.83)
-mesh = SubResource("Jamb0_Left1mesh")
+[node name="Rib0" type="MeshInstance3D" parent="."]
+position = Vector3(-6, 2.78, -14.1)
+mesh = SubResource("Rib0mesh")
 
-[node name="Jamb0_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-5.455, 1.75, -10.83)
-shape = SubResource("Jamb0_Left1shape")
+[node name="Rib1" type="MeshInstance3D" parent="."]
+position = Vector3(-2, 2.78, -14.1)
+mesh = SubResource("Rib0mesh")
 
-[node name="Course0_-1" type="MeshInstance3D" parent="."]
-position = Vector3(-5.01, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
+[node name="Rib2" type="MeshInstance3D" parent="."]
+position = Vector3(2, 2.78, -14.1)
+mesh = SubResource("Rib0mesh")
 
-[node name="Course0_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-5.01, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
+[node name="Rib3" type="MeshInstance3D" parent="."]
+position = Vector3(6, 2.78, -14.1)
+mesh = SubResource("Rib0mesh")
 
-[node name="Jamb0_1" type="MeshInstance3D" parent="."]
-position = Vector3(-2.48, 1.75, -10.83)
-mesh = SubResource("Jamb0_1mesh")
+[node name="Rib4" type="MeshInstance3D" parent="."]
+position = Vector3(10, 2.78, -14.1)
+mesh = SubResource("Rib0mesh")
 
-[node name="Jamb0_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-2.48, 1.75, -10.83)
-shape = SubResource("Jamb0_1shape")
+[node name="FrontCollision" type="CollisionShape3D" parent="."]
+position = Vector3(3, 0.56, -10.68)
+shape = SubResource("Frontshape")
 
-[node name="Course0_1" type="MeshInstance3D" parent="."]
-position = Vector3(-2.86, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
+[node name="FrontRail0" type="MeshInstance3D" parent="."]
+position = Vector3(3, 0.12, -10.68)
+mesh = SubResource("FrontRail0mesh")
 
-[node name="Course0_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-2.86, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
+[node name="FrontRail1" type="MeshInstance3D" parent="."]
+position = Vector3(3, 0.58, -10.68)
+mesh = SubResource("FrontRail1mesh")
 
-[node name="Sill1" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.5, -10.83)
-mesh = SubResource("Sill0mesh")
+[node name="FrontRail2" type="MeshInstance3D" parent="."]
+position = Vector3(3, 1.09, -10.68)
+mesh = SubResource("FrontRail1mesh")
 
-[node name="Sill1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.5, -10.83)
-shape = SubResource("Sill0shape")
+[node name="FrontPost0" type="MeshInstance3D" parent="."]
+position = Vector3(-5.9, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Lintel1" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.72, -10.83)
-mesh = SubResource("Lintel0mesh")
+[node name="FrontPost1" type="MeshInstance3D" parent="."]
+position = Vector3(-3.9, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Lintel1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0, 2.72, -10.83)
-shape = SubResource("Lintel0shape")
+[node name="FrontPost2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.9, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb1_-1" type="MeshInstance3D" parent="."]
-position = Vector3(-1.585, 1.75, -10.83)
-mesh = SubResource("Jamb1_Left1mesh")
+[node name="FrontPost3" type="MeshInstance3D" parent="."]
+position = Vector3(0.1, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb1_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-1.585, 1.75, -10.83)
-shape = SubResource("Jamb1_Left1shape")
+[node name="FrontPost4" type="MeshInstance3D" parent="."]
+position = Vector3(2.1, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Course1_-1" type="MeshInstance3D" parent="."]
-position = Vector3(-1.27, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
+[node name="FrontPost5" type="MeshInstance3D" parent="."]
+position = Vector3(4.1, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Course1_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(-1.27, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
+[node name="FrontPost6" type="MeshInstance3D" parent="."]
+position = Vector3(6.1, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb1_1" type="MeshInstance3D" parent="."]
-position = Vector3(1.455, 1.75, -10.83)
-mesh = SubResource("Jamb0_Left1mesh")
+[node name="FrontPost7" type="MeshInstance3D" parent="."]
+position = Vector3(8.1, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb1_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(1.455, 1.75, -10.83)
-shape = SubResource("Jamb0_Left1shape")
+[node name="FrontPost8" type="MeshInstance3D" parent="."]
+position = Vector3(10.1, 0.56, -10.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Course1_1" type="MeshInstance3D" parent="."]
-position = Vector3(1.01, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
+[node name="RearCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.56, -17.68)
+shape = SubResource("Rearshape")
 
-[node name="Course1_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(1.01, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
+[node name="RearRail0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, -17.68)
+mesh = SubResource("RearRail0mesh")
 
-[node name="Sill2" type="MeshInstance3D" parent="."]
-position = Vector3(4, 0.5, -10.83)
-mesh = SubResource("Sill0mesh")
+[node name="RearRail1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.58, -17.68)
+mesh = SubResource("RearRail1mesh")
 
-[node name="Sill2Collision" type="CollisionShape3D" parent="."]
-position = Vector3(4, 0.5, -10.83)
-shape = SubResource("Sill0shape")
+[node name="RearRail2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.09, -17.68)
+mesh = SubResource("RearRail1mesh")
 
-[node name="Lintel2" type="MeshInstance3D" parent="."]
-position = Vector3(4, 2.72, -10.83)
-mesh = SubResource("Lintel0mesh")
+[node name="RearPost0" type="MeshInstance3D" parent="."]
+position = Vector3(-11.92, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Lintel2Collision" type="CollisionShape3D" parent="."]
-position = Vector3(4, 2.72, -10.83)
-shape = SubResource("Lintel0shape")
+[node name="RearPost1" type="MeshInstance3D" parent="."]
+position = Vector3(-9.92, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb2_-1" type="MeshInstance3D" parent="."]
-position = Vector3(2.48, 1.75, -10.83)
-mesh = SubResource("Jamb0_1mesh")
+[node name="RearPost2" type="MeshInstance3D" parent="."]
+position = Vector3(-7.92, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb2_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(2.48, 1.75, -10.83)
-shape = SubResource("Jamb0_1shape")
+[node name="RearPost3" type="MeshInstance3D" parent="."]
+position = Vector3(-5.92, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Course2_-1" type="MeshInstance3D" parent="."]
-position = Vector3(2.86, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
+[node name="RearPost4" type="MeshInstance3D" parent="."]
+position = Vector3(-3.92, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Course2_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(2.86, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
+[node name="RearPost5" type="MeshInstance3D" parent="."]
+position = Vector3(-1.92, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb2_1" type="MeshInstance3D" parent="."]
-position = Vector3(5.585, 1.75, -10.83)
-mesh = SubResource("Jamb1_Left1mesh")
+[node name="RearPost6" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Jamb2_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(5.585, 1.75, -10.83)
-shape = SubResource("Jamb1_Left1shape")
+[node name="RearPost7" type="MeshInstance3D" parent="."]
+position = Vector3(2.08, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Course2_1" type="MeshInstance3D" parent="."]
-position = Vector3(5.27, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
+[node name="RearPost8" type="MeshInstance3D" parent="."]
+position = Vector3(4.08, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Course2_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(5.27, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
+[node name="RearPost9" type="MeshInstance3D" parent="."]
+position = Vector3(6.08, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Sill3" type="MeshInstance3D" parent="."]
-position = Vector3(8, 0.5, -10.83)
-mesh = SubResource("Sill0mesh")
+[node name="RearPost10" type="MeshInstance3D" parent="."]
+position = Vector3(8.08, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Sill3Collision" type="CollisionShape3D" parent="."]
-position = Vector3(8, 0.5, -10.83)
-shape = SubResource("Sill0shape")
+[node name="RearPost11" type="MeshInstance3D" parent="."]
+position = Vector3(10.08, 0.56, -17.68)
+mesh = SubResource("FrontPost0mesh")
 
-[node name="Lintel3" type="MeshInstance3D" parent="."]
-position = Vector3(8, 2.72, -10.83)
-mesh = SubResource("Lintel0mesh")
+[node name="EastCollision" type="CollisionShape3D" parent="."]
+position = Vector3(11.93, 0.56, -14.16)
+shape = SubResource("Eastshape")
 
-[node name="Lintel3Collision" type="CollisionShape3D" parent="."]
-position = Vector3(8, 2.72, -10.83)
-shape = SubResource("Lintel0shape")
+[node name="EndRail0" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, 0.12, -14.16)
+mesh = SubResource("EndRail0mesh")
 
-[node name="Jamb3_-1" type="MeshInstance3D" parent="."]
-position = Vector3(6.545, 1.75, -10.83)
-mesh = SubResource("Jamb0_Left1mesh")
+[node name="EndRail1" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, 0.58, -14.16)
+mesh = SubResource("EndRail0mesh")
 
-[node name="Jamb3_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(6.545, 1.75, -10.83)
-shape = SubResource("Jamb0_Left1shape")
+[node name="EndRail2" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, 1.09, -14.16)
+mesh = SubResource("EndRail0mesh")
 
-[node name="Course3_-1" type="MeshInstance3D" parent="."]
-position = Vector3(6.99, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
+[node name="EndPost0" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, 0.56, -11.2)
+mesh = SubResource("EndPost0mesh")
 
-[node name="Course3_-1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(6.99, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
+[node name="EndPost1" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, 0.56, -13.2)
+mesh = SubResource("EndPost0mesh")
 
-[node name="Jamb3_1" type="MeshInstance3D" parent="."]
-position = Vector3(9.52, 1.75, -10.83)
-mesh = SubResource("Jamb0_1mesh")
+[node name="EndPost2" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, 0.56, -15.2)
+mesh = SubResource("EndPost0mesh")
 
-[node name="Jamb3_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(9.52, 1.75, -10.83)
-shape = SubResource("Jamb0_1shape")
-
-[node name="Course3_1" type="MeshInstance3D" parent="."]
-position = Vector3(9.14, 1.1, -10.83)
-mesh = SubResource("Course0_Left1mesh")
-
-[node name="Course3_1Collision" type="CollisionShape3D" parent="."]
-position = Vector3(9.14, 1.1, -10.83)
-shape = SubResource("Course0_Left1shape")
-
-[node name="EndPanel" type="MeshInstance3D" parent="."]
-position = Vector3(11, 1.47, -10.83)
-mesh = SubResource("EndPanelmesh")
-
-[node name="EndPanelCollision" type="CollisionShape3D" parent="."]
-position = Vector3(11, 1.47, -10.83)
-shape = SubResource("EndPanelshape")
-
-[node name="DoorHead" type="MeshInstance3D" parent="."]
-position = Vector3(-7, 2.69, -10.83)
-mesh = SubResource("DoorHeadmesh")
-
-[node name="DoorHeadCollision" type="CollisionShape3D" parent="."]
-position = Vector3(-7, 2.69, -10.83)
-shape = SubResource("DoorHeadshape")
+[node name="EndPost3" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, 0.56, -17.2)
+mesh = SubResource("EndPost0mesh")

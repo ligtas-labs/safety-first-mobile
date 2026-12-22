@@ -55,6 +55,7 @@
 [ext_resource type="PackedScene" path="res://content/shared/construction/relief.tscn" id="relief"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/response.tscn" id="response"]
 [ext_resource type="Shader" uid="uid://0u55t6ujhv5b" path="res://content/shared/construction/shaders/safety_net.gdshader" id="safety_net"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/braced_bay.tscn" id="braced_bay"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/scaffold_bay.tscn" id="scaffold_bay"]
 [ext_resource type="PackedScene" uid="uid://3n241s22bhs2" path="res://content/shared/construction/models/ShoringBundle.glb" id="ShoringBundle"]
 [ext_resource type="PackedScene" uid="uid://bvs53hwfh68vc" path="res://content/shared/construction/models/SiteMixer.glb" id="SiteMixer"]
@@ -826,6 +827,7 @@ texture_filter = 5
 texture = ExtResource("Assembly")
 
 [node name="MeshScreen0" type="MeshInstance3D" parent="Site" unique_id=1572452304]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 0.43, 0, 0, 0, 1, -3.965, 11.1, -8.43)
 mesh = SubResource("clothMesh")
 
@@ -1082,7 +1084,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -6.7)
 [node name="BayGuard1" parent="Site" unique_id=1649475214 instance=ExtResource("Rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.2, -5.35)
 
-[node name="ScaffoldBay2" parent="Site" unique_id=643038786 instance=ExtResource("scaffold_bay")]
+[node name="ScaffoldBay2" parent="Site" unique_id=643038786 instance=ExtResource("braced_bay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6.7)
 
 [node name="BayGuard2" parent="Site" unique_id=548668628 instance=ExtResource("Rail")]
@@ -1094,13 +1096,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -6.7)
 [node name="BayGuard3" parent="Site" unique_id=1629675626 instance=ExtResource("Rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.2, -5.35)
 
-[node name="ScaffoldBay4" parent="Site" unique_id=1262452201 instance=ExtResource("scaffold_bay")]
+[node name="ScaffoldBay4" parent="Site" unique_id=1262452201 instance=ExtResource("braced_bay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -6.7)
 
 [node name="BayGuard4" parent="Site" unique_id=475215768 instance=ExtResource("Rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.2, -5.35)
 
-[node name="ScaffoldBay5" parent="Site" unique_id=1381517182 instance=ExtResource("scaffold_bay")]
+[node name="ScaffoldBay5" parent="Site" unique_id=1381517182 instance=ExtResource("braced_bay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.7)
 
 [node name="BayGuard5" parent="Site" unique_id=1651672683 instance=ExtResource("Rail")]
@@ -1112,7 +1114,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -6.7)
 [node name="BayGuard6" parent="Site" unique_id=1880882094 instance=ExtResource("Rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.2, -5.35)
 
-[node name="ScaffoldBay7" parent="Site" unique_id=1644205081 instance=ExtResource("scaffold_bay")]
+[node name="ScaffoldBay7" parent="Site" unique_id=1644205081 instance=ExtResource("braced_bay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -6.7)
 
 [node name="BayGuard7" parent="Site" unique_id=2085066848 instance=ExtResource("Rail")]
@@ -1124,10 +1126,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6.7)
 [node name="BayGuard8" parent="Site" unique_id=43924619 instance=ExtResource("Rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.2, -5.35)
 
-[node name="ScaffoldBay9" parent="Site" unique_id=915296019 instance=ExtResource("scaffold_bay")]
+[node name="ScaffoldBay9" parent="Site" unique_id=915296019 instance=ExtResource("braced_bay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -6.7)
 
-[node name="ScaffoldBay10" parent="Site" unique_id=95215432 instance=ExtResource("scaffold_bay")]
+[node name="ScaffoldBay10" parent="Site" unique_id=95215432 instance=ExtResource("braced_bay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -6.7)
 
 [node name="BayGuard10" parent="Site" unique_id=313212016 instance=ExtResource("Rail")]
@@ -1268,9 +1270,6 @@ volume_db = -10.0
 unit_size = 9.0
 max_distance = 36.0
 bus = &"Ambience"
-
-[node name="WestFragments" parent="Site" unique_id=1289823719 instance=ExtResource("ConcreteBreakout")]
-transform = Transform3D(1.0238813, 0, 0.27434817, 0, 1.06, 0, -0.27434817, 0, 1.0238813, -7.9, 0, -6.4)
 
 [node name="EastFragments" parent="Site" unique_id=1355563760 instance=ExtResource("ConcreteBreakout")]
 transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, 5.7, 0, -6.22)
