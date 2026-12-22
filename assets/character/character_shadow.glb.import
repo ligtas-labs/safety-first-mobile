@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d2nvhqsubatev"
-path="res://.godot/imported/player_character.glb-ac4b2f8315c9546b4d837edc78378e44.scn"
+uid="uid://c86tx6wdwrspc"
+path="res://.godot/imported/character_shadow.glb-599219f0a267049a1976143526004be7.scn"
 
 [deps]
 
-source_file="res://assets/character/player_character.glb"
-dest_files=["res://.godot/imported/player_character.glb-ac4b2f8315c9546b4d837edc78378e44.scn"]
+source_file="res://assets/character/character_shadow.glb"
+dest_files=["res://.godot/imported/character_shadow.glb-599219f0a267049a1976143526004be7.scn"]
 
 [params]
 
@@ -31,7 +31,7 @@ meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
-animation/fps=24
+animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false

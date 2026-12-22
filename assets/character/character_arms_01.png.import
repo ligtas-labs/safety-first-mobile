@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3g4w0kxs80qe"
-path.s3tc="res://.godot/imported/player_character_arms_01.png-9d3a35038b90553e8aa750e2f2f2f7b0.s3tc.ctex"
-path.etc2="res://.godot/imported/player_character_arms_01.png-9d3a35038b90553e8aa750e2f2f2f7b0.etc2.ctex"
+path.s3tc="res://.godot/imported/character_arms_01.png-69fd61cdddea366163577bbc955fe6b9.s3tc.ctex"
+path.etc2="res://.godot/imported/character_arms_01.png-69fd61cdddea366163577bbc955fe6b9.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -15,8 +15,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/character/player_character_arms_01.png"
-dest_files=["res://.godot/imported/player_character_arms_01.png-9d3a35038b90553e8aa750e2f2f2f7b0.s3tc.ctex", "res://.godot/imported/player_character_arms_01.png-9d3a35038b90553e8aa750e2f2f2f7b0.etc2.ctex"]
+source_file="res://assets/character/character_arms_01.png"
+dest_files=["res://.godot/imported/character_arms_01.png-69fd61cdddea366163577bbc955fe6b9.s3tc.ctex", "res://.godot/imported/character_arms_01.png-69fd61cdddea366163577bbc955fe6b9.etc2.ctex"]
 
 [params]
 

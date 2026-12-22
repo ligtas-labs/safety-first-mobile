@@ -28,13 +28,13 @@ var contextual_interact: Callable
 @onready var camera: Camera3D = $Camera3D
 @onready var inspect_ray: RayCast3D = $Camera3D/InspectRay
 @onready var controls = get_node(controls_path)
-@onready var hand_animation: AnimationPlayer = $Character/PlayerCharacter/AnimationPlayer
-@onready var locomotion: AnimationTree = $Character/LocomotionTree
-@onready var skeleton: Skeleton3D = $Character/PlayerCharacter/ArmsRig/Skeleton3D
+@onready var hand_animation: AnimationPlayer = $Body/Model/AnimationPlayer
+@onready var locomotion: AnimationTree = $Body/LocomotionTree
+@onready var skeleton: Skeleton3D = $Body/Model/ArmsRig/Skeleton3D
 @onready var hands: Node3D = $Camera3D/Hands
 @onready var arm_placement: Node3D = $Camera3D/Hands/ArmPlacement
 @onready var gloves: MeshInstance3D = skeleton.get_node("GlovesMesh")
-@onready var shadow: Skeleton3D = $Character/Shadow/ArmsRig/Skeleton3D
+@onready var shadow: Skeleton3D = $Body/Shadow/ArmsRig/Skeleton3D
 @onready var extinguisher: Node3D = $Camera3D/HeldExtinguisher
 @onready var grip: Node3D = $Camera3D/HeldExtinguisher/Rig
 @onready var pin_ring: Node3D = $Camera3D/HeldExtinguisher/Rig/PinPivot/PinRing
@@ -70,7 +70,7 @@ func _ready() -> void:
 		if mesh is MeshInstance3D:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			mesh.skeleton = mesh.get_path_to(skeleton)
-	$Character/Shadow.show()
+	$Body/Shadow.show()
 	for part in ["ArmsMesh", "GlovesMesh", "Sleeves"]:
 		var mesh: MeshInstance3D = skeleton.get_node(part)
 		mesh.reparent(arm_placement, false)
@@ -80,7 +80,7 @@ func _ready() -> void:
 			var skin := mesh.get_active_material(0).duplicate() as StandardMaterial3D
 			skin.disable_receive_shadows = true
 			mesh.set_surface_override_material(0, skin)
-	_grip_offset = grip.global_transform.affine_inverse() * $Character.global_transform
+	_grip_offset = grip.global_transform.affine_inverse() * $Body.global_transform
 	hand_animation.animation_started.connect(_sync_arm_swing)
 	hand_animation.mixer_applied.connect(_fit_extinguisher_hand)
 	extinguisher.visibility_changed.connect(_sync_grip)
@@ -102,9 +102,9 @@ func _sync_grip() -> void:
 	var holding := extinguisher.visible and locomotion.active
 	var anchor := grip if holding else hands
 	if not locomotion.active and extinguisher.visible:
-		anchor = $Character
+		anchor = $Body
 	grip.visible = locomotion.active
-	$Character/TankShadow.visible = holding
+	$Body/TankShadow.visible = holding
 	if arm_placement.get_parent() != anchor:
 		arm_placement.reparent(anchor, false)
 		arm_placement.transform = _grip_offset if holding else Transform3D.IDENTITY
@@ -351,7 +351,7 @@ func _process(_delta: float) -> void:
 	if _input_enabled:
 		return
 	
-	$Character.visible = camera.current
+	$Body.visible = camera.current
 	
 	var rise := position.y - _previous_height
 	_previous_height = position.y
@@ -420,7 +420,7 @@ func set_input_enabled(enabled: bool) -> void:
 	_input_enabled = enabled
 	_previous_height = position.y
 	if enabled:
-		$Character.show()
+		$Body.show()
 		_finish_climb_animation()
 	velocity = Vector3.ZERO
 	locomotion.set("parameters/blend_position", Vector2.ZERO)
