@@ -1163,6 +1163,7 @@ func _decide(index: int) -> void:
 		next.completed = Time.get_datetime_string_from_system(true)
 		next.missed = _attempt.evidence().initial.missed
 		next.debrief = Progress.debrief(next, active_level())
+		next.practice_rubric = Progress.practice_rubric(next)
 		# LIG-85 handoff: local practice only. Do not enqueue for class submission.
 	if not _persist(next): return
 	_finish_transition()
