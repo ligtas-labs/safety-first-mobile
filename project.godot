@@ -23,6 +23,10 @@ boot_splash/image="res://ui/shared/branding/safety-first-boot-mark.png"
 config/icon="res://ui/shared/branding/safety-first-icon.png"
 run/main_scene.sandbox="res://gyms/game_test_sandbox.tscn"
 
+[audio]
+
+buses/default_bus_layout="uid://cit4ve40a85rj"
+
 [autoload]
 
 SettingsManager="*res://systems/settings/settings_manager.gd"

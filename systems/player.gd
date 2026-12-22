@@ -3,6 +3,11 @@ extends CharacterBody3D
 signal inspected(target: Node)
 
 const HEAD_LAYER := 20
+# Contact points in the left hand's local space for the hold_extinguisher pose.
+const PIN_PINCH := Vector3(0.04, 0.122, 0.05)
+const HOSE_GRASP := Vector3(0.03, 0.102, 0.0)
+const MAX_GRIP_ANGLE := deg_to_rad(34.0)
+const NOZZLE_ELBOW := Vector3(1, -0.28, 0)
 const HEAD_MESHES := ["HeadMesh", "PPEHelmet", "PPEMask", "PPEGlasses", "PPEEarplugs"]
 const BODY_PPE := ["Helmet", "Mask", "Glasses", "Earplugs", "Vest", "Harness", "Boots"]
 
@@ -32,6 +37,23 @@ var contextual_interact: Callable
 @onready var shadow: Skeleton3D = $Character/Shadow/ArmsRig/Skeleton3D
 @onready var extinguisher: Node3D = $Camera3D/HeldExtinguisher
 @onready var grip: Node3D = $Camera3D/HeldExtinguisher/Rig
+@onready var pin_ring: Node3D = $Camera3D/HeldExtinguisher/Rig/PinPivot/PinRing
+@onready var nozzle: Node3D = $Camera3D/HeldExtinguisher/Nozzle
+@onready var left_arm := skeleton.find_bone("upper_arm.L")
+@onready var left_forearm := skeleton.find_bone("forearm.L")
+@onready var left_hand := skeleton.find_bone("hand.L")
+@onready var right_arm := skeleton.find_bone("upper_arm.R")
+@onready var right_forearm := skeleton.find_bone("forearm.R")
+@onready var right_hand := skeleton.find_bone("hand.R")
+@onready var thumb_base := skeleton.find_bone("thumb.01.L")
+@onready var thumb_joint := skeleton.find_bone("thumb.02.L")
+@onready var right_thumb := skeleton.find_bone("thumb.02.R")
+@onready var handle_fingers := [
+	skeleton.find_bone("f_index.02.R"), skeleton.find_bone("f_middle.02.R"),
+	skeleton.find_bone("f_ring.02.R"), skeleton.find_bone("f_pinky.02.R"),
+]
+@onready var lever: Node3D = $Camera3D/HeldExtinguisher/Rig/LeverPivot/TopLever
+@onready var handle: Node3D = $Camera3D/HeldExtinguisher/Rig/LowerHandle
 
 
 func _ready() -> void:
@@ -53,8 +75,14 @@ func _ready() -> void:
 		var mesh: MeshInstance3D = skeleton.get_node(part)
 		mesh.reparent(arm_placement, false)
 		mesh.skeleton = mesh.get_path_to(skeleton)
+		if part == "ArmsMesh":
+			# The separate shadow body can cast a second elbow across the view arms.
+			var skin := mesh.get_active_material(0).duplicate() as StandardMaterial3D
+			skin.disable_receive_shadows = true
+			mesh.set_surface_override_material(0, skin)
 	_grip_offset = grip.global_transform.affine_inverse() * $Character.global_transform
 	hand_animation.animation_started.connect(_sync_arm_swing)
+	hand_animation.mixer_applied.connect(_fit_extinguisher_hand)
 	extinguisher.visibility_changed.connect(_sync_grip)
 	_sync_grip()
 	inspect_ray.add_exception(self)
@@ -86,6 +114,100 @@ func _sync_grip() -> void:
 		hand_animation.clear_queue()
 		var blend := 0.12 if hand_animation.current_animation == &"climb" else 0.0
 		hand_animation.play(&"hold_extinguisher" if holding else &"relax", blend)
+
+
+func _fit_extinguisher_hand() -> void:
+	if not extinguisher.visible or hand_animation.current_animation != &"hold_extinguisher":
+		return
+	# The skinned arms are drawn in ArmPlacement space, independent of camera pitch.
+	var local := arm_placement.global_transform.affine_inverse()
+	var valve := local * grip.global_transform
+	if nozzle.visible:
+		_fit_nozzle(local * nozzle.global_transform)
+		_fit_handle(local, valve.basis)
+	elif pin_ring.is_visible_in_tree():
+		# Follow the rotating ring without twisting the wrist a full revolution.
+		var contact := local * pin_ring.global_position
+		var palm := valve.basis * Basis(Vector3.UP, 1.03) * Basis(Vector3.BACK, -1.0)
+		var target := Transform3D(palm, contact - palm * PIN_PINCH)
+		_reach_hand(left_arm, left_forearm, left_hand, target, 1.0)
+
+
+func _fit_nozzle(collar: Transform3D) -> void:
+	# Cup the narrow end of the horn from below, with the thumb along its axis.
+	var contact := collar * Vector3(0, 0, -0.023)
+	# Roll around the nozzle first, keeping the fingers wrapped across the barrel.
+	var elbow := _elbow_for(left_arm, left_forearm, left_hand, contact, NOZZLE_ELBOW, HOSE_GRASP.y)
+	var forward := elbow.direction_to(contact)
+	var local_forward := forward * collar.basis
+	var roll := clampf(atan2(maxf(local_forward.x, 0.1), -local_forward.y), 1.10, 2.05)
+	var palm := collar.basis * Basis(Vector3.BACK, roll) * Basis(Vector3.RIGHT, PI + 0.30)
+	var angle := forward.angle_to(palm.y)
+	if angle > MAX_GRIP_ANGLE:
+		var correction := Quaternion(palm.y.normalized(), forward)
+		palm = Basis(Quaternion.IDENTITY.slerp(correction, 1.0 - MAX_GRIP_ANGLE / angle)) * palm
+	var target := Transform3D(palm, contact - palm * HOSE_GRASP)
+	_reach_hand(left_arm, left_forearm, left_hand, target, 1.0)
+	var thumb_pad := collar * Vector3(-0.019, 0.027, -0.052)
+	_point_joint(thumb_base, thumb_pad - skeleton.get_bone_global_pose(thumb_base).origin)
+	var thumb_tip := collar * Vector3(-0.012, 0.039, -0.093)
+	_point_joint(thumb_joint, thumb_tip - skeleton.get_bone_global_pose(thumb_joint).origin)
+
+
+func _fit_handle(local: Transform3D, valve: Basis) -> void:
+	# Center the grip between the fixed bar and the moving squeeze lever.
+	var center := local * handle.global_position.lerp(lever.global_position, 0.5)
+	var palm := valve * Basis(Vector3.UP, 0.42) * Basis(Vector3.RIGHT, 0.25)
+	palm *= Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
+	var target := Transform3D(palm, center - palm * Vector3(-0.028, 0.097, 0))
+	_reach_hand(right_arm, right_forearm, right_hand, target, -1.0)
+	var thumb_tip := local * lever.to_global(Vector3(-0.055, 0.004, 0.016))
+	_point_joint(right_thumb, thumb_tip - skeleton.get_bone_global_pose(right_thumb).origin)
+	for joint in handle_fingers:
+		var rest := skeleton.get_bone_rest(joint).basis.get_rotation_quaternion()
+		skeleton.set_bone_pose_rotation(joint, rest * Quaternion(Vector3.RIGHT, 1.25))
+
+
+func _point_joint(joint: int, direction: Vector3) -> void:
+	# Rebuild from rest each frame. Repeated global pose decomposition can
+	# accumulate nonuniform scale on thumb bones without keyed scale tracks.
+	var parent := skeleton.get_bone_parent(joint)
+	var local := skeleton.get_bone_global_pose(parent).basis.inverse() * direction
+	var rest := skeleton.get_bone_rest(joint).basis
+	var turn := Quaternion(rest.y.normalized(), local.normalized())
+	skeleton.set_bone_pose_rotation(joint, (turn * rest.get_rotation_quaternion()).normalized())
+
+
+func _elbow_for(arm_id: int, forearm_id: int, hand_id: int, goal: Vector3, bend: Vector3, extra: float = 0.0) -> Vector3:
+	var shoulder := skeleton.get_bone_global_pose(arm_id).origin
+	var reach := goal - shoulder
+	var axis := reach.normalized()
+	var pole := bend.slide(axis).normalized()
+	var upper_sq := skeleton.get_bone_pose_position(forearm_id).length_squared()
+	var length := skeleton.get_bone_pose_position(hand_id).length() + extra
+	var along := (reach.length_squared() + upper_sq - length * length) / (2.0 * reach.length())
+	return shoulder + axis * along + pole * sqrt(maxf(0.0, upper_sq - along * along))
+
+
+func _reach_hand(arm_id: int, forearm_id: int, hand_id: int, target: Transform3D, side: float) -> void:
+	# Solve the two arm segments after animation, keeping the elbow down and out.
+	var upper := skeleton.get_bone_global_pose(arm_id)
+	var lower := skeleton.get_bone_global_pose(forearm_id)
+	var hand := skeleton.get_bone_global_pose(hand_id)
+	var supporting := arm_id == left_arm and nozzle.visible
+	var bend := NOZZLE_ELBOW if supporting else Vector3(0.9 * side, -1, 0)
+	var elbow := _elbow_for(arm_id, forearm_id, hand_id, target.origin, bend)
+	var arm_turn := Quaternion(upper.origin.direction_to(lower.origin), upper.origin.direction_to(elbow))
+	upper.basis = (Basis(arm_turn) * upper.basis).orthonormalized()
+	# Carry the nozzle's roll through the forearm so the wrist doesn't twist shut.
+	var reference := target.basis if supporting else lower.basis
+	var direction := target.basis.y.normalized() if supporting else lower.origin.direction_to(hand.origin)
+	var wrist_turn := Quaternion(direction, elbow.direction_to(target.origin))
+	lower.basis = (Basis(wrist_turn) * reference).orthonormalized()
+	lower.origin = elbow
+	skeleton.set_bone_global_pose(arm_id, upper)
+	skeleton.set_bone_global_pose(forearm_id, lower)
+	skeleton.set_bone_global_pose(hand_id, target.orthonormalized())
 
 
 func _bind_settings() -> void:
