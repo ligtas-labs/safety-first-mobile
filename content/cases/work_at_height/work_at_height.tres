@@ -166,7 +166,7 @@ hazards = {
 "label": "Unsecured materials"
 }],
 "photos": [ExtResource("Access")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Trip injury",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -209,7 +209,7 @@ hazards = {
 }]
 }, {
 "id": "choice_2",
-"label": "Revise access and separate activities",
+"label": "Keep ground crews outside the overhead work zone",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
@@ -254,7 +254,7 @@ hazards = {
 "label": "Crew below elevated work"
 }],
 "photos": [ExtResource("Crew")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Struck by falling material",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -342,7 +342,7 @@ hazards = {
 "label": "No conflict observed"
 }],
 "photos": [ExtResource("Perimeter")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Fall injury",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -365,7 +365,7 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "Unit identity is unverified"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -378,20 +378,20 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "Unit identity is unverified"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }, {
 "id": "choice_2",
-"label": "Revise access and separate activities",
+"label": "Move pedestrians away and keep using the unit",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "Unit identity is unverified"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -430,7 +430,7 @@ hazards = {
 "label": "Unsecured materials"
 }],
 "photos": [ExtResource("Plate")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Fall injury",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -518,7 +518,7 @@ hazards = {
 "label": "Inspection sign-off missing"
 }],
 "photos": [ExtResource("Permit")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Fall injury",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -541,7 +541,7 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "The end is open to a fall"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -554,20 +554,20 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "The end is open to a fall"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }, {
 "id": "choice_2",
-"label": "Revise access and separate activities",
+"label": "Reroute pedestrians below the platform",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "The end is open to a fall"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -606,7 +606,7 @@ hazards = {
 "label": "No conflict observed"
 }],
 "photos": [ExtResource("Platform")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Fall injury",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -634,7 +634,7 @@ changes = Array[Dictionary]([{
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "Replacement records do not match"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -647,20 +647,20 @@ changes = Array[Dictionary]([{
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "Replacement records do not match"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }, {
 "id": "choice_2",
-"label": "Revise access and separate activities",
+"label": "Move pedestrians away and keep using the unit",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "Replacement records do not match"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -699,7 +699,7 @@ changes = Array[Dictionary]([{
 "label": "Unsecured materials"
 }],
 "photos": [ExtResource("Replacement")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Fall injury",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -726,7 +726,7 @@ changes = Array[Dictionary]([{
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "The approach is obstructed"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -739,20 +739,20 @@ changes = Array[Dictionary]([{
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "The approach is obstructed"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }, {
 "id": "choice_2",
-"label": "Revise access and separate activities",
+"label": "Separate deliveries from the pedestrian route",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Activities overlap"
+"label": "The approach is obstructed"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -791,7 +791,7 @@ changes = Array[Dictionary]([{
 "label": "Unsecured materials"
 }],
 "photos": [ExtResource("Delivery")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Trip injury",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -838,7 +838,7 @@ changes = Array[Dictionary]([{
 }]
 }, {
 "id": "choice_2",
-"label": "Revise access and separate activities",
+"label": "Keep ground crews outside the overhead work zone",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
@@ -883,7 +883,7 @@ changes = Array[Dictionary]([{
 "label": "Second crew enters the work area"
 }],
 "photos": [ExtResource("NewCrew")],
-"possible_harm": "Injury to crew or passersby",
+"possible_harm": "Struck by falling material",
 "possible_harm_options": [{
 "id": "choice_0",
 "label": "Fall injury"
@@ -1048,8 +1048,7 @@ outcomes = {
 "choice_2/*": "restrict"
 },
 "equipment": {
-"choice_0/*": "restrict",
-"choice_2/choice_1": "separate"
+"choice_0/*": "restrict"
 },
 "event_fire": {
 "choice_0/choice_0": "restrict"
@@ -1083,8 +1082,7 @@ outcomes = {
 "choice_2/*": "restrict"
 },
 "platform": {
-"choice_0/*": "restrict",
-"choice_2/choice_1": "separate"
+"choice_0/*": "restrict"
 },
 "ppe": {
 "choice_0/choice_0": "restrict",
@@ -1122,7 +1120,6 @@ replacement_outcomes = {
 "choice_2/choice_1": "separate"
 },
 "equipment": {
-"choice_0/*": "restrict",
-"choice_2/choice_1": "separate"
+"choice_0/*": "restrict"
 }
 }

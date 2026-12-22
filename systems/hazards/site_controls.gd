@@ -52,6 +52,7 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 				target.get_node("Panel/Power").hide()
 			var stop_work := target.has_method("start_evacuation") or target.is_in_group("dust_plumes")
 			if stop_work and result in ["restrict", "separate", "clear"]:
+				target.set_meta("removed_by_control", true)
 				target.hide()
 				target.process_mode = Node.PROCESS_MODE_DISABLED
 				for shape in target.find_children("*", "CollisionShape3D", true, false):
@@ -63,6 +64,7 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 				if observer.is_node_ready():
 					observer.preview_motion("Worried")
 				if result in ["restrict", "separate", "secure"]:
+					observer.set_meta("removed_by_control", true)
 					observer.hide()
 					observer.process_mode = Node.PROCESS_MODE_DISABLED
 					for shape in observer.find_children("*", "CollisionShape3D", true, false):
@@ -72,6 +74,7 @@ static func project(site: Node3D, pool: ObjectPool, run: Dictionary) -> void:
 					if id == "drop_zone":
 						target.get_node("Unsafe").position.z = -0.48
 			if result in ["clear", "isolate"]:
+				target.set_meta("removed_by_control", true)
 				target.hide()
 				target.process_mode = Node.PROCESS_MODE_DISABLED
 				for shape in target.find_children("*", "CollisionShape3D", true, false):
@@ -106,3 +109,33 @@ static func _store_loose_material(site: Node3D, target: Node3D, id: String) -> v
 	shelf.add_child(stored)
 	stored.position = Vector3(0.36 if id == "access" else 1.08, 0.77, 0.14)
 	stored.scale *= 0.23
+
+
+## Use the exact worksheet definitions shown to the learner. Save the resulting
+## text with the attempt so future edits cannot change earlier feedback.
+static func review_sheet(level: LevelDefinition, sheet: Dictionary, data: Dictionary, title: String, replacement: bool) -> Array:
+	var feedback := []
+	for entry in data.hazards:
+		var id: String = entry.hazard_id
+		var heading := "%s · %s" % [title, entry.get("tab_label", "Site condition")]
+		if id not in sheet.identified:
+			feedback.append([heading, "Missed during inspection: " + str(entry.get("hazard", "Site condition"))])
+			continue
+		var draft: Dictionary = sheet.drafts.get(id, {})
+		var notes := PackedStringArray()
+		var fields := {"hazard": "Hazard", "possible_harm": "Possible harm", "existing_control": "Existing control"}
+		for field in fields:
+			var expected: String = entry.get(field, "")
+			if expected.is_empty():
+				continue
+			var selected = draft.get(field + "_option_id")
+			var choices: Array = entry.get(field + "_options", [])
+			if not choices.any(func(option): return option.label == expected):
+				continue
+			var matches := choices.any(func(option): return option.id == selected and option.label == expected)
+			notes.append("%s · %s: %s" % ["Matched" if matches else "Review", fields[field], expected])
+		var outcome := effect(level, id, draft, false, replacement)
+		var actions := {"restrict": "Restrict access", "separate": "Separate activities", "clear": "Clear the area", "secure": "Secure the hazard", "isolate": "Isolate equipment"}
+		notes.append("Control: " + str(actions.get(outcome, "Review the measure and your reason.")))
+		feedback.append([heading, "\n".join(notes)])
+	return feedback

@@ -60,7 +60,7 @@ static func debrief(run: Dictionary, level: LevelDefinition) -> String:
 
 
 ## Freeze a formative evidence checklist. No correctness rating without reviewed criteria.
-static func practice_rubric(run: Dictionary) -> Dictionary:
+static func practice_rubric(run: Dictionary, feedback: Array = []) -> Dictionary:
 	var initial: Array = run.initial.identified
 	var changed: Array = run.reassessment.identified
 	var decisions := {}
@@ -68,7 +68,8 @@ static func practice_rubric(run: Dictionary) -> Dictionary:
 		if event.has("decision"):
 			decisions[event.stage] = event.decision
 	return {
-		"version": 1,
+		"version": 2,
+		"feedback": feedback,
 		"criteria": [
 			["Review site records", SiteRecords.progress(run) + " records reviewed"],
 			["Identify hazards", "%d identified · %d missed" % [initial.size(), run.missed.size()]],
