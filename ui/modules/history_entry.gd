@@ -1,5 +1,7 @@
 extends PanelContainer
 
+signal selected(open: bool)
+
 const Progress = preload("res://systems/levels/case_progress.gd")
 const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const STATES := {
@@ -14,12 +16,14 @@ const CHANGES := {
 
 func bind(run: Dictionary, number: int, parent_number: int, archived: bool, bias_minutes: int, level: LevelDefinition = null) -> void:
 	%Attempt.text = "Attempt #%d" % number
+	set_meta("attempt_title", %Attempt.text)
 	var state: String = "abandoned" if archived else run.get("state", "initial")
 	%Status.text = STATES.get(state, "Unknown")
 	if state == "complete":
 		%Pill.theme_type_variation = &"HistoryComplete"
 	elif state == "abandoned":
 		%Pill.theme_type_variation = &"HistoryArchived"
+	_show_rubric(run, state)
 	show_start(run.get("started", ""), bias_minutes)
 	%Kind.text = "New practice"
 	if not run.get("parent", "").is_empty():
@@ -61,13 +65,29 @@ func show_start(started: String, bias_minutes: int) -> void:
 	%Time.text = "%d:%02d %s" % [(local.hour + 11) % 12 + 1, local.minute, "AM" if local.hour < 12 else "PM"]
 
 
+func _show_rubric(run: Dictionary, state: String) -> void:
+	%Rubric.clear()
+	%Rubric.add_theme_font_override("normal_font", %Kind.get_theme_font("font"))
+	%Rubric.add_theme_font_override("bold_font", %Attempt.get_theme_font("font"))
+	var rubric: Dictionary = run.get("practice_rubric", {})
+	if rubric.is_empty():
+		var note := "Finish both inspections to see your practice feedback."
+		if state == "complete":
+			note = "This earlier attempt has no saved rubric. Your original feedback is below."
+		elif state == "abandoned":
+			note = "This attempt ended before both inspections were completed."
+		%Rubric.add_text(note)
+		return
+	%Rubric.add_text("Work at Height · Version %d\nPractice only · No grade or certification" % rubric.version)
+	for criterion in rubric.criteria:
+		%Rubric.push_bold()
+		%Rubric.add_text("\n\n" + criterion[0] + "\n")
+		%Rubric.pop()
+		%Rubric.add_text(criterion[1])
+
+
 func _on_toggle_toggled(expanded: bool) -> void:
 	%Details.visible = expanded
-	%Toggle.text = "Hide details" if expanded else "View details"
-	if expanded:
-		await get_tree().process_frame
-		var scroll := get_parent_control()
-		while scroll and not scroll is ScrollContainer:
-			scroll = scroll.get_parent_control()
-		if scroll and is_visible_in_tree():
-			scroll.ensure_control_visible(%Details)
+	%Attempt.text = "Work at Height" if expanded else get_meta("attempt_title")
+	%Toggle.text = "Back to history" if expanded else "View attempt"
+	selected.emit(expanded)

@@ -127,7 +127,7 @@ stretch_mode = 3
 unique_name_in_owner = true
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Dec 20, 2026"
 
 [node name="Clock" type="HBoxContainer" parent="Stack/Started"]
@@ -142,30 +142,29 @@ stretch_mode = 3
 unique_name_in_owner = true
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "10:25 AM"
 
-[node name="Summary" type="HBoxContainer" parent="Stack"]
-theme_override_constants/separation = 6
+[node name="Summary" type="VBoxContainer" parent="Stack"]
 
 [node name="Milestones" type="Label" parent="Stack/Summary"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "3 of 6 milestones"
 autowrap_mode = 3
 
 [node name="Toggle" type="Button" parent="Stack/Summary"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(108, 44)
+custom_minimum_size = Vector2(128, 48)
 theme_override_styles/normal = SubResource("button")
 theme_override_styles/hover = SubResource("button")
 theme_override_styles/pressed = SubResource("pressed")
 theme_override_styles/hover_pressed = SubResource("pressed")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 toggle_mode = true
-text = "View details"
+text = "View attempt"
 
 [node name="Details" type="VBoxContainer" parent="Stack"]
 unique_name_in_owner = true
@@ -176,6 +175,23 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(0, 1)
 color = Color(0.85, 0.89, 0.94, 1)
 
+[node name="RubricHeading" type="Label" parent="Stack/Details"]
+theme_type_variation = &"AccountSectionHeading"
+text = "Practice rubric"
+autowrap_mode = 3
+
+[node name="Rubric" type="RichTextLabel" parent="Stack/Details"]
+unique_name_in_owner = true
+fit_content = true
+scroll_active = false
+theme_override_colors/default_color = Color(0.1, 0.18, 0.27, 1)
+theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/bold_font_size = 17
+
+[node name="Evidence" type="Label" parent="Stack/Details"]
+theme_type_variation = &"AccountSectionHeading"
+text = "Attempt details"
+
 [node name="Rows" type="GridContainer" parent="Stack/Details"]
 columns = 2
 theme_override_constants/h_separation = 10
@@ -184,14 +200,14 @@ theme_override_constants/v_separation = 8
 [node name="KindLabel" type="Label" parent="Stack/Details/Rows"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Practice"
 
 [node name="Kind" type="Label" parent="Stack/Details/Rows"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 autowrap_mode = 3
 text = "Retry of attempt #1"
@@ -199,14 +215,14 @@ text = "Retry of attempt #1"
 [node name="PhotosLabel" type="Label" parent="Stack/Details/Rows"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Photos"
 
 [node name="Photos" type="Label" parent="Stack/Details/Rows"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 autowrap_mode = 3
 text = "3"
@@ -214,14 +230,14 @@ text = "3"
 [node name="RecordsLabel" type="Label" parent="Stack/Details/Rows"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Site records"
 
 [node name="Records" type="Label" parent="Stack/Details/Rows"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 autowrap_mode = 3
 text = "2 / 3"
@@ -229,14 +245,14 @@ text = "2 / 3"
 [node name="InitialLabel" type="Label" parent="Stack/Details/Rows"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "First decision"
 
 [node name="Initial" type="Label" parent="Stack/Details/Rows"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 autowrap_mode = 3
 text = "Proceed"
@@ -245,14 +261,14 @@ text = "Proceed"
 unique_name_in_owner = true
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Site change"
 
 [node name="Change" type="Label" parent="Stack/Details/Rows"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 autowrap_mode = 3
 text = "Rain"
@@ -260,14 +276,14 @@ text = "Rain"
 [node name="FinalLabel" type="Label" parent="Stack/Details/Rows"]
 theme_type_variation = &"AccountFieldLabel"
 theme_override_colors/font_color = Color(0.29, 0.38, 0.48, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Final decision"
 
 [node name="Final" type="Label" parent="Stack/Details/Rows"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 autowrap_mode = 3
 text = "Defer for review"
@@ -275,7 +291,7 @@ text = "Defer for review"
 [node name="Next" type="Label" parent="Stack/Details"]
 unique_name_in_owner = true
 theme_type_variation = &"AccountFieldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 text = "Check the updated records"
 

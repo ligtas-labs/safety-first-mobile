@@ -15,6 +15,8 @@ const DEMO = "res://content/cases/hot_work/hirac_tutorial.tscn"
 
 var guest := false
 var list_scroll := 0
+var history_scroll := 0
+var selected_entry: Control
 var host
 var store
 var history: Array
@@ -67,6 +69,9 @@ func prepare(account, owner: String) -> void:
 
 
 func close_details() -> void:
+	if is_instance_valid(selected_entry):
+		selected_entry.get_node("%Toggle").button_pressed = false
+		return
 	if $Confirm.visible:
 		$Confirm.hide()
 		return
@@ -119,6 +124,8 @@ func _details(tutorial: bool) -> void:
 
 
 func _select_module_tab(show_history: bool) -> void:
+	if is_instance_valid(selected_entry):
+		selected_entry.get_node("%Toggle").button_pressed = false
 	$Details/%OverviewTab.set_pressed_no_signal(not show_history)
 	$Details/%HistoryTab.set_pressed_no_signal(show_history)
 	$Details/%OverviewPanel.visible = not show_history
@@ -204,8 +211,21 @@ func _populate_history() -> void:
 	for item in history:
 		var card := HistoryEntryScene.instantiate()
 		list.add_child(card)
+		card.selected.connect(_show_attempt.bind(card))
 		var archived := _archived_layout(item)
 		card.bind(item, numbers[item.id], numbers.get(item.get("parent", ""), 0), archived, bias, Level)
+
+
+func _show_attempt(open: bool, card: Control) -> void:
+	selected_entry = card if open else null
+	$Details/Body/ModuleTabs.visible = not open
+	for entry in $Details/%HistoryList.get_children():
+		entry.visible = not open or entry == card
+	if host != null and host.has_method("set_module_detail_title"):
+		if open:
+			history_scroll = host.scroll.scroll_vertical
+		host.set_module_detail_title(card.get_meta("attempt_title") if open else "Work at height")
+		host.scroll.set_deferred("scroll_vertical", 0 if open else history_scroll)
 
 
 func _restart() -> void:

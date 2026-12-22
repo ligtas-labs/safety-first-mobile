@@ -57,3 +57,23 @@ static func debrief(run: Dictionary, level: LevelDefinition) -> String:
 	if not run.has("missed"):
 		missed = "Unavailable"
 	return "%s\nMissed: %s" % [feedback, missed]
+
+
+## Freeze a formative evidence checklist. No correctness rating without reviewed criteria.
+static func practice_rubric(run: Dictionary) -> Dictionary:
+	var initial: Array = run.initial.identified
+	var changed: Array = run.reassessment.identified
+	var decisions := {}
+	for event in run.events:
+		if event.has("decision"):
+			decisions[event.stage] = event.decision
+	return {
+		"version": 1,
+		"criteria": [
+			["Review site records", SiteRecords.progress(run) + " records reviewed"],
+			["Identify hazards", "%d identified · %d missed" % [initial.size(), run.missed.size()]],
+			["Reassess after the change", "Hazards documented: %d" % changed.size()],
+			["Decide whether work can proceed", "Before: %s\nAfter: %s" % [
+				decisions.get("initial", "Not recorded"), decisions.get("reassessment", "Not recorded")]],
+		],
+	}

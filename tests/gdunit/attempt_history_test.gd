@@ -23,6 +23,8 @@ func test_history_opens_only_the_selected_attempt_without_changing_its_save() ->
 	assert_str(archived.get_node("%Date").text).is_equal("Date unavailable")
 	var toggle: Button = newest.get_node("%Toggle")
 	toggle.button_pressed = true
+	assert_bool(archived.visible).is_false()
+	assert_str(newest.get_node("%Rubric").get_parsed_text()).contains("no saved rubric")
 	assert_bool(newest.get_node("%Details").visible).is_true()
 	assert_bool(archived.get_node("%Details").visible).is_false()
 	assert_str(newest.get_node("%Kind").text).is_equal("Retry of attempt #1")
@@ -32,7 +34,8 @@ func test_history_opens_only_the_selected_attempt_without_changing_its_save() ->
 	assert_str(newest.get_node("%Next").text).contains("Exposed wet electrical outlet")
 	assert_bool(newest.get_node("%Next").visible).is_true()
 	assert_str(newest.get_node("%Photos").text).is_equal("0")
-	toggle.button_pressed = false
+	catalog.close_details()
+	assert_bool(archived.visible).is_true()
 	assert_bool(newest.get_node("%Details").visible).is_false()
 	assert_array(catalog.history).is_equal(before)
 
