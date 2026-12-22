@@ -15,6 +15,8 @@ func check(ok: bool, label: String) -> void:
 
 func walk() -> void:
 	var game = Map.instantiate()
+	# The conditions panel and outfit review are development-only actions.
+	game.enable_debugger = true
 	game.run = game.Generator.start(game.LEVEL, [])
 	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
 	root.add_child(game)
