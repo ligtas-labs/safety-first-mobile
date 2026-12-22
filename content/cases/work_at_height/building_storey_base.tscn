@@ -2,6 +2,8 @@
 
 [ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
 
 [sub_resource type="BoxMesh" id="WestMesh"]
 size = Vector3(0.35, 2.94, 9.7)
@@ -45,19 +47,35 @@ material = ExtResource("slab")
 [sub_resource type="BoxShape3D" id="ReturnShape"]
 size = Vector3(1.84, 0.26, 2.6)
 
-[sub_resource type="BoxMesh" id="FrontGuardMesh"]
-size = Vector3(5.84, 1.1, 0.14)
+[sub_resource type="BoxMesh" id="EntranceHeaderMesh"]
+size = Vector3(0.35, 0.5, 2.2)
 material = ExtResource("column")
 
-[sub_resource type="BoxShape3D" id="FrontGuardShape"]
-size = Vector3(5.84, 1.1, 0.14)
+[sub_resource type="BoxShape3D" id="EntranceHeaderShape"]
+size = Vector3(0.35, 0.5, 2.2)
 
-[sub_resource type="BoxMesh" id="EastEdgeMesh"]
-size = Vector3(0.14, 1.1, 2.6)
+[sub_resource type="BoxMesh" id="EntrancePierMesh"]
+size = Vector3(0.35, 2.94, 2)
 material = ExtResource("column")
 
-[sub_resource type="BoxShape3D" id="EastEdgeShape"]
-size = Vector3(0.14, 1.1, 2.6)
+[sub_resource type="BoxShape3D" id="EntrancePierShape"]
+size = Vector3(0.35, 2.94, 2)
+
+[sub_resource type="BoxMesh" id="Jamb0Mesh"]
+size = Vector3(0.374, 2.42, 0.05)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="Edge0Mesh"]
+size = Vector3(0.381, 1.3, 0.06)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxMesh" id="LintelMesh"]
+size = Vector3(0.378, 0.06, 2.2)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxMesh" id="LandingTrimMesh"]
+size = Vector3(0.078, 0.008, 2.12)
+material = ExtResource("yellow")
 
 [node name="Storey" type="StaticBody3D"]
 
@@ -108,3 +126,43 @@ mesh = SubResource("ReturnMesh")
 [node name="ReturnCollision" type="CollisionShape3D" parent="."]
 position = Vector3(-7.08, 3.07, -9.3)
 shape = SubResource("ReturnShape")
+
+[node name="EntranceHeader" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 2.69, -11.1)
+mesh = SubResource("EntranceHeaderMesh")
+
+[node name="EntranceHeaderCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-8.175, 2.69, -11.1)
+shape = SubResource("EntranceHeaderShape")
+
+[node name="EntrancePier" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 1.47, -9)
+mesh = SubResource("EntrancePierMesh")
+
+[node name="EntrancePierCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-8.175, 1.47, -9)
+shape = SubResource("EntrancePierShape")
+
+[node name="Jamb0" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 1.21, -12.18)
+mesh = SubResource("Jamb0Mesh")
+
+[node name="Edge0" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 0.65, -12.18)
+mesh = SubResource("Edge0Mesh")
+
+[node name="Jamb1" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 1.21, -10.02)
+mesh = SubResource("Jamb0Mesh")
+
+[node name="Edge1" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 0.65, -10.02)
+mesh = SubResource("Edge0Mesh")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 2.435, -11.1)
+mesh = SubResource("LintelMesh")
+
+[node name="LandingTrim" type="MeshInstance3D" parent="."]
+position = Vector3(-8.175, 0.004, -11.1)
+mesh = SubResource("LandingTrimMesh")

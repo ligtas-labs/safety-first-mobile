@@ -90,6 +90,8 @@ func _place_hazards_for_case() -> void:
 		if run.has("position"):
 			run.position = _restore_stair_position(run.position)
 		run.switchback_layout = true
+	if run.has("position"):
+		run.position = _clear_entrance_pier(run.position)
 	for id in run.selection:
 		var pick: Dictionary = run.selection[id]
 		if not level_def.variants.has(pick.id): continue
@@ -116,3 +118,11 @@ static func _restore_stair_position(saved: Vector3) -> Vector3:
 			return Vector3(8.3, 4.22, -4.6)
 		return Vector3(8.6, 1.02, -1.53)
 	return saved
+
+# The entrance pier occupies part of the old landing. Include capsule clearance.
+static func _clear_entrance_pier(saved: Vector3) -> Vector3:
+	var blocked := AABB(Vector3(-8.7, 0, -10.35), Vector3(1.05, 12.8, 2.7))
+	if not blocked.has_point(saved):
+		return saved
+	var floor_index := clampi(roundi((saved.y - 1.0) / 3.2), 0, 3)
+	return Vector3(-9.18, floor_index * 3.2 + 1.02, -11.1)
