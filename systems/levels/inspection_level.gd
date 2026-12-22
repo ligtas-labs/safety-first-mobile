@@ -520,6 +520,7 @@ func _ready() -> void:
 	_controls.reserved_controls.append($Practice/Pause)
 	_controls.reserved_controls.append($Practice/Interact)
 	_controls.reserved_controls.append(guide_panel)
+	_controls.hazard_book.opened.connect(guide_panel.hide)
 	_controls.reserved_controls.append(dev_debugger.bar)
 	$Practice/Interact.pressed.connect(func():
 		if climbing: _end_climb(true)
@@ -711,7 +712,7 @@ func _on_cinematic_finished(tag: String, _skipped: bool) -> void:
 		if _player != null:
 			_player.set_input_enabled(true)
 		$Practice/Pause.visible = true
-		guide_panel.visible = not _camera_layer.camera_equipped
+		guide_panel.visible = not _controls.book_is_open and not _camera_layer.camera_equipped
 		_sync_event_banner_visibility(true)
 
 
@@ -1033,7 +1034,7 @@ func _take_photo() -> void:
 
 func _set_capture_chrome_visible(visible_state: bool) -> void:
 	$Practice/Pause.visible = visible_state
-	guide_panel.visible = visible_state and not _camera_layer.camera_equipped
+	guide_panel.visible = visible_state and not _controls.book_is_open and not _camera_layer.camera_equipped
 	_sync_event_banner_visibility(visible_state)
 	if task_guide != null and not visible_state:
 		task_guide.clear_target()
@@ -1229,7 +1230,7 @@ func _process(delta: float) -> void:
 			tpass_minigame.close_btn.pressed.emit()
 	if not drill.is_empty():
 		$Practice/Pause.visible = mode == ""
-		guide_panel.visible = mode == ""
+		guide_panel.visible = mode == "" and not _controls.book_is_open
 		_controls.inspect_button.hide()
 		_update_task_guide()
 		if mode == "" and _at_muster():
@@ -1271,7 +1272,7 @@ func _process(delta: float) -> void:
 		_update_prompt()
 		_update_task_guide()
 	$Practice/Pause.visible = _camera_layer.visible and not _capture_in_progress
-	guide_panel.visible = $Practice/Pause.visible and not _camera_layer.camera_equipped and not event_banner.visible
+	guide_panel.visible = $Practice/Pause.visible and not _controls.book_is_open and not _camera_layer.camera_equipped and not event_banner.visible
 	if not $Practice/Pause.visible: return
 	checkpoint_time += delta
 	if checkpoint_time > 5:

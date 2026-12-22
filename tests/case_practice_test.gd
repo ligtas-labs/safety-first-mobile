@@ -50,6 +50,15 @@ func test() -> void:
 		root.add_child(game)
 		game._action(0)
 		game._choose_weather("evening")
+		if variant == 0:
+			game._process(0.0)
+			check(game.guide_panel.visible, "Office task visible before opening book")
+			game._controls.open_book_button.pressed.emit()
+			game._process(0.0)
+			check(game._controls.hazard_book.visible and not game.guide_panel.visible, "Task hidden while reading hazard book")
+			game._controls.hazard_book.close_book()
+			game._process(0.0)
+			check(game.guide_panel.visible, "Office task restored after closing book")
 		var before_office = game._player.position
 		game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
 		game._update_prompt()
