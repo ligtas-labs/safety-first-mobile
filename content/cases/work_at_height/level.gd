@@ -86,20 +86,10 @@ func _place_hazards_for_case() -> void:
 	for group in level_def.hazard_pool:
 		if not run.has("spawn_revision") and run.selection.has(group.id) and group.id in ["edge_bay", "deck_gap", "bay_tag", "loose_ladder", "drop_zone", "lanyard"]:
 			run.selection[group.id].position = group.position
-	var saved: Vector3 = run.get("position", Vector3.ZERO)
-	# Old saves can be wedged between the right stringer and the return.
-	var floor_index := clampi(roundi((saved.y - 1.0) / 3.2), 0, 4)
-	var in_stringer_gap := (-8.86 < saved.x and saved.x < -7.75) or (-12.0 < saved.x and saved.x < -11.15)
-	if in_stringer_gap and saved.z > -15.95 and saved.z < -8.0:
-		run.position = Vector3(-7.1, floor_index * 3.2 + 1.02, -14.0 if floor_index == 4 else -9.2)
-	elif saved.x >= -11.55 and saved.x <= -6.6 and saved.z >= -8.2 and saved.z <= -6.62 and floor_index >= 2:
-		# The new upper return decks support saved positions here.
-		pass
-	elif saved.z >= -8.2 and saved.z <= -3.9 and absf(saved.x) <= 12.5 and saved.y > 3.9:
-		var on_bay := saved.y < 4.6 and saved.z <= -5.3 and absf(saved.x) < 10.8
-		var on_stairs := saved.y < 4.6 and absf(saved.x - 8.0) < 1.2
-		if not on_bay and not on_stairs:
-			run.position = $Site/Ladder/Bottom.global_position
+	if not run.has("switchback_layout"):
+		if run.has("position"):
+			run.position = _restore_stair_position(run.position)
+		run.switchback_layout = true
 	for id in run.selection:
 		var pick: Dictionary = run.selection[id]
 		if not level_def.variants.has(pick.id): continue
@@ -112,3 +102,17 @@ func _place_hazards_for_case() -> void:
 			observer.apply_uniform(str(run.id).hash())
 			if id == "lanyard":
 				observer.model.get_node("Harness").show()
+
+# Straight flights and the old projecting balconies no longer have matching
+# floor surfaces. Resume on the nearest storey without moving new stair saves.
+static func _restore_stair_position(saved: Vector3) -> Vector3:
+	var floor_index := clampi(roundi((saved.y - 1.0) / 3.2), 0, 4)
+	var west_bay := saved.x >= -12.0 and saved.x < -7.75 and saved.z >= -17.8 and saved.z <= -8.0
+	var balcony := saved.x >= -12.0 and saved.x < -6.0 and saved.z > -8.0 and saved.z < -5.3 and saved.y > 4.6
+	if west_bay or balcony:
+		return Vector3(-10.82, floor_index * 3.2 + 1.02, -11.1)
+	if saved.x > 2.7 and saved.x < 9.6 and saved.z > -4.1 and saved.z < 0.1:
+		if saved.y > 2.6:
+			return Vector3(8.3, 4.22, -4.6)
+		return Vector3(8.6, 1.02, -1.53)
+	return saved

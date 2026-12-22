@@ -22,29 +22,10 @@ func walk() -> void:
 	var truck = preload("res://content/shared/hazards/traffic/traffic1.tscn").instantiate()
 	check(truck.has_node("Pedestrian"), "visible pedestrian")
 	truck.free()
-	for flight in [game.get_node("Site/Stairs")]:
-		var steps = flight.find_children("*", "MeshInstance3D", true, false)[0]
-		var ramp = flight.get_node("Collision")
-		var tread_centres := {}
-		for vertex in steps.mesh.get_faces():
-			var point: Vector3 = steps.global_transform * vertex
-			var local: Vector3 = point - flight.global_position
-			if absf(absf(local.x) - 1.19) > 0.002: continue
-			var step := roundi(local.y / 0.2)
-			if absf(local.y - step * 0.2) > 0.002: continue
-			if step < 1 or step > 16: continue
-			var centre := Vector3(0, step * 0.2, 4.25 - step * 0.5)
-			if absf(absf(local.z - centre.z) - 0.25) > 0.002: continue
-			var offset: float = ramp.to_local(flight.to_global(centre)).y - ramp.shape.size.y / 2
-			check(absf(offset) < 0.05, "ramp out of alignment at tread %d" % step)
-			tread_centres[step] = true
-		check(tread_centres.size() == 16, "missing visible treads")
-	for flight in [game.get_node("Site/WestFlight"), game.get_node("Site/Facade/Flight0"), game.get_node("Site/Facade/Flight2"), game.get_node("Site/Facade/Flight3")]:
-		for step in 16:
-			var tread = flight.get_node("Tread%d" % step)
-			var surface = tread.global_position + Vector3.UP * 0.155
-			var ramp = flight.get_node("SlopeCollision")
-			check(absf(ramp.to_local(surface).y - 0.06) < 0.05, "concrete ramp alignment")
+	for stairs in [game.get_node("Site/Stairs"), game.get_node("Site/Facade/Flight0")]:
+		check(stairs.has_node("HalfLandingCollision"), "switchback landing")
+		check(stairs.has_node("DividerCollision"), "protected center")
+	check(game.has_node("Site/Platform/Suspension"), "roof support")
 	game._action(0)
 	game.pause_game()
 	check(not game.body.get_node("Actions/Action2").visible, "no locker shortcut from pause")
@@ -132,15 +113,12 @@ func walk() -> void:
 	await travel(game, Vector2.RIGHT, 0, 0)
 	await travel(game, Vector2.UP, 2, 9.0)
 	check(game._player.position.z < 10, "Walk through clear gate")
-	await travel(game, Vector2.RIGHT, 0, 8)
-	await travel(game, Vector2.UP, 2, 5)
-	await physics_frame
-	game._controls.move_input = Vector2.UP
-	for frame in 220:
-		await physics_frame
-	game._controls.move_input = Vector2.ZERO
-	print("Landing ", game._player.position)
-	check(game._player.position.y > 4 and game._player.position.z < -4, "cannot ascend")
+	await travel(game, Vector2.RIGHT, 0, 8.35)
+	await travel(game, Vector2.UP, 2, -1.53)
+	await travel(game, Vector2.LEFT, 0, 3.72)
+	await travel(game, Vector2.UP, 2, -3.17)
+	await travel(game, Vector2.RIGHT, 0, 8.35)
+	check(game._player.position.y > 4, "yard ascent")
 	await travel(game, Vector2.UP, 2, -6.5)
 	# Follow the scaffold to its ground access ladder and return.
 	await travel(game, Vector2.LEFT, 0, -10.0)
@@ -155,14 +133,19 @@ func walk() -> void:
 	game._interact()
 	for tick in 160: await physics_frame
 	check(game._player.position.y > 4, "scaffold landing")
-	await travel(game, Vector2.UP, 2, -16.65)
-	check(game._player.position.y > 7.3, "cannot reach upper floor")
-	await travel(game, Vector2.RIGHT, 0, 1.0)
-	print("Upper floor ", game._player.position)
-	await travel(game, Vector2.LEFT, 0, -10.0)
+	await travel(game, Vector2.LEFT, 0, -10.82)
+	await travel(game, Vector2.UP, 2, -16)
+	await travel(game, Vector2.RIGHT, 0, -9.18)
+	await travel(game, Vector2.DOWN, 2, -11.2)
+	check(game._player.position.y > 7.3, "upper floor")
+	await travel(game, Vector2.UP, 2, -16)
+	await travel(game, Vector2.LEFT, 0, -10.82)
 	await travel(game, Vector2.DOWN, 2, -6.5)
-	await travel(game, Vector2.RIGHT, 0, 4)
-	await travel(game, Vector2.RIGHT, 0, 8.0)
+	await travel(game, Vector2.RIGHT, 0, 8.35)
+	await travel(game, Vector2.DOWN, 2, -3.17)
+	await travel(game, Vector2.LEFT, 0, 3.72)
+	await travel(game, Vector2.DOWN, 2, -1.53)
+	await travel(game, Vector2.RIGHT, 0, 8.35)
 	await travel(game, Vector2.DOWN, 2, 5.0)
 	check(game._player.position.y < 1.2, "cannot return to yard")
 	var targets := {

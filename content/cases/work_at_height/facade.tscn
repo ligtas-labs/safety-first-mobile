@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/building_storey.tscn" id="building_storey"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/concrete_flight.tscn" id="concrete_flight"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/site_supplies.tscn" id="site_supplies"]
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/return_bridge.tscn" id="return_bridge"]
 
 [ext_resource type="Material" path="res://content/cases/work_at_height/hollow_block.tres" id="block"]
 
@@ -133,11 +132,11 @@ material = ExtResource("column")
 size = Vector3(20, 1.1, 0.18)
 
 [sub_resource type="BoxMesh" id="RoofWellmesh"]
-size = Vector3(0.2, 1.1, 5.34)
+size = Vector3(0.2, 1.1, 5.5)
 material = ExtResource("column")
 
 [sub_resource type="BoxShape3D" id="RoofWellshape"]
-size = Vector3(0.2, 1.1, 5.34)
+size = Vector3(0.2, 1.1, 5.5)
 
 [sub_resource type="BoxMesh" id="RoofWestmesh"]
 size = Vector3(0.22, 1.1, 9.58)
@@ -146,23 +145,51 @@ material = ExtResource("column")
 [sub_resource type="BoxShape3D" id="RoofWestshape"]
 size = Vector3(0.22, 1.1, 9.58)
 
+
+[sub_resource type="BoxMesh" id="FrontGuard2Mesh"]
+size = Vector3(5.84, 1.1, 0.14)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="FrontGuard2Shape"]
+size = Vector3(5.84, 1.1, 0.14)
+
+[sub_resource type="BoxMesh" id="EastEdge2Mesh"]
+size = Vector3(0.14, 1.1, 2.6)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="EastEdge2Shape"]
+size = Vector3(0.14, 1.1, 2.6)
+
+[sub_resource type="BoxMesh" id="RoofVoidMesh"]
+size = Vector3(1.79, 1.1, 0.12)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RoofVoidShape"]
+size = Vector3(1.79, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="RoofDividerMesh"]
+size = Vector3(0.14, 1.1, 3.12)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RoofDividerShape"]
+size = Vector3(0.14, 1.1, 3.12)
+
+
+[sub_resource type="BoxMesh" id="UnderflightMesh"]
+size = Vector3(1.61, 2.84, 0.21)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="UnderflightShape"]
+size = Vector3(1.61, 2.84, 0.21)
+
+[sub_resource type="BoxMesh" id="RearSealMesh"]
+size = Vector3(3.4, 1.42, 0.12)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RearSealShape"]
+size = Vector3(3.4, 1.42, 0.12)
+
 [node name="Facade" type="StaticBody3D"]
-
-[node name="CornerPier" type="MeshInstance3D" parent="."]
-position = Vector3(-11.83, 6.4, -6.4)
-mesh = SubResource("CornerPiermesh")
-
-[node name="CornerPierCollision" type="CollisionShape3D" parent="."]
-position = Vector3(-11.83, 6.4, -6.4)
-shape = SubResource("CornerPiershape")
-
-[node name="StairPier" type="MeshInstance3D" parent="."]
-position = Vector3(-6.3, 6.4, -7.95)
-mesh = SubResource("StairPiermesh")
-
-[node name="StairPierCollision" type="CollisionShape3D" parent="."]
-position = Vector3(-6.3, 6.4, -7.95)
-shape = SubResource("StairPiershape")
 
 [node name="Footing" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.34, -12.1)
@@ -176,15 +203,12 @@ shape = SubResource("Footingshape")
 position = Vector3(0, 0.0, 0)
 
 [node name="Flight0" parent="." instance=ExtResource("concrete_flight")]
-position = Vector3(-10, 0.0, -12)
+position = Vector3(-10, 0.0, -12.2)
 
 [node name="Supplies0" parent="." instance=ExtResource("site_supplies")]
 position = Vector3(-3, 0.0, -11.72)
 
 [node name="Storey1" parent="." instance=ExtResource("building_storey")]
-position = Vector3(0, 3.2, 0)
-
-[node name="Bridge1" parent="." instance=ExtResource("return_bridge")]
 position = Vector3(0, 3.2, 0)
 
 [node name="Supplies1" parent="." instance=ExtResource("site_supplies")]
@@ -193,11 +217,11 @@ position = Vector3(7, 3.2, -11.72)
 [node name="Storey2" parent="." instance=ExtResource("building_storey")]
 position = Vector3(0, 6.4, 0)
 
-[node name="Bridge2" parent="." instance=ExtResource("return_bridge")]
-position = Vector3(0, 6.4, 0)
+[node name="Flight1" parent="." instance=ExtResource("concrete_flight")]
+position = Vector3(-10, 3.2, -12.2)
 
 [node name="Flight2" parent="." instance=ExtResource("concrete_flight")]
-position = Vector3(-10, 6.4, -12)
+position = Vector3(-10, 6.4, -12.2)
 
 [node name="Supplies2" parent="." instance=ExtResource("site_supplies")]
 position = Vector3(-3, 6.4, -11.72)
@@ -205,11 +229,8 @@ position = Vector3(-3, 6.4, -11.72)
 [node name="Storey3" parent="." instance=ExtResource("building_storey")]
 position = Vector3(0, 9.6, 0)
 
-[node name="Bridge3" parent="." instance=ExtResource("return_bridge")]
-position = Vector3(0, 9.6, 0)
-
 [node name="Flight3" parent="." instance=ExtResource("concrete_flight")]
-position = Vector3(-10, 9.6, -12)
+position = Vector3(-10, 9.6, -12.2)
 
 [node name="Supplies3" parent="." instance=ExtResource("site_supplies")]
 position = Vector3(7, 9.6, -11.72)
@@ -239,11 +260,11 @@ position = Vector3(2, 13.35, -10.69)
 shape = SubResource("RoofFrontshape")
 
 [node name="RoofWell" type="MeshInstance3D" parent="."]
-position = Vector3(-8.1, 13.35, -13.27)
+position = Vector3(-8.1, 13.35, -14.95)
 mesh = SubResource("RoofWellmesh")
 
 [node name="RoofWellCollision" type="CollisionShape3D" parent="."]
-position = Vector3(-8.1, 13.35, -13.27)
+position = Vector3(-8.1, 13.35, -14.95)
 shape = SubResource("RoofWellshape")
 
 [node name="RoofWest" type="MeshInstance3D" parent="."]
@@ -510,3 +531,83 @@ mesh = SubResource("Masonry3_1mesh")
 [node name="Masonry7_1Collision" type="CollisionShape3D" parent="."]
 position = Vector3(-4.0, 9.8, -17.24)
 shape = SubResource("Masonry3_1shape")
+
+[node name="FrontGuard2" type="MeshInstance3D" parent="."]
+position = Vector3(-9.08, 6.95, -8.07)
+mesh = SubResource("FrontGuard2Mesh")
+
+[node name="FrontGuard2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-9.08, 6.95, -8.07)
+shape = SubResource("FrontGuard2Shape")
+
+[node name="EastEdge2" type="MeshInstance3D" parent="."]
+position = Vector3(-6.23, 6.95, -9.3)
+mesh = SubResource("EastEdge2Mesh")
+
+[node name="EastEdge2Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-6.23, 6.95, -9.3)
+shape = SubResource("EastEdge2Shape")
+
+[node name="FrontGuard3" type="MeshInstance3D" parent="."]
+position = Vector3(-9.08, 10.15, -8.07)
+mesh = SubResource("FrontGuard2Mesh")
+
+[node name="FrontGuard3Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-9.08, 10.15, -8.07)
+shape = SubResource("FrontGuard2Shape")
+
+[node name="EastEdge3" type="MeshInstance3D" parent="."]
+position = Vector3(-6.23, 10.15, -9.3)
+mesh = SubResource("EastEdge2Mesh")
+
+[node name="EastEdge3Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-6.23, 10.15, -9.3)
+shape = SubResource("EastEdge2Shape")
+
+[node name="FrontGuard4" type="MeshInstance3D" parent="."]
+position = Vector3(-9.08, 13.35, -8.07)
+mesh = SubResource("FrontGuard2Mesh")
+
+[node name="FrontGuard4Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-9.08, 13.35, -8.07)
+shape = SubResource("FrontGuard2Shape")
+
+[node name="EastEdge4" type="MeshInstance3D" parent="."]
+position = Vector3(-6.23, 13.35, -9.3)
+mesh = SubResource("EastEdge2Mesh")
+
+[node name="EastEdge4Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-6.23, 13.35, -9.3)
+shape = SubResource("EastEdge2Shape")
+
+[node name="RoofVoid" type="MeshInstance3D" parent="."]
+position = Vector3(-10.85, 13.35, -12.25)
+mesh = SubResource("RoofVoidMesh")
+
+[node name="RoofVoidCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-10.85, 13.35, -12.25)
+shape = SubResource("RoofVoidShape")
+
+[node name="RoofDivider" type="MeshInstance3D" parent="."]
+position = Vector3(-10, 13.35, -13.76)
+mesh = SubResource("RoofDividerMesh")
+
+[node name="RoofDividerCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-10, 13.35, -13.76)
+shape = SubResource("RoofDividerShape")
+
+[node name="Underflight" type="MeshInstance3D" parent="."]
+position = Vector3(-9.18, 1.42, -12.32)
+mesh = SubResource("UnderflightMesh")
+
+[node name="UnderflightCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-9.18, 1.42, -12.32)
+shape = SubResource("UnderflightShape")
+
+[node name="RearSeal" type="MeshInstance3D" parent="."]
+position = Vector3(-10, 0.71, -15.25)
+mesh = SubResource("RearSealMesh")
+
+[node name="RearSealCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-10, 0.71, -15.25)
+shape = SubResource("RearSealShape")

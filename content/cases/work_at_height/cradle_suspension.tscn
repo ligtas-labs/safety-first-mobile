@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
+
+[sub_resource type="BoxMesh" id="Davit0Mesh"]
+size = Vector3(0.21, 0.18, 3.32)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxShape3D" id="Davit0Shape"]
+size = Vector3(0.21, 0.18, 3.32)
+
+[sub_resource type="BoxMesh" id="Mast0Mesh"]
+size = Vector3(0.24, 1.24, 0.24)
+material = ExtResource("steel")
+
+[sub_resource type="BoxShape3D" id="Mast0Shape"]
+size = Vector3(0.24, 1.24, 0.24)
+
+[sub_resource type="BoxMesh" id="Foot0Mesh"]
+size = Vector3(0.64, 0.2, 0.82)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="Foot0Shape"]
+size = Vector3(0.64, 0.2, 0.82)
+
+[sub_resource type="BoxMesh" id="Sheave0Mesh"]
+size = Vector3(0.37, 0.2, 0.24)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="Wire0_0Mesh"]
+size = Vector3(0.032, 9.44, 0.032)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="Hoist0Mesh"]
+size = Vector3(0.34, 0.34, 0.28)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxMesh" id="HeadBeamMesh"]
+size = Vector3(5.1, 0.2, 0.23)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxShape3D" id="HeadBeamShape"]
+size = Vector3(5.1, 0.2, 0.23)
+
+[node name="Suspension" type="StaticBody3D"]
+
+[node name="Davit0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.16, 10.68, -1.41)
+mesh = SubResource("Davit0Mesh")
+
+[node name="Davit0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-1.16, 10.68, -1.41)
+shape = SubResource("Davit0Shape")
+
+[node name="Mast0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.16, 9.97, -2.48)
+mesh = SubResource("Mast0Mesh")
+
+[node name="Mast0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-1.16, 9.97, -2.48)
+shape = SubResource("Mast0Shape")
+
+[node name="Foot0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.16, 9.45, -2.48)
+mesh = SubResource("Foot0Mesh")
+
+[node name="Foot0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-1.16, 9.45, -2.48)
+shape = SubResource("Foot0Shape")
+
+[node name="Sheave0" type="MeshInstance3D" parent="."]
+position = Vector3(-2.32, 10.58, 0)
+mesh = SubResource("Sheave0Mesh")
+
+[node name="Wire0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-2.4, 5.88, 0)
+mesh = SubResource("Wire0_0Mesh")
+
+[node name="Wire0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-2.24, 5.88, 0)
+mesh = SubResource("Wire0_0Mesh")
+
+[node name="Hoist0" type="MeshInstance3D" parent="."]
+position = Vector3(-2.32, 1.23, 0)
+mesh = SubResource("Hoist0Mesh")
+
+[node name="Davit1" type="MeshInstance3D" parent="."]
+position = Vector3(1.16, 10.68, -1.41)
+mesh = SubResource("Davit0Mesh")
+
+[node name="Davit1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(1.16, 10.68, -1.41)
+shape = SubResource("Davit0Shape")
+
+[node name="Mast1" type="MeshInstance3D" parent="."]
+position = Vector3(1.16, 9.97, -2.48)
+mesh = SubResource("Mast0Mesh")
+
+[node name="Mast1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(1.16, 9.97, -2.48)
+shape = SubResource("Mast0Shape")
+
+[node name="Foot1" type="MeshInstance3D" parent="."]
+position = Vector3(1.16, 9.45, -2.48)
+mesh = SubResource("Foot0Mesh")
+
+[node name="Foot1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(1.16, 9.45, -2.48)
+shape = SubResource("Foot0Shape")
+
+[node name="Sheave1" type="MeshInstance3D" parent="."]
+position = Vector3(2.32, 10.58, 0)
+mesh = SubResource("Sheave0Mesh")
+
+[node name="Wire1_0" type="MeshInstance3D" parent="."]
+position = Vector3(2.24, 5.88, 0)
+mesh = SubResource("Wire0_0Mesh")
+
+[node name="Wire1_1" type="MeshInstance3D" parent="."]
+position = Vector3(2.4, 5.88, 0)
+mesh = SubResource("Wire0_0Mesh")
+
+[node name="Hoist1" type="MeshInstance3D" parent="."]
+position = Vector3(2.32, 1.23, 0)
+mesh = SubResource("Hoist0Mesh")
+
+[node name="HeadBeam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 10.68, 0)
+mesh = SubResource("HeadBeamMesh")
+
+[node name="HeadBeamCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 10.68, 0)
+shape = SubResource("HeadBeamShape")
