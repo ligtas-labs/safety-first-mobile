@@ -32,8 +32,6 @@
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/facade.tscn" id="Facade"]
 [ext_resource type="Texture2D" uid="uid://c475gpd2u8lka" path="res://content/shared/signage/Fire.png" id="Fire"]
 [ext_resource type="PackedScene" uid="uid://c2yt7m72t4t6q" path="res://content/shared/construction/models/FireExtinguisher.glb" id="FireExt"]
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/yard_landing.tscn" id="yard_landing"]
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/cradle_suspension.tscn" id="suspension"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/concrete_flight.tscn" id="flight"]
 [ext_resource type="PackedScene" uid="uid://doqvt0gmqmmj" path="res://content/shared/construction/models/Formwork.glb" id="Formwork"]
 [ext_resource type="PackedScene" uid="uid://bh6a2xmn8lvex" path="res://content/shared/construction/models/FrontRoad.glb" id="front_road"]
@@ -69,6 +67,7 @@
 [ext_resource type="PackedScene" uid="uid://dcgcdtsjtkokq" path="res://content/shared/construction/models/SteelBench.glb" id="SteelBench"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/storage.tscn" id="storage"]
 [ext_resource type="PackedScene" uid="uid://clj3851uhw0jp" path="res://content/shared/construction/models/Shophouses.glb" id="street"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/cradle_suspension.tscn" id="suspension"]
 [ext_resource type="PackedScene" path="res://systems/levels/simulation.tscn" id="systems"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/timber.tscn" id="Timber"]
 [ext_resource type="Texture2D" uid="uid://cc5yonxuqomqn" path="res://content/shared/signage/Traffic.png" id="Traffic"]
@@ -80,6 +79,7 @@
 [ext_resource type="PackedScene" uid="uid://dr3o0n3v78vwj" path="res://content/shared/construction/worker.tscn" id="Worker"]
 [ext_resource type="AudioStream" uid="uid://cy1byepkkq227" path="res://content/shared/construction/yard.wav" id="workshop_loop"]
 [ext_resource type="Shader" uid="uid://d11vdpbi6p5wb" path="res://content/shared/construction/shaders/yard.gdshader" id="yard"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/yard_landing.tscn" id="yard_landing"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("daylight")
@@ -140,13 +140,6 @@ shader_parameter/fence = true
 [sub_resource type="BoxMesh" id="mSide0"]
 material = SubResource("fence")
 size = Vector3(0.04, 5, 33)
-
-[sub_resource type="StandardMaterial3D" id="concrete"]
-albedo_texture = ExtResource("slab")
-roughness = 0.93
-uv1_scale = Vector3(0.18, 0.18, 0.18)
-uv1_triplanar = true
-texture_filter = 5
 
 [sub_resource type="BoxShape3D" id="Side1"]
 size = Vector3(0.04, 5, 21)
@@ -303,6 +296,13 @@ size = Vector3(0.04, 5, 11.7)
 [sub_resource type="BoxShape3D" id="CranePad"]
 size = Vector3(5.5, 0.3, 12)
 
+[sub_resource type="StandardMaterial3D" id="concrete"]
+albedo_texture = ExtResource("slab")
+roughness = 0.93
+uv1_scale = Vector3(0.18, 0.18, 0.18)
+uv1_triplanar = true
+texture_filter = 5
+
 [sub_resource type="BoxMesh" id="mCranePad"]
 material = SubResource("concrete")
 size = Vector3(5.5, 0.3, 12)
@@ -402,13 +402,12 @@ mesh = SubResource("mGround")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, -9.4)
 metadata/hazard_id = "platform"
 
-[node name="Suspension" parent="Site/Platform" instance=ExtResource("suspension")]
+[node name="Suspension" parent="Site/Platform" unique_id=1802598286 instance=ExtResource("suspension")]
 
-[node name="Stairs" parent="Site" instance=ExtResource("flight")]
-position = Vector3(7.55, 0, -2.35)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="Stairs" parent="Site" unique_id=2091593166 instance=ExtResource("flight")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.55, 0, -2.35)
 
-[node name="YardLanding" parent="Site" instance=ExtResource("yard_landing")]
+[node name="YardLanding" parent="Site" unique_id=1171627553 instance=ExtResource("yard_landing")]
 
 [node name="Side0" type="StaticBody3D" parent="Site" unique_id=1189086359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 2, -3.5)
@@ -1010,13 +1009,13 @@ shape = SubResource("RearPost4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -6.7)
 
 [node name="ScaffoldBay1" parent="Site" unique_id=1408378488 instance=ExtResource("scaffold_bay")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -6.422657)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -6.6059494)
 
 [node name="BayGuard1" parent="Site" unique_id=1649475214 instance=ExtResource("Rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.2, -5.35)
 
 [node name="ScaffoldBay2" parent="Site" unique_id=643038786 instance=ExtResource("braced_bay")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6.4076366)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6.6402464)
 
 [node name="BayGuard2" parent="Site" unique_id=548668628 instance=ExtResource("Rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.2, -5.35)

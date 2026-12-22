@@ -27,6 +27,9 @@ func walk() -> void:
 
 	check(game._restore_stair_position(Vector3(-10, 10.4, -7.1)).is_equal_approx(Vector3(-10.82, 10.62, -11.1)), "old balcony recovery")
 	check(game._restore_stair_position(Vector3(8, 3, -1)).is_equal_approx(Vector3(8.3, 4.22, -4.6)), "old yard flight recovery")
+	check(game._clear_entrance_pier(Vector3(-8.1, 7.4, -9)).is_equal_approx(Vector3(-9.18, 7.42, -11.1)), "resume clear of new pier on same floor")
+	for point in [Vector3(-8.1, 13.8, -9), Vector3(-8.1, 4.2, -11.1)]:
+		check(game._clear_entrance_pier(point) == point, "preserve roof and doorway saves")
 	game._action(0)
 	game.run.entered = true
 	game._apply_world()
@@ -36,6 +39,16 @@ func walk() -> void:
 	await travel(game, Vector2.LEFT, 0, -10.82)
 	await travel(game, Vector2.UP, 2, -11.2)
 	var space = game.get_world_3d().direct_space_state
+	for i in 4:
+		var stairs = game.get_node("Site/Facade/Flight%d" % i)
+		check(stairs.has_node("TurnLink"), "inside handrail connects at half landing")
+		check(not stairs.has_node("Divider"), "open view between flights")
+		var core = game.get_node("Site/Facade/Storey%d/Core" % i)
+		check(core.has_node("EntranceHeader"), "entrance over the landing")
+		for z in [-11.75, -11.1, -10.45]:
+			var threshold := Vector3(-9.25, 3.2 * i + 2.25, z)
+			var opening := PhysicsRayQueryParameters3D.create(threshold, threshold + Vector3.RIGHT * 2.3)
+			check(space.intersect_ray(opening).is_empty(), "clear entrance at %s" % threshold)
 	for i in 4:
 		for step in 10:
 			for side in [-1, 1]:
@@ -52,6 +65,9 @@ func walk() -> void:
 		check(absf(game._player.position.y - (4.2 + 3.2*i)) < 0.12, "floor landing")
 		if failed: break
 		await travel(game, Vector2.RIGHT, 0, -7.1)
+		await travel(game, Vector2.UP, 2, -13.5)
+		await travel(game, Vector2.RIGHT, 0, -4.2)
+		await travel(game, Vector2.LEFT, 0, -7.1)
 		await travel(game, Vector2.UP, 2, -14.0)
 		if i == 3:
 			await travel(game, Vector2.RIGHT, 0, 10.0)

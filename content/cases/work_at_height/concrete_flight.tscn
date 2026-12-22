@@ -35,12 +35,32 @@ material = ExtResource("yellow")
 [sub_resource type="BoxShape3D" id="LowerSideShape"]
 size = Vector3(0.09, 1.22, 3.4)
 
-[sub_resource type="BoxMesh" id="DividerMesh"]
-size = Vector3(0.14, 3.2, 3)
-material = ExtResource("column")
-
 [sub_resource type="BoxShape3D" id="DividerShape"]
 size = Vector3(0.14, 3.2, 3)
+
+[sub_resource type="BoxMesh" id="TurnLinkMesh"]
+size = Vector3(0.225, 0.066, 0.07)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxMesh" id="InsideReturnMesh"]
+size = Vector3(0.065, 1.03, 0.07)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="LandingRail0Mesh"]
+size = Vector3(0.07, 0.066, 1.63)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxMesh" id="LandingMid0Mesh"]
+size = Vector3(0.045, 0.045, 1.63)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="LandingPost0Mesh"]
+size = Vector3(0.055, 1.04, 0.055)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="InnerStringer0Mesh"]
+size = Vector3(0.055, 0.24, 3.4)
+material = ExtResource("steel")
 
 [sub_resource type="BoxMesh" id="HalfLandingMesh"]
 size = Vector3(3.3, 0.24, 1.6)
@@ -49,16 +69,12 @@ material = ExtResource("slab")
 [sub_resource type="BoxShape3D" id="HalfLandingShape"]
 size = Vector3(3.3, 0.24, 1.6)
 
-[sub_resource type="BoxMesh" id="TurnSide0Mesh"]
-size = Vector3(0.1, 1.04, 1.6)
-material = ExtResource("column")
-
 [sub_resource type="BoxShape3D" id="TurnSide0Shape"]
 size = Vector3(0.1, 1.04, 1.6)
 
-[sub_resource type="BoxMesh" id="TurnCap0Mesh"]
-size = Vector3(0.12, 0.08, 1.62)
-material = ExtResource("yellow")
+[sub_resource type="BoxMesh" id="TurnKerb0Mesh"]
+size = Vector3(0.1, 0.16, 1.62)
+material = ExtResource("column")
 
 [sub_resource type="BoxShape3D" id="TurnEdgeShape"]
 size = Vector3(3.28, 1.1, 0.08)
@@ -371,13 +387,51 @@ position = Vector3(1.5744, 2.9, -1.5)
 rotation_degrees = Vector3(-28.072487, 0, 0)
 shape = SubResource("LowerSideShape")
 
-[node name="Divider" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.6, -1.5)
-mesh = SubResource("DividerMesh")
-
 [node name="DividerCollision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.6, -1.5)
 shape = SubResource("DividerShape")
+
+[node name="TurnLink" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.64, -3)
+mesh = SubResource("TurnLinkMesh")
+
+[node name="InsideReturn" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.13, -3)
+mesh = SubResource("InsideReturnMesh")
+
+[node name="LandingRail0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.56, 2.64, -3.8)
+mesh = SubResource("LandingRail0Mesh")
+
+[node name="LandingMid0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.56, 2.15, -3.8)
+mesh = SubResource("LandingMid0Mesh")
+
+[node name="LandingPost0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.56, 2.12, -3.82)
+mesh = SubResource("LandingPost0Mesh")
+
+[node name="LandingRail1" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 2.64, -3.8)
+mesh = SubResource("LandingRail0Mesh")
+
+[node name="LandingMid1" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 2.15, -3.8)
+mesh = SubResource("LandingMid0Mesh")
+
+[node name="LandingPost1" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 2.12, -3.82)
+mesh = SubResource("LandingPost0Mesh")
+
+[node name="InnerStringer0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.08, 0.78, -1.5)
+rotation_degrees = Vector3(28.072487, 0, 0)
+mesh = SubResource("InnerStringer0Mesh")
+
+[node name="InnerStringer1" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 2.38, -1.5)
+rotation_degrees = Vector3(-28.072487, 0, 0)
+mesh = SubResource("InnerStringer0Mesh")
 
 [node name="HalfLanding" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.48, -3.8)
@@ -387,29 +441,21 @@ mesh = SubResource("HalfLandingMesh")
 position = Vector3(0, 1.48, -3.8)
 shape = SubResource("HalfLandingShape")
 
-[node name="TurnSide0" type="MeshInstance3D" parent="."]
-position = Vector3(-1.6, 2.12, -3.8)
-mesh = SubResource("TurnSide0Mesh")
-
 [node name="TurnSide0Collision" type="CollisionShape3D" parent="."]
 position = Vector3(-1.6, 2.12, -3.8)
 shape = SubResource("TurnSide0Shape")
 
-[node name="TurnCap0" type="MeshInstance3D" parent="."]
-position = Vector3(-1.6, 2.68, -3.8)
-mesh = SubResource("TurnCap0Mesh")
-
-[node name="TurnSide1" type="MeshInstance3D" parent="."]
-position = Vector3(1.6, 2.12, -3.8)
-mesh = SubResource("TurnSide0Mesh")
+[node name="TurnKerb0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 1.68, -3.8)
+mesh = SubResource("TurnKerb0Mesh")
 
 [node name="TurnSide1Collision" type="CollisionShape3D" parent="."]
 position = Vector3(1.6, 2.12, -3.8)
 shape = SubResource("TurnSide0Shape")
 
-[node name="TurnCap1" type="MeshInstance3D" parent="."]
-position = Vector3(1.6, 2.68, -3.8)
-mesh = SubResource("TurnCap0Mesh")
+[node name="TurnKerb1" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 1.68, -3.8)
+mesh = SubResource("TurnKerb0Mesh")
 
 [node name="TurnEdgeCollision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 2.15, -4.57)
@@ -444,5 +490,5 @@ position = Vector3(0, 2.14, -4.57)
 mesh = SubResource("TurnRail0Mesh")
 
 [node name="TurnRail2" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.68, -4.57)
+position = Vector3(0, 2.64, -4.57)
 mesh = SubResource("TurnRail2Mesh")
