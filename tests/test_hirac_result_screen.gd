@@ -53,17 +53,17 @@ func _run() -> void:
 	var details = screen.get_node("%Areas").get_child(1)
 	if not _check(details.visible and details.text.contains("1.67 points / 2 items") and details.text.contains("66.7%")):
 		return
-	if not _check(screen.get_node("%Status").text.begins_with("Provisional") and not screen.get_node("%Changes").visible):
+	if not _check(screen.get_node("%Status").text.begins_with("Saved on this device") and not screen.get_node("%Changes").visible):
 		return
 	screen.open(provisional, provisional.duplicate(true), {"cable": "Walkway"})
-	if not _check(screen.get_node("%Status").text == "Confirmed · Synced"):
+	if not _check(screen.get_node("%Status").text == "Saved to your account"):
 		return
 	var changed := provisional.duplicate(true)
 	changed.items[0].earned = 1
 	changed.passes = false
 	changed.overall_rating = 2.0
 	screen.open(provisional, changed, {"cable": "Walkway"})
-	if not _check(screen.get_node("%Changes").button_pressed and screen.get_node("%Outcome").text.begins_with("Retry")):
+	if not _check(screen.get_node("%Changes").button_pressed and screen.get_node("%Outcome").text.begins_with("Try again")):
 		return
 	var changes := screen.get_node("%Items").get_child_count()
 	if not _check(changes == 2):
@@ -123,7 +123,7 @@ func _run() -> void:
 		if not _check(screen._tab == "reassessment" and screen.get_node("%Items").get_child(0).get_node("Details").visible): return
 		if not _check(screen.get_node("%Areas").get_child(0).button_pressed): return
 		if not _check(screen.get_node("%Scroll").scroll_vertical == scroll and screen.get_node("%SummaryScroll").scroll_vertical == summary_scroll): return
-		if not _check(screen.get_node("%Status").text.begins_with("Confirmed")): return
+		if not _check(screen.get_node("%Status").text == ("Score updated" if revised else "Saved to your account")): return
 	screen.queue_free()
 	print("Landscape assessment states passed")
 	quit()

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[node name="AttemptRow" type="VBoxContainer"]
+theme_override_constants/separation = 7
+
+[node name="Rule" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="Completed" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+
+[node name="Rating" type="Label" parent="."]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+
+[node name="Review" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "View results"

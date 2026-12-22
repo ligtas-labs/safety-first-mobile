@@ -62,20 +62,20 @@ func open(provisional: Dictionary, confirmed: Dictionary, hazard_labels: Diction
 		)
 	)
 	_changed = changed
-	%Status.text = "Provisional · Saved on device" if confirmed.is_empty() else (
-		"Confirmed · Result revised" if changed else "Confirmed · Synced"
+	%Status.text = "Saved on this device" if confirmed.is_empty() else (
+		"Score updated" if changed else "Saved to your account"
 	)
-	%Outcome.text = "Pass" if _result.get("passes", false) else "Retry"
-	%Rating.text = "%.2f" % _result.get("overall_rating", 0.0)
-	%Note.text = "You can review and retry this saved result." if confirmed.is_empty() else (
-		"The confirmed result counts. Review the changed scores below." if changed else "This result counts toward confirmed progress."
+	%Outcome.text = "Passed" if _result.get("passes", false) else "Try again"
+	%Rating.text = ("%.2f" % _result.get("overall_rating", 0.0)).trim_suffix("0").trim_suffix("0").trim_suffix(".")
+	%Note.text = "You can review your answers and try again." if confirmed.is_empty() else (
+		"Your score changed after syncing. See Score changes." if changed else "Tap an area to see how you did."
 	)
 	%Outcome.add_theme_color_override("font_color", Color("34553d") if _result.get("passes", false) else Color("823e2d"))
 	%Changes.visible = changed
 	_clear(%Areas)
 	%SummaryScroll.scroll_vertical = 0
 	if _result.get("overall_rating", 3) < 3:
-		_label(%Areas, "Overall rating must reach 3.")
+		_label(%Areas, "Aim for an overall score of at least 3 out of 4.")
 	for area: String in AREA_LABELS:
 		var ratings: Dictionary = _result.get("area_ratings", {})
 		if not ratings.has(area):
@@ -120,21 +120,21 @@ func set_sync_state(state: String, guidance := "") -> void:
 	if independent != _independent_retry and %ConfirmRetry.visible:
 		%ConfirmRetry.hide()
 	_independent_retry = independent
-	%Retry.text = "Start new attempt →" if independent else "Retry level →"
-	%ConfirmRetry.title = "Start a new independent attempt?" if independent else "Retry the level?"
-	%ConfirmRetry.ok_button_text = "Start new attempt" if independent else "Start retry"
-	%ConfirmRetry.dialog_text = "A new independent attempt starts with empty worksheets. This result stays saved." if independent else "A new attempt starts with empty worksheets. This assessment stays saved."
+	%Retry.text = "Start new attempt →" if independent else "Try again →"
+	%ConfirmRetry.title = "Start a new attempt?" if independent else "Retry the level?"
+	%ConfirmRetry.ok_button_text = "Start new attempt" if independent else "Try again"
+	%ConfirmRetry.dialog_text = "You’ll start with blank worksheets. Your previous result stays saved." if independent else "A new attempt starts with empty worksheets. This assessment stays saved."
 	match state:
 		"attention":
-			%Note.text = "This upload was rejected. " + guidance
+			%Note.text = guidance
 		"blocked":
-			%Note.text = "This retry cannot upload because its original attempt was rejected. Review the original result or start a new independent attempt."
+			%Note.text = "Your first attempt couldn’t sync. Review it or start a new attempt."
 		"pending":
-			%Note.text = "Saved on device. Awaiting synchronization."
+			%Note.text = "This score is an estimate until your work syncs."
 		"confirmed":
-			%Note.text = "The confirmed result counts. Review the changed scores below." if _changed else "Successfully synchronized. This result counts toward confirmed progress."
+			%Note.text = "Your score changed after syncing. See Score changes." if _changed else "Your score is saved. Tap an area to see how you did."
 		_:
-			%Note.text = "You can review and retry this local practice result."
+			%Note.text = "Review your answers or try again."
 
 
 func _add_area(area: String, rating: int, percentage: String) -> void:
@@ -164,7 +164,7 @@ func _add_area(area: String, rating: int, percentage: String) -> void:
 		title.text = ("⌄ " if expanded else "› ") + AREA_LABELS[area]
 	)
 	if rating < 2:
-		_label(%Areas, "%s must reach rating 2." % AREA_LABELS[area])
+		_label(%Areas, "Aim for at least 2 out of 4 in %s." % AREA_LABELS[area].to_lower())
 
 
 func _show_tab(tab: String) -> void:
@@ -177,7 +177,7 @@ func _show_tab(tab: String) -> void:
 	_clear(%Items)
 	%Scroll.scroll_vertical = 0
 	if tab == "changes":
-		_card("Confirmed · " + _summary(_result), "Saved offline · " + _summary(_provisional))
+		_card("After syncing · " + _summary(_result), "Before syncing · " + _summary(_provisional))
 		var offline_areas: Dictionary = _provisional.get("area_percentages", {})
 		var confirmed_areas: Dictionary = _result.get("area_percentages", {})
 		for area: String in AREA_LABELS:
@@ -203,7 +203,7 @@ func _show_tab(tab: String) -> void:
 	for key: String in groups:
 		if key not in ["missed", "priority"]:
 			identified += 1
-	%StageCount.text = "%d identified %s" % [identified, "hazard" if identified == 1 else "hazards"]
+	%StageCount.text = "You identified %d %s" % [identified, "hazard" if identified == 1 else "hazards"]
 	if groups.is_empty():
 		_label(%Items, "No saved item feedback for this worksheet.")
 
@@ -224,7 +224,7 @@ func _add_hazard(items: Array) -> void:
 		_add_evaluation(evaluations, item)
 	var title := _group(items[0])
 	row.get_node("Summary/Content/Labels/Title").text = title
-	row.get_node("Summary/Content/Labels/Count").text = "%d evaluated requirements" % count
+	row.get_node("Summary/Content/Labels/Count").text = "%d items checked" % count
 	if not items[0].has("hazard") and items[0].get("feedback") != "Missed hazard.":
 		row.get_node("Summary/Content/Labels/Count").text = "Across identified hazards"
 	row.get_node("Summary/Content/Metrics/Score").text = (
@@ -338,5 +338,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _update_layout() -> void:
 	var compact := size.x <= 650
 	%SummaryScroll.custom_minimum_size.x = 180 if compact else 222
+	%Outcome.add_theme_font_size_override("font_size", 16 if compact else 21)
 	%Rating.add_theme_font_size_override("font_size", 20 if compact else 24)
 	%Initial.text = "Initial" if compact else "Initial worksheet"
