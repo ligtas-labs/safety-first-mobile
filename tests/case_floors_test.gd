@@ -20,25 +20,40 @@ func walk() -> void:
 	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
 	game.run.position = Vector3(-8.339689, 7.1246595, -8.3621645)
 	root.add_child(game)
-	check(game.run.position.distance_to(Vector3(-7.1, 7.42, -9.2)) < 0.1, "recover trapped save on its floor")
+	check(game.run.position.distance_to(Vector3(-10.82, 7.42, -11.1)) < 0.1, "recover trapped save on its floor")
 	check(not game.has_node("Site/Facade/Landing1"), "remove landing labels")
 	check(game.has_node("Site/Facade/RoofPost0Collision"), "roof shuttering has a collider")
 	check(game.has_node("Site/ScaffoldBay2/FrontPost"), "scaffold post has a collider")
 
+	check(game._restore_stair_position(Vector3(-10, 10.4, -7.1)).is_equal_approx(Vector3(-10.82, 10.62, -11.1)), "old balcony recovery")
+	check(game._restore_stair_position(Vector3(8, 3, -1)).is_equal_approx(Vector3(8.3, 4.22, -4.6)), "old yard flight recovery")
 	game._action(0)
 	game.run.entered = true
 	game._apply_world()
 	game._player.position = Vector3(-8, 1.02, -2.5)
 	game._player.rotation.y = 0
 	await travel(game, Vector2.UP, 2, -6.6)
-	await travel(game, Vector2.LEFT, 0, -10.0)
+	await travel(game, Vector2.LEFT, 0, -10.82)
+	await travel(game, Vector2.UP, 2, -11.2)
+	var space = game.get_world_3d().direct_space_state
 	for i in 4:
-		await travel(game, Vector2.UP, 2, -16.65)
-		print("landing ", i+1, game._player.position)
-		check(absf(game._player.position.y - (4.2 + 3.2*i)) < 0.15, "incorrect landing")
+		for step in 10:
+			for side in [-1, 1]:
+				var rise := (step + 0.5) * 0.16
+				var y := 3.2 * i + (rise if side == -1 else 3.2 - rise)
+				var foot := Vector3(-10 + side * 0.82, y + 0.08, -12.2 - (step + 0.5) * 0.3)
+				var ray := PhysicsRayQueryParameters3D.create(foot, foot + Vector3.UP * 2.2)
+				ray.exclude = [game._player.get_rid()]
+				check(space.intersect_ray(ray).is_empty(), "headroom at %s" % foot)
+		await travel(game, Vector2.UP, 2, -16.0)
+		check(absf(game._player.position.y - (2.6 + 3.2*i)) < 0.12, "half landing")
+		await travel(game, Vector2.RIGHT, 0, -9.18)
+		await travel(game, Vector2.DOWN, 2, -11.2)
+		check(absf(game._player.position.y - (4.2 + 3.2*i)) < 0.12, "floor landing")
+		if failed: break
+		await travel(game, Vector2.RIGHT, 0, -7.1)
+		await travel(game, Vector2.UP, 2, -14.0)
 		if i == 3:
-			await travel(game, Vector2.RIGHT, 0, -7.1)
-			await travel(game, Vector2.DOWN, 2, -14.0)
 			await travel(game, Vector2.RIGHT, 0, 10.0)
 			game._controls.move_input = Vector2.UP
 			for frame in 85: await physics_frame
@@ -46,21 +61,16 @@ func walk() -> void:
 			check(game._player.position.z > -16.55 and game._player.position.z < -16.15, "roof formwork stops the player")
 			await travel(game, Vector2.DOWN, 2, -14.0)
 			await travel(game, Vector2.LEFT, 0, -7.1)
-			await travel(game, Vector2.UP, 2, -16.65)
-			await travel(game, Vector2.LEFT, 0, -10.0)
-			break
-		await travel(game, Vector2.RIGHT, 0, -7.06)
-		await travel(game, Vector2.DOWN, 2, -7.18)
-		await travel(game, Vector2.LEFT, 0, -10.0)
+		await travel(game, Vector2.DOWN, 2, -11.2)
+		await travel(game, Vector2.LEFT, 0, -9.18 if i == 3 else -10.82)
 		if failed: break
 	for i in range(3, -1, -1):
-		await travel(game, Vector2.DOWN, 2, -7.18)
-		check(absf(game._player.position.y - (1.0 + 3.2*i)) < 0.15, "incorrect descent")
-		if i == 0: break
-		await travel(game, Vector2.RIGHT, 0, -7.06)
-		await travel(game, Vector2.UP, 2, -16.65)
-		await travel(game, Vector2.LEFT, 0, -10.0)
 		if failed: break
+		await travel(game, Vector2.UP, 2, -16.0)
+		await travel(game, Vector2.LEFT, 0, -10.82)
+		await travel(game, Vector2.DOWN, 2, -11.2)
+		check(absf(game._player.position.y - (1.0 + 3.2*i)) < 0.12, "descent")
+		if i > 0: await travel(game, Vector2.RIGHT, 0, -9.18)
 	game.free()
 	print("Storeys failed: ", failed)
 	quit(int(failed))
