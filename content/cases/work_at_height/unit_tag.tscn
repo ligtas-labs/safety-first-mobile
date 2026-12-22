@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/plate.png" id="plate"]
+
+[sub_resource type="StandardMaterial3D" id="ivory"]
+albedo_color = Color(0.95, 0.94, 0.87, 1)
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.82, 0.015, 0.018, 1)
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.22, 0.24, 0.26, 1)
+metallic = 0.55
+
+[sub_resource type="BoxMesh" id="holder"]
+material = SubResource("ivory")
+size = Vector3(1.04, 1.57, 0.085)
+
+[sub_resource type="TorusMesh" id="eye"]
+material = SubResource("ivory")
+inner_radius = 0.19
+outer_radius = 0.31
+
+[sub_resource type="TorusMesh" id="loop"]
+material = SubResource("steel")
+inner_radius = 0.28
+outer_radius = 0.32
+
+[sub_resource type="BoxMesh" id="warning"]
+material = SubResource("red")
+size = Vector3(0.97, 0.39, 0.02)
+
+[sub_resource type="BoxMesh" id="rail"]
+material = SubResource("steel")
+size = Vector3(0.04, 0.83, 0.04)
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1.08, 1.75, 0.15)
+
+[node name="UnitTag" type="StaticBody3D"]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.36, 0)
+shape = SubResource("hit")
+
+[node name="Holder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.36, 0)
+mesh = SubResource("holder")
+
+[node name="Eyelet" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.36, 0)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("eye")
+
+[node name="Hanger" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.78, -0.05)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("loop")
+
+[node name="Header" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.91, 0.05)
+mesh = SubResource("warning")
+
+[node name="Danger" type="Label3D" parent="."]
+position = Vector3(0, 1.91, 0.065)
+text = "DANGER"
+font_size = 90
+pixel_size = 0.0021
+outline_size = 0
+
+[node name="Sign" type="Label3D" parent="."]
+position = Vector3(0, 1.57, 0.06)
+text = "DO NOT OPERATE"
+font_size = 48
+pixel_size = 0.002
+outline_size = 0
+modulate = Color(0.1, 0.08, 0.08, 1)
+
+[node name="LeftClip" type="MeshInstance3D" parent="."]
+position = Vector3(-0.49, 1.03, 0.06)
+mesh = SubResource("rail")
+
+[node name="RightClip" type="MeshInstance3D" parent="."]
+position = Vector3(0.49, 1.03, 0.06)
+mesh = SubResource("rail")
+
+[node name="Paper" type="Sprite3D" parent="."]
+position = Vector3(0, 1.11, 0.055)
+pixel_size = 0.00084
+texture = ExtResource("plate")
+
+[node name="Footer" type="Label3D" parent="."]
+position = Vector3(0, 0.72, 0.06)
+text = "VERIFY UNIT ID"
+font_size = 44
+pixel_size = 0.002
+outline_size = 0
+modulate = Color(0.6, 0.02, 0.02, 1)
+
+[node name="Highlight" type="Label3D" parent="."]
+position = Vector3(0, 3.36, 0)
+text = "INSPECT TAG"
+font_size = 48
+pixel_size = 0.003
+modulate = Color(0.12, 1, 0.92, 1)

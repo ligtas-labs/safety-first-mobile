@@ -202,7 +202,7 @@ func _hold_crew(held: bool) -> void:
 			if actor.has_node("Work/Sound"):
 				actor.get_node("Work/Sound").stream_paused = held
 			actor.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
-			if actor in [$Site/YardPatrol, $Site/FloorPatrol] and not actor.visible:
+			if actor.get_meta("removed_by_control", false) or (actor in [$Site/YardPatrol, $Site/FloorPatrol] and not actor.visible):
 				continue
 			actor.process_mode = Node.PROCESS_MODE_DISABLED if held else Node.PROCESS_MODE_INHERIT
 
@@ -952,7 +952,7 @@ func _apply_world() -> void:
 	var changed: bool = run.state == "reassessment" and run.event_id in Changes.LEGACY
 	for item in $Site.get_children():
 		if item.has_meta("variant"):
-			var enabled: bool = changed and item.get_meta("variant") == run.variant and item.process_mode != Node.PROCESS_MODE_DISABLED
+			var enabled: bool = changed and item.get_meta("variant") == run.variant and not item.get_meta("removed_by_control", false)
 			item.visible = enabled
 			item.get_node("Collision").disabled = not enabled
 	if run.weather == "rainy" and drill.is_empty() and events_manager.active_event.is_empty():
@@ -1163,7 +1163,9 @@ func _decide(index: int) -> void:
 		next.completed = Time.get_datetime_string_from_system(true)
 		next.missed = _attempt.evidence().initial.missed
 		next.debrief = Progress.debrief(next, active_level())
-		next.practice_rubric = Progress.practice_rubric(next)
+		var feedback := SiteControls.review_sheet(active_level(), next.initial, _attempt.initial_data, "Initial inspection", false)
+		feedback.append_array(SiteControls.review_sheet(active_level(), next.reassessment, _attempt.changed_data, "Reassessment", run.event_id in Changes.LEGACY))
+		next.practice_rubric = Progress.practice_rubric(next, feedback)
 		# LIG-85 handoff: local practice only. Do not enqueue for class submission.
 	if not _persist(next): return
 	_finish_transition()

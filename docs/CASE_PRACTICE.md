@@ -36,3 +36,11 @@ Each group has three Blender GLBs with editable scene, evidence image and worksh
 The scaffold, ladder, gate notices, crane and hazard meshes were made for this project. Notices use original artwork informed by [Department Order 13, Section 9](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/43886). These illustrative boards and simulated equipment requirements are pending subject-matter review. They do not certify site compliance.
 
 Run tests/hazard_visibility_test.gd alongside the case tests. It verifies each variant in isolation against the site camera. The seed test checks selection coverage, not every possible combination of geometry.
+
+## Edit the Work at Height worksheet
+
+Open `content/cases/work_at_height/work_at_height.tres` in the Godot Inspector. Expand **Hazards** and choose a key such as `activity`. For the second crew, open **Changes**, find the entry whose **affected** value is `activity`, and edit **replacement**. Pooled props use the linked resource under **Variants**, such as `content/shared/hazards/exposure/exposure2.tres` for noisy equipment.
+
+1. In the dictionary, edit the visible **label** under `hazard_options`, `possible_harm_options` or `existing_control_options`. Keep each option ID stable. Set the matching `hazard`, `possible_harm` or `existing_control` field to the exact intended label. Each should occur once in its list.
+2. Edit `control_options` and each option’s `reasons`. Set **Outcomes** for the first inspection or **Replacement Outcomes** for a changed prop. A key such as `choice_2/choice_1` pairs the control ID with the reason ID. A wildcard reason accepts every reason for that control. The supported effects are restrict, separate, secure, clear and isolate. Deferring the decision restricts work.
+3. Start a fresh attempt. Submit both inspections and open **Attempt history → View attempt**. The saved practice feedback compares the three fields and shows the control effect. Risk estimates, priority and exposed groups remain learner judgments without a reviewed scoring key. Version 2 stores the feedback on completion. Earlier records retain their original results.

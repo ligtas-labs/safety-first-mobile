@@ -143,6 +143,12 @@ static func select_hazards(level: Resource, variant: int, seed_value: int, hazar
 				var temp = list[i]
 				list[i] = list[j]
 				list[j] = temp
+		# Reserve a top-floor inspection after mandatory and change targets.
+		if level.level_id == "work_at_height" and target_count > required.size():
+			for candidate in options:
+				if candidate in ["edge_bay", "deck_gap"] and not order.has(candidate):
+					order.append(candidate)
+					break
 		for id in options:
 			if not order.has(id): order.append(id)
 		for id in order:

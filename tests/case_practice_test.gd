@@ -31,6 +31,10 @@ func answer(game, id) -> void:
 
 func test() -> void:
 	var seen := {}
+	check(Gen.scene_hazard_count(Map.resource_path, Level.hazard_count) >= 5, "room for facade")
+	for seed_index in 24:
+		var picks = Gen.select_hazards(Level, seed_index % 3, seed_index)
+		check(picks.has("edge_bay") or picks.has("deck_gap"), "upper facade missing")
 	for i in 1000:
 		var selection = Gen.select_hazards(Level,i%3,i)
 		check(selection.size() == 6 and selection.has_all(Level.required_hazards), "six compatible hazards")
@@ -101,6 +105,11 @@ func test() -> void:
 		game._assessment.confirmed.emit()
 		check(game.mode == "decision", "office confirmation leads to decision")
 		game._action(0)
+		if variant == 2:
+			game._hold_crew(true)
+			game._apply_world()
+			game._hold_crew(false)
+			check(game.get_node("Site/NewCrew").visible, "paused relief crew missing")
 		game.free()
 		var restored = store.history(Level.level_id)[0]
 		check(restored.state == "reassessment" and restored.id == id, "atomic transition")
@@ -141,8 +150,10 @@ func test() -> void:
 		game._action(1)
 		check(game.mode == "complete", "debrief")
 		var completed: Dictionary = store.history(Level.level_id)[0]
-		check(completed.get("practice_rubric", {}).get("version") == 1, "Case 1 rubric saved")
+		check(completed.get("practice_rubric", {}).get("version") == 2, "Case 1 rubric saved")
 		check(completed.get("practice_rubric", {}).get("criteria", []).size() == 4, "Case 1 rubric criteria")
+		check(completed.practice_rubric.get("feedback", []).size() >= 2, "both worksheet stages have feedback")
+		check(completed.practice_rubric.feedback.any(func(row): return row[1].contains("Hazard: Unit tag does not match register")), "check selected answer against rubric")
 		check(completed.get("debrief", "").contains("Access restricted pending review"), "saved decision feedback")
 		check(completed.get("debrief", "").contains("Missed:"), "saved missed hazards")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(captured_path))

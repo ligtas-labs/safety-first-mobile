@@ -79,7 +79,7 @@ func _show_rubric(run: Dictionary, state: String) -> void:
 		%Rubric.add_text(note)
 		return
 	%Rubric.add_text("Work at Height · Version %d\nPractice only · No grade or certification" % rubric.version)
-	for criterion in rubric.criteria:
+	for criterion in rubric.criteria + rubric.get("feedback", []):
 		%Rubric.push_bold()
 		%Rubric.add_text("\n\n" + criterion[0] + "\n")
 		%Rubric.pop()
