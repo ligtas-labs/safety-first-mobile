@@ -70,7 +70,7 @@ outline_size = 0
 
 [node name="Sign" type="Label3D" parent="."]
 position = Vector3(0, 1.57, 0.06)
-text = "DO NOT OPERATE"
+text = "DO NOT USE"
 font_size = 48
 pixel_size = 0.002
 outline_size = 0
@@ -91,7 +91,7 @@ texture = ExtResource("plate")
 
 [node name="Footer" type="Label3D" parent="."]
 position = Vector3(0, 0.72, 0.06)
-text = "VERIFY UNIT ID"
+text = "VERIFY BAY ID"
 font_size = 44
 pixel_size = 0.002
 outline_size = 0

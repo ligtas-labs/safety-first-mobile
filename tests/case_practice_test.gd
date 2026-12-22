@@ -155,7 +155,7 @@ func test() -> void:
 		check(completed.get("practice_rubric", {}).get("version") == 3, "Case 1 rubric saved")
 		check(completed.get("practice_rubric", {}).get("criteria", []).size() == 4, "Case 1 rubric criteria")
 		check(completed.practice_rubric.get("feedback", []).size() >= 2, "both worksheet stages have feedback")
-		check(completed.practice_rubric.feedback.any(func(row): return row[1].contains("Hazard: Unit tag does not match register")), "check selected answer against rubric")
+		check(completed.practice_rubric.feedback.any(func(row): return row[1].contains("Hazard: Scaffold tag does not match register")), "check selected answer against rubric")
 		check(completed.get("debrief", "").contains("Access restricted pending review"), "saved decision feedback")
 		check(completed.get("debrief", "").contains("Missed:"), "saved missed hazards")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(captured_path))

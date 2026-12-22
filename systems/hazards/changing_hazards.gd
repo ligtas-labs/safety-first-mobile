@@ -8,8 +8,8 @@ const INCIDENTS := {
 
 
 static func can_upgrade_layout(run: Dictionary, level: LevelDefinition) -> bool:
-	return (level.level_id == "work_at_height" and level.revision == "practice_v3"
-		and run.get("level") == level.level_id and run.get("revision") == "practice_v2"
+	return (level.level_id == "work_at_height" and level.revision == "practice_v4"
+		and run.get("level") == level.level_id and run.get("revision") in ["practice_v2", "practice_v3"]
 		and run.get("state") in ["initial", "reassessment"]
 		and run.get("flow_version", 1) in [1, 2] and run.get("variant") in [0, 1, 2]
 		and run.get("selection") is Dictionary and not run.selection.is_empty())

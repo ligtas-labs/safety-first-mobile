@@ -18,6 +18,8 @@ func walk() -> void:
 	game.run = game.Generator.start(game.LEVEL, [])
 	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
 	root.add_child(game)
+	var screens = game.get_node_or_null("Site/MeshScreens")
+	check(screens != null and screens.get_child_count() == 9, "all nine facade screens grouped")
 	check(game.has_node("Site/Facade/Storey3"), "four accessible storeys")
 	var truck = preload("res://content/shared/hazards/traffic/traffic1.tscn").instantiate()
 	check(truck.has_node("Pedestrian"), "visible pedestrian")
@@ -25,7 +27,17 @@ func walk() -> void:
 	for stairs in [game.get_node("Site/Stairs"), game.get_node("Site/Facade/Flight0")]:
 		check(stairs.has_node("HalfLandingCollision"), "switchback landing")
 		check(stairs.has_node("DividerCollision"), "protected center")
-	check(game.has_node("Site/Platform/Suspension"), "roof support")
+	check(not game.has_node("Site/Platform"), "carrier and roof assembly removed")
+	check(game.LEVEL.hazards.platform.hazard == "Missing scaffold midrail", "scaffold worksheet")
+	var rail = game.get_node("Site/BayGuard5")
+	check(rail.get_meta("hazard_id", "") == "platform", "scaffold inspection uses saved hazard ID")
+	var spot = game.get_node("Site/HazardSpawns/LanyardSpot")
+	check(is_equal_approx(spot.position.y, 3.2) and spot.position.z > -8.0, "worker on scaffold")
+	await physics_frame
+	var space = game.get_world_3d().direct_space_state
+	for x in [-0.6, 0.0, 0.6]:
+		var sight := PhysicsRayQueryParameters3D.create(Vector3(x, 4.85, -7), Vector3(x, 3.55, -5))
+		check(space.intersect_ray(sight).get("collider") == rail, "photograph scaffold edge from deck")
 	game._action(0)
 	game.pause_game()
 	check(not game.body.get_node("Actions/Action2").visible, "no locker shortcut from pause")
@@ -150,14 +162,14 @@ func walk() -> void:
 	check(game._player.position.y < 1.2, "cannot return to yard")
 	var targets := {
 		"Plate": Vector3(2.2,4.2,-5.8),
-		"Platform": Vector3(0,4.2,-5),
+		"BayGuard5": Vector3(0,4.2,-7),
 		"Crew": Vector3(0,1,1), "Perimeter": Vector3(-2,1,3)
 	}
 	for name in targets:
 		var target = game.get_node("Site/" + name)
 		game._player.position = targets[name]
 		await physics_frame
-		game._camera.look_at(target.global_position + Vector3.UP * (1.0 if name == "Platform" else 0.6))
+		game._camera.look_at(target.global_position + Vector3.UP * 0.6)
 		await physics_frame
 		if target.has_meta("hazard_id"):
 			check(game._aimed_hazard_id() == target.get_meta("hazard_id"), "camera " + name)
