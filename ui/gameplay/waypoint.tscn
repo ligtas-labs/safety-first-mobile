@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/gameplay/waypoint.gd" id="script"]
+[ext_resource type="Texture2D" path="res://ui/gameplay/objective_badge.svg" id="badge"]
+[ext_resource type="FontFile" path="res://ui/shared/branding/Rubik.ttf" id="rubik"]
+
+[sub_resource type="FontVariation" id="bold"]
+base_font = ExtResource("rubik")
+variation_opentype = {2003265652: 680}
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.035, 0.078, 0.14, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.78, 0.22, 0.96)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[node name="Waypoint" type="Control"]
+visible = false
+offset_right = 218.0
+offset_bottom = 50.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Card" type="Panel" parent="."]
+offset_left = 17.0
+offset_right = 218.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Badge" type="TextureRect" parent="."]
+offset_top = 3.0
+offset_right = 44.0
+offset_bottom = 47.0
+mouse_filter = 2
+texture = ExtResource("badge")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="."]
+offset_left = 49.0
+offset_top = 4.0
+offset_right = 162.0
+offset_bottom = 25.0
+theme_override_fonts/font = SubResource("bold")
+theme_override_font_sizes/font_size = 14
+text = "Site office"
+text_overrun_behavior = 3
+
+[node name="Distance" type="Label" parent="."]
+offset_left = 162.0
+offset_top = 4.0
+offset_right = 209.0
+offset_bottom = 25.0
+theme_override_colors/font_color = Color(1, 0.81, 0.23, 1)
+theme_override_fonts/font = SubResource("bold")
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+text = "12.0 m"
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 49.0
+offset_top = 24.0
+offset_right = 212.0
+offset_bottom = 45.0
+theme_override_colors/font_color = Color(0.88, 0.92, 0.98, 1)
+theme_override_fonts/font = ExtResource("rubik")
+theme_override_font_sizes/font_size = 12
+text = "Collect your site files"
+text_overrun_behavior = 3
+
+[node name="Direction" type="Polygon2D" parent="."]
+position = Vector2(109, 59)
+color = Color(0.04, 0.08, 0.14, 1)
+polygon = PackedVector2Array(-15, -9, 0, -4, 15, -9, 15, 0, 0, 13, -15, 0)
+antialiased = true
+
+[node name="Chevron" type="Polygon2D" parent="Direction"]
+color = Color(1, 0.77, 0.1, 1)
+polygon = PackedVector2Array(-12, -5, 0, -1, 12, -5, 12, -1, 0, 9, -12, -1)
+antialiased = true

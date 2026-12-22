@@ -92,6 +92,7 @@ var previous_disable_3d: bool
 @onready var sign_overlay: ColorRect = $Practice/SignOverlay
 @onready var sign_image: TextureRect = $Practice/SignOverlay/Center/SignHolder/SignImage
 @onready var dev_debugger := $Practice/DevDebugger
+@onready var waypoint = $Practice/Waypoint
 @onready var task_guide: Node3D = $Player/TaskGuide3D
 var guide_expanded := true
 var development_mode: bool = OS.is_debug_build()
@@ -980,14 +981,26 @@ func _refresh_tasks() -> void:
 	_update_task_guide()
 
 
+func _hide_guidance() -> void:
+	waypoint.hide()
+	task_guide.clear_target()
+
+
+func _guide_to(destination: Vector3, title: String, hint: String, action := "") -> void:
+	task_guide.set_target(destination)
+	var feet: Vector3 = _player.global_position - Vector3.UP
+	var ready_to_interact := not action.is_empty() and nearby == action
+	waypoint.track(_camera, feet, destination, title, hint, ready_to_interact)
+
+
 func _update_task_guide() -> void:
 	if task_guide == null:
 		return
-	if mode != "" or climbing or _camera_layer.camera_equipped or _capture_in_progress:
-		task_guide.clear_target()
+	if mode != "" or climbing or _camera_layer.camera_equipped or _capture_in_progress or not _camera.current:
+		_hide_guidance()
 		return
 	if not drill.is_empty():
-		task_guide.set_target(Vector3(-7.0, 0.0, 16.0))
+		_guide_to(EventsManager.ASSEMBLY_POS, "Assembly point", "Report for headcount")
 		return
 	var office_window := $Site/Office.get_node_or_null("OfficeWindow") as Node3D
 	var guide_info: Dictionary = task_manager.compute_guide_target(
@@ -997,10 +1010,23 @@ func _update_task_guide() -> void:
 		office_window,
 		[], _report_ready()
 	)
-	if guide_info.active:
-		task_guide.set_target(guide_info.target)
+	if not guide_info.active:
+		_hide_guidance()
+	elif task_manager.has_urgent_task() and task_manager.urgent_has_target:
+		if events_manager.quake_shake_remaining > 0.0:
+			_hide_guidance()
+		elif guide_info.target == EventsManager.ASSEMBLY_POS:
+			_guide_to(guide_info.target, "Assembly point", "Report for headcount")
+		elif guide_info.target == EventsManager.FIRE_POS:
+			_guide_to(guide_info.target, "Fire response", "Start the T-PASS drill", "Use extinguisher (T-PASS)")
+		else:
+			_guide_to(guide_info.target, "Fire point", "Collect the extinguisher", "Grab extinguisher")
+	elif _report_ready():
+		_guide_to(guide_info.target, "Site office", "Submit your HIRAC report", "Submit HIRAC Report")
+	elif not task_manager.is_office_briefed(run):
+		_guide_to(guide_info.target, "Site office", "Collect your site files", "Collect office documents")
 	else:
-		task_guide.clear_target()
+		_guide_to(guide_info.target, "PPE locker", "Equip your required PPE", "Equip PPE")
 
 
 func _aimed_hazard_id() -> StringName:
@@ -1040,7 +1066,7 @@ func _set_capture_chrome_visible(visible_state: bool) -> void:
 	guide_panel.visible = visible_state and not _camera_layer.camera_equipped
 	_sync_event_banner_visibility(visible_state)
 	if task_guide != null and not visible_state:
-		task_guide.clear_target()
+		_hide_guidance()
 	if dev_debugger != null:
 		dev_debugger.visible = visible_state and development_mode
 
@@ -1243,6 +1269,8 @@ func _at_muster() -> bool:
 
 
 func _process(delta: float) -> void:
+	if task_guide.visible and (mode != "" or not _camera.current or _camera_layer.camera_equipped):
+		_hide_guidance()
 	if mode in PAUSE_MODES:
 		return
 	if mode == "tpass":
