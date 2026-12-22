@@ -18,7 +18,11 @@ func walk() -> void:
 	game.run = game.Generator.start(game.LEVEL, [])
 	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
 	root.add_child(game)
-	for flight in [game.get_node("Site/Stairs"), game.get_node("Site/WestFlight")]:
+	check(game.has_node("Site/Facade/Storey3"), "four accessible storeys")
+	var truck = preload("res://content/shared/hazards/traffic/traffic1.tscn").instantiate()
+	check(truck.has_node("Pedestrian"), "visible pedestrian")
+	truck.free()
+	for flight in [game.get_node("Site/Stairs")]:
 		var steps = flight.find_children("*", "MeshInstance3D", true, false)[0]
 		var ramp = flight.get_node("Collision")
 		var tread_centres := {}
@@ -35,6 +39,12 @@ func walk() -> void:
 			check(absf(offset) < 0.05, "ramp out of alignment at tread %d" % step)
 			tread_centres[step] = true
 		check(tread_centres.size() == 16, "missing visible treads")
+	for flight in [game.get_node("Site/WestFlight"), game.get_node("Site/Facade/Flight0"), game.get_node("Site/Facade/Flight2"), game.get_node("Site/Facade/Flight3")]:
+		for step in 16:
+			var tread = flight.get_node("Tread%d" % step)
+			var surface = tread.global_position + Vector3.UP * 0.155
+			var ramp = flight.get_node("SlopeCollision")
+			check(absf(ramp.to_local(surface).y - 0.06) < 0.05, "concrete ramp alignment")
 	game._action(0)
 	game.pause_game()
 	check(not game.body.get_node("Actions/Action2").visible, "no locker shortcut from pause")

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick.tres" id="brick"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick_dark.tres" id="brick_dark"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/building_storey_base.tscn" id="building_storey_base"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/walls.tscn" id="walls"]
+
+[node name="Storey" type="StaticBody3D"]
+
+[node name="Core" parent="." instance=ExtResource("building_storey_base")]
+position = Vector3(0, 0, 0)
+
+[node name="Walls" parent="." instance=ExtResource("walls")]
+position = Vector3(0, 0, 0)
