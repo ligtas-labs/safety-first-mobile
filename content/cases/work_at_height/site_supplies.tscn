@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
-[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/cases/work_at_height/aggregate.tres" id="slab"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/brick.tres" id="brick"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/brick_dark.tres" id="brick_dark"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
@@ -20,7 +19,7 @@ material = ExtResource("brick")
 
 [sub_resource type="BoxMesh" id="Block0_0mesh"]
 size = Vector3(0.394, 0.194, 0.795)
-material = ExtResource("column")
+material = ExtResource("slab")
 
 [sub_resource type="BoxMesh" id="Web0mesh"]
 size = Vector3(1.2, 0.194, 0.036)

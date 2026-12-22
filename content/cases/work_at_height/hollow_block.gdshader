@@ -10,15 +10,29 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 surface = face.y > 0.5 ? world.xz : vec2(face.x > 0.5 ? world.z : world.x, world.y);
-	float grain = texture(aggregate, surface * 0.83).g;
+	vec2 surface = vec2(face.x > 0.5 ? world.z : world.x, world.y);
+	float grain = texture(aggregate, surface * 2.2).g;
 	vec2 course = surface / vec2(0.4, 0.2);
 	course.x += mod(floor(course.y), 2.0) * 0.5;
 	vec2 edge = (0.5 - abs(fract(course) - 0.5)) * vec2(0.4, 0.2);
-	float distance_to_joint = min(edge.x, edge.y) + (grain - 0.5) * 0.009;
-	float joint = 1.0 - smoothstep(0.003, 0.008 + fwidth(surface.y), distance_to_joint);
-	float shade = fract(sin(dot(floor(course), vec2(33.11, 78.27))) * 4375.3);
-	vec3 block = vec3(0.49, 0.475, 0.435) * (0.53 + grain * 0.8 + shade * 0.23);
-	ALBEDO = mix(block, vec3(0.26, 0.25, 0.22) * (0.8 + grain), joint);
+	float aa = clamp(length(fwidth(surface)) * 0.45, 0.001, 0.012);
+	float joint_dist = min(edge.x, edge.y) + (grain - 0.5) * 0.012;
+	float seam = smoothstep(0.003, 0.007 + aa, joint_dist);
+	float bevel = smoothstep(0.006, 0.011 + aa, joint_dist);
+	vec2 unit = floor(course);
+	float shade = fract(52.982 * fract(dot(unit, vec2(0.06711, 0.00584))));
+	float stone = texture(aggregate, surface * 0.71 + shade).r;
+	vec3 block = vec3(0.465, 0.439, 0.39) * (0.46 + grain * 0.52 + stone * 0.37 + shade * 0.26);
+	vec3 mortar = vec3(0.415, 0.384, 0.33) * (0.72 + grain * 0.61);
+	ALBEDO = mix(mortar, block * (0.52 + 0.48 * bevel), seam);
+	if (face.y > 0.5) {
+		// Two recessed cores on the exposed bed of each unfinished course.
+		vec2 top = vec2(world.x, world.z - MODEL_MATRIX[3].z);
+		float grit = texture(aggregate, top * 1.6).r;
+		vec2 cell = vec2(abs(mod(top.x, 0.2) - 0.1), abs(top.y));
+		float rim = max(cell.x - 0.072, cell.y - 0.063) + (grit - 0.5) * 0.008;
+		ALBEDO = vec3(0.48, 0.45, 0.4) * (0.73 + grit * 0.52)
+			* mix(0.19, 1.0, smoothstep(-0.012, 0.002, rim));
+	}
 	ROUGHNESS = 0.95;
 }

@@ -14,7 +14,7 @@ Run Godot 4.7 headless import and run `tests/case_site_test.gd` and `tests/case_
 
 The GLBs are original models built for this project with Blender and trimesh. Worker, Facade and Barangay were modeled in Blender 5.3. The JPG evidence photos are Godot renders. Existing hands, UI and HIRAC assets retain their original provenance.
 
-The yard shader blends two Poly Haven CC0 diffuse textures at 1K resolution. The concrete also tiles across the deck and walls.
+The yard shader blends two Poly Haven CC0 diffuse textures at 1K resolution. The Case 1 frame and stairs use albedo and normal maps from [Concrete_01 by yosoyfreeman](https://www.materialmaker.org/material?id=764) (CC0), exported with Material Maker 1.8 at 1024 pixels. Re-export the Godot 4 Standard profile and replace `cast_albedo.png` and `cast_normal.png` in the case textures folder. The `cast_wall.tres` and `aggregate.tres` materials control projection scale and brightness. The original concrete chip mesh is decorative and has no physics body.
 
 - [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02)
 - [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry)

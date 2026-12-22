@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://content/cases/work_at_height/concrete.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/cast_albedo.png" id="mix"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/cast_normal.png" id="relief"]
+[ext_resource type="Texture2D" path="res://content/shared/construction/textures/concrete_floor_02.jpg" id="fines"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/cast_mix = ExtResource("mix")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/fines = ExtResource("fines")
+shader_parameter/formed = false
+shader_parameter/scale_m = 1.55
+shader_parameter/brightness = 1.22
