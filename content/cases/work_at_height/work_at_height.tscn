@@ -26,12 +26,12 @@
 [ext_resource type="Shader" uid="uid://bhdt0765klb0b" path="res://content/shared/construction/shaders/day.gdshader" id="daylight"]
 [ext_resource type="Resource" uid="uid://h31d8wwywywo" path="res://content/cases/work_at_height/work_at_height.tres" id="definition"]
 [ext_resource type="Texture2D" uid="uid://cdfoktswhueyb" path="res://content/shared/signage/Drop.png" id="Drop"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/scaffold_edge.tscn" id="edge"]
 [ext_resource type="Texture2D" uid="uid://cbd5rddge2j7r" path="res://content/shared/signage/Entrance.png" id="Entrance"]
 [ext_resource type="Texture2D" uid="uid://bhvbhds6r1cbn" path="res://content/cases/work_at_height/evacuation.svg" id="evac_map"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/facade.tscn" id="Facade"]
 [ext_resource type="Texture2D" uid="uid://c475gpd2u8lka" path="res://content/shared/signage/Fire.png" id="Fire"]
 [ext_resource type="PackedScene" uid="uid://c2yt7m72t4t6q" path="res://content/shared/construction/models/FireExtinguisher.glb" id="FireExt"]
-[ext_resource type="PackedScene" uid="uid://dmhfxjnvy5ist" path="res://content/cases/work_at_height/models/Stair.glb" id="Stair"]
 [ext_resource type="PackedScene" uid="uid://doqvt0gmqmmj" path="res://content/shared/construction/models/Formwork.glb" id="Formwork"]
 [ext_resource type="PackedScene" uid="uid://bh6a2xmn8lvex" path="res://content/shared/construction/models/FrontRoad.glb" id="front_road"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/task_guide_3d.tscn" id="guide"]
@@ -48,7 +48,6 @@
 [ext_resource type="Texture2D" uid="uid://jibfuhp2lj7o" path="res://content/shared/signage/Power.png" id="Power"]
 [ext_resource type="Texture2D" uid="uid://q5ctxkg85wjd" path="res://content/shared/signage/PPE.png" id="PPE"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="PpeDisplay"]
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/scaffold_edge.tscn" id="edge"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/rail.tscn" id="Rail"]
 [ext_resource type="PackedScene" uid="uid://d4cykopwbrdm4" path="res://content/cases/work_at_height/models/Rail.glb" id="RailMesh"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/relief.tscn" id="relief"]
@@ -64,6 +63,7 @@
 [ext_resource type="Texture2D" uid="uid://ccplf1b7tehlh" path="res://content/shared/construction/textures/brown_mud_dry.jpg" id="soil"]
 [ext_resource type="Script" uid="uid://chkq0dqagdm62" path="res://systems/hazards/inspection_spawn.gd" id="spawn_rule"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/spoil_bay.tscn" id="SpoilBay"]
+[ext_resource type="PackedScene" uid="uid://dmhfxjnvy5ist" path="res://content/cases/work_at_height/models/Stair.glb" id="Stair"]
 [ext_resource type="PackedScene" uid="uid://dcgcdtsjtkokq" path="res://content/shared/construction/models/SteelBench.glb" id="SteelBench"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/storage.tscn" id="storage"]
 [ext_resource type="PackedScene" uid="uid://clj3851uhw0jp" path="res://content/shared/construction/models/Shophouses.glb" id="street"]
@@ -125,6 +125,15 @@ shader_parameter/lamp_banks = Vector4(0, 0, 0, 0)
 [sub_resource type="BoxMesh" id="mGround"]
 material = SubResource("paving")
 size = Vector3(25, 0.3, 33)
+
+[sub_resource type="BoxShape3D" id="Stairs"]
+size = Vector3(2.4, 0.12, 8.64)
+
+[sub_resource type="BoxShape3D" id="StairSide0"]
+size = Vector3(0.12, 2.16, 8.65)
+
+[sub_resource type="BoxShape3D" id="StairSide1"]
+size = Vector3(0.12, 2.16, 8.65)
 
 [sub_resource type="BoxShape3D" id="Side0"]
 size = Vector3(0.04, 5, 33)
@@ -307,15 +316,6 @@ size = Vector3(2.55, 0.68, 2.55)
 
 [sub_resource type="BoxShape3D" id="CraneTower"]
 size = Vector3(1.2, 2.4, 1.2)
-
-[sub_resource type="BoxShape3D" id="Stairs"]
-size = Vector3(2.4, 0.12, 8.64)
-
-[sub_resource type="BoxShape3D" id="StairSide0"]
-size = Vector3(0.12, 2.16, 8.65)
-
-[sub_resource type="BoxShape3D" id="StairSide1"]
-size = Vector3(0.12, 2.16, 8.65)
 
 [sub_resource type="BoxShape3D" id="EastShoring"]
 size = Vector3(0.18, 4, 0.18)
@@ -783,7 +783,7 @@ double_sided = false
 texture_filter = 5
 texture = ExtResource("Assembly")
 
-[node name="MeshScreens" type="Node3D" parent="Site"]
+[node name="MeshScreens" type="Node3D" parent="Site" unique_id=1855589775]
 
 [node name="MeshScreen4" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=616573779]
 transform = Transform3D(0.45490068, 0, 0, 0, 1.3516093, 0, 0, 0, 1, 8.839654, 7.8919206, -8.514505)
@@ -814,11 +814,11 @@ transform = Transform3D(-4.3578368e-08, 0, -0.9999384, 0, 1.4014579, 0, 0.996956
 mesh = SubResource("clothSideMesh")
 
 [node name="MeshScreenEast" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=1224435750]
-transform = Transform3D(-3.172505e-08, 0, 1, 0, 1.5923843, 0, -0.7257844, 0, -4.37114e-08, 12.066836, 8.254439, -14.019783)
+transform = Transform3D(-3.172505e-08, 0, 1, 0, 1.5923843, 0, -0.7257844, 0, -4.37114e-08, 12.034794, 8.71941, -14.019783)
 mesh = SubResource("clothSideMesh")
 
 [node name="MeshScreenBack" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=690166462]
-transform = Transform3D(-0.9707538, 0, -8.74228e-08, 0, 1.1428193, 0, 8.486601e-08, 0, -1, 0.20661378, 9.660276, -17.819649)
+transform = Transform3D(-0.9707538, 0, -8.74228e-08, 0, 1.1428193, 0, 8.486601e-08, 0, -1, 0.20661378, 10.170014, -17.819649)
 mesh = SubResource("clothBackMesh")
 
 [node name="NpcPaths" type="Node3D" parent="Site" unique_id=1688970863]
@@ -996,30 +996,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.85, -11.5)
 shape = SubResource("CraneTower")
 
 [node name="EastShoring" type="StaticBody3D" parent="Site" unique_id=1636793706]
-position = Vector3(11.1, 2, -0.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 2, -0.8)
 
-[node name="Post0" type="CollisionShape3D" parent="Site/EastShoring"]
-position = Vector3(-0.7, 0, -3.17)
+[node name="Post0" type="CollisionShape3D" parent="Site/EastShoring" unique_id=525593342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, -3.17)
 shape = SubResource("EastShoring")
 
-[node name="Post1" type="CollisionShape3D" parent="Site/EastShoring"]
-position = Vector3(-0.7, 0, 0)
+[node name="Post1" type="CollisionShape3D" parent="Site/EastShoring" unique_id=1527966649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, 0)
 shape = SubResource("EastShoring")
 
-[node name="Post2" type="CollisionShape3D" parent="Site/EastShoring"]
-position = Vector3(-0.7, 0, 3.17)
+[node name="Post2" type="CollisionShape3D" parent="Site/EastShoring" unique_id=2098566489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, 3.17)
 shape = SubResource("EastShoring")
 
-[node name="Post3" type="CollisionShape3D" parent="Site/EastShoring"]
-position = Vector3(0.7, 0, -3.17)
+[node name="Post3" type="CollisionShape3D" parent="Site/EastShoring" unique_id=40722332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, -3.17)
 shape = SubResource("EastShoring")
 
-[node name="Post4" type="CollisionShape3D" parent="Site/EastShoring"]
-position = Vector3(0.7, 0, 0)
+[node name="Post4" type="CollisionShape3D" parent="Site/EastShoring" unique_id=871095056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, 0)
 shape = SubResource("EastShoring")
 
-[node name="Post5" type="CollisionShape3D" parent="Site/EastShoring"]
-position = Vector3(0.7, 0, 3.17)
+[node name="Post5" type="CollisionShape3D" parent="Site/EastShoring" unique_id=1933637137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, 3.17)
 shape = SubResource("EastShoring")
 
 [node name="RearPost0" type="StaticBody3D" parent="Site" unique_id=312992803]

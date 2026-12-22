@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
-[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/cases/work_at_height/aggregate.tres" id="slab"]
+[ext_resource type="Material" path="res://content/cases/work_at_height/cast_wall.tres" id="column"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/brick.tres" id="brick"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/brick_dark.tres" id="brick_dark"]
 [ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/concrete_flight.tscn" id="concrete_flight"]
 [ext_resource type="PackedScene" path="res://content/cases/work_at_height/site_supplies.tscn" id="site_supplies"]
 
+[ext_resource type="Mesh" path="res://content/cases/work_at_height/models/concrete_chips.obj" id="chips"]
 [ext_resource type="Material" path="res://content/cases/work_at_height/hollow_block.tres" id="block"]
 
 
@@ -611,3 +612,54 @@ mesh = SubResource("RearSealMesh")
 [node name="RearSealCollision" type="CollisionShape3D" parent="."]
 position = Vector3(-10, 0.71, -15.25)
 shape = SubResource("RearSealShape")
+
+[node name="MasonryOffcuts" type="Node3D" parent="."]
+
+[node name="Chips0" type="MeshInstance3D" parent="MasonryOffcuts"]
+position = Vector3(-5.07, 0, -11)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("chips")
+material_override = ExtResource("slab")
+
+[node name="Chips1" type="MeshInstance3D" parent="MasonryOffcuts"]
+position = Vector3(7.5, 0, -11)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(1.1, 1, 1.1)
+mesh = ExtResource("chips")
+material_override = ExtResource("slab")
+
+[node name="Chips2" type="MeshInstance3D" parent="MasonryOffcuts"]
+position = Vector3(0.6, 3.2, -17.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("chips")
+material_override = ExtResource("slab")
+
+[node name="Chips3" type="MeshInstance3D" parent="MasonryOffcuts"]
+position = Vector3(3.9, 3.2, -11)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(0.87, 1, 0.87)
+mesh = ExtResource("chips")
+material_override = ExtResource("slab")
+
+[node name="Chips4" type="MeshInstance3D" parent="MasonryOffcuts"]
+position = Vector3(6.58, 6.4, -17.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.83, 1, 0.83)
+mesh = ExtResource("chips")
+material_override = ExtResource("slab")
+
+[node name="Chips5" type="MeshInstance3D" parent="MasonryOffcuts"]
+position = Vector3(-4.9, 6.4, -11)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(0.75, 1, 0.75)
+mesh = ExtResource("chips")
+material_override = ExtResource("slab")
+
+[node name="Chips6" type="MeshInstance3D" parent="MasonryOffcuts"]
+position = Vector3(-4.4, 9.6, -17.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 1, 0.64)
+mesh = ExtResource("chips")
+material_override = ExtResource("slab")
