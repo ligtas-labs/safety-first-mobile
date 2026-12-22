@@ -794,7 +794,7 @@ transform = Transform3D(1.0941302, 0, 0, 0, 4.6670218, 0, 0, 0, 1, 7.4006763, -1
 mesh = SubResource("clothMesh")
 
 [node name="MeshScreen3" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=442099765]
-transform = Transform3D(0.7095333, 0, 0, 0, 1.6964376, 0, 0, 0, 1, -9.103231, 8.235357, -7.9165835)
+transform = Transform3D(0.7095333, 0, 0, 0, 1.0996957, 0, 0, 0, 1, -9.103231, 10.20491, -7.9165835)
 mesh = SubResource("clothMesh")
 
 [node name="MeshScreen0" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=1572452304]

@@ -101,26 +101,33 @@ func walk() -> void:
 		check(game.gear.get_node(id).button_pressed, "preview " + id)
 	game._action(0)
 	game._action(0)
-	game.pause_game()
 	var before: Vector3 = game._player.position
-	game._start_drill("Earthquake")
-	check(game.mode == "response", "quake response")
-	game._action(1)
-	check(game.mode == "response", "wrong response stays in drill")
-	game._action(0)
-	game._action(0)
-	check(game.drill != "", "evacuation started")
-	game._player.rotation.y = 0
-	await travel(game, Vector2.DOWN, 2, 10.8)
-	await travel(game, Vector2.LEFT, 0, -7)
-	game._controls.move_input = Vector2.DOWN
-	for tick in 160:
-		await physics_frame
-		if game.mode == "muster": break
-	game._controls.move_input = Vector2.ZERO
-	check(game.mode == "muster", "assembly check")
-	game._action(0)
-	check(game._player.position == before and game.drill.is_empty(), "drill restores inspection")
+	# Both routes on the office board end in the same muster area.
+	for gate in ["West", "Main"]:
+		game.pause_game()
+		game._start_drill("Earthquake")
+		check(game.mode == "response", "quake response")
+		game._action(1)
+		check(game.mode == "response", "wrong response stays in drill")
+		game._action(0)
+		game._action(0)
+		check(game.drill != "", "evacuation started")
+		game._player.rotation.y = 0
+		await travel(game, Vector2.DOWN, 2, 10.8)
+		if gate == "West":
+			await travel(game, Vector2.LEFT, 0, -7)
+			game._controls.move_input = Vector2.DOWN
+		else:
+			await travel(game, Vector2.RIGHT, 0, 0)
+			await travel(game, Vector2.DOWN, 2, 15.65)
+			game._controls.move_input = Vector2.LEFT
+		for tick in 160:
+			await physics_frame
+			if game.mode == "muster": break
+		game._controls.move_input = Vector2.ZERO
+		check(game.mode == "muster", gate + " gate reaches assembly")
+		game._action(0)
+		check(game._player.position == before and game.drill.is_empty(), "drill restores inspection")
 	game.pause_game()
 	game._start_drill("Fire")
 	game._action(1)
