@@ -28,9 +28,7 @@ func _optimize_backdrop() -> void:
 	# shadow passes. Keep the building, scaffold, cabinet and crew silhouettes.
 	for branch in [
 		$Neighborhood, response.get_node("Roadside"), $Site/Locker/Display, $Site/Ground,
-		$Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1, $Site/MeshScreenWest,
-		$Site/MeshScreenWest2, $Site/MeshScreenEast, $Site/MeshScreenBack,
-		$Site/MeshScreenBlockwork, $Site/City0, $Site/City1, $Site/City2, $Site/City3,
+		$Site/Steel, $Site/MeshScreens, $Site/City0, $Site/City1, $Site/City2, $Site/City3,
 	]:
 		if branch is MeshInstance3D:
 			branch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -86,12 +84,13 @@ func _place_hazards_for_case() -> void:
 	for group in level_def.hazard_pool:
 		if not run.has("spawn_revision") and run.selection.has(group.id) and group.id in ["edge_bay", "deck_gap", "bay_tag", "loose_ladder", "drop_zone", "lanyard"]:
 			run.selection[group.id].position = group.position
-	if not run.has("switchback_layout"):
-		if run.has("position"):
-			run.position = _restore_stair_position(run.position)
-		run.switchback_layout = true
+	# Old saves and corrective retries may still point at the retired carrier.
+	if run.selection.has("lanyard"):
+		run.selection.lanyard.position = $Site/HazardSpawns/LanyardSpot.position
 	if run.has("position"):
-		run.position = _clear_entrance_pier(run.position)
+		run.position = _resume_position(run.position)
+	run.switchback_layout = true
+	run.scaffold_layout = true
 	for id in run.selection:
 		var pick: Dictionary = run.selection[id]
 		if not level_def.variants.has(pick.id): continue
@@ -104,6 +103,20 @@ func _place_hazards_for_case() -> void:
 			observer.apply_uniform(str(run.id).hash())
 			if id == "lanyard":
 				observer.model.get_node("Harness").show()
+
+func _resume_position(saved: Vector3) -> Vector3:
+	if not run.has("scaffold_layout"):
+		var carrier := AABB(Vector3(-2.6, 4.1, -10.1), Vector3(5.2, 2.0, 1.45))
+		if carrier.has_point(saved):
+			return $Site/Ladder/Bottom.global_position
+	if not run.has("switchback_layout"):
+		var above_old_decks := saved.z > -8.1 and saved.z < -4.1 and saved.y > 4.8
+		var beyond_walkway := saved.z > -5.3 and saved.z < -4.1 and saved.y > 3.2 and saved.x < 2.7
+		if saved.x > -6.0 and (above_old_decks or beyond_walkway):
+			return $Site/Ladder/Bottom.global_position
+		saved = _restore_stair_position(saved)
+	return _clear_entrance_pier(saved)
+
 
 # Straight flights and the old projecting balconies no longer have matching
 # floor surfaces. Resume on the nearest storey without moving new stair saves.

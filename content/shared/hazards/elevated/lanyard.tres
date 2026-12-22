@@ -80,10 +80,10 @@ fields = {
 "id": "choice_2",
 "label": "Exposed cable"
 }],
-"possible_harm": "Fall from suspended platform",
+"possible_harm": "Fall from scaffold",
 "possible_harm_options": [{
 "id": "choice_0",
-"label": "Fall from suspended platform"
+"label": "Fall from scaffold"
 }, {
 "id": "choice_1",
 "label": "Hearing loss"
@@ -91,7 +91,7 @@ fields = {
 "id": "choice_2",
 "label": "Skin irritation"
 }],
-"tab_label": "Cradle work",
-"work_activity": "Cradle work"
+"tab_label": "Scaffold work",
+"work_activity": "Scaffold work"
 }
 photo = ExtResource("photo")

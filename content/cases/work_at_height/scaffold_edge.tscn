@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="paint"]
+
+[sub_resource type="BoxShape3D" id="guard"]
+size = Vector3(2, 1.1, 0.1)
+
+[sub_resource type="BoxMesh" id="upright"]
+size = Vector3(0.05, 1.1, 0.05)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="rail"]
+size = Vector3(2, 0.06, 0.06)
+material = ExtResource("paint")
+
+[sub_resource type="BoxMesh" id="socket"]
+size = Vector3(0.105, 0.075, 0.075)
+material = ExtResource("steel")
+
+[node name="ScaffoldEdge" type="StaticBody3D"]
+metadata/hazard_id = "platform"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("guard")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+position = Vector3(-0.96, 0.55, 0)
+mesh = SubResource("upright")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(0.96, 0.55, 0)
+mesh = SubResource("upright")
+
+[node name="TopRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.085, 0)
+mesh = SubResource("rail")
+
+[node name="LeftSocket" type="MeshInstance3D" parent="."]
+position = Vector3(-0.92, 0.55, 0)
+mesh = SubResource("socket")
+
+[node name="RightSocket" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, 0.55, 0)
+mesh = SubResource("socket")

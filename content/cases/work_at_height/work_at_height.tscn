@@ -23,7 +23,6 @@
 [ext_resource type="Shader" uid="uid://botl1ukecyxml" path="res://content/shared/construction/shaders/screen.gdshader" id="cloth"]
 [ext_resource type="Texture2D" uid="uid://cbuqkyjjbhpr3" path="res://content/cases/work_at_height/textures/cloud_noise.png" id="cloudNoise"]
 [ext_resource type="PackedScene" uid="uid://hbe3m0j8nhv8" path="res://content/shared/construction/models/ConcreteBreakout.glb" id="ConcreteBreakout"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/cradle.tscn" id="Cradle"]
 [ext_resource type="Shader" uid="uid://bhdt0765klb0b" path="res://content/shared/construction/shaders/day.gdshader" id="daylight"]
 [ext_resource type="Resource" uid="uid://h31d8wwywywo" path="res://content/cases/work_at_height/work_at_height.tres" id="definition"]
 [ext_resource type="Texture2D" uid="uid://cdfoktswhueyb" path="res://content/shared/signage/Drop.png" id="Drop"]
@@ -49,6 +48,7 @@
 [ext_resource type="Texture2D" uid="uid://jibfuhp2lj7o" path="res://content/shared/signage/Power.png" id="Power"]
 [ext_resource type="Texture2D" uid="uid://q5ctxkg85wjd" path="res://content/shared/signage/PPE.png" id="PPE"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="PpeDisplay"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/scaffold_edge.tscn" id="edge"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/rail.tscn" id="Rail"]
 [ext_resource type="PackedScene" uid="uid://d4cykopwbrdm4" path="res://content/cases/work_at_height/models/Rail.glb" id="RailMesh"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/relief.tscn" id="relief"]
@@ -67,7 +67,6 @@
 [ext_resource type="PackedScene" uid="uid://dcgcdtsjtkokq" path="res://content/shared/construction/models/SteelBench.glb" id="SteelBench"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/storage.tscn" id="storage"]
 [ext_resource type="PackedScene" uid="uid://clj3851uhw0jp" path="res://content/shared/construction/models/Shophouses.glb" id="street"]
-[ext_resource type="PackedScene" path="res://content/cases/work_at_height/cradle_suspension.tscn" id="suspension"]
 [ext_resource type="PackedScene" path="res://systems/levels/simulation.tscn" id="systems"]
 [ext_resource type="PackedScene" path="res://content/shared/construction/timber.tscn" id="Timber"]
 [ext_resource type="Texture2D" uid="uid://cc5yonxuqomqn" path="res://content/shared/signage/Traffic.png" id="Traffic"]
@@ -397,12 +396,6 @@ shape = SubResource("Ground")
 mesh = SubResource("mGround")
 
 [node name="Facade" parent="Site" unique_id=2080245457 instance=ExtResource("Facade")]
-
-[node name="Platform" parent="Site" unique_id=389892103 instance=ExtResource("Cradle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, -9.4)
-metadata/hazard_id = "platform"
-
-[node name="Suspension" parent="Site/Platform" unique_id=1802598286 instance=ExtResource("suspension")]
 
 [node name="Stairs" parent="Site" unique_id=2091593166 instance=ExtResource("flight")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.55, 0, -2.35)
@@ -769,24 +762,42 @@ double_sided = false
 texture_filter = 5
 texture = ExtResource("Assembly")
 
-[node name="MeshScreen0" type="MeshInstance3D" parent="Site" unique_id=1572452304]
-transform = Transform3D(1, 0, 0, 0, 1.0155987, 0, 0, 0, 1, -1.7564375, 9.511133, -10.465512)
+[node name="MeshScreens" type="Node3D" parent="Site"]
+
+[node name="MeshScreen4" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=616573779]
+transform = Transform3D(0.45490068, 0, 0, 0, 1.3516093, 0, 0, 0, 1, 8.839654, 7.8919206, -8.514505)
 mesh = SubResource("clothMesh")
 
-[node name="MeshScreen1" type="MeshInstance3D" parent="Site" unique_id=389699858]
-transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1, 6.5240073, 10.367855, -8.43)
+[node name="MeshScreen2" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=2010563306]
+transform = Transform3D(1.0941302, 0, 0, 0, 4.6670218, 0, 0, 0, 1, 7.4006763, -1.1052151, -10.525011)
 mesh = SubResource("clothMesh")
 
-[node name="MeshScreenWest" type="MeshInstance3D" parent="Site" unique_id=2130134492]
-transform = Transform3D(-5.0039517e-08, 0, -0.9999384, 0, 1.4014579, 0, 1.1447705, 0, -4.3708706e-08, -12.272535, 8.817881, -12.190867)
+[node name="MeshScreen3" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=442099765]
+transform = Transform3D(0.7095333, 0, 0, 0, 1.6964376, 0, 0, 0, 1, -9.103231, 8.235357, -7.9165835)
+mesh = SubResource("clothMesh")
+
+[node name="MeshScreen0" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=1572452304]
+transform = Transform3D(1.0624624, 0, 0, 0, 2.160329, 0, 0, 0, 1, -1.5059819, 6.919326, -10.515469)
+mesh = SubResource("clothMesh")
+
+[node name="MeshScreen5" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=674613119]
+transform = Transform3D(0.33599034, 0, 0, 0, 1.3516095, 0, 0, 0, 1, -3.635267, 7.841463, -8.5386915)
+mesh = SubResource("clothMesh")
+
+[node name="MeshScreen1" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=389699858]
+transform = Transform3D(0.535511, 0, 0, 0, 1.1625874, 0, 0, 0, 1, 4.5754414, 8.526441, -8.534372)
+mesh = SubResource("clothMesh")
+
+[node name="MeshScreenWest" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=2130134492]
+transform = Transform3D(-4.3578368e-08, 0, -0.9999384, 0, 1.4014579, 0, 0.9969567, 0, -4.3708706e-08, -12.06444, 9.195745, -12.896994)
 mesh = SubResource("clothSideMesh")
 
-[node name="MeshScreenEast" type="MeshInstance3D" parent="Site" unique_id=1224435750]
+[node name="MeshScreenEast" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=1224435750]
 transform = Transform3D(-3.172505e-08, 0, 1, 0, 1.5923843, 0, -0.7257844, 0, -4.37114e-08, 12.066836, 8.254439, -14.019783)
 mesh = SubResource("clothSideMesh")
 
-[node name="MeshScreenBack" type="MeshInstance3D" parent="Site" unique_id=690166462]
-transform = Transform3D(-0.9997866, 0, -8.74228e-08, 0, 1.1428193, 0, 8.740414e-08, 0, -1, 0.2559502, 9.32868, -17.73361)
+[node name="MeshScreenBack" type="MeshInstance3D" parent="Site/MeshScreens" unique_id=690166462]
+transform = Transform3D(-0.9707538, 0, -8.74228e-08, 0, 1.1428193, 0, 8.486601e-08, 0, -1, 0.20661378, 9.660276, -17.819649)
 mesh = SubResource("clothBackMesh")
 
 [node name="NpcPaths" type="Node3D" parent="Site" unique_id=1688970863]
@@ -894,7 +905,7 @@ script = ExtResource("spawn_rule")
 allowed_variants = PackedStringArray("drop_zone")
 
 [node name="LanyardSpot" type="Marker3D" parent="Site/HazardSpawns" unique_id=1123011138]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 3.65, -9.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 3.2, -7.72)
 script = ExtResource("spawn_rule")
 allowed_variants = PackedStringArray("lanyard")
 
@@ -1035,7 +1046,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.2, -5.35)
 [node name="ScaffoldBay5" parent="Site" unique_id=1381517182 instance=ExtResource("braced_bay")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.7)
 
-[node name="BayGuard5" parent="Site" unique_id=1651672683 instance=ExtResource("Rail")]
+[node name="BayGuard5" parent="Site" unique_id=1651672683 instance=ExtResource("edge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -5.35)
 
 [node name="ScaffoldBay6" parent="Site" unique_id=2125596916 instance=ExtResource("scaffold_bay")]

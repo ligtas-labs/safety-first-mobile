@@ -40,13 +40,11 @@
 [ext_resource type="Resource" uid="uid://d3xe6wkw5ndx6" path="res://content/shared/hazards/objects/objects2.tres" id="objects2"]
 [ext_resource type="Texture2D" uid="uid://c6m8xrdwpbdi3" path="res://content/cases/work_at_height/textures/Perimeter.jpg" id="Perimeter"]
 [ext_resource type="Texture2D" uid="uid://xxx8kwgta8h6" path="res://content/cases/work_at_height/textures/Permit.jpg" id="Permit"]
-[ext_resource type="Texture2D" uid="uid://c501286fpq68s" path="res://content/cases/work_at_height/textures/Plate.jpg" id="Plate"]
 [ext_resource type="Texture2D" uid="uid://cb230268vo560" path="res://content/cases/work_at_height/textures/Platform.jpg" id="Platform"]
 [ext_resource type="Resource" uid="uid://cqvockeakmnr4" path="res://content/shared/hazards/ppe/ppe0.tres" id="ppe0"]
 [ext_resource type="Resource" uid="uid://dg6tnmtvb4xyh" path="res://content/shared/hazards/ppe/ppe1.tres" id="ppe1"]
 [ext_resource type="Resource" uid="uid://begx20lyc8i1w" path="res://content/shared/hazards/ppe/ppe2.tres" id="ppe2"]
 [ext_resource type="Script" uid="uid://3kt3fwwjmlv0" path="res://systems/levels/site_document.gd" id="record"]
-[ext_resource type="Texture2D" uid="uid://bvqbf7nsvtt27" path="res://content/cases/work_at_height/textures/Replacement.jpg" id="Replacement"]
 [ext_resource type="Resource" uid="uid://bx3jkes5a48ek" path="res://content/shared/hazards/scaffold/scaffold0.tres" id="scaffold0"]
 [ext_resource type="Resource" uid="uid://dhd0ddl53olo5" path="res://content/shared/hazards/scaffold/scaffold1.tres" id="scaffold1"]
 [ext_resource type="Resource" uid="uid://78o2hb356go0" path="res://content/shared/hazards/scaffold/scaffold2.tres" id="scaffold2"]
@@ -61,20 +59,20 @@
 script = ExtResource("record")
 title = "Daily Induction & Site Log"
 summary = "Active shift headcount, authorized ground zones, and mandatory visitor PPE"
-compliance_notes = PackedStringArray("Authorized shift: Facade preparation & suspended platform inspection", "Mandatory PPE: Hard hat, safety boots, hi-vis vest (+ harness on cradle)", "Verify no unauthorized ground work under suspended drop zone")
+compliance_notes = PackedStringArray("Authorized shift: Facade preparation & scaffold inspection", "Mandatory PPE: Hard hat, safety boots, hi-vis vest (check harness connections for elevated work)", "Verify no unauthorized ground work below the scaffold")
 attachment_texture = ExtResource("img_LOG_TEX")
 
 [sub_resource type="Resource" id="d2"]
 script = ExtResource("record")
 record_id = "plate"
 doc_code = "DOC-02"
-title = "Suspended Platform Unit Tag"
+title = "Scaffold Platform Tag"
 category = "EQUIPMENT CERTIFICATE"
-summary = "Registered hoist serial, safe working load (SWL 500 kg), and inspection tag"
-compliance_notes = PackedStringArray("Compare registered Unit ID against the physical plate by the deck cradle", "Confirm guardrails, toe-boards, and tie-backs match certified specs", "Report any tag mismatch or uncertified swap immediately in HIRAC")
+summary = "Compare the scaffold platform ID with the site register and permit"
+compliance_notes = PackedStringArray("Check the tag on the inner rail of the scaffold deck", "Inspect the guardrails and toe-boards along the deck", "Report any tag mismatch or uncertified swap immediately in HIRAC")
 attachment_texture = ExtResource("img_PLATE")
 reassessment_texture = ExtResource("img_REPLACEMENT")
-reassessment_note = "Replacement unit delivered on shift change to re-verify serial & load rating!"
+reassessment_note = "Check the replacement scaffold platform ID against the register."
 
 [sub_resource type="Resource" id="d3"]
 script = ExtResource("record")
@@ -90,7 +88,7 @@ reassessment_note = "Shift handover requires fresh PTW review before authorizing
 [resource]
 script = ExtResource("1")
 level_id = "work_at_height"
-revision = "practice_v3"
+revision = "practice_v4"
 hazards = {
 "access": {
 "control_options": [{
@@ -146,7 +144,7 @@ hazards = {
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -234,7 +232,7 @@ hazards = {
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -322,7 +320,7 @@ hazards = {
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -365,7 +363,7 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Unit identity is unverified"
+"label": "Scaffold identity is unverified"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -378,29 +376,29 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Unit identity is unverified"
+"label": "Scaffold identity is unverified"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }, {
 "id": "choice_2",
-"label": "Move pedestrians away and keep using the unit",
+"label": "Move pedestrians away and keep using the scaffold",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "Unit identity is unverified"
+"label": "Scaffold identity is unverified"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }],
-"existing_control": "Unit tag only",
+"existing_control": "Scaffold tag only",
 "existing_control_options": [{
 "id": "choice_0",
-"label": "Unit tag only"
+"label": "Scaffold tag only"
 }, {
 "id": "choice_1",
 "label": "Complete separation"
@@ -410,7 +408,7 @@ hazards = {
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -418,10 +416,10 @@ hazards = {
 "id": "choice_2",
 "label": "Visitors"
 }],
-"hazard": "Unit tag does not match register",
+"hazard": "Scaffold tag does not match register",
 "hazard_options": [{
 "id": "choice_0",
-"label": "Unit tag does not match register"
+"label": "Scaffold tag does not match register"
 }, {
 "id": "choice_1",
 "label": "No conflict observed"
@@ -429,7 +427,7 @@ hazards = {
 "id": "choice_2",
 "label": "Unsecured materials"
 }],
-"photos": [ExtResource("Plate")],
+"photos": [ExtResource("img_PLATE")],
 "possible_harm": "Fall injury",
 "possible_harm_options": [{
 "id": "choice_0",
@@ -498,7 +496,7 @@ hazards = {
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -541,7 +539,7 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "The end is open to a fall"
+"label": "A worker could fall through the gap below the top rail"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
@@ -554,29 +552,29 @@ hazards = {
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "The end is open to a fall"
+"label": "A worker could fall through the gap below the top rail"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }, {
 "id": "choice_2",
-"label": "Reroute pedestrians below the platform",
+"label": "Reroute pedestrians below the scaffold",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
 }, {
 "id": "choice_1",
-"label": "The end is open to a fall"
+"label": "A worker could fall through the gap below the top rail"
 }, {
 "id": "choice_2",
 "label": "Work schedule is urgent"
 }]
 }],
-"existing_control": "Side rails only",
+"existing_control": "Top rail only",
 "existing_control_options": [{
 "id": "choice_0",
-"label": "Side rails only"
+"label": "Top rail only"
 }, {
 "id": "choice_1",
 "label": "Complete separation"
@@ -586,7 +584,7 @@ hazards = {
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -594,13 +592,13 @@ hazards = {
 "id": "choice_2",
 "label": "Visitors"
 }],
-"hazard": "Open platform end",
+"hazard": "Missing scaffold midrail",
 "hazard_options": [{
 "id": "choice_0",
 "label": "Unsecured materials"
 }, {
 "id": "choice_1",
-"label": "Open platform end"
+"label": "Missing scaffold midrail"
 }, {
 "id": "choice_2",
 "label": "No conflict observed"
@@ -617,14 +615,14 @@ hazards = {
 "id": "choice_2",
 "label": "Trip injury"
 }],
-"tab_label": "Platform",
+"tab_label": "Scaffold edge",
 "work_activity": "Exterior facade preparation"
 }
 }
 changes = Array[Dictionary]([{
 "affected": "equipment",
-"after": "Replacement unit lacks matching records",
-"before": "Unit tag does not match register",
+"after": "Replacement platform lacks matching records",
+"before": "Scaffold tag does not match register",
 "replacement": {
 "control_options": [{
 "id": "choice_0",
@@ -654,7 +652,7 @@ changes = Array[Dictionary]([{
 }]
 }, {
 "id": "choice_2",
-"label": "Move pedestrians away and keep using the unit",
+"label": "Move pedestrians away and keep using the scaffold",
 "reasons": [{
 "id": "choice_0",
 "label": "Inspection evidence is incomplete"
@@ -679,7 +677,7 @@ changes = Array[Dictionary]([{
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -687,10 +685,10 @@ changes = Array[Dictionary]([{
 "id": "choice_2",
 "label": "Visitors"
 }],
-"hazard": "Replacement unit lacks matching records",
+"hazard": "Replacement platform lacks matching records",
 "hazard_options": [{
 "id": "choice_0",
-"label": "Replacement unit lacks matching records"
+"label": "Replacement platform lacks matching records"
 }, {
 "id": "choice_1",
 "label": "No conflict observed"
@@ -698,7 +696,7 @@ changes = Array[Dictionary]([{
 "id": "choice_2",
 "label": "Unsecured materials"
 }],
-"photos": [ExtResource("Replacement")],
+"photos": [ExtResource("img_REPLACEMENT")],
 "possible_harm": "Fall injury",
 "possible_harm_options": [{
 "id": "choice_0",
@@ -771,7 +769,7 @@ changes = Array[Dictionary]([{
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -863,7 +861,7 @@ changes = Array[Dictionary]([{
 }],
 "exposed_group_options": [{
 "id": "choice_0",
-"label": "Platform crew"
+"label": "Scaffold crew"
 }, {
 "id": "choice_1",
 "label": "Ground crew"
@@ -921,7 +919,7 @@ hazard_pool = Array[Dictionary]([{
 "variants": ["drop_zone"]
 }, {
 "id": "lanyard",
-"position": Vector3(0.95, 3.65, -9.35),
+"position": Vector3(-1.8, 3.2, -7.72),
 "variants": ["lanyard"]
 }, {
 "id": "ppe",
