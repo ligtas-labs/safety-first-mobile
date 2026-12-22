@@ -113,12 +113,15 @@ static func _store_loose_material(site: Node3D, target: Node3D, id: String) -> v
 
 ## Use the exact worksheet definitions shown to the learner. Save the resulting
 ## text with the attempt so future edits cannot change earlier feedback.
-static func review_sheet(level: LevelDefinition, sheet: Dictionary, data: Dictionary, title: String, replacement: bool) -> Array:
+static func review_sheet(level: LevelDefinition, sheet: Dictionary, data: Dictionary, title: String, replacement: bool, items: Array, stage: String) -> Array:
 	var feedback := []
 	for entry in data.hazards:
 		var id: String = entry.hazard_id
 		var heading := "%s · %s" % [title, entry.get("tab_label", "Site condition")]
+		var changed := stage == "reassessment"
+		var identification := "reassessment" if changed else "hazard_identification"
 		if id not in sheet.identified:
+			items.append(_criterion(stage, id, identification, "Hazard identification", false, "Missed hazard."))
 			feedback.append([heading, "Missed during inspection: " + str(entry.get("hazard", "Site condition"))])
 			continue
 		var draft: Dictionary = sheet.drafts.get(id, {})
@@ -133,9 +136,23 @@ static func review_sheet(level: LevelDefinition, sheet: Dictionary, data: Dictio
 			if not choices.any(func(option): return option.label == expected):
 				continue
 			var matches := choices.any(func(option): return option.id == selected and option.label == expected)
+			var area := identification
+			if not changed and field != "hazard":
+				area = "risk_assessment" if field == "possible_harm" else "protective_measures"
+			items.append(_criterion(stage, id, area, fields[field], matches, expected))
 			notes.append("%s · %s: %s" % ["Matched" if matches else "Review", fields[field], expected])
 		var outcome := effect(level, id, draft, false, replacement)
 		var actions := {"restrict": "Restrict access", "separate": "Separate activities", "clear": "Clear the area", "secure": "Secure the hazard", "isolate": "Isolate equipment"}
+		var control_area := "reassessment" if changed else "protective_measures"
+		items.append(_criterion(stage, id, control_area, "Control and reason", actions.has(outcome),
+			actions.get(outcome, "Review your control and reason.")))
 		notes.append("Control: " + str(actions.get(outcome, "Review the measure and your reason.")))
 		feedback.append([heading, "\n".join(notes)])
 	return feedback
+
+
+static func _criterion(stage: String, hazard: String, area: String, label: String, matched: bool, feedback: String) -> Dictionary:
+	return {
+		"stage": stage, "hazard": hazard, "area": area, "label": label,
+		"possible": 1, "earned": int(matched), "feedback": feedback,
+	}

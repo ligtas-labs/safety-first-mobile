@@ -149,8 +149,10 @@ func test() -> void:
 		game._assessment.confirmed.emit()
 		game._action(1)
 		check(game.mode == "complete", "debrief")
+		check(game.has_node("Results/Score") and game.get_node("Results/Score").is_visible_in_tree(), "automatic score")
+		check(game.run.practice_rubric.get("score", {}).get("overall_rating", 0) >= 1, "persisted score")
 		var completed: Dictionary = store.history(Level.level_id)[0]
-		check(completed.get("practice_rubric", {}).get("version") == 2, "Case 1 rubric saved")
+		check(completed.get("practice_rubric", {}).get("version") == 3, "Case 1 rubric saved")
 		check(completed.get("practice_rubric", {}).get("criteria", []).size() == 4, "Case 1 rubric criteria")
 		check(completed.practice_rubric.get("feedback", []).size() >= 2, "both worksheet stages have feedback")
 		check(completed.practice_rubric.feedback.any(func(row): return row[1].contains("Hazard: Unit tag does not match register")), "check selected answer against rubric")

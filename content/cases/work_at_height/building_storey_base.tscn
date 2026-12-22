@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick.tres" id="brick"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick_dark.tres" id="brick_dark"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+
+[sub_resource type="BoxMesh" id="Rearmesh"]
+size = Vector3(24, 2.94, 0.26)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="Rearshape"]
+size = Vector3(24, 2.94, 0.26)
+
+[sub_resource type="BoxMesh" id="Westmesh"]
+size = Vector3(0.26, 2.94, 9.56)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="Westshape"]
+size = Vector3(0.26, 2.94, 9.56)
+
+[sub_resource type="BoxMesh" id="Eastmesh"]
+size = Vector3(0.26, 2.94, 6.74)
+material = ExtResource("brick_dark")
+
+[sub_resource type="BoxShape3D" id="Eastshape"]
+size = Vector3(0.26, 2.94, 6.74)
+
+[sub_resource type="BoxMesh" id="Wellmesh"]
+size = Vector3(0.2, 2.94, 5.34)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="Wellshape"]
+size = Vector3(0.2, 2.94, 5.34)
+
+[sub_resource type="BoxMesh" id="Ceilingmesh"]
+size = Vector3(20, 0.26, 7.2)
+material = ExtResource("slab")
+
+[sub_resource type="BoxShape3D" id="Ceilingshape"]
+size = Vector3(20, 0.26, 7.2)
+
+[sub_resource type="BoxMesh" id="Landingmesh"]
+size = Vector3(4, 0.26, 1.9)
+material = ExtResource("slab")
+
+[sub_resource type="BoxShape3D" id="Landingshape"]
+size = Vector3(4, 0.26, 1.9)
+
+[sub_resource type="BoxMesh" id="Returnmesh"]
+size = Vector3(1.84, 0.26, 2.58)
+material = ExtResource("slab")
+
+[sub_resource type="BoxShape3D" id="Returnshape"]
+size = Vector3(1.84, 0.26, 2.58)
+
+[sub_resource type="BoxMesh" id="Approachmesh"]
+size = Vector3(4, 0.26, 0.1)
+material = ExtResource("slab")
+
+[sub_resource type="BoxShape3D" id="Approachshape"]
+size = Vector3(4, 0.26, 0.1)
+
+[node name="Storey" type="StaticBody3D"]
+
+[node name="Rear" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.47, -17.67)
+mesh = SubResource("Rearmesh")
+
+[node name="RearCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.47, -17.67)
+shape = SubResource("Rearshape")
+
+[node name="West" type="MeshInstance3D" parent="."]
+position = Vector3(-11.87, 1.47, -12.76)
+mesh = SubResource("Westmesh")
+
+[node name="WestCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-11.87, 1.47, -12.76)
+shape = SubResource("Westshape")
+
+[node name="East" type="MeshInstance3D" parent="."]
+position = Vector3(11.87, 1.47, -14.17)
+mesh = SubResource("Eastmesh")
+
+[node name="EastCollision" type="CollisionShape3D" parent="."]
+position = Vector3(11.87, 1.47, -14.17)
+shape = SubResource("Eastshape")
+
+[node name="Well" type="MeshInstance3D" parent="."]
+position = Vector3(-8.1, 1.47, -13.27)
+mesh = SubResource("Wellmesh")
+
+[node name="WellCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-8.1, 1.47, -13.27)
+shape = SubResource("Wellshape")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(2, 3.07, -14.2)
+mesh = SubResource("Ceilingmesh")
+
+[node name="CeilingCollision" type="CollisionShape3D" parent="."]
+position = Vector3(2, 3.07, -14.2)
+shape = SubResource("Ceilingshape")
+
+[node name="Landing" type="MeshInstance3D" parent="."]
+position = Vector3(-10, 3.07, -16.85)
+mesh = SubResource("Landingmesh")
+
+[node name="LandingCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-10, 3.07, -16.85)
+shape = SubResource("Landingshape")
+
+[node name="Return" type="MeshInstance3D" parent="."]
+position = Vector3(-7.08, 3.07, -9.31)
+mesh = SubResource("Returnmesh")
+
+[node name="ReturnCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-7.08, 3.07, -9.31)
+shape = SubResource("Returnshape")
+
+[node name="Approach" type="MeshInstance3D" parent="."]
+position = Vector3(-10, 3.07, -7.97)
+mesh = SubResource("Approachmesh")
+
+[node name="ApproachCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-10, 3.07, -7.97)
+shape = SubResource("Approachshape")

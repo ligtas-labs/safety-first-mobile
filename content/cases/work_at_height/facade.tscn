@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick.tres" id="brick"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick_dark.tres" id="brick_dark"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/building_storey.tscn" id="building_storey"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/concrete_flight.tscn" id="concrete_flight"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/site_supplies.tscn" id="site_supplies"]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/return_bridge.tscn" id="return_bridge"]
+
+[sub_resource type="BoxMesh" id="CornerPiermesh"]
+size = Vector3(0.32, 12.8, 0.34)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="CornerPiershape"]
+size = Vector3(0.32, 12.8, 0.34)
+
+[sub_resource type="BoxMesh" id="StairPiermesh"]
+size = Vector3(0.28, 12.8, 0.28)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="StairPiershape"]
+size = Vector3(0.28, 12.8, 0.28)
+
+[sub_resource type="BoxMesh" id="Footingmesh"]
+size = Vector3(24.4, 0.64, 12.6)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="Footingshape"]
+size = Vector3(24.4, 0.64, 12.6)
+
+[sub_resource type="BoxMesh" id="RoofBackmesh"]
+size = Vector3(24, 1.1, 0.22)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RoofBackshape"]
+size = Vector3(24, 1.1, 0.22)
+
+[sub_resource type="BoxMesh" id="RoofEastmesh"]
+size = Vector3(0.2, 1.1, 7)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RoofEastshape"]
+size = Vector3(0.2, 1.1, 7)
+
+[sub_resource type="BoxMesh" id="RoofFrontmesh"]
+size = Vector3(20, 1.1, 0.18)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RoofFrontshape"]
+size = Vector3(20, 1.1, 0.18)
+
+[sub_resource type="BoxMesh" id="RoofWellmesh"]
+size = Vector3(0.2, 1.1, 5.34)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RoofWellshape"]
+size = Vector3(0.2, 1.1, 5.34)
+
+[sub_resource type="BoxMesh" id="RoofWestmesh"]
+size = Vector3(0.22, 1.1, 9.58)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="RoofWestshape"]
+size = Vector3(0.22, 1.1, 9.58)
+
+[node name="Facade" type="StaticBody3D"]
+
+[node name="CornerPier" type="MeshInstance3D" parent="."]
+position = Vector3(-11.83, 6.4, -6.4)
+mesh = SubResource("CornerPiermesh")
+
+[node name="CornerPierCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-11.83, 6.4, -6.4)
+shape = SubResource("CornerPiershape")
+
+[node name="StairPier" type="MeshInstance3D" parent="."]
+position = Vector3(-6.3, 6.4, -7.95)
+mesh = SubResource("StairPiermesh")
+
+[node name="StairPierCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-6.3, 6.4, -7.95)
+shape = SubResource("StairPiershape")
+
+[node name="Footing" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.34, -12.1)
+mesh = SubResource("Footingmesh")
+
+[node name="FootingCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, -0.34, -12.1)
+shape = SubResource("Footingshape")
+
+[node name="Storey0" parent="." instance=ExtResource("building_storey")]
+position = Vector3(0, 0.0, 0)
+
+[node name="Flight0" parent="." instance=ExtResource("concrete_flight")]
+position = Vector3(-10, 0.0, -12)
+
+[node name="Supplies0" parent="." instance=ExtResource("site_supplies")]
+position = Vector3(-3, 0.0, -11.72)
+
+[node name="Storey1" parent="." instance=ExtResource("building_storey")]
+position = Vector3(0, 3.2, 0)
+
+[node name="Bridge1" parent="." instance=ExtResource("return_bridge")]
+position = Vector3(0, 3.2, 0)
+
+[node name="Supplies1" parent="." instance=ExtResource("site_supplies")]
+position = Vector3(7, 3.2, -11.72)
+
+[node name="Storey2" parent="." instance=ExtResource("building_storey")]
+position = Vector3(0, 6.4, 0)
+
+[node name="Bridge2" parent="." instance=ExtResource("return_bridge")]
+position = Vector3(0, 6.4, 0)
+
+[node name="Flight2" parent="." instance=ExtResource("concrete_flight")]
+position = Vector3(-10, 6.4, -12)
+
+[node name="Supplies2" parent="." instance=ExtResource("site_supplies")]
+position = Vector3(-3, 6.4, -11.72)
+
+[node name="Storey3" parent="." instance=ExtResource("building_storey")]
+position = Vector3(0, 9.6, 0)
+
+[node name="Bridge3" parent="." instance=ExtResource("return_bridge")]
+position = Vector3(0, 9.6, 0)
+
+[node name="Flight3" parent="." instance=ExtResource("concrete_flight")]
+position = Vector3(-10, 9.6, -12)
+
+[node name="Supplies3" parent="." instance=ExtResource("site_supplies")]
+position = Vector3(7, 9.6, -11.72)
+
+[node name="RoofBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 13.35, -17.67)
+mesh = SubResource("RoofBackmesh")
+
+[node name="RoofBackCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 13.35, -17.67)
+shape = SubResource("RoofBackshape")
+
+[node name="RoofEast" type="MeshInstance3D" parent="."]
+position = Vector3(11.9, 13.35, -14.1)
+mesh = SubResource("RoofEastmesh")
+
+[node name="RoofEastCollision" type="CollisionShape3D" parent="."]
+position = Vector3(11.9, 13.35, -14.1)
+shape = SubResource("RoofEastshape")
+
+[node name="RoofFront" type="MeshInstance3D" parent="."]
+position = Vector3(2, 13.35, -10.69)
+mesh = SubResource("RoofFrontmesh")
+
+[node name="RoofFrontCollision" type="CollisionShape3D" parent="."]
+position = Vector3(2, 13.35, -10.69)
+shape = SubResource("RoofFrontshape")
+
+[node name="RoofWell" type="MeshInstance3D" parent="."]
+position = Vector3(-8.1, 13.35, -13.27)
+mesh = SubResource("RoofWellmesh")
+
+[node name="RoofWellCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-8.1, 13.35, -13.27)
+shape = SubResource("RoofWellshape")
+
+[node name="RoofWest" type="MeshInstance3D" parent="."]
+position = Vector3(-11.88, 13.35, -12.8)
+mesh = SubResource("RoofWestmesh")
+
+[node name="RoofWestCollision" type="CollisionShape3D" parent="."]
+position = Vector3(-11.88, 13.35, -12.8)
+shape = SubResource("RoofWestshape")
+
+[node name="Entrance" type="Label3D" parent="."]
+position = Vector3(-8, 2.55, -5.2)
+pixel_size = 0.003
+font_size = 60
+text = "← STAIRS"
+outline_size = 15
+modulate = Color(1, 0.82, 0.17, 1)
+
+[node name="Landing1" type="Label3D" parent="."]
+position = Vector3(-10, 4.65, -17.51)
+pixel_size = 0.004
+font_size = 64
+text = "LEVEL 2  →"
+outline_size = 10
+
+[node name="Landing2" type="Label3D" parent="."]
+position = Vector3(-10, 7.8500000000000005, -17.51)
+pixel_size = 0.004
+font_size = 64
+text = "LEVEL 3  →"
+outline_size = 10
+
+[node name="Landing3" type="Label3D" parent="."]
+position = Vector3(-10, 11.05, -17.51)
+pixel_size = 0.004
+font_size = 64
+text = "LEVEL 4  →"
+outline_size = 10
+
+[node name="Landing4" type="Label3D" parent="."]
+position = Vector3(-10, 13.4, -17.51)
+pixel_size = 0.004
+font_size = 64
+text = "ROOF"
+outline_size = 10

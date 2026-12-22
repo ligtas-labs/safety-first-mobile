@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick.tres" id="brick"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick_dark.tres" id="brick_dark"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+
+[sub_resource type="BoxShape3D" id="Slopeshape"]
+size = Vector3(2.4, 0.12, 8.64)
+
+[sub_resource type="BoxMesh" id="Stringermesh"]
+size = Vector3(2.4, 0.27, 8.62)
+material = ExtResource("column")
+
+[sub_resource type="BoxMesh" id="Tread0mesh"]
+size = Vector3(2.38, 0.31, 0.5)
+material = ExtResource("slab")
+
+[sub_resource type="BoxMesh" id="Parapet0mesh"]
+size = Vector3(0.16, 1.18, 8.57)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="Parapet0shape"]
+size = Vector3(0.16, 1.18, 8.57)
+
+[sub_resource type="BoxMesh" id="Cap0mesh"]
+size = Vector3(0.18, 0.065, 8.58)
+material = ExtResource("yellow")
+
+[node name="ConcreteFlight" type="StaticBody3D"]
+
+[node name="SlopeCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.618, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+shape = SubResource("Slopeshape")
+
+[node name="Stringer" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.39, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+mesh = SubResource("Stringermesh")
+
+[node name="Tread0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.045, 3.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.245, 3.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.445, 2.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.645, 2.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.845, 1.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.045, 1.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.245, 0.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread7" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.445, 0.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread8" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.645, -0.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread9" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.845, -0.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread10" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.045, -1.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread11" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.245, -1.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread12" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.445, -2.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread13" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.645, -2.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread14" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.845, -3.25)
+mesh = SubResource("Tread0mesh")
+
+[node name="Tread15" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.045, -3.75)
+mesh = SubResource("Tread0mesh")
+
+[node name="Parapet0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.23, 2.04, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+mesh = SubResource("Parapet0mesh")
+
+[node name="Parapet0Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-1.23, 2.04, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+shape = SubResource("Parapet0shape")
+
+[node name="Cap0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.23, 2.63, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+mesh = SubResource("Cap0mesh")
+
+[node name="Parapet1" type="MeshInstance3D" parent="."]
+position = Vector3(1.23, 2.04, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+mesh = SubResource("Parapet0mesh")
+
+[node name="Parapet1Collision" type="CollisionShape3D" parent="."]
+position = Vector3(1.23, 2.04, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+shape = SubResource("Parapet0shape")
+
+[node name="Cap1" type="MeshInstance3D" parent="."]
+position = Vector3(1.23, 2.63, 0)
+rotation_degrees = Vector3(21.8014, 0, 0)
+mesh = SubResource("Cap0mesh")

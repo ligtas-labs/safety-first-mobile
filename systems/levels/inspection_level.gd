@@ -442,6 +442,9 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	if has_node("Results/Score"):
+		$Results/Score.close_requested.connect(func(): $Results/Score.hide())
+		$Results/Score.retry_requested.connect(func(_independent): _action(0))
 	_prepare_site()
 	var review := $CameraLayer/SubmitAssessment as Button
 	review.text = "Check report"
@@ -556,6 +559,7 @@ func _ready() -> void:
 		return
 	if run.state == "complete":
 		_dialog("complete", "Local practice complete", "This practice attempt is already submitted.", ["Retry", "New practice", "Modules"])
+		_show_practice_score()
 		return
 	_dialog("brief", "Work at Height and Pre-Work Checks", "Collect Site Files at the Office window, check compliance, photograph hazards, and complete HIRAC.", ["Continue"])
 
@@ -1163,9 +1167,18 @@ func _decide(index: int) -> void:
 		next.completed = Time.get_datetime_string_from_system(true)
 		next.missed = _attempt.evidence().initial.missed
 		next.debrief = Progress.debrief(next, active_level())
-		var feedback := SiteControls.review_sheet(active_level(), next.initial, _attempt.initial_data, "Initial inspection", false)
-		feedback.append_array(SiteControls.review_sheet(active_level(), next.reassessment, _attempt.changed_data, "Reassessment", run.event_id in Changes.LEGACY))
+		var items := []
+		var feedback := SiteControls.review_sheet(active_level(), next.initial, _attempt.initial_data, "Initial inspection", false, items, "initial")
+		feedback.append_array(SiteControls.review_sheet(active_level(), next.reassessment, _attempt.changed_data, "Reassessment", run.event_id in Changes.LEGACY, items, "reassessment"))
 		next.practice_rubric = Progress.practice_rubric(next, feedback)
+		var score := preload("res://systems/assessment/hirac_area_scoring.gd").calculate(items)
+		if not score.is_empty():
+			score.items = items
+			score.labels = {}
+			for entry in _attempt.initial_data.hazards + _attempt.changed_data.hazards:
+				score.labels[str(entry.hazard_id)] = entry.get("tab_label", "Site condition")
+			next.practice_rubric.score = score
+			next.practice_rubric.version = 3
 		# LIG-85 handoff: local practice only. Do not enqueue for class submission.
 	if not _persist(next): return
 	_finish_transition()
@@ -1187,6 +1200,16 @@ func _finish_transition() -> void:
 			if event.has("decision"): choices.append(event.decision)
 		var summary := " / ".join(choices) + "\n" + Progress.debrief(run, active_level())
 		_dialog("complete", "Local practice complete", summary, ["Retry", "New practice", "Modules"])
+		_show_practice_score()
+
+
+func _show_practice_score() -> void:
+	if has_node("Results/Score") and run.get("practice_rubric", {}).has("score"):
+		var score: Dictionary = run.practice_rubric.score
+		$Results/Score.open(score, {}, score.labels)
+		$Results/Score.get_node("%Title").text = "Practice score"
+		$Results/Score.get_node("%ReviewInitial").hide()
+		$Results/Score.get_node("%ReviewReassessment").hide()
 
 
 func _snapshot() -> void:
@@ -1530,6 +1553,8 @@ func _notification(what: int) -> void:
 		elif mode == "tpass": tpass_minigame.close_btn.pressed.emit()
 		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
+		elif mode == "complete" and has_node("Results/Score") and $Results/Score.visible:
+			$Results/Score.hide()
 		elif mode == "complete": leave.emit("modules", run)
 		elif mode in ["conditions", "settings", "progress", "exit"]: _show_pause()
 		elif mode in ["response","clear"]:

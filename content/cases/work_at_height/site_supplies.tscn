@@ -1,0 +1,220 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick.tres" id="brick"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/brick_dark.tres" id="brick_dark"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+
+[sub_resource type="BoxShape3D" id="Stackshape"]
+size = Vector3(2.68, 0.88, 1.04)
+
+[sub_resource type="BoxMesh" id="Skid0mesh"]
+size = Vector3(0.12, 0.14, 1)
+material = ExtResource("brick_dark")
+
+[sub_resource type="BoxMesh" id="Palletmesh"]
+size = Vector3(2.7, 0.06, 1.05)
+material = ExtResource("brick")
+
+[sub_resource type="BoxMesh" id="Block0_0mesh"]
+size = Vector3(0.394, 0.194, 0.795)
+material = ExtResource("column")
+
+[sub_resource type="BoxMesh" id="Web0mesh"]
+size = Vector3(1.2, 0.194, 0.036)
+material = ExtResource("slab")
+
+[sub_resource type="BoxMesh" id="Rib0mesh"]
+size = Vector3(0.03, 0.193, 0.786)
+material = ExtResource("slab")
+
+[sub_resource type="StandardMaterial3D" id="kraft"]
+albedo_color = Color(0.75,0.63,0.43,1)
+roughness = 0.98
+
+[sub_resource type="SphereMesh" id="sack"]
+material = SubResource("kraft")
+radius = 0.5
+height = 1.0
+radial_segments = 16
+rings = 6
+
+[sub_resource type="BoxMesh" id="Seam0_0mesh"]
+size = Vector3(0.78, 0.115, 0.513)
+material = ExtResource("slab")
+
+[node name="Materials" type="StaticBody3D"]
+
+[node name="StackCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.44, 0)
+shape = SubResource("Stackshape")
+
+[node name="Skid0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.2, 0.07, 0)
+mesh = SubResource("Skid0mesh")
+
+[node name="Skid1" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 0.07, 0)
+mesh = SubResource("Skid0mesh")
+
+[node name="Skid2" type="MeshInstance3D" parent="."]
+position = Vector3(1.2, 0.07, 0)
+mesh = SubResource("Skid0mesh")
+
+[node name="Pallet" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, 0)
+mesh = SubResource("Palletmesh")
+
+[node name="Block0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1, 0.29, 0)
+mesh = SubResource("Block0_0mesh")
+
+[node name="Block0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.698, 0.29, 0)
+mesh = SubResource("Block0_0mesh")
+
+[node name="Block0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.296, 0.29, 0)
+mesh = SubResource("Block0_0mesh")
+
+[node name="Block1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1, 0.491, 0)
+mesh = SubResource("Block0_0mesh")
+
+[node name="Block1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.698, 0.491, 0)
+mesh = SubResource("Block0_0mesh")
+
+[node name="Block1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.296, 0.491, 0)
+mesh = SubResource("Block0_0mesh")
+
+[node name="Web0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7, 0.69, -0.376)
+mesh = SubResource("Web0mesh")
+
+[node name="Web1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7, 0.69, -0.188)
+mesh = SubResource("Web0mesh")
+
+[node name="Web2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7, 0.69, 0.0)
+mesh = SubResource("Web0mesh")
+
+[node name="Web3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7, 0.69, 0.188)
+mesh = SubResource("Web0mesh")
+
+[node name="Web4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7, 0.69, 0.376)
+mesh = SubResource("Web0mesh")
+
+[node name="Rib0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.28, 0.69, 0)
+mesh = SubResource("Rib0mesh")
+
+[node name="Rib1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.086, 0.69, 0)
+mesh = SubResource("Rib0mesh")
+
+[node name="Rib2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.892, 0.69, 0)
+mesh = SubResource("Rib0mesh")
+
+[node name="Rib3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.698, 0.69, 0)
+mesh = SubResource("Rib0mesh")
+
+[node name="Rib4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.504, 0.69, 0)
+mesh = SubResource("Rib0mesh")
+
+[node name="Rib5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.31, 0.69, 0)
+mesh = SubResource("Rib0mesh")
+
+[node name="Rib6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.116, 0.69, 0)
+mesh = SubResource("Rib0mesh")
+
+[node name="Bag0_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 0.31, -0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam0_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.31, -0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Bag0_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 0.31, 0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam0_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.31, 0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Bag1_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.67, 0.5, -0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam1_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.5, -0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Bag1_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.67, 0.5, 0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam1_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.5, 0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Bag2_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 0.69, -0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam2_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.69, -0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Bag2_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 0.69, 0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam2_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.69, 0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Bag3_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.67, 0.88, -0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam3_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.88, -0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Bag3_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.67, 0.88, 0.23)
+scale = Vector3(1.13, 0.3, 0.56)
+mesh = SubResource("sack")
+
+[node name="Seam3_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.88, 0.23)
+mesh = SubResource("Seam0_0mesh")
+
+[node name="Stamp" type="Label3D" parent="."]
+position = Vector3(0.675,0.91,0.498)
+pixel_size = 0.002
+font_size = 38
+outline_size = 0
+modulate = Color(0.18,0.12,0.08,1)
+text = "CEMENT   40 kg"
