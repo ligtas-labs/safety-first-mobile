@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/worksheet_field.tscn" id="field"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/worksheet_option.tscn" id="option"]
 [ext_resource type="PackedScene" path="res://ui/shared/hirac/risk_tag.tscn" id="tag"]
+[ext_resource type="Script" path="res://ui/shared/touch_scroll.gd" id="touch_scroll"]
 
 [sub_resource type="StyleBoxFlat" id="OutdatedBadge"]
 bg_color = Color(0.12, 0.1, 0.06, 0.88)
@@ -80,6 +81,7 @@ follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 custom_minimum_size = Vector2(90, 0)
+script = ExtResource("touch_scroll")
 
 [node name="DockContents" type="BoxContainer" parent="Frame/Layout/WorksheetRow/SideTabs/HazardDock"]
 unique_name_in_owner = true
@@ -118,6 +120,7 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 
 [node name="Title" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Header"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "HIRAC worksheet"
@@ -132,6 +135,14 @@ unique_name_in_owner = true
 theme_type_variation = &"WorksheetButton"
 custom_minimum_size = Vector2(74, 44)
 text = "Close ×"
+
+[node name="RetrySave" type="Button" parent="Frame/Layout/WorksheetRow/Panel/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"WorksheetButton"
+custom_minimum_size = Vector2(0, 44)
+text = "Unsaved · Retry save"
 
 [node name="GeneralSheet" parent="Frame/Layout/WorksheetRow/Panel/Pages" instance=ExtResource("4")]
 unique_name_in_owner = true
@@ -181,6 +192,7 @@ size_flags_vertical = 3
 alignment = 1
 
 [node name="Heading" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/EmptyState"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "No hazards identified"
@@ -188,6 +200,7 @@ theme_type_variation = &"SectionHeading"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/EmptyState"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "Aim the camera at a hazard and take a photo to add it here."
@@ -199,6 +212,7 @@ unique_name_in_owner = true
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
+script = ExtResource("touch_scroll")
 
 [node name="Body" type="BoxContainer" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll"]
 layout_mode = 2
@@ -283,6 +297,7 @@ tooltip_text = "Next photo"
 accessibility_name = "Next photo"
 
 [node name="SectionTitle" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "Hazard Identification"
@@ -298,12 +313,14 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="Caption" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/Activity/Fields"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3
 text = "Work activity"
 
 [node name="WorkActivity" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Context/Activity/Fields"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 unique_name_in_owner = true
@@ -339,6 +356,7 @@ layout_mode = 2
 accessibility_name = "Hazard"
 
 [node name="LegacyHazard" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/HazardFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -358,6 +376,7 @@ layout_mode = 2
 accessibility_name = "Possible harm"
 
 [node name="LegacyPossibleHarm" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Identification/IdentifyOptions/PossibleHarmFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -419,6 +438,7 @@ layout_mode = 2
 accessibility_name = "Existing control"
 
 [node name="LegacyExistingControl" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Analysis/ExistingControlFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -513,6 +533,7 @@ layout_mode = 2
 accessibility_name = "Existing control"
 
 [node name="LegacyControlExisting" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/ControlFields/ControlExistingFieldPanel/Row"]
+custom_minimum_size = Vector2(1, 0)
 size_flags_horizontal = 3
 layout_mode = 2
 autowrap_mode = 3
@@ -543,12 +564,14 @@ theme_override_constants/separation = 4
 size_flags_horizontal = 3
 
 [node name="ReasonHeading" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale/RationaleContents"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 3
 text = "Why does this measure help?"
 theme_type_variation = &"FieldName"
 
 [node name="ReasonHint" type="Label" parent="Frame/Layout/WorksheetRow/Panel/Pages/Scroll/Body/Form/Control/Rationale/RationaleContents"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"FieldCaption"
 autowrap_mode = 3

@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
+
+[sub_resource type="SystemFont" id="font_bold"]
+font_weight = 700
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.055, 0.08, 0.125, 0.98)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.72, 0.08, 0.92)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 22.0
+content_margin_right = 22.0
+content_margin_top = 20.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="inset"]
+bg_color = Color(0.09, 0.125, 0.18, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.29, 0.39, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="btn_primary"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_hover"]
+bg_color = Color(1, 0.82, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary"]
+bg_color = Color(0.12, 0.17, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.41, 0.54, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_hover"]
+bg_color = Color(0.18, 0.24, 0.34, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.72, 0.08, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
+[node name="RestartConfirm" type="CanvasLayer"]
+layer = 80
+visible = false
+
+[node name="Scrim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.025, 0.05, 0.76)
+theme = ExtResource("app")
+
+[node name="Center" type="CenterContainer" parent="Scrim"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Scrim/Center"]
+custom_minimum_size = Vector2(316, 0)
+theme_override_styles/panel = SubResource("card")
+
+[node name="Stack" type="VBoxContainer" parent="Scrim/Center/Card"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Scrim/Center/Card/Stack"]
+text = "Restart Practice"
+theme_override_fonts/font = SubResource("font_bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+
+[node name="Notice" type="PanelContainer" parent="Scrim/Center/Card/Stack"]
+theme_override_styles/panel = SubResource("inset")
+
+[node name="Message" type="Label" parent="Scrim/Center/Card/Stack/Notice"]
+custom_minimum_size = Vector2(260, 0)
+text = "Your previous attempt will be kept in Attempt History as archived, and a fresh inspection will start with a new site environment."
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.88, 0.92, 0.97, 1)
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Scrim/Center/Card/Stack"]
+theme_override_constants/separation = 10
+
+[node name="Cancel" type="Button" parent="Scrim/Center/Card/Stack/Actions"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 44)
+text = "Cancel"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Confirm" type="Button" parent="Scrim/Center/Card/Stack/Actions"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 44)
+text = "Restart"
+theme_override_fonts/font = SubResource("font_bold")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_primary")
+theme_override_styles/hover = SubResource("btn_primary_hover")
+theme_override_styles/pressed = SubResource("btn_primary_hover")

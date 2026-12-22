@@ -1,1 +1,0 @@
-Put reusable assessment and scoring rules here. Pass in versioned scenario and rubric data from the caller.

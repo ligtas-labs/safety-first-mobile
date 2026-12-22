@@ -7,6 +7,7 @@ signal inspect_pressed
 var reserved_controls: Array[Control] = []
 var _input_enabled := true
 
+var movement_only := false
 var move_input := Vector2.ZERO
 var move_finger := -1
 var look_finger := -1
@@ -83,12 +84,12 @@ func _input(event: InputEvent) -> void:
 			for control in reserved_controls:
 				if control.is_visible_in_tree() and control.get_global_rect().has_point(event.position):
 					return
-			if inspection_enabled and inspect_button.is_visible_in_tree() and Rect2(inspect_button.position, inspect_button.size).has_point(point):
+			if not movement_only and inspection_enabled and inspect_button.is_visible_in_tree() and Rect2(inspect_button.position, inspect_button.size).has_point(point):
 				inspect_pressed.emit()
 			elif move_finger == -1 and Rect2(base.position, base.size).has_point(point):
 				move_finger = event.index
 				_update_joystick(point)
-			elif look_finger == -1 and not Rect2(joystick_zone.position, joystick_zone.size).has_point(point):
+			elif not movement_only and look_finger == -1 and not Rect2(joystick_zone.position, joystick_zone.size).has_point(point):
 				look_finger = event.index
 				last_look_position = event.position
 		else:
@@ -144,6 +145,14 @@ func show_feedback(message: String) -> void:
 func set_input_enabled(enabled: bool) -> void:
 	_input_enabled = enabled
 	_reset_touches()
+
+
+func set_action_label(text: String, highlighted: bool = false) -> void:
+	var caption := get_node_or_null("InspectButton/Caption") as Label
+	if caption != null:
+		caption.text = text
+	if inspect_button != null:
+		inspect_button.modulate = Color(1.0, 0.92, 0.65, 1.0) if highlighted else Color.WHITE
 
 
 func _open_hazard_book() -> void:

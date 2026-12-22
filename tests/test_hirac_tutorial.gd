@@ -160,7 +160,7 @@ func _check_worksheet(scene: PackedScene, size: Vector2i) -> void:
 	_click(viewport, next.get_global_rect().get_center())
 	await process_frame
 	_check(measure.is_visible_in_tree() and control_tab.button_pressed, "Both ratings may stay unanswered when moving to Control")
-	_check(measure.item_count == 3 and _selected(measure) == null, "Control offers the case measures and starts unanswered")
+	_check(measure.item_count == 4 and _selected(measure) == null, "Control starts unanswered and offers three case measures")
 	_select(measure, &"move_cardboard")
 	analysis_tab.pressed.emit()
 	_select(likelihood, 3)

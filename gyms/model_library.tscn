@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gyms/model_library.gd" id="script"]
+[ext_resource type="Theme" path="res://ui/shared/branding/simulation_theme.tres" id="theme"]
+
+[sub_resource type="Environment" id="studio"]
+background_mode = 1
+background_color = Color(0.135, 0.19, 0.245, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.94, 0.96, 1, 1)
+ambient_light_energy = 0.64
+
+[node name="ModelLibrary" type="CanvasLayer"]
+layer = 80
+visible = false
+script = ExtResource("script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.045, 0.084, 0.14, 1)
+theme = ExtResource("theme")
+
+[node name="Stack" type="VBoxContainer" parent="Backdrop"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+theme_override_constants/separation = 8
+
+[node name="Actions" type="HBoxContainer" parent="Backdrop/Stack"]
+theme_override_constants/separation = 8
+
+[node name="Back" type="Button" parent="Backdrop/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+text = "Back to site"
+
+[node name="Prev" type="Button" parent="Backdrop/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+text = "‹"
+
+[node name="Picker" type="OptionButton" parent="Backdrop/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+size_flags_horizontal = 3
+fit_to_longest_item = false
+clip_text = true
+
+[node name="Next" type="Button" parent="Backdrop/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+text = "›"
+
+[node name="ZoomOut" type="Button" parent="Backdrop/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+text = "−"
+
+[node name="ZoomIn" type="Button" parent="Backdrop/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+text = "+"
+
+[node name="Viewer" type="SubViewportContainer" parent="Backdrop/Stack"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+stretch = true
+
+[node name="Stage" type="SubViewport" parent="Backdrop/Stack/Viewer"]
+unique_name_in_owner = true
+own_world_3d = true
+msaa_3d = 1
+render_target_update_mode = 2
+
+[node name="Camera" type="Camera3D" parent="Backdrop/Stack/Viewer/Stage"]
+unique_name_in_owner = true
+projection = 1
+near = 0.001
+environment = SubResource("studio")
+
+[node name="Key" type="DirectionalLight3D" parent="Backdrop/Stack/Viewer/Stage"]
+rotation_degrees = Vector3(-49, -33, 0)
+light_energy = 1.02
+
+[node name="Rim" type="DirectionalLight3D" parent="Backdrop/Stack/Viewer/Stage"]
+rotation_degrees = Vector3(-20, 146, 0)
+light_energy = 0.6
+
+[node name="Pivot" type="Node3D" parent="Backdrop/Stack/Viewer/Stage"]
+unique_name_in_owner = true
+
+[node name="Source" type="Label" parent="Backdrop/Stack"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(0.86, 0.92, 1, 1)

@@ -3,11 +3,9 @@
 [ext_resource type="Texture2D" uid="uid://peevfvasq1w4" path="res://ui/shared/hirac/paper_checked.svg" id="checked"]
 [ext_resource type="Texture2D" uid="uid://c4lhchyonxi1k" path="res://ui/shared/hirac/paper_radio_checked.svg" id="radio_checked"]
 [ext_resource type="Texture2D" uid="uid://bldjgaw265bb8" path="res://ui/shared/hirac/paper_radio_unchecked.svg" id="radio_unchecked"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="sf_body"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
 [ext_resource type="Texture2D" uid="uid://msumsc0fl8j2" path="res://ui/shared/hirac/paper_unchecked.svg" id="unchecked"]
-
-[sub_resource type="SystemFont" id="Bold"]
-font_names = PackedStringArray("Arial", "Roboto")
-font_weight = 700
 
 [sub_resource type="StyleBoxFlat" id="Plain"]
 content_margin_left = 0.0
@@ -286,14 +284,11 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="SystemFont" id="Body"]
-font_names = PackedStringArray("Arial", "Roboto")
-
 [resource]
-default_font = SubResource("Body")
+default_font = ExtResource("sf_body")
 default_font_size = 14
 ActiveStep/base_type = &"WorksheetButton"
-ActiveStep/fonts/font = SubResource("Bold")
+ActiveStep/fonts/font = ExtResource("sf_heading")
 ActivityPanel/base_type = &"PanelContainer"
 ActivityPanel/styles/panel = SubResource("Plain")
 AssessmentPanel/base_type = &"PanelContainer"
@@ -344,7 +339,7 @@ FieldCaption/font_sizes/font_size = 12
 FieldName/base_type = &"Label"
 FieldName/colors/font_color = Color(0.2706, 0.2314, 0.1804, 1)
 FieldName/font_sizes/font_size = 14
-FieldName/fonts/font = SubResource("Bold")
+FieldName/fonts/font = ExtResource("sf_heading")
 GeneralBody/base_type = &"Label"
 GeneralBody/colors/font_color = Color(0.1882, 0.1529, 0.1137, 1)
 GeneralBody/font_sizes/font_size = 13
@@ -356,18 +351,18 @@ GeneralCaption/font_sizes/font_size = 12
 GeneralHeading/base_type = &"Label"
 GeneralHeading/colors/font_color = Color(0.1882, 0.1529, 0.1137, 1)
 GeneralHeading/font_sizes/font_size = 17
-GeneralHeading/fonts/font = SubResource("Bold")
+GeneralHeading/fonts/font = ExtResource("sf_heading")
 GeneralPending/base_type = &"Label"
 GeneralPending/colors/font_color = Color(0.4353, 0.3843, 0.3137, 1)
 GeneralPending/font_sizes/font_size = 17
 GeneralRank/base_type = &"Label"
 GeneralRank/colors/font_color = Color(0.149, 0.2471, 0.3765, 1)
 GeneralRank/font_sizes/font_size = 17
-GeneralRank/fonts/font = SubResource("Bold")
+GeneralRank/fonts/font = ExtResource("sf_heading")
 GeneralRisk/base_type = &"Label"
 GeneralRisk/colors/font_color = Color(0.149, 0.2471, 0.3765, 1)
 GeneralRisk/font_sizes/font_size = 13
-GeneralRisk/fonts/font = SubResource("Bold")
+GeneralRisk/fonts/font = ExtResource("sf_heading")
 GeneralRow/base_type = &"PanelContainer"
 GeneralRow/styles/panel = SubResource("Row")
 HazardTab/base_type = &"Button"
@@ -430,7 +425,7 @@ RiskTag/styles/normal = SubResource("IncompleteTag")
 SectionHeading/base_type = &"Label"
 SectionHeading/colors/font_color = Color(0.1882, 0.1529, 0.1137, 1)
 SectionHeading/font_sizes/font_size = 16
-SectionHeading/fonts/font = SubResource("Bold")
+SectionHeading/fonts/font = ExtResource("sf_heading")
 WorksheetAction/base_type = &"Button"
 WorksheetAction/colors/font_color = Color(0.2706, 0.2314, 0.1804, 1)
 WorksheetAction/colors/font_disabled_color = Color(0.4353, 0.3961, 0.3412, 1)
@@ -439,7 +434,7 @@ WorksheetAction/colors/font_hover_color = Color(0.1412, 0.1059, 0.0745, 1)
 WorksheetAction/colors/font_hover_pressed_color = Color(0.1412, 0.1059, 0.0745, 1)
 WorksheetAction/colors/font_pressed_color = Color(0.1412, 0.1059, 0.0745, 1)
 WorksheetAction/font_sizes/font_size = 14
-WorksheetAction/fonts/font = SubResource("Bold")
+WorksheetAction/fonts/font = ExtResource("sf_heading")
 WorksheetAction/styles/disabled = SubResource("Active")
 WorksheetAction/styles/focus = SubResource("Focus")
 WorksheetAction/styles/hover = SubResource("Hover")
@@ -455,4 +450,4 @@ WorksheetText/font_sizes/font_size = 13
 WorksheetTitle/base_type = &"Label"
 WorksheetTitle/colors/font_color = Color(0.1882, 0.1529, 0.1137, 1)
 WorksheetTitle/font_sizes/font_size = 20
-WorksheetTitle/fonts/font = SubResource("Bold")
+WorksheetTitle/fonts/font = ExtResource("sf_heading")

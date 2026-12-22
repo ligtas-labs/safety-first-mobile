@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cxv5446v4awfe"]
 
+[ext_resource type="PackedScene" path="res://gyms/model_library.tscn" id="library"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/access/access0.tscn" id="access0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/access/access1.tscn" id="access1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/access/access2.tscn" id="access2"]
@@ -12,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical0.tscn" id="electrical0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical1.tscn" id="electrical1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical2.tscn" id="electrical2"]
-[ext_resource type="Script" path="res://systems/simulation/events_manager.gd" id="events"]
+[ext_resource type="Script" path="res://systems/events/events_manager.gd" id="events"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/exposure/exposure0.tscn" id="exposure0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/exposure/exposure1.tscn" id="exposure1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/exposure/exposure2.tscn" id="exposure2"]
@@ -49,7 +50,7 @@
 [ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic0.tscn" id="traffic0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic1.tscn" id="traffic1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic2.tscn" id="traffic2"]
-[ext_resource type="Script" path="res://systems/simulation/conditions_manager.gd" id="weather"]
+[ext_resource type="Script" path="res://systems/events/conditions_manager.gd" id="weather"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/weather/weather0.tscn" id="weather0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/weather/weather1.tscn" id="weather1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/weather/weather2.tscn" id="weather2"]
@@ -1196,7 +1197,7 @@ text = "Sandbox  "
 [node name="Area" type="OptionButton" parent="Tools/Bar/Actions" unique_id=766294750]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-item_count = 12
+item_count = 13
 popup/item_0/text = "Drills"
 popup/item_0/id = 0
 popup/item_1/text = "Water"
@@ -1221,6 +1222,8 @@ popup/item_10/text = "Dust"
 popup/item_10/id = 10
 popup/item_11/text = "Noise"
 popup/item_11/id = 11
+popup/item_12/text = "Models"
+popup/item_12/id = 12
 
 [node name="Weather" type="OptionButton" parent="Tools/Bar/Actions" unique_id=2062615131]
 custom_minimum_size = Vector2(0, 42)
@@ -1305,10 +1308,14 @@ horizontal_alignment = 1
 layer = 6
 
 [node name="TPass" parent="Activity" unique_id=1671948025 instance=ExtResource("tpass")]
+visible = false
 layout_mode = 3
 
 [node name="Dialogue" parent="Activity" unique_id=406935638 instance=ExtResource("dialogue")]
+visible = false
 layout_mode = 3
+
+[node name="ModelLibrary" parent="." instance=ExtResource("library")]
 
 [editable path="Fleet"]
 [editable path="Fleet/Mixer"]

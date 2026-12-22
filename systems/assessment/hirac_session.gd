@@ -44,6 +44,11 @@ func is_configured_hazard(hazard_id: StringName) -> bool:
 	return _configured_hazards.has(hazard_id)
 
 
+func register_hazard(hazard_id: StringName) -> void:
+	if not hazard_id.is_empty():
+		_configured_hazards[hazard_id] = true
+
+
 func identified_hazard_ids() -> Array[StringName]:
 	return _identified_hazards.duplicate()
 
@@ -129,3 +134,33 @@ func use_rating_order() -> void:
 
 func select_general() -> void:
 	general_selected = true
+
+
+
+func checkpoint() -> Dictionary:
+	var state := priority_state()
+	state["selected"] = _selected_hazard
+	state["general_selected"] = general_selected
+	return state
+
+
+## The attempt supplies the stage lock after restoring saved answers.
+func restore_checkpoint(state: Dictionary) -> bool:
+	if not state.get("identified") is Array or not state.get("drafts") is Dictionary or not state.get("order") is Array:
+		return false
+	for id: StringName in state.identified:
+		if not is_configured_hazard(id) or not state.drafts.get(id) is Dictionary:
+			return false
+		if state.drafts[id].get("hazard_id") != id:
+			return false
+	var selected: StringName = state.get("selected", &"")
+	if not selected.is_empty() and selected not in state.identified:
+		return false
+	_identified_hazards.assign(state.identified)
+	_drafts = state.drafts.duplicate(true)
+	_priority.assign(state.order)
+	_selected_hazard = selected
+	manual_priority = state.get("manual", false)
+	general_selected = state.get("general_selected", false)
+	_refresh_priority()
+	return true

@@ -2,7 +2,16 @@ extends MarginContainer
 
 const ClassEntry = preload("res://ui/classes/class_entry.tscn")
 const AccountClient = preload("res://systems/account/account_client.gd")
+const HotWork = preload("res://content/cases/hot_work/hirac_tutorial.tscn")
+const HiracStore = preload("res://systems/attempts/hirac_checkpoint_store.gd")
+const HiracSync = preload("res://systems/sync/hirac_attempt_sync.gd")
 var client := AccountClient.new()
+var _hirac_store := HiracStore.new()
+var _hirac_sync := HiracSync.new()
+var _tutorial: Node
+var _chosen_checkpoint: Dictionary = {}
+var _chosen_scope := ""
+var _new_attempt_button: Button
 const SPLIT_WIDTH := 680.0
 const CLASS_REFRESH_MS := 60_000
 const PULL_THRESHOLD := 64.0
@@ -25,7 +34,8 @@ var keyboard_height := -1
 var student_view := false
 var using_saved_data := false
 var has_cached_classes := false
-var student_destination := "Home"
+var student_destination := "Modules"
+var module_detail_title := ""
 var account_return_screen: Control
 var class_details_return_scroll := 0
 var student_profile: Dictionary = {}
@@ -64,9 +74,17 @@ var next_check := 0
 @onready var pull_hint: Label = workspace.get_node("%Classes/PullHint")
 @onready var enrollment_status: Label = workspace.get_node("%Classes/EnrollmentStatus")
 @onready var classes_screen: VBoxContainer = workspace.get_node("%Classes")
-@onready var profile_name: LineEdit = workspace.get_node("%AccountSettings/DisplayName/Input")
-@onready var onboarding_name: LineEdit = workspace.get_node("%Organization/DisplayName/Input")
-@onready var org_picker: OptionButton = workspace.get_node("%Organization/Picker/Input")
+@onready var profile_name: LineEdit = workspace.get_node("%AccountSettings/Columns/Edit/DisplayName/Input")
+@onready var onboarding_name: LineEdit = workspace.get_node("%Organization/NameStep/Body/DisplayName/Input")
+@onready var org_picker: OptionButton = workspace.get_node("%Organization/SchoolStep/Body/Picker/Input")
+
+@onready var navigation: MarginContainer = workspace.get_node("%Navigation")
+@onready var page_bar: MarginContainer = workspace.get_node("%PageBar")
+@onready var offline_chip: Button = workspace.get_node("%OfflineChip")
+@onready var join_button: Button = workspace.get_node("%OpenJoin")
+@onready var guest_back: Button = workspace.get_node("%GuestBack")
+var reconnecting := false
+
 
 func _ready() -> void:
 	if OS.has_feature("android"):
@@ -86,9 +104,26 @@ func _ready() -> void:
 		for child in screen.get_children():
 			if child is Button:
 				child.pressed.connect(open_student_destination.bind(str(child.name)))
+	_new_attempt_button = $HotWorkPicker.add_button("Start new", true, "new")
+	$HotWorkPicker.confirmed.connect(_open_hot_work.bind(false))
+	$DiscardHotWork.confirmed.connect(_open_hot_work.bind(true))
+	$DiscardHotWork.close_requested.connect($DiscardHotWork.hide)
+	$HotWorkPicker.custom_action.connect(func(action: StringName):
+		if action == &"new":
+			$HotWorkPicker.hide()
+			if _chosen_checkpoint.stage == "complete":
+				_open_hot_work(true)
+			else:
+				$DiscardHotWork.popup_centered()
+				$DiscardHotWork.get_cancel_button().grab_focus())
+	$HiracSyncTimer.timeout.connect(_sync_hot_work)
 	detail_bar.get_node("Row/Back").pressed.connect(close_detail_screen)
 	connect_screen_actions()
+	offline_chip.pressed.connect(resume_session)
 	RenderingServer.set_default_clear_color(Color("#F9FAFC"))
+	join_sheet.visibility_changed.connect(_update_back_action)
+	for group in ["Enrolled", "Requests", "Archived"]:
+		classes_screen.get_node(group + "/Rows").child_order_changed.connect(resize_column, CONNECT_DEFERRED)
 	scroll.resized.connect(resize_column, Object.CONNECT_DEFERRED)
 	scroll.get_v_scroll_bar().visibility_changed.connect(resize_column, Object.CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(resize_account, Object.CONNECT_DEFERRED)
@@ -99,7 +134,23 @@ func _ready() -> void:
 	else:
 		await resume_session()
 
+# Temporary debug entry while browser authorization is unavailable.
+# No student session, account cache or class navigation is created.
+func open_debug_practice() -> void:
+	if not OS.is_debug_build() or not welcome.visible or busy or client.has_saved_session():
+		return
+	var modules := student_pages.get_node("Modules") as Control
+	modules.get_node("Guest").show()
+	modules.get_node("Manual").hide()
+	modules.get_node("Catalog").prepare(self, "debug-guest-v1")
+	page(modules, false)
+
+
 func connect_screen_actions() -> void:
+	if OS.is_debug_build():
+		welcome.get_node("Layout/Practice").show()
+		welcome.get_node("Layout/Practice").pressed.connect(open_debug_practice)
+		guest_back.pressed.connect(show_welcome)
 	welcome.get_node("Layout/GetStarted").pressed.connect(launch_browser)
 	welcome.get_node("Layout/SignIn").pressed.connect(show_login.bind(""))
 	auth_flow.get_node("%Login/Authenticate").pressed.connect(launch_browser)
@@ -111,7 +162,7 @@ func connect_screen_actions() -> void:
 		show_login())
 	auth_flow.get_node("%AccountRetry/Retry").pressed.connect(retry_account_check)
 	auth_flow.get_node("%AccountRetry/SignOut").pressed.connect(request_sign_out)
-	classes_screen.get_node("OpenJoin").pressed.connect(open_join_sheet)
+	join_button.pressed.connect(open_join_sheet)
 	join_content.get_node("Join").pressed.connect(request_enrollment)
 	join_content.get_node("Header/Close").pressed.connect(close_join_sheet)
 	join_sheet.get_node("Scrim").gui_input.connect(func(event: InputEvent):
@@ -120,17 +171,17 @@ func connect_screen_actions() -> void:
 	join_sheet.resized.connect(resize_join_sheet, Object.CONNECT_DEFERRED)
 	join_content.minimum_size_changed.connect(resize_join_sheet, Object.CONNECT_DEFERRED)
 	class_code.text_submitted.connect(func(_text): request_enrollment())
-	workspace.get_node("%AccountSettings/Save").pressed.connect(save_profile)
+	workspace.get_node("%AccountSettings/Columns/Edit/Save").pressed.connect(save_profile)
 	var setup := workspace.get_node("%Organization")
-	setup.get_node("Continue").pressed.connect(continue_setup)
+	setup.get_node("NameStep/Body/Continue").pressed.connect(continue_setup)
 	onboarding_name.text_submitted.connect(func(_text): continue_setup())
-	setup.get_node("Back").pressed.connect(func(): show_setup_step(false))
-	setup.get_node("Reload").pressed.connect(func():
+	setup.get_node("SchoolStep/Body/Back").pressed.connect(func(): show_setup_step(false))
+	setup.get_node("SchoolStep/Body/Reload").pressed.connect(func():
 		if busy: return
 		busy = true
 		await choose_org()
 		busy = false)
-	workspace.get_node("%Organization/Join").pressed.connect(join_organization)
+	workspace.get_node("%Organization/SchoolStep/Body/Join").pressed.connect(join_organization)
 	workspace.get_node("%Organization/SignOut").pressed.connect(request_sign_out)
 	workspace.get_node("%Offline/Reconnect").pressed.connect(resume_session)
 	workspace.get_node("%SignOutRetry/Retry").pressed.connect(request_sign_out)
@@ -142,6 +193,8 @@ func connect_screen_actions() -> void:
 		update_character_count(field)
 
 func configure_scale() -> void:
+	if is_instance_valid(_tutorial) or process_mode == Node.PROCESS_MODE_DISABLED:
+		return
 	var window := get_window()
 	var display := DisplayServer.screen_get_size() if OS.has_feature("android") else window.size
 	var base := Vector2i(640, 360) if display.x > display.y else Vector2i(360, 640)
@@ -164,38 +217,89 @@ func resize_account() -> void:
 		var covered := maxi(keyboard_height - maxi(display_size.y - window_size.y, 0), 0)
 		bottom += roundi(maxi(covered, display_size.y - safe.end.y) * ratio)
 	set_inset("margin_left", left)
-	set_inset("margin_right", right)
 	var editing := keyboard_height > 0
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.x > viewport_size.y
-	var split := landscape and not welcome.visible and not student_view and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
-	var use_split_layout := split or (landscape and student_view)
+	var viewing_modules := current_screen == student_pages.get_node("Modules")
+	var split := landscape and not welcome.visible and not student_view and not viewing_modules and viewport_size.x - left - right >= SPLIT_WIDTH and not editing
+	var use_split_layout := split or (landscape and (student_view or viewing_modules))
 	use_landscape_layout(use_split_layout)
-	var header_inset := OS.has_feature("android") and not landscape and not split and not editing
+	var header_inset := OS.has_feature("android") and not landscape and not split and not editing and (student_view or not viewing_modules or not module_detail_title.is_empty())
 	set_inset("margin_top", 0 if header_inset else top)
 	set_surface_inset(compact_brand, "AccountMasthead", SIDE_TOP, top if header_inset else 0)
 	set_surface_inset(student_app_bar, "StudentAppBar", SIDE_TOP, top if header_inset else 0)
-	set_surface_inset(detail_bar, "StudentAppBar", SIDE_TOP, top if header_inset else 0)
+	set_surface_inset(detail_bar, "StudentAppBar", SIDE_TOP, top if header_inset else (8 if landscape else 0))
 	brand_pane.visible = split
-	compact_brand.visible = not welcome.visible and not use_split_layout and not student_view and not editing
+	compact_brand.visible = not welcome.visible and not use_split_layout and not student_view and not viewing_modules and not editing
 	var detail_title := ""
 	if current_screen == class_details_screen:
 		detail_title = "Class details"
 	elif current_screen == workspace.get_node("%AccountSettings"):
 		detail_title = "Account settings"
+	elif viewing_modules and not module_detail_title.is_empty():
+		detail_title = module_detail_title
 	detail_bar.get_node("Row/Title").text = detail_title
-	detail_bar.visible = student_view and not detail_title.is_empty()
-	student_app_bar.visible = student_view and detail_title.is_empty() and not editing
-	workspace.get_node("%AppChrome").visible = student_view and (not editing or detail_bar.visible or using_saved_data)
-	workspace.get_node("%OfflineBanner").visible = student_view and using_saved_data
-	var show_nav := student_view and not editing and current_screen != workspace.get_node("%Offline") \
-		and detail_title.is_empty()
+	detail_bar.visible = (student_view or viewing_modules) and not detail_title.is_empty()
+	var show_nav := student_view and not editing and current_screen != workspace.get_node("%Offline") and detail_title.is_empty()
+	var in_app := student_view or viewing_modules
+	if landscape and in_app:
+		right += 8
+	set_inset("margin_right", right)
+	var rail := landscape and show_nav
+	var dock_width := 96 if rail else 0
+	var page_width := viewport_size.x - left - right - dock_width
+	workspace.theme_type_variation = "StudentWorkspace" if in_app else ("AccountWorkspaceCompact" if header_inset else "AccountWorkspace")
+	var shell := workspace.get_node("Shell") as BoxContainer
+	shell.vertical = not rail
+	var nav_index := 0 if rail else 1
+	if navigation.get_index() != nav_index:
+		shell.move_child(navigation, nav_index)
+	student_app_bar.visible = student_view and not editing and detail_title.is_empty() and not rail
+	workspace.get_node("%AppChrome").visible = in_app and (not editing or detail_bar.visible)
+	page_bar.visible = in_app and detail_title.is_empty()
+	if page_bar.visible:
+		var heading := current_screen.get_node_or_null("Title") as Label
+		if heading:
+			page_bar.get_node("Row/Title").text = heading.text
+			heading.hide()
+	var end := page_bar.get_node("Row/End")
+	end.size_flags_horizontal = Control.SIZE_EXPAND_FILL if landscape and using_saved_data else Control.SIZE_SHRINK_END
+	join_button.visible = current_screen == classes_screen and not detail_bar.visible
+	guest_back.visible = viewing_modules and not student_view
 	student_nav.visible = show_nav
-	set_inset("margin_bottom", 0 if show_nav else bottom)
-	set_surface_inset(student_nav, "StudentNav", SIDE_BOTTOM, bottom if show_nav else 0)
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if not student_view and not editing else Control.SIZE_FILL
-	workspace.theme_type_variation = "AccountWorkspaceCompact" if header_inset else "AccountWorkspace"
+	navigation.visible = show_nav
+	navigation.custom_minimum_size.x = dock_width
+	navigation.add_theme_constant_override("margin_right", 4 if rail else 12)
+	workspace.get_node("%Profile").visible = rail
+	student_nav.set_rail(rail)
+	student_nav.size_flags_vertical = Control.SIZE_EXPAND_FILL if rail else Control.SIZE_FILL
+	var avatar_slot := workspace.get_node("%Profile") if rail else student_app_bar.get_node("Actions")
+	if student_avatar.get_parent() != avatar_slot:
+		student_avatar.reparent(avatar_slot, false)
+	set_inset("margin_bottom", bottom + (6 if landscape and in_app else 0))
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL if not in_app and not editing else Control.SIZE_FILL
+	_layout_offline_chip(page_width, landscape)
+	_update_back_action()
 	resize_column()
+
+
+func _layout_offline_chip(width: float, landscape: bool) -> void:
+	var target := detail_bar.get_node("Row") if detail_bar.visible else page_bar.get_node("Row")
+	if offline_chip.get_parent() != target:
+		offline_chip.reparent(target, false)
+		target.move_child(offline_chip, 2 if detail_bar.visible else 1)
+	offline_chip.visible = student_view and using_saved_data
+	var balance := detail_bar.get_node("Row/Balance") as Control
+	balance.visible = landscape or not offline_chip.visible
+	balance.size_flags_horizontal = Control.SIZE_EXPAND_FILL if landscape and offline_chip.visible else Control.SIZE_FILL
+	if detail_bar.visible:
+		detail_bar.get_node("Row/Title").horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if landscape else HORIZONTAL_ALIGNMENT_CENTER
+	if not offline_chip.visible: return
+	var small := width < (438 if detail_bar.visible or current_screen == classes_screen else 320)
+	offline_chip.text = "" if small else ("Connecting…" if reconnecting else "Offline")
+	offline_chip.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if small else HORIZONTAL_ALIGNMENT_LEFT
+	offline_chip.disabled = reconnecting
+	offline_chip.accessibility_name = "Reconnecting" if reconnecting else "Offline. Reconnect"
 
 func use_landscape_layout(landscape: bool) -> void:
 	var layout: Container = landscape_layout if landscape else portrait_layout
@@ -228,13 +332,20 @@ func set_inset(margin: StringName, pixels: int) -> void:
 
 func resize_column() -> void:
 	# Leave room for the scrollbar when a focused field or long page needs it.
-	var column_limit := 760.0 if student_view else 420.0
+	var wide := student_view or current_screen == student_pages.get_node("Modules")
+	var column_limit := 760.0 if wide else 420.0
 	var scrollbar := scroll.get_v_scroll_bar()
 	var scrollbar_width := scrollbar.get_combined_minimum_size().x if scrollbar.visible else 0.0
 	var viewport_width := get_viewport_rect().size.x - get_theme_constant("margin_left") - get_theme_constant("margin_right")
 	var padding := body_padding.get_theme_constant("margin_left") + body_padding.get_theme_constant("margin_right")
+	if navigation.visible:
+		viewport_width -= navigation.custom_minimum_size.x
 	var available_width := minf(scroll.size.x, viewport_width) - scrollbar_width - padding
 	panel.custom_minimum_size.x = clampf(available_width, 0.0, column_limit)
+	for group in ["Enrolled", "Requests", "Archived"]:
+		var rows := classes_screen.get_node(group + "/Rows") as GridContainer
+		rows.columns = 2 if available_width >= 540 and rows.get_child_count() > 1 else 1
+	workspace.get_node("%AccountSettings/Columns").vertical = available_width < 520
 
 func page(screen: Control, signed_in := false) -> void:
 	join_sheet.hide()
@@ -246,6 +357,8 @@ func page(screen: Control, signed_in := false) -> void:
 	pull_hint.hide()
 	auth_flow.visible = screen.get_parent() == auth_flow
 	student_pages.visible = screen.get_parent() == student_pages
+	if screen != student_pages.get_node("Modules"):
+		module_detail_title = ""
 	current_screen = screen
 	screen.show()
 	scroll.set_deferred("scroll_vertical", 0)
@@ -339,8 +452,14 @@ func finish_auth(result: int) -> void:
 func resume_session() -> void:
 	if busy: return
 	busy = true
-	show_session_check("Connecting your account", "Checking your saved sign-in.")
+	reconnecting = using_saved_data and student_view and current_screen != workspace.get_node("%Offline")
+	if reconnecting:
+		resize_account()
+	else:
+		show_session_check("Connecting your account", "Checking your saved sign-in.")
 	await finish_auth(await client.refresh())
+	reconnecting = false
+	resize_account()
 	busy = false
 
 func profile() -> void:
@@ -376,7 +495,7 @@ func profile() -> void:
 		if not client.remember_student(user.id):
 			sign_out()
 			return
-		var destination := student_destination if using_saved_data else "Home"
+		var destination := student_destination if using_saved_data else "Modules"
 		set_saved_data_mode(false)
 		var previous_profile: Variant = client.cached("account")
 		if previous_profile is Dictionary and previous_profile.get("organization") != user.get("organization"):
@@ -386,7 +505,14 @@ func profile() -> void:
 		client.cache_profile(user)
 		if classes_loaded_at == -1:
 			restore_cached_classes()
-		open_student_destination(destination, true)
+		if reconnecting and current_screen == workspace.get_node("%AccountSettings"):
+			_fill_profile(current_screen)
+		elif reconnecting and current_screen == class_details_screen:
+			resize_account()
+		elif reconnecting and current_screen == student_pages.get_node("Modules"):
+			resize_account()
+		else:
+			open_student_destination(destination, true)
 	else:
 		invalidate_session("This account cannot access the student app.")
 
@@ -408,6 +534,12 @@ func open_student_destination(destination: String, from_session := false) -> voi
 	if busy and not from_session:
 		update_student_tabs()
 		return
+	if destination == "Modules" and current_screen == student_pages.get_node("Modules") and student_view:
+		return
+	if destination == "Modules":
+		student_pages.get_node("Modules/Guest").hide()
+		student_pages.get_node("Modules/Manual").show()
+		student_pages.get_node("Modules/Catalog").prepare(self, client.cache_scope())
 	student_destination = "Modules" if destination == "Manual" else destination
 	update_student_tabs()
 	if destination == "Classes":
@@ -416,6 +548,74 @@ func open_student_destination(destination: String, from_session := false) -> voi
 		var screen := student_pages.get_node(destination) as Control
 		if current_screen != screen:
 			page(screen, true)
+	if from_session:
+		_sync_hot_work()
+
+
+func _choose_hot_work() -> void:
+	if busy or is_instance_valid(_tutorial):
+		return
+	_chosen_scope = client.cache_scope()
+	if _chosen_scope.is_empty():
+		notice("Sign in to save a hot-work attempt.", true)
+		return
+	var saved: Array = _hirac_store.list_checkpoints(_chosen_scope, "hot-work")
+	_chosen_checkpoint = {}
+	for index in range(saved.size() - 1, -1, -1):
+		var checkpoint: Dictionary = saved[index].checkpoint
+		if _chosen_checkpoint.is_empty() or checkpoint.stage != "complete":
+			_chosen_checkpoint = checkpoint
+		if checkpoint.stage != "complete":
+			break
+	if _chosen_checkpoint.is_empty():
+		_open_hot_work(true)
+		return
+	var finished: bool = _chosen_checkpoint.stage == "complete"
+	$HotWorkPicker.ok_button_text = "Review assessment" if finished else "Resume"
+	_new_attempt_button.text = "Start new" if finished else "Start over"
+	$HotWorkPicker.dialog_text = "Review the last assessment or start a new attempt." if finished else (
+		"Resume with your saved answers, or discard this unfinished attempt and start over."
+	)
+	$HotWorkPicker.popup_centered()
+
+
+func _open_hot_work(start_new: bool) -> void:
+	if is_instance_valid(_tutorial) or _chosen_scope.is_empty() or client.cache_scope() != _chosen_scope:
+		return
+	if start_new and not _chosen_checkpoint.is_empty() and _chosen_checkpoint.stage != "complete":
+		if not _hirac_store.discard_checkpoint(_chosen_scope, "hot-work", _chosen_checkpoint.attempt_id):
+			notice("Could not discard the draft. Your saved answers are still available.", true)
+			return
+	var level := HotWork.instantiate()
+	level.account_launch = true
+	var resume_id: String = "" if start_new else _chosen_checkpoint.get("attempt_id", "")
+	if not level.configure_checkpoint(_chosen_scope, _hirac_store, resume_id):
+		level.free()
+		notice("This checkpoint could not be opened with the available case version.", true)
+		return
+	_tutorial = level
+	level.exit_requested.connect(_close_hot_work)
+	level.attempt_completed.connect(_sync_hot_work)
+	_hirac_sync.confirmation_saved.connect(level.refresh_confirmation)
+	hide()
+	get_parent().add_child(level)
+	_sync_hot_work()
+
+
+func _close_hot_work() -> void:
+	if not is_instance_valid(_tutorial):
+		return
+	_tutorial.tree_exited.connect(func():
+		_tutorial = null
+		show()
+		configure_scale()
+	, CONNECT_ONE_SHOT)
+	_tutorial.queue_free()
+
+
+func _sync_hot_work() -> void:
+	if not busy and not client.cache_scope().is_empty():
+		await _hirac_sync.flush(client, _hirac_store)
 
 func show_classes() -> void:
 	if current_screen != classes_screen:
@@ -427,16 +627,34 @@ func refresh_classes() -> void:
 	if busy or using_saved_data or current_screen != classes_screen: return
 	await load_enrollments(true)
 
-func _input(event: InputEvent) -> void:
-	if detail_bar.visible and event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
+func _update_back_action() -> void:
+	if OS.has_feature("android") and is_visible_in_tree():
+		get_tree().quit_on_go_back = not (join_sheet.visible or detail_bar.visible or guest_back.visible
+			or current_screen == student_pages.get_node("Manual"))
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and is_visible_in_tree():
+		_go_back()
+
+func _go_back() -> bool:
+	if join_sheet.visible:
+		close_join_sheet()
+	elif current_screen == student_pages.get_node("Manual"):
+		open_student_destination("Modules")
+	elif detail_bar.visible:
 		close_detail_screen()
+	elif guest_back.visible:
+		show_welcome()
+	else:
+		return false
+	return true
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _go_back():
+		get_viewport().set_input_as_handled()
 		return
 	if join_sheet.visible:
-		if event.is_action_pressed("ui_cancel"):
-			get_viewport().set_input_as_handled()
-			close_join_sheet()
-		elif not busy:
+		if not busy:
 			handle_join_drag(event)
 		return
 	if current_screen != classes_screen or using_saved_data or busy or class_loading:
@@ -467,16 +685,27 @@ func show_account_settings() -> void:
 	if current_screen == settings: return
 	account_return_screen = current_screen
 	page(settings, true)
-	settings.get_node("Email/Value").text = str(student_profile.get("email", "")) if student_profile.get("email") else "Unavailable"
-	settings.get_node("Role/Badge/Value").text = str(student_profile.get("role", "")).capitalize()
+	_fill_profile(settings)
+
+func _fill_profile(settings: Control) -> void:
+	settings.get_node("Columns/Info/Email/Value").text = str(student_profile.get("email", "")) if student_profile.get("email") else "Unavailable"
+	settings.get_node("Columns/Info/Role/Badge/Value").text = str(student_profile.get("role", "")).capitalize()
 	var organization: Variant = student_profile.get("organization")
-	settings.get_node("Organization/Value").text = str(organization.get("name", "")) if organization is Dictionary else "Unavailable"
+	settings.get_node("Columns/Info/Organization/Value").text = str(organization.get("name", "")) if organization is Dictionary else "Unavailable"
 	profile_name.text = str(student_profile.get("displayName", ""))
 	update_character_count(profile_name)
 	set_field_error(profile_name, "")
 
+func set_module_detail_title(title: String) -> void:
+	module_detail_title = title
+	if is_node_ready():
+		resize_account()
+
+
 func close_detail_screen() -> void:
-	if current_screen == class_details_screen:
+	if current_screen == student_pages.get_node("Modules") and not module_detail_title.is_empty():
+		student_pages.get_node("Modules/Catalog").close_details()
+	elif current_screen == class_details_screen:
 		show_classes()
 		scroll.set_deferred("scroll_vertical", class_details_return_scroll)
 	else:
@@ -761,7 +990,7 @@ func close_join_sheet() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
 	join_sheet.hide()
-	classes_screen.get_node("OpenJoin").grab_focus()
+	join_button.grab_focus()
 
 func request_enrollment() -> void:
 	if busy or using_saved_data or not join_sheet.visible: return
@@ -822,8 +1051,8 @@ func choose_org() -> void:
 	for org in organizations:
 		var org_name := str(org.name)
 		org_picker.add_item(org_name if org_name.length() <= 36 else org_name.left(35) + "…")
-	workspace.get_node("%Organization/SelectedOrganization").hide()
-	workspace.get_node("%Organization/Join").disabled = organizations.is_empty()
+	workspace.get_node("%Organization/SchoolStep/Body/SelectedOrganization").hide()
+	workspace.get_node("%Organization/SchoolStep/Body/Join").disabled = organizations.is_empty()
 	page(workspace.get_node("%Organization"))
 	show_setup_step(organizations.is_empty())
 	if organizations.is_empty():
@@ -841,24 +1070,21 @@ func continue_setup() -> void:
 
 func show_setup_step(choosing: bool) -> void:
 	var setup := workspace.get_node("%Organization")
-	setup.get_node("Progress").text = "Step 2 of 2" if choosing else "Step 1 of 2"
-	setup.get_node("Title").text = "Choose your organization" if choosing else "What should we call you?"
-	setup.get_node("Description").visible = choosing
-	setup.get_node("DisplayName").visible = not choosing
-	setup.get_node("Continue").visible = not choosing
-	setup.get_node("Picker").visible = choosing and not organizations.is_empty()
-	setup.get_node("SelectedOrganization").visible = choosing and org_picker.selected > 0
-	setup.get_node("Join").visible = choosing and not organizations.is_empty()
-	setup.get_node("Back").visible = choosing and not organizations.is_empty()
-	setup.get_node("Reload").visible = organizations.is_empty()
+	setup.get_node("NameStep").visible = not choosing
+	setup.get_node("SchoolStep").visible = choosing
+	setup.get_node("SchoolStep/Body/Picker").visible = choosing and not organizations.is_empty()
+	setup.get_node("SchoolStep/Body/SelectedOrganization").visible = choosing and org_picker.selected > 0
+	setup.get_node("SchoolStep/Body/Join").visible = choosing and not organizations.is_empty()
+	setup.get_node("SchoolStep/Body/Back").visible = choosing and not organizations.is_empty()
+	setup.get_node("SchoolStep/Body/Reload").visible = organizations.is_empty()
 	if not choosing:
-		setup.get_node("Continue").grab_focus()
+		setup.get_node("NameStep/Body/Continue").grab_focus()
 
 func select_organization(index: int) -> void:
 	set_field_error(org_picker, "")
 	var selected: Dictionary = organizations[index - 1]
-	workspace.get_node("%Organization/SelectedOrganization").text = str(selected.name) + "\n" + str(selected.description)
-	workspace.get_node("%Organization/SelectedOrganization").show()
+	workspace.get_node("%Organization/SchoolStep/Body/SelectedOrganization").text = str(selected.name) + "\n" + str(selected.description)
+	workspace.get_node("%Organization/SchoolStep/Body/SelectedOrganization").show()
 
 func join_organization() -> void:
 	if busy: return
@@ -877,16 +1103,16 @@ func join_organization() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
 	var setup := workspace.get_node("%Organization")
-	setup.get_node("Join").disabled = true
-	setup.get_node("Join").text = "Joining..."
-	setup.get_node("Back").disabled = true
+	setup.get_node("SchoolStep/Body/Join").disabled = true
+	setup.get_node("SchoolStep/Body/Join").text = "Joining..."
+	setup.get_node("SchoolStep/Body/Back").disabled = true
 	org_picker.disabled = true
 	notice("Joining your organization…")
 	var org: Dictionary = organizations[org_picker.selected - 1]
 	var reply := await client.api("account/student", HTTPClient.METHOD_POST, {"organizationId": org.id, "displayName": display_name})
-	setup.get_node("Join").disabled = false
-	setup.get_node("Join").text = "Join organization"
-	setup.get_node("Back").disabled = false
+	setup.get_node("SchoolStep/Body/Join").disabled = false
+	setup.get_node("SchoolStep/Body/Join").text = "Join organization"
+	setup.get_node("SchoolStep/Body/Back").disabled = false
 	org_picker.disabled = false
 	if reply.status == 200:
 		await profile()
@@ -896,16 +1122,16 @@ func join_organization() -> void:
 
 func set_saved_data_mode(enabled: bool) -> void:
 	using_saved_data = enabled
-	workspace.get_node("%OfflineBanner").visible = student_view and enabled
+	offline_chip.visible = student_view and enabled
 	var menu := student_avatar.get_popup()
 	var reconnect_index := menu.get_item_index(2)
 	if enabled and reconnect_index == -1:
 		menu.add_item("Reconnect", 2)
 	elif not enabled and reconnect_index != -1:
 		menu.remove_item(reconnect_index)
-	classes_screen.get_node("OpenJoin").disabled = enabled
+	join_button.disabled = enabled
 	profile_name.editable = not enabled
-	workspace.get_node("%AccountSettings/Save").disabled = enabled
+	workspace.get_node("%AccountSettings/Columns/Edit/Save").disabled = enabled
 
 func offline() -> void:
 	set_saved_data_mode(true)
@@ -913,9 +1139,13 @@ func offline() -> void:
 	if saved is Dictionary and saved.get("id") == client.session.get("student_id") \
 		and saved.get("role") == "student" and saved.get("status") == "active":
 		set_student_profile(saved)
+		if reconnecting:
+			notice("Still offline. Check your connection and try again.", true)
+			return
 		classes_loaded_at = -1
 		restore_cached_classes()
-		open_student_destination("Classes", true)
+		open_student_destination(student_destination if student_view else "Modules", true)
+		resize_account()
 		enrollment_status.text = "" if has_cached_classes else "No class records have been saved on this device."
 		enrollment_status.visible = not enrollment_status.text.is_empty()
 		return
@@ -946,6 +1176,7 @@ func sign_out() -> void:
 	show_login()
 
 func clear_student_view() -> void:
+	student_destination = "Modules"
 	set_saved_data_mode(false)
 	reset_class_cache()
 	student_profile = {}

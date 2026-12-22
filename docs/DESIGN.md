@@ -8,7 +8,7 @@ The hot-work tutorial in `content/cases/hot_work/` hosts the shared worksheet fr
 
 ## Target modular layout
 
-The broader architecture work is tracked in the [mobile architecture issue](https://linear.app/ligtas-labs/issue/LIG-143/refactormobile-adopt-gdquest-modular-godot-architecture). Placeholder README.txt files describe planned folders.
+The broader architecture work is tracked in the [mobile architecture issue](https://linear.app/ligtas-labs/issue/LIG-143/refactormobile-adopt-gdquest-modular-godot-architecture).
 
 ```text
 project.godot

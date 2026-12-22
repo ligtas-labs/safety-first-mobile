@@ -43,6 +43,12 @@ Edit `ui/shared/hirac/hazard_camera_hud.tscn` to change the camera HUD and item 
 
 Worksheet icons: [File by Magnific](https://www.flaticon.com/free-icon/file_1011288) and [Document by Magnific](https://www.flaticon.com/free-icon/document_9208045), via Flaticon. Attribution is required under the Flaticon license.
 
+## Case 1 voice credits
+
+The site officer's Filipino lines are AI-generated offline with [QnVoice and VoxCPM2](https://huggingface.co/CholoAsis/qnvoice-filipino-voxcpm2-gguf) using QnSub Software Solutions' synthetic reference. See the [recording and caption notes](assets/audio/README.md) to edit them in Godot.
+
+Asis, O. P. (2026). *Offline Filipino Speech on iOS with Quantized VoxCPM2* [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24022272](https://doi.org/10.5281/zenodo.24022272)
+
 ## Configuration
 
 The foundation needs no environment file or API URL. For Android export, install matching Godot export templates and configure the Android SDK and JDK in Godot. Keep signing keys and passwords outside Git. The Android device range and online API settings are pending.
@@ -58,9 +64,11 @@ godot --headless --path . --script res://tests/test_hirac_priority.gd
 
 The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks use the synthetic `hot_work_v5` and `alternate_hirac_v2` fixtures. They cover camera shots, photo order, risk mapping, draft restoration, Phase 2 dropdowns, exposed groups, and measure-dependent reasons. Landscape checks at 844 × 390, 640 × 360, and 568 × 320 exercise the new controls and scrolling. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
-The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `content/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
+The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `tests/fixtures/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
 
 ## Repository layout
+
+Building a new inspection level? Follow the [Case 1 contributor walkthrough](docs/NEW_CASE.md) from scene setup through both HIRAC submissions and Android verification.
 
 | Path | Purpose |
 | --- | --- |
@@ -118,7 +126,7 @@ godot --headless --path . --import
 godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/gdunit --ignoreHeadlessMode
 ```
 
-The gdUnit4 suites cover bottom navigation and SQLite persistence using synthetic data. To use the gdUnit4 panel, enable it under **Project Settings > Plugins** after installing it. Test code and gdUnit4 are excluded from exports. Godot-SQLite ships as a native GDExtension and automatically registers after import. Writable database files belong under `user://`. After a successful online student sign-in, SQLite caches the verified profile and organization. Opening My Classes online also caches active enrollments, request statuses and archived classes from the API. The cache is scoped to the verified student and app environment. Android keeps the refresh token in encrypted storage.
+The gdUnit4 suites cover Case 1 emergency response, bottom navigation and SQLite persistence using synthetic data. To use the gdUnit4 panel, enable it under **Project Settings > Plugins** after installing it. Test code and gdUnit4 are excluded from exports. Godot-SQLite ships as a native GDExtension and automatically registers after import. Writable database files belong under `user://`. After a successful online student sign-in, SQLite caches the verified profile and organization. Opening My Classes online also caches active enrollments, request statuses and archived classes from the API. The cache is scoped to the verified student and app environment. Android keeps the refresh token in encrypted storage.
 
 To smoke-test the fallback, sign in and open My Classes while online. Close the app, disable connectivity and reopen it. After the connection check, the app shows the cached profile and classes with an offline indicator. Restore connectivity and choose **Reconnect** from the avatar menu to revalidate the session and refresh the records. Signing out clears the account cache. Offline viewing starts after the first successful sync. Name edits and enrollment requests require a connection.
 
@@ -132,15 +140,34 @@ Run `godot --headless --path . --script tests/student_account_test.gd` for the f
 
 Auth, onboarding, Classes, and Account follow device rotation on Android. The hot-work tutorial uses sensor-based landscape orientation and restores sensor rotation when it leaves the scene tree. Re-entering the student account scene also restores sensor rotation.
 
+## Build an Android APK in GitHub Actions
+
+The **Build Android APK** workflow exports an ARM64 APK using the `Android Auth Debug` preset (ARM32 is disabled because the pinned SQLite extension ships ARM64 only). It reads the base version from `project.godot` (`application/config/version`, editable in Godot under **Project Settings → Application → Config → Version**), sets Android `version/code` to the GitHub Actions run number, and sets `version/name` to `<version>` on release builds or `<version>-dev.<run>+<sha>` on dev builds.
+
+- **Merges to `development`:** Automatically builds in **dev mode** (`--export-debug`, `OS.is_debug_build() == true`) and uploads the APK to Google Drive.
+- **Merges to `main`:** Automatically builds in **release mode** (`--export-release`, `OS.is_debug_build() == false` — dev mode disabled) and uploads the APK to Google Drive.
+- **Pull requests into `development` or `main`:** Builds an APK artifact on every commit (`android-dev-apk` for PRs into `development`, `android-release-apk` for PRs into `main`) without auto-uploading to Drive. Copy the `build_run_id` from the job summary into **Publish Android build to Drive** whenever you want to publish a PR build.
+- **Manual run (`Actions → Build Android APK → Run workflow`):** Optionally specify a `ref` (branch, tag, or commit SHA), choose `build_mode` (`auto`, `dev`, or `release`), toggle `upload_to_drive`, add tester `changes`, or enable `smoke_test` (packaging-only with example endpoints).
+
+### Required GitHub configuration
+
+1. **Auth endpoints (Repository Variables under Settings → Secrets and variables → Actions → Variables):**
+   - Set `SAFETY_FIRST_AUTH_URL`, `SAFETY_FIRST_CLIENT_ID`, `SAFETY_FIRST_API_ORIGIN`, and `SAFETY_FIRST_WEB_ORIGIN` (the same four public values from `auth-client.local.json`).
+   - Optionally set `SAFETY_FIRST_PROD_AUTH_URL`, `SAFETY_FIRST_PROD_CLIENT_ID`, `SAFETY_FIRST_PROD_API_ORIGIN`, and `SAFETY_FIRST_PROD_WEB_ORIGIN` if `release` builds should point to separate production endpoints. Never store private credentials in variables.
+2. **Signing keystore (Optional Repository Secrets under Settings → Secrets and variables → Actions → Secrets):**
+   - Set `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, and `ANDROID_KEYSTORE_PASSWORD` so CI builds match the signing certificate registered in `/.well-known/assetlinks.json` (required for verified Android App Links and installing updates over an existing APK without uninstalling).
+   - Optionally set `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_KEYSTORE_ALIAS`, and `ANDROID_RELEASE_KEYSTORE_PASSWORD` to use a separate signing key for `release` builds.
+   - If no keystore secrets are configured, CI signs with a temporary key (installing over another build may fail and App Links will not verify).
+
 ## Publish Android artifacts to Drive
 
-The **Publish Android build to Drive** workflow copies a completed APK artifact to the Safety First Mobile Builds folder. It writes `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` and `CHANGES.md`. The date comes from the source run in UTC. The notes include the source branch and commit and either the supplied tester summary or the commit message.
+Each new build stores `build-metadata.json` beside the APK. The Drive folder and release notes use the selected ref, checked-out commit (the merge commit for PR builds), and build mode. For older artifacts without metadata, manual publishing uses the workflow run's branch and commit. Rebuild older ref overrides before publishing to avoid a misleading label.
 
-1. In GitHub, configure the `mobile-builds` environment. Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9`. Add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`, authorized by an account that can add files to the folder. Keep the config out of Git and CI logs.
-2. From a trusted build workflow in this repository, upload exactly one APK using `actions/upload-artifact`. The current Godot import workflow only checks project import. It does not produce an APK.
-3. Once the publish workflow is on the default branch, dispatch it with the completed build run ID and artifact name. Optionally enter a tester-friendly change summary. Check the workflow summary for the Drive destination.
+The **Publish Android build to Drive** workflow copies an APK artifact to the Safety First Mobile Builds folder at `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` alongside `CHANGES.md`.
 
-The publisher copies the build artifact. Configure an appropriate signing key in the build workflow if testers need to install over an existing APK or use verified Android App Links.
+1. In GitHub, configure the `mobile-builds` environment (ensure `development` and `main`, plus any branches used for manual runs, are allowed by its deployment branch policy). Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9` and add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`. Keep the config out of Git and CI logs.
+2. Merges to `development` and `main` (and manual builds with `upload_to_drive` checked) invoke this workflow automatically after the APK build succeeds.
+3. To manually publish any previous build (including a PR commit build), open **Actions → Publish Android build to Drive → Run workflow**, paste the numeric `build_run_id` from the build summary (leaving `artifact_name` blank auto-detects the single APK artifact), and optionally enter a tester summary in `changes`.
 
 The General tab above the hazard tabs compares identified hazards. Rated hazards default to descending likelihood × severity score; equal scores keep discovery order. Chevron buttons select a manual order, and Use rating order restores automatic sorting. Incomplete hazards remain visible with Enter ratings. Ranking is held by the current session independently of hazard discovery order. New eligible hazards append in manual mode; changes to complete ratings preserve the chosen manual order.
 

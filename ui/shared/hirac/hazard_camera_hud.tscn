@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://ui/shared/hirac/camera.svg" id="5"]
 [ext_resource type="Texture2D" path="res://ui/shared/hirac/empty-hands.svg" id="8"]
 [ext_resource type="Texture2D" path="res://ui/shared/hirac/camera-slot.svg" id="9"]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/documents-slot.svg" id="11"]
+[ext_resource type="Texture2D" path="res://ui/shared/hirac/extinguisher-slot.svg" id="12"]
 
 
 
@@ -239,6 +241,7 @@ text = "Take photo"
 horizontal_alignment = 1
 
 [node name="CameraMessage" type="Label" parent="."]
+custom_minimum_size = Vector2(1, 0)
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -256,6 +259,26 @@ text = "Center the hazard and take a photo."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="LeaveLevel" type="Button" parent="."]
+visible = false
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 116.0
+offset_bottom = 56.0
+theme = ExtResource("3")
+theme_type_variation = &"WorksheetButton"
+text = "Leave level"
+
+[node name="PreviousResult" type="Button" parent="."]
+visible = false
+offset_left = 12.0
+offset_top = 62.0
+offset_right = 152.0
+offset_bottom = 106.0
+theme = ExtResource("3")
+theme_type_variation = &"WorksheetButton"
+text = "Previous result"
 
 [node name="SubmitAssessment" type="Button" parent="."]
 anchor_left = 1.0
@@ -311,6 +334,35 @@ tooltip_text = "Camera"
 theme_override_styles/focus = SubResource("SlotFocus")
 accessibility_name = "Camera"
 icon = ExtResource("9")
+icon_alignment = 1
+
+[node name="Documents" type="Button" parent="ItemSelector"]
+visible = false
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+theme_override_styles/normal = SubResource("ItemSlot")
+theme_override_styles/hover = SubResource("ItemSlot")
+theme_override_styles/pressed = SubResource("SelectedSlot")
+theme_override_styles/focus = SubResource("SlotFocus")
+tooltip_text = "Site Office documents"
+accessibility_name = "Site Office documents"
+icon = ExtResource("11")
+icon_alignment = 1
+
+[node name="Extinguisher" type="Button" parent="ItemSelector"]
+visible = false
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("EquipmentGroup")
+theme_override_styles/normal = SubResource("ItemSlot")
+theme_override_styles/hover = SubResource("ItemSlot")
+theme_override_styles/pressed = SubResource("SelectedSlot")
+theme_override_styles/hover_pressed = SubResource("SelectedSlot")
+tooltip_text = "Fire extinguisher"
+theme_override_styles/focus = SubResource("SlotFocus")
+accessibility_name = "Fire extinguisher"
+icon = ExtResource("12")
 icon_alignment = 1
 
 [node name="OpenWorksheet" type="Button" parent="ItemSelector"]
