@@ -1522,6 +1522,8 @@ func _notification(what: int) -> void:
 			if _capture_in_progress: _save()
 			else: pause_game()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _controls.handle_book_back():
+			return
 		if cinematic_manager != null and cinematic_manager.is_playing: cinematic_manager.skip()
 		elif dev_debugger.popup_open: dev_debugger.set_popup_open(false)
 		elif mode == "documents": document_folder.close_binder()

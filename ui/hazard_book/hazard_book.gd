@@ -328,10 +328,6 @@ func request_back() -> void:
 	else:
 		close_book()
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and active:
-		request_back()
-
 func _unhandled_input(event: InputEvent) -> void:
 	if active and event.is_action_pressed("ui_cancel") and OS.get_name() != "Android":
 		get_viewport().set_input_as_handled()

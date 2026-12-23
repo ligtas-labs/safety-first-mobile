@@ -19,15 +19,35 @@ func run() -> void:
 	var host = load("res://gyms/controls_test.tscn").instantiate()
 	root.add_child(host)
 	await process_frame
-	var book = host.get_node("HUD/HazardBook")
+	var book = host.get_node("HUD/BookLayer/HazardBook")
 	if not book.has_node("%IndexNext"):
 		check(false, "missing paginated index")
 		quit(1)
 		return
 	var controls = host.get_node("HUD/MobileControls")
+	var player = host.get_node("Player")
+	player.enter_slippery_surface()
+	player.velocity = Vector3.RIGHT * 2.0
+	var start: Transform3D = player.transform
 	controls.move_input = Vector2.ONE
 	controls.open_book_button.pressed.emit()
 	check(book.visible and controls.move_input == Vector2.ZERO, "open resets joystick")
+	check(player.velocity == Vector3.ZERO, "opening stops slippery momentum immediately")
+	controls.look_dragged.emit(Vector2(20, 0))
+	for frame in 4:
+		await physics_frame
+	check(player.transform.is_equal_approx(start), "reading prevents sliding and turning")
+	player.set_input_enabled(false)
+	host.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(not book.active and not player.is_input_enabled(), "gym Back respects a newer movement lock")
+	controls.open_book_button.pressed.emit()
+	book.close_book()
+	check(not player.is_input_enabled(), "preserve a pre-existing movement lock")
+	player.set_input_enabled(true)
+	player.exit_slippery_surface()
+	controls.open_book_button.pressed.emit()
+	player.set_input_enabled(true)
+	check(not player.is_input_enabled(), "gameplay cannot resume movement while reading")
 	if not book.has_method("find_ids"):
 		check(false, "missing search")
 		quit(1)
@@ -206,16 +226,21 @@ func run() -> void:
 	await process_frame
 	var camera_layer = tutorial.get_node("CameraLayer")
 	var opener = tutorial.get_node("HUD/MobileControls/OpenBook")
+	var exits := [0]
+	tutorial.preview_closed.connect(func(): exits[0] += 1)
 	opener.pressed.emit()
 	check(not camera_layer.visible, "camera hidden")
 	camera_layer.worksheet_requested.emit(opener)
 	check(not tutorial.get_node("WorksheetLayer/HiracWorksheet").visible, "worksheet blocked")
-	tutorial.get_node("HUD/HazardBook").close_book()
+	tutorial.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(exits[0] == 0 and not tutorial._controls.book_is_open, "Back closes only the book in the tutorial")
 	check(camera_layer.visible and opener.has_focus(), "restore HUD")
 	camera_layer.hide()
 	opener.pressed.emit()
-	tutorial.get_node("HUD/HazardBook").close_book()
+	tutorial.get_node("HUD/BookLayer/HazardBook").close_book()
 	check(not camera_layer.visible, "respect hidden camera")
+	tutorial.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(exits[0] == 1, "normal tutorial Back resumes")
 	tutorial.queue_free()
 	await process_frame
 	await check_layout(Vector2i(512, 320))
@@ -248,7 +273,7 @@ func check_tutorial_buttons(view_size: Vector2i) -> void:
 	await process_frame
 	var opener: Button = scene.get_node("HUD/MobileControls/OpenBook")
 	var submit: Button = scene.get_node("CameraLayer/SubmitAssessment")
-	var book = scene.get_node("HUD/HazardBook")
+	var book = scene.get_node("HUD/BookLayer/HazardBook")
 	var assessment = scene.get_node("WorksheetLayer/AssessmentPanel")
 	check(opener.get_global_rect().end.x < submit.get_global_rect().position.x, "book left of Submit at " + str(view_size))
 	await click_center(viewport, opener)

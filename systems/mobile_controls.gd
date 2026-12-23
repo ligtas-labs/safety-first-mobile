@@ -2,6 +2,7 @@ extends Control
 
 signal look_dragged(amount: Vector2)
 signal inspect_pressed
+signal book_opened
 
 @export var inspection_enabled := true
 var reserved_controls: Array[Control] = []
@@ -19,7 +20,7 @@ var last_look_position := Vector2.ZERO
 @onready var feedback: Label = $Feedback
 @onready var joystick_zone: Control = $JoystickZone
 @onready var open_book_button: Button = $OpenBook
-@onready var hazard_book = $"../HazardBook"
+@onready var hazard_book = $"../BookLayer/HazardBook"
 
 var book_is_open := false
 
@@ -51,7 +52,8 @@ func _ready() -> void:
 	visibility_changed.connect(_reset_touches)
 	_layout_controls()
 	
-	open_book_button.pressed.connect(_open_hazard_book)
+	open_book_button.pressed.connect(hazard_book.open_book)
+	hazard_book.opened.connect(_open_hazard_book)
 	hazard_book.closed.connect(_close_hazard_book)
 	hazard_book.hide()
 
@@ -157,8 +159,17 @@ func set_action_label(text: String, highlighted: bool = false) -> void:
 
 func _open_hazard_book() -> void:
 	book_is_open = true
+	_reset_touches()
 	hide()
-	hazard_book.open_book()
+	book_opened.emit()
+
+
+func handle_book_back() -> bool:
+	if not book_is_open:
+		return false
+	hazard_book.request_back()
+	# Closing the index still consumes this press.
+	return true
 
 
 func _close_hazard_book() -> void:

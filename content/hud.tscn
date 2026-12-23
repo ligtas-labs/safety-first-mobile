@@ -188,5 +188,8 @@ icon = ExtResource("6_6ux2l")
 icon_alignment = 1
 expand_icon = true
 
-[node name="HazardBook" parent="." unique_id=1175529798 instance=ExtResource("7_kn18b")]
+[node name="BookLayer" type="CanvasLayer" parent="."]
+layer = 7
+
+[node name="HazardBook" parent="BookLayer" unique_id=1175529798 instance=ExtResource("7_kn18b")]
 visible = false

@@ -459,6 +459,8 @@ func _after_hazard_identified() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if is_node_ready() and _controls.handle_book_back():
+			return
 		if account_launch:
 			_request_leave()
 		else:
