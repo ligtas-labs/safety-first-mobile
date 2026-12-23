@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://g6vni686sxg7"]
 
-[ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="1_51s46"]
+[ext_resource type="PackedScene" uid="uid://dbghdyxm4q8df" path="res://content/character.tscn" id="1_51s46"]
 [ext_resource type="Script" uid="uid://je5uhken5gwo" path="res://content/controls_test.gd" id="1_u86sv"]
 [ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="2_ucomv"]
 

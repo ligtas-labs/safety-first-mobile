@@ -10,6 +10,10 @@ extends Node3D
 @onready var hose: Node3D = $Hose
 @onready var foam_particles: CPUParticles3D = $Nozzle/FoamSpray
 @onready var camera: Camera3D = get_parent() as Camera3D
+@onready var rig_home := rig.position
+@onready var nozzle_home := nozzle.position
+
+var _aim_point: Vector3
 
 
 func _ready() -> void:
@@ -17,6 +21,8 @@ func _ready() -> void:
 
 
 func reset_pose() -> void:
+	rig.position = rig_home
+	nozzle.position = nozzle_home
 	nozzle.hide()
 	hose.hide()
 	set_squeezing(false)
@@ -39,10 +45,19 @@ func set_pull_progress(p: float) -> void:
 
 
 func aim_at(point: Vector3) -> void:
+	_aim_point = point
 	nozzle.show()
 	hose.show()
-	nozzle.look_at(point)
-	var speed := foam_particles.global_position.distance_to(point) / foam_particles.lifetime
+	refresh_aim()
+
+
+func nozzle_pose(origin: Vector3) -> Transform3D:
+	return Transform3D(Basis.IDENTITY, origin).looking_at(_aim_point)
+
+
+func refresh_aim() -> void:
+	nozzle.look_at(_aim_point)
+	var speed := foam_particles.global_position.distance_to(_aim_point) / foam_particles.lifetime
 	foam_particles.initial_velocity_min = speed
 	foam_particles.initial_velocity_max = speed
 	# Curve from the valve down to the back of the rotating nozzle.

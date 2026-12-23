@@ -16,7 +16,7 @@ func run() -> void:
 	if failures:
 		quit(1)
 		return
-	var host = load("res://tests/fixtures/controls_test.tscn").instantiate()
+	var host = load("res://gyms/controls_test.tscn").instantiate()
 	root.add_child(host)
 	await process_frame
 	var book = host.get_node("HUD/HazardBook")
