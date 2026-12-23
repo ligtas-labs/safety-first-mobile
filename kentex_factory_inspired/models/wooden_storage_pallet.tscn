@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://dqnwf2imkj6r2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_datct"]
+albedo_color = Color(0.59607846, 0.45882353, 0.30980393, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_c0c06"]
+size = Vector3(0.12, 0.1, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7gdgx"]
+size = Vector3(0.12, 0.1, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7l4br"]
+size = Vector3(0.12, 0.1, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ki7q2"]
+size = Vector3(1, 0.04, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f6map"]
+size = Vector3(1, 0.04, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fsyum"]
+size = Vector3(1, 0.04, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_76kcg"]
+size = Vector3(1, 0.04, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hq6hq"]
+size = Vector3(1, 0.04, 0.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4831c"]
+size = Vector3(1, 0.14, 0.8)
+
+[node name="WoodenPallet" type="Node3D" unique_id=682581353]
+
+[node name="PalletSupport" type="MeshInstance3D" parent="." unique_id=1138042117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_c0c06")
+
+[node name="PalletSupport2" type="MeshInstance3D" parent="." unique_id=395059522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_7gdgx")
+
+[node name="PalletSupport3" type="MeshInstance3D" parent="." unique_id=192223319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_7l4br")
+
+[node name="PalletSlat" type="MeshInstance3D" parent="." unique_id=1754643009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.32)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_ki7q2")
+
+[node name="PalletSlat2" type="MeshInstance3D" parent="." unique_id=1724935816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.16)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_f6map")
+
+[node name="PalletSlat3" type="MeshInstance3D" parent="." unique_id=974099932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_fsyum")
+
+[node name="PalletSlat4" type="MeshInstance3D" parent="." unique_id=739231441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.16)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_76kcg")
+
+[node name="PalletSlat5" type="MeshInstance3D" parent="." unique_id=1334270910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.32)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_hq6hq")
+
+[node name="StorageCollision" type="StaticBody3D" parent="." unique_id=1452541094]
+
+[node name="MainBodyCollision" type="CollisionShape3D" parent="StorageCollision" unique_id=5797510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+shape = SubResource("BoxShape3D_4831c")

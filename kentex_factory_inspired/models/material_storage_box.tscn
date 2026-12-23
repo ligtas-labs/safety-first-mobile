@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://l3ctxiu5ii4v"]
+
+[ext_resource type="Material" uid="uid://ccv16yvjs6dj3" path="res://kentex_factory_inspired/materials/pressure_gauge_face.tres" id="1_vqudm"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uq555"]
+albedo_color = Color(0.72156864, 0.60784316, 0.4392157, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_5jnkj"]
+size = Vector3(0.42, 0.38, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_datct"]
+albedo_color = Color(0.59607846, 0.45882353, 0.30980393, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_dcfk4"]
+size = Vector3(0.06, 0.01, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_damni"]
+size = Vector3(0.16, 0.09, 0.01)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_asnui"]
+size = Vector3(0.42, 0.38, 0.55)
+
+[node name="StorageBox" type="Node3D" unique_id=1139874161]
+
+[node name="BoxBody" type="MeshInstance3D" parent="." unique_id=1673760750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+material_override = SubResource("StandardMaterial3D_uq555")
+mesh = SubResource("BoxMesh_5jnkj")
+
+[node name="PackingTape" type="MeshInstance3D" parent="." unique_id=1160157160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+material_override = SubResource("StandardMaterial3D_datct")
+mesh = SubResource("BoxMesh_dcfk4")
+
+[node name="BoxLabel" type="MeshInstance3D" parent="." unique_id=1039241986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0.28)
+material_override = ExtResource("1_vqudm")
+mesh = SubResource("BoxMesh_damni")
+
+[node name="StorageCollision" type="StaticBody3D" parent="." unique_id=2099539876]
+
+[node name="MainBodyCollision" type="CollisionShape3D" parent="StorageCollision" unique_id=653506696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+shape = SubResource("BoxShape3D_asnui")
