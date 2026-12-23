@@ -1,0 +1,119 @@
+[gd_scene format=3 uid="uid://koqcr6uo4c0l"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gnxki"]
+albedo_color = Color(0.7411765, 0.16078432, 0.16078432, 1)
+metallic = 0.35
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bf0s7"]
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.36
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b41bb"]
+albedo_color = Color(0.654902, 0.6784314, 0.7019608, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yifcb"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.06
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_h02x0"]
+size = Vector3(0.08, 0.04, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2yh41"]
+albedo_color = Color(0.16078432, 0.1764706, 0.1882353, 1)
+metallic = 0.2
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_excu6"]
+size = Vector3(0.12, 0.025, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k26wm"]
+size = Vector3(0.1, 0.015, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vklm1"]
+size = Vector3(0.025, 0.25, 0.025)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pkxcd"]
+size = Vector3(0.045, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nfye3"]
+size = Vector3(0.12, 0.32, 0.025)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hkuu2"]
+albedo_color = Color(0.93333334, 0.93333334, 0.93333334, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_kr4cd"]
+size = Vector3(0.11, 0.13, 0.01)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2busv"]
+size = Vector3(0.3, 0.52, 0.24)
+
+[node name="FireExtinguisher" type="Node3D" unique_id=686151534]
+
+[node name="MainCylinder" type="MeshInstance3D" parent="." unique_id=1450566658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.13)
+material_override = SubResource("StandardMaterial3D_gnxki")
+mesh = SubResource("CylinderMesh_bf0s7")
+
+[node name="CylinderNeck" type="MeshInstance3D" parent="." unique_id=1416718198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0.13)
+material_override = SubResource("StandardMaterial3D_b41bb")
+mesh = SubResource("CylinderMesh_yifcb")
+
+[node name="Valve" type="MeshInstance3D" parent="." unique_id=438010496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0.13)
+material_override = SubResource("StandardMaterial3D_b41bb")
+mesh = SubResource("BoxMesh_h02x0")
+
+[node name="Handle" type="MeshInstance3D" parent="." unique_id=1177406459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0.13)
+material_override = SubResource("StandardMaterial3D_2yh41")
+mesh = SubResource("BoxMesh_excu6")
+
+[node name="TriggerLever" type="MeshInstance3D" parent="." unique_id=373870720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.13)
+material_override = SubResource("StandardMaterial3D_gnxki")
+mesh = SubResource("BoxMesh_k26wm")
+
+[node name="Hose" type="MeshInstance3D" parent="." unique_id=1235278829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.28, 0.14)
+material_override = SubResource("StandardMaterial3D_2yh41")
+mesh = SubResource("BoxMesh_vklm1")
+
+[node name="HoseNozzle" type="MeshInstance3D" parent="." unique_id=847322099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.12, 0.14)
+material_override = SubResource("StandardMaterial3D_2yh41")
+mesh = SubResource("BoxMesh_pkxcd")
+
+[node name="MountingPlate" type="MeshInstance3D" parent="." unique_id=1595021469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.015)
+material_override = SubResource("StandardMaterial3D_b41bb")
+mesh = SubResource("BoxMesh_nfye3")
+
+[node name="InstructionLabel" type="MeshInstance3D" parent="." unique_id=1309696135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.221)
+material_override = SubResource("StandardMaterial3D_hkuu2")
+mesh = SubResource("BoxMesh_kr4cd")
+
+[node name="ExtinguisherText" type="Label3D" parent="." unique_id=1905272032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.23)
+pixel_size = 0.00035
+modulate = Color(0, 0, 0, 1)
+text = "FIRE
+EXTINGUISHER"
+outline_size = 0
+
+[node name="EquipmentCollision" type="StaticBody3D" parent="." unique_id=1816341392]
+
+[node name="MainCollision" type="CollisionShape3D" parent="EquipmentCollision" unique_id=293612487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.12)
+shape = SubResource("BoxShape3D_2busv")
