@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://dp1mfg267u6qm"]
+
+[ext_resource type="Material" uid="uid://ryq1k3kiyj4u" path="res://kentex_factory_inspired/materials/adhesive_container.tres" id="1_7ctv2"]
+[ext_resource type="Material" uid="uid://b1ihew67efadv" path="res://kentex_factory_inspired/materials/machine_dark_metal.tres" id="2_df7mp"]
+[ext_resource type="Material" uid="uid://b1s53nljwto34" path="res://kentex_factory_inspired/materials/safety_yellow.tres" id="3_nqtdu"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vffk4"]
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.35
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6ugd0"]
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.03
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_lnigk"]
+size = Vector3(0.18, 0.13, 0.01)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5ybae"]
+size = Vector3(0.34, 0.39, 0.34)
+
+[node name="AdhesiveContainer" type="Node3D" unique_id=16931603]
+
+[node name="ContainerBody" type="MeshInstance3D" parent="." unique_id=1281143741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+material_override = ExtResource("1_7ctv2")
+mesh = SubResource("CylinderMesh_vffk4")
+
+[node name="ContainerLid" type="MeshInstance3D" parent="." unique_id=1022111204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+material_override = ExtResource("2_df7mp")
+mesh = SubResource("CylinderMesh_6ugd0")
+
+[node name="ContainerLabel" type="MeshInstance3D" parent="." unique_id=1355827539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.16)
+material_override = ExtResource("3_nqtdu")
+mesh = SubResource("BoxMesh_lnigk")
+
+[node name="ContainerText" type="Label3D" parent="." unique_id=1384344032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.17)
+pixel_size = 0.0006
+modulate = Color(0.16078432, 0.17254902, 0.1882353, 1)
+text = "ADHESIVE"
+outline_size = 0
+
+[node name="StorageCollision" type="StaticBody3D" parent="." unique_id=577389221]
+
+[node name="MainBodyCollision" type="CollisionShape3D" parent="StorageCollision" unique_id=1143894654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("BoxShape3D_5ybae")

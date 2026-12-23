@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://cyd81dmslh7sq"]
+
+[ext_resource type="Material" uid="uid://brkuoj58hi8a4" path="res://kentex_factory_inspired/materials/industrial_steel.tres" id="1_6i88b"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_w0kne"]
+size = Vector3(0.05, 1.04, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dil4w"]
+size = Vector3(0.05, 0.05, 3.84)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qgjls"]
+size = Vector3(0.05, 1.04, 3.84)
+
+[node name="SecurityGrille" type="Node3D" unique_id=1133878197]
+
+[node name="VerticalBar01" type="MeshInstance3D" parent="." unique_id=1340661274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar02" type="MeshInstance3D" parent="." unique_id=651098980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar03" type="MeshInstance3D" parent="." unique_id=2124013076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar04" type="MeshInstance3D" parent="." unique_id=1741528262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.9)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar05" type="MeshInstance3D" parent="." unique_id=2058267102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar06" type="MeshInstance3D" parent="." unique_id=236091005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar07" type="MeshInstance3D" parent="." unique_id=350800232]
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar08" type="MeshInstance3D" parent="." unique_id=1810878334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar09" type="MeshInstance3D" parent="." unique_id=1465252450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar10" type="MeshInstance3D" parent="." unique_id=1741722471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar11" type="MeshInstance3D" parent="." unique_id=346125891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar12" type="MeshInstance3D" parent="." unique_id=247964171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="VerticalBar13" type="MeshInstance3D" parent="." unique_id=171913027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.8)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_w0kne")
+
+[node name="HorizontalBar01" type="MeshInstance3D" parent="." unique_id=192615258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_dil4w")
+
+[node name="HorizontalBar02" type="MeshInstance3D" parent="." unique_id=2037641414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+material_override = ExtResource("1_6i88b")
+mesh = SubResource("BoxMesh_dil4w")
+
+[node name="GrilleCollision" type="StaticBody3D" parent="." unique_id=964208670]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GrilleCollision" unique_id=997243714]
+shape = SubResource("BoxShape3D_qgjls")

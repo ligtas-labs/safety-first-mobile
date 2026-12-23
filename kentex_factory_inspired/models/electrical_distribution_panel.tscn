@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://fa4snks3rv42"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g1piv"]
+albedo_color = Color(0.52156866, 0.54509807, 0.5647059, 1)
+metallic = 0.4
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_pv6f1"]
+size = Vector3(0.55, 0.7, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hy4qv"]
+size = Vector3(0.52, 0.67, 0.025)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2yh41"]
+albedo_color = Color(0.16078432, 0.1764706, 0.1882353, 1)
+metallic = 0.2
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_xy6nv"]
+size = Vector3(0.035, 0.12, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b41bb"]
+albedo_color = Color(0.654902, 0.6784314, 0.7019608, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_d21k8"]
+size = Vector3(0.04, 0.065, 0.035)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8jil2"]
+size = Vector3(0.04, 0.065, 0.035)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0cdl7"]
+albedo_color = Color(0.9098039, 0.7372549, 0.15686275, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_l7p68"]
+size = Vector3(0.29, 0.16, 0.008)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ji8jh"]
+size = Vector3(0.55, 0.7, 0.24)
+
+[node name="ElectricalDistributionPanel" type="Node3D" unique_id=1198655036]
+
+[node name="PanelHousing" type="MeshInstance3D" parent="." unique_id=1396451004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.085)
+material_override = SubResource("StandardMaterial3D_g1piv")
+mesh = SubResource("BoxMesh_pv6f1")
+
+[node name="PanelDoor" type="MeshInstance3D" parent="." unique_id=429091686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.18)
+material_override = SubResource("StandardMaterial3D_g1piv")
+mesh = SubResource("BoxMesh_hy4qv")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="." unique_id=1690396935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0.21)
+material_override = SubResource("StandardMaterial3D_2yh41")
+mesh = SubResource("BoxMesh_xy6nv")
+
+[node name="DoorHinge" type="MeshInstance3D" parent="." unique_id=286214659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, -0.22, 0.19)
+material_override = SubResource("StandardMaterial3D_b41bb")
+mesh = SubResource("BoxMesh_d21k8")
+
+[node name="DoorHinge2" type="MeshInstance3D" parent="." unique_id=1963612060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 0.22, 0.19)
+material_override = SubResource("StandardMaterial3D_b41bb")
+mesh = SubResource("BoxMesh_8jil2")
+
+[node name="WarningLabel" type="MeshInstance3D" parent="." unique_id=410125423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.2)
+material_override = SubResource("StandardMaterial3D_0cdl7")
+mesh = SubResource("BoxMesh_l7p68")
+
+[node name="WarningText" type="Label3D" parent="." unique_id=2013454145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.21)
+pixel_size = 0.0006
+modulate = Color(0, 0, 0, 1)
+text = "CAUTION
+ELECTRICAL PANEL"
+outline_size = 0
+
+[node name="EquipmentCollision" type="StaticBody3D" parent="." unique_id=189530487]
+
+[node name="MainCollision" type="CollisionShape3D" parent="EquipmentCollision" unique_id=84289352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+shape = SubResource("BoxShape3D_ji8jh")

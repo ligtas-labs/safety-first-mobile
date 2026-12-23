@@ -1,0 +1,557 @@
+[gd_scene format=3 uid="uid://c03r6cvsvkn3b"]
+
+[ext_resource type="Material" uid="uid://brls6kt5mepgf" path="res://kentex_factory_inspired/materials/conveyor_rubber.tres" id="1_i1m2c"]
+[ext_resource type="Material" uid="uid://b1s53nljwto34" path="res://kentex_factory_inspired/materials/safety_yellow.tres" id="2_4q6gf"]
+[ext_resource type="Material" uid="uid://b1ihew67efadv" path="res://kentex_factory_inspired/materials/machine_dark_metal.tres" id="3_qqt32"]
+[ext_resource type="Material" uid="uid://ck83f2ls7pehk" path="res://kentex_factory_inspired/materials/machine_polished_steel.tres" id="4_ikha5"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3164d"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.11401754
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ujudx"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.13379088
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ojecg"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.20099752
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_welhf"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.23430748
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ttc6a"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.21189623
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3iajn"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.23537204
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0jx3y"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.21213204
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jj7sw"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2059126
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_b2kmm"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.28071335
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pimjq"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.31241003
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xaaim"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.17117243
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_hetj4"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_5snh1"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_votx7"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_ielv1"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_jb6o3"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_qbi27"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_x0dqa"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_pcuis"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_t7rnu"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_twooa"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dibj6"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.117898256
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_x2m07"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.17029385
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_usdm2"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.21540657
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_emiau"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.21189623
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_slv28"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.18027759
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_14e40"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.20223747
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bv4r0"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.17720045
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2asl5"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2118962
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_m633p"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.28653094
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d3ubx"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.16522714
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_dvaf1"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_fiyuw"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_wb1v6"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_4cwcs"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_6qq8t"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_ntwqs"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_r5mc1"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_7q346"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_rafao"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_jnerv"]
+size = Vector3(0.05, 0.06, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_grg3l"]
+size = Vector3(0.05, 0.01, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8o10t"]
+size = Vector3(0.07, 0.07, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f83ce"]
+size = Vector3(0.04, 0.02, 0.14)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_at7b2"]
+top_radius = 0.004
+bottom_radius = 0.004
+height = 0.30066594
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_0fd8m"]
+size = Vector3(0.04, 0.04, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ii8ns"]
+size = Vector3(0.04, 0.04, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k3j0g"]
+size = Vector3(0.03, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oc2kf"]
+size = Vector3(0.03, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ukx4n"]
+size = Vector3(0.1, 0.04, 0.04)
+
+[node name="IndustrialWeldingAccessories" type="Node3D" unique_id=100722003]
+
+[node name="ElectrodeCable" type="Node3D" parent="." unique_id=48275233]
+
+[node name="CableSegment" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1315126393]
+transform = Transform3D(1, 0, 0, 0, -0.6139406, -0.7893522, 0, 0.7893522, -0.6139406, -0.09, 0.085, 0.385)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_3164d")
+
+[node name="CableSegment2" type="MeshInstance3D" parent="ElectrodeCable" unique_id=292991513]
+transform = Transform3D(0.12863582, -0.82217866, 0.55450445, 0.82217866, -0.22423053, -0.52320457, 0.55450445, 0.52320457, 0.6471336, -0.14500001, 0.035, 0.465)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_ujudx")
+
+[node name="CableSegment3" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1947869177]
+transform = Transform3D(0.009900987, -0.9950372, -0.099009946, 0.9950372, 0, 0.09950376, -0.099009946, -0.09950376, 0.990099, -0.3, 0.02, 0.49)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_ojecg")
+
+[node name="CableSegment4" type="MeshInstance3D" parent="ElectrodeCable" unique_id=798356894]
+transform = Transform3D(0.59016377, -0.6401846, -0.49180335, 0.6401846, 0, 0.76822126, -0.49180335, -0.76822126, 0.40983617, -0.47500002, 0.02, 0.39)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_welhf")
+
+[node name="CableSegment5" type="MeshInstance3D" parent="ElectrodeCable" unique_id=482101043]
+transform = Transform3D(0.89086854, 0.3303505, 0.31180406, -0.3303505, 0, 0.9438583, 0.31180406, -0.9438583, 0.109131455, -0.515, 0.02, 0.2)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_ttc6a")
+
+[node name="CableSegment6" type="MeshInstance3D" parent="ElectrodeCable" unique_id=710324890]
+transform = Transform3D(0.04512632, 0.97717637, 0.20758125, -0.97717637, 0, 0.21242966, 0.20758125, -0.21242966, 0.9548736, -0.365, 0.02, 0.075)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_3iajn")
+
+[node name="CableSegment7" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1607107503]
+transform = Transform3D(0.5, 0.70710677, -0.5, -0.70710677, 0, -0.70710677, -0.5, 0.70710677, 0.5, -0.175, 0.02, 0.125)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_0jx3y")
+
+[node name="CableSegment8" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1762300485]
+transform = Transform3D(0.764151, -0.4856429, 0.42452827, 0.4856429, 0, -0.87415725, 0.42452827, 0.87415725, 0.23584908, -0.15, 0.02, 0.29)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_jj7sw")
+
+[node name="CableSegment9" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1377709861]
+transform = Transform3D(0.00507617, -0.9974587, 0.07106603, 0.9974587, 0, -0.07124709, 0.07106603, 0.07124709, 0.99492383, -0.34, 0.02, 0.39)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_b2kmm")
+
+[node name="CableSegment10" type="MeshInstance3D" parent="ElectrodeCable" unique_id=113095790]
+transform = Transform3D(0.409836, -0.7682213, -0.49180326, 0.7682213, 0, 0.64018434, -0.49180326, -0.64018434, 0.59016407, -0.6, 0.02, 0.3)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_pimjq")
+
+[node name="CableSegment11" type="MeshInstance3D" parent="ElectrodeCable" unique_id=2075625420]
+transform = Transform3D(0.80442166, -0.46736494, -0.36670947, 0.46736494, 0.11684126, 0.8763094, -0.36670947, -0.8763094, 0.3124196, -0.76, 0.03, 0.125)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_xaaim")
+
+[node name="CableJoint" type="MeshInstance3D" parent="ElectrodeCable" unique_id=2020036480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.05, 0.43)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_hetj4")
+
+[node name="CableJoint2" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1300062839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.02, 0.5)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_5snh1")
+
+[node name="CableJoint3" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1642517950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.02, 0.48)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_votx7")
+
+[node name="CableJoint4" type="MeshInstance3D" parent="ElectrodeCable" unique_id=719288692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.02, 0.3)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_ielv1")
+
+[node name="CableJoint5" type="MeshInstance3D" parent="ElectrodeCable" unique_id=100519830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 0.02, 0.1)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_jb6o3")
+
+[node name="CableJoint6" type="MeshInstance3D" parent="ElectrodeCable" unique_id=198569246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.02, 0.05)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_qbi27")
+
+[node name="CableJoint7" type="MeshInstance3D" parent="ElectrodeCable" unique_id=840480909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.02, 0.2)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_x0dqa")
+
+[node name="CableJoint8" type="MeshInstance3D" parent="ElectrodeCable" unique_id=196856737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.02, 0.38)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_pcuis")
+
+[node name="CableJoint9" type="MeshInstance3D" parent="ElectrodeCable" unique_id=600719486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 0.02, 0.4)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_t7rnu")
+
+[node name="CableJoint10" type="MeshInstance3D" parent="ElectrodeCable" unique_id=1257295083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.02, 0.2)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_twooa")
+
+[node name="GroundCable" type="Node3D" parent="." unique_id=1868389573]
+
+[node name="CableSegment" type="MeshInstance3D" parent="GroundCable" unique_id=1113594866]
+transform = Transform3D(0.84062684, 0.25445664, -0.47811955, -0.25445664, -0.59373224, -0.76337004, -0.47811955, 0.76337004, -0.43435907, 0.105000004, 0.085, 0.385)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_dibj6")
+
+[node name="CableSegment2" type="MeshInstance3D" parent="GroundCable" unique_id=1490305923]
+transform = Transform3D(-0.0715251, 0.93955237, -0.33485153, -0.93955237, -0.17616618, -0.29361007, -0.33485153, 0.29361007, 0.8953589, 0.2, 0.035, 0.45499998)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_x2m07")
+
+[node name="CableSegment3" type="MeshInstance3D" parent="GroundCable" unique_id=266764075]
+transform = Transform3D(0.13793105, 0.9284767, 0.34482756, -0.9284767, 0, 0.37139064, 0.34482756, -0.37139064, 0.862069, 0.38, 0.02, 0.44)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_usdm2")
+
+[node name="CableSegment4" type="MeshInstance3D" parent="GroundCable" unique_id=483039408]
+transform = Transform3D(0.89086854, 0.33035055, 0.3118041, -0.33035055, 0, 0.9438583, 0.3118041, -0.9438583, 0.109131455, 0.515, 0.02, 0.3)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_emiau")
+
+[node name="CableSegment5" type="MeshInstance3D" parent="GroundCable" unique_id=1198205163]
+transform = Transform3D(0.6923076, -0.5547003, -0.46153855, 0.5547003, -1.1920929e-07, 0.83205026, -0.46153855, -0.83205026, 0.30769235, 0.5, 0.02, 0.125)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_slv28")
+
+[node name="CableSegment6" type="MeshInstance3D" parent="GroundCable" unique_id=490771291]
+transform = Transform3D(0.022004902, -0.9889363, 0.14669926, 0.9889363, 0, -0.14834045, 0.14669926, 0.14834045, 0.9779951, 0.35, 0.02, 0.065)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_14e40")
+
+[node name="CableSegment7" type="MeshInstance3D" parent="GroundCable" unique_id=1070908624]
+transform = Transform3D(0.92038214, -0.28216633, 0.27070063, 0.28216633, 0, -0.9593655, 0.27070063, 0.9593655, 0.0796178, 0.225, 0.02, 0.16499999)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_bv4r0")
+
+[node name="CableSegment8" type="MeshInstance3D" parent="GroundCable" unique_id=1757057417]
+transform = Transform3D(0.109131396, 0.9438583, -0.31180397, -0.9438583, 0, -0.3303504, -0.31180397, 0.3303504, 0.8908686, 0.3, 0.02, 0.285)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_2asl5")
+
+[node name="CableSegment9" type="MeshInstance3D" parent="GroundCable" unique_id=1829261414]
+transform = Transform3D(0.23873323, 0.872506, 0.42630938, -0.872506, 0, 0.48860335, 0.42630938, -0.48860335, 0.76126677, 0.525, 0.02, 0.25)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_m633p")
+
+[node name="CableSegment10" type="MeshInstance3D" parent="GroundCable" unique_id=971905129]
+transform = Transform3D(0.67325103, 0.6052276, 0.42477357, -0.6052276, 0.12104547, 0.78679574, 0.42477357, -0.78679574, 0.44779444, 0.7, 0.03, 0.115)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("CylinderMesh_d3ubx")
+
+[node name="CableJoint" type="MeshInstance3D" parent="GroundCable" unique_id=1599380839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.05, 0.43)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_dvaf1")
+
+[node name="CableJoint2" type="MeshInstance3D" parent="GroundCable" unique_id=1292295715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.02, 0.48)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_fiyuw")
+
+[node name="CableJoint3" type="MeshInstance3D" parent="GroundCable" unique_id=643761192]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.02, 0.4)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_wb1v6")
+
+[node name="CableJoint4" type="MeshInstance3D" parent="GroundCable" unique_id=1091911357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.02, 0.2)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_4cwcs")
+
+[node name="CableJoint5" type="MeshInstance3D" parent="GroundCable" unique_id=1305293813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.02, 0.05)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_6qq8t")
+
+[node name="CableJoint6" type="MeshInstance3D" parent="GroundCable" unique_id=1452805818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.02, 0.08)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_ntwqs")
+
+[node name="CableJoint7" type="MeshInstance3D" parent="GroundCable" unique_id=1324904718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.02, 0.25)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_r5mc1")
+
+[node name="CableJoint8" type="MeshInstance3D" parent="GroundCable" unique_id=1370943033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.02, 0.32)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_7q346")
+
+[node name="CableJoint9" type="MeshInstance3D" parent="GroundCable" unique_id=1575222675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.02, 0.18)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("SphereMesh_rafao")
+
+[node name="ElectrodeHolderHandle" type="MeshInstance3D" parent="." unique_id=1401513021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.04, -0.04)
+material_override = ExtResource("1_i1m2c")
+mesh = SubResource("BoxMesh_jnerv")
+
+[node name="HandleAccent" type="MeshInstance3D" parent="." unique_id=1005898543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.08, -0.04)
+material_override = ExtResource("2_4q6gf")
+mesh = SubResource("BoxMesh_grg3l")
+
+[node name="HolderHead" type="MeshInstance3D" parent="." unique_id=1991184298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.05, -0.16)
+material_override = ExtResource("3_qqt32")
+mesh = SubResource("BoxMesh_8o10t")
+
+[node name="HolderLever" type="MeshInstance3D" parent="." unique_id=873465333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.1, -0.09)
+material_override = ExtResource("3_qqt32")
+mesh = SubResource("BoxMesh_f83ce")
+
+[node name="WeldingElectrode" type="MeshInstance3D" parent="." unique_id=1814858945]
+transform = Transform3D(-0.06651902, -0.99778515, 0, 0.99778515, -0.06651902, 0, 0, 0, 1, -0.95000005, 0.04, -0.16)
+material_override = ExtResource("4_ikha5")
+mesh = SubResource("CylinderMesh_at7b2")
+
+[node name="ClampHandle01" type="MeshInstance3D" parent="." unique_id=551806532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.04, -0.03)
+material_override = ExtResource("3_qqt32")
+mesh = SubResource("BoxMesh_0fd8m")
+
+[node name="ClampHandle02" type="MeshInstance3D" parent="." unique_id=1427906130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.04, -0.03)
+material_override = ExtResource("3_qqt32")
+mesh = SubResource("BoxMesh_ii8ns")
+
+[node name="ClampJaw01" type="MeshInstance3D" parent="." unique_id=1148157893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.04, -0.13)
+material_override = ExtResource("4_ikha5")
+mesh = SubResource("BoxMesh_k3j0g")
+
+[node name="ClampJaw02" type="MeshInstance3D" parent="." unique_id=267831812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.04, -0.13)
+material_override = ExtResource("4_ikha5")
+mesh = SubResource("BoxMesh_oc2kf")
+
+[node name="ClampPivot" type="MeshInstance3D" parent="." unique_id=1539509914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.04, -0.08)
+material_override = ExtResource("4_ikha5")
+mesh = SubResource("BoxMesh_ukx4n")

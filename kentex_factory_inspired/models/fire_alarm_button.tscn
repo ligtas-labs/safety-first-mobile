@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://dmtnh11qxgf8p"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gnxki"]
+albedo_color = Color(0.7411765, 0.16078432, 0.16078432, 1)
+metallic = 0.35
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_rgp44"]
+size = Vector3(0.16, 0.16, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hkuu2"]
+albedo_color = Color(0.93333334, 0.93333334, 0.93333334, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_17e2c"]
+size = Vector3(0.12, 0.085, 0.01)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2yh41"]
+albedo_color = Color(0.16078432, 0.1764706, 0.1882353, 1)
+metallic = 0.2
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_fxtrf"]
+size = Vector3(0.065, 0.04, 0.012)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ldgtd"]
+size = Vector3(0.16, 0.16, 0.1)
+
+[node name="FireAlarmButton" type="Node3D" unique_id=774663102]
+
+[node name="AlarmHousing" type="MeshInstance3D" parent="." unique_id=1034123120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
+material_override = SubResource("StandardMaterial3D_gnxki")
+mesh = SubResource("BoxMesh_rgp44")
+
+[node name="ButtonFrame" type="MeshInstance3D" parent="." unique_id=27939783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0.075)
+material_override = SubResource("StandardMaterial3D_hkuu2")
+mesh = SubResource("BoxMesh_17e2c")
+
+[node name="AlarmButton" type="MeshInstance3D" parent="." unique_id=462418209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0.085)
+material_override = SubResource("StandardMaterial3D_2yh41")
+mesh = SubResource("BoxMesh_fxtrf")
+
+[node name="AlarmText" type="Label3D" parent="." unique_id=1844804094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0.073)
+pixel_size = 0.0005
+text = "FIRE ALARM"
+outline_size = 0
+
+[node name="EquipmentCollision" type="StaticBody3D" parent="." unique_id=853216626]
+
+[node name="MainCollision" type="CollisionShape3D" parent="EquipmentCollision" unique_id=428909173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+shape = SubResource("BoxShape3D_ldgtd")

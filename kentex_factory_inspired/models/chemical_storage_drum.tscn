@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://dlkjocjugjn62"]
+
+[ext_resource type="Material" uid="uid://b1ihew67efadv" path="res://kentex_factory_inspired/materials/machine_dark_metal.tres" id="1_kt4j4"]
+[ext_resource type="Material" uid="uid://ck83f2ls7pehk" path="res://kentex_factory_inspired/materials/machine_polished_steel.tres" id="2_djeju"]
+[ext_resource type="Material" uid="uid://b1s53nljwto34" path="res://kentex_factory_inspired/materials/safety_yellow.tres" id="3_s83hs"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jpoo4"]
+albedo_color = Color(0.33333334, 0.49019608, 0.5529412, 1)
+metallic = 0.55
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6fae8"]
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.85
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bwh2x"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kbx6y"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1ewrx"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jnqp1"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ynpim"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.03
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jwbo4"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.03
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_qst7m"]
+size = Vector3(0.23, 0.18, 0.02)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_okf5h"]
+size = Vector3(0.6, 0.92, 0.6)
+
+[node name="ChemicalDrum" type="Node3D" unique_id=368959952]
+
+[node name="DrumBody" type="MeshInstance3D" parent="." unique_id=1089536400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+material_override = SubResource("StandardMaterial3D_jpoo4")
+mesh = SubResource("CylinderMesh_6fae8")
+
+[node name="ReinforcementRing" type="MeshInstance3D" parent="." unique_id=1038892920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+material_override = ExtResource("1_kt4j4")
+mesh = SubResource("CylinderMesh_bwh2x")
+
+[node name="ReinforcementRing2" type="MeshInstance3D" parent="." unique_id=972761452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = ExtResource("1_kt4j4")
+mesh = SubResource("CylinderMesh_kbx6y")
+
+[node name="ReinforcementRing3" type="MeshInstance3D" parent="." unique_id=885185295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+material_override = ExtResource("1_kt4j4")
+mesh = SubResource("CylinderMesh_1ewrx")
+
+[node name="ReinforcementRing4" type="MeshInstance3D" parent="." unique_id=1717597324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0)
+material_override = ExtResource("1_kt4j4")
+mesh = SubResource("CylinderMesh_jnqp1")
+
+[node name="DrumLid" type="MeshInstance3D" parent="." unique_id=200781491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
+material_override = ExtResource("2_djeju")
+mesh = SubResource("CylinderMesh_ynpim")
+
+[node name="DrumCap" type="MeshInstance3D" parent="." unique_id=1326907650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.9, 0)
+material_override = ExtResource("1_kt4j4")
+mesh = SubResource("CylinderMesh_jwbo4")
+
+[node name="ChemicalLabel" type="MeshInstance3D" parent="." unique_id=1526516535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0.29)
+material_override = ExtResource("3_s83hs")
+mesh = SubResource("BoxMesh_qst7m")
+
+[node name="ChemicalText" type="Label3D" parent="." unique_id=706578004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0.31)
+pixel_size = 0.0007
+modulate = Color(0.16078432, 0.17254902, 0.1882353, 1)
+text = "ADHESIVE
+CAUTION"
+outline_size = 0
+
+[node name="StorageCollision" type="StaticBody3D" parent="." unique_id=346091341]
+
+[node name="MainBodyCollision" type="CollisionShape3D" parent="StorageCollision" unique_id=1280597207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+shape = SubResource("BoxShape3D_okf5h")
