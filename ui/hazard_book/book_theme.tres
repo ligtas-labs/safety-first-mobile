@@ -1,5 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://cbph50pfhk1qf"]
 
+[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="body"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="heading"]
+
 [sub_resource type="StyleBoxFlat" id="over"]
 content_margin_left = 5.0
 content_margin_top = 3.0
@@ -55,6 +58,9 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [resource]
+default_font = ExtResource("body")
+BookHeading/base_type = &"Label"
+BookHeading/fonts/font = ExtResource("heading")
 default_font_size = 16
 Button/colors/font_color = Color(0.08, 0.16, 0.22, 1)
 Button/colors/font_focus_color = Color(0.08, 0.16, 0.22, 1)

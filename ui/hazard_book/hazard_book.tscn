@@ -84,6 +84,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Title" type="Label" parent="SafeArea/Spread/BookPanel/Index/TitlePage"]
+theme_type_variation = &"BookHeading"
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 21
 horizontal_alignment = 1

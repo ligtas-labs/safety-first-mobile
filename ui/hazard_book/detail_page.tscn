@@ -81,6 +81,7 @@ mouse_filter = 2
 
 
 [node name="HazardName" type="Label" parent="LeftPage/Left"]
+theme_type_variation = &"BookHeading"
 unique_name_in_owner = true
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 20
@@ -150,6 +151,7 @@ theme_override_constants/separation = 7
 
 
 [node name="Heading0" type="Label" parent="Right/Stack/Reading/Body/Overview"]
+theme_type_variation = &"BookHeading"
 unique_name_in_owner = true
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 19
@@ -164,6 +166,7 @@ text = ""
 
 
 [node name="Heading1" type="Label" parent="Right/Stack/Reading/Body/Overview"]
+theme_type_variation = &"BookHeading"
 unique_name_in_owner = true
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 19
@@ -184,6 +187,7 @@ theme_override_constants/separation = 6
 
 
 [node name="Heading2" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+theme_type_variation = &"BookHeading"
 unique_name_in_owner = true
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 19
@@ -198,6 +202,7 @@ text = ""
 
 
 [node name="Heading3" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+theme_type_variation = &"BookHeading"
 unique_name_in_owner = true
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 19
@@ -212,6 +217,7 @@ text = ""
 
 
 [node name="Heading4" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+theme_type_variation = &"BookHeading"
 unique_name_in_owner = true
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 19
