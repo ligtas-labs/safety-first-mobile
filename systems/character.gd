@@ -8,6 +8,8 @@ const PIN_PINCH := Vector3(0.04, 0.122, 0.05)
 const HOSE_GRASP := Vector3(0.03, 0.102, 0.0)
 const MAX_GRIP_ANGLE := deg_to_rad(34.0)
 const NOZZLE_ELBOW := Vector3(1, -0.28, 0)
+const REACH_ITERATIONS := 4
+const ELBOW_MARGIN := 0.005
 const HEAD_MESHES := ["HeadMesh", "PPEHelmet", "PPEMask", "PPEGlasses", "PPEEarplugs"]
 const BODY_PPE := ["Helmet", "Mask", "Glasses", "Earplugs", "Vest", "Harness", "Boots"]
 
@@ -20,7 +22,6 @@ const BODY_PPE := ["Helmet", "Mask", "Glasses", "Earplugs", "Vest", "Harness", "
 
 var _input_enabled := true
 var _equipped_ppe: Array = []
-var _grip_offset: Transform3D
 var _slippery_contacts := 0
 var _previous_height := 0.0
 var contextual_interact: Callable
@@ -80,7 +81,6 @@ func _ready() -> void:
 			var skin := mesh.get_active_material(0).duplicate() as StandardMaterial3D
 			skin.disable_receive_shadows = true
 			mesh.set_surface_override_material(0, skin)
-	_grip_offset = grip.global_transform.affine_inverse() * $Body.global_transform
 	hand_animation.animation_started.connect(_sync_arm_swing)
 	hand_animation.mixer_applied.connect(_fit_extinguisher_hand)
 	extinguisher.visibility_changed.connect(_sync_grip)
@@ -98,16 +98,12 @@ func _sync_arm_swing(gesture: StringName) -> void:
 
 
 func _sync_grip() -> void:
-	
 	var holding := extinguisher.visible and locomotion.active
-	var anchor := grip if holding else hands
-	if not locomotion.active and extinguisher.visible:
-		anchor = $Body
+	var anchor: Node3D = $Body if extinguisher.visible else hands
 	grip.visible = locomotion.active
 	$Body/TankShadow.visible = holding
 	if arm_placement.get_parent() != anchor:
 		arm_placement.reparent(anchor, false)
-		arm_placement.transform = _grip_offset if holding else Transform3D.IDENTITY
 		for mesh in arm_placement.get_children():
 			mesh.skeleton = mesh.get_path_to(skeleton)
 	if locomotion.active:
@@ -119,21 +115,45 @@ func _sync_grip() -> void:
 func _fit_extinguisher_hand() -> void:
 	if not extinguisher.visible or hand_animation.current_animation != &"hold_extinguisher":
 		return
-	# The skinned arms are drawn in ArmPlacement space, independent of camera pitch.
+	# Solve in body space from the authored pose, without accumulating offsets.
 	var local := arm_placement.global_transform.affine_inverse()
-	var valve := local * grip.global_transform
+	var previous_grip := grip.position
+	grip.position = extinguisher.rig_home
+	var valve := local.basis * grip.global_basis
+	var bar := _handle_target(local, valve)
+	var shift := _reach_adjustment(right_arm, right_forearm, right_hand, bar.origin)
+	var pin := Transform3D.IDENTITY
+	if not nozzle.visible and pin_ring.is_visible_in_tree():
+		# Keep the palm steady while the ring turns. Both hands share one prop.
+		var palm := valve * Basis(Vector3.UP, 1.03) * Basis(Vector3.BACK, -1.0)
+		# Keep the forearm above the sightline while reaching for the pin overhead.
+		palm = Basis(valve.z, -0.55 * smoothstep(0.0, 1.2, camera.rotation.x)) * palm
+		pin = Transform3D(palm, local * pin_ring.global_position - palm * PIN_PINCH)
+		for i in REACH_ITERATIONS:
+			var adjust := _reach_adjustment(left_arm, left_forearm, left_hand, pin.origin + shift)
+			if adjust.is_zero_approx():
+				break
+			shift += adjust
+			shift += _reach_adjustment(right_arm, right_forearm, right_hand, bar.origin + shift)
+	if not shift.is_zero_approx():
+		grip.global_position += arm_placement.global_basis * shift
+	bar.origin += shift
+	_fit_handle(local, bar)
 	if nozzle.visible:
-		_fit_nozzle(local * nozzle.global_transform)
-		_fit_handle(local, valve.basis)
+		_fit_nozzle(local, not previous_grip.is_equal_approx(grip.position))
 	elif pin_ring.is_visible_in_tree():
-		# Follow the rotating ring without twisting the wrist a full revolution.
-		var contact := local * pin_ring.global_position
-		var palm := valve.basis * Basis(Vector3.UP, 1.03) * Basis(Vector3.BACK, -1.0)
-		var target := Transform3D(palm, contact - palm * PIN_PINCH)
-		_reach_hand(left_arm, left_forearm, left_hand, target, 1.0)
+		pin.origin += shift
+		_reach_hand(left_arm, left_forearm, left_hand, pin, 1.0)
 
 
-func _fit_nozzle(collar: Transform3D) -> void:
+func _reach_adjustment(arm: int, forearm: int, hand: int, wrist: Vector3) -> Vector3:
+	var reach := wrist - skeleton.get_bone_global_pose(arm).origin
+	var length := skeleton.get_bone_pose_position(forearm).length() + skeleton.get_bone_pose_position(hand).length()
+	# Leave a small bend to avoid locking the elbow at full extension.
+	return reach.limit_length(length - ELBOW_MARGIN) - reach
+
+
+func _nozzle_target(collar: Transform3D) -> Transform3D:
 	# Cup the narrow end of the horn from below, with the thumb along its axis.
 	var contact := collar * Vector3(0, 0, -0.023)
 	# Roll around the nozzle first, keeping the fingers wrapped across the barrel.
@@ -146,7 +166,23 @@ func _fit_nozzle(collar: Transform3D) -> void:
 	if angle > MAX_GRIP_ANGLE:
 		var correction := Quaternion(palm.y.normalized(), forward)
 		palm = Basis(Quaternion.IDENTITY.slerp(correction, 1.0 - MAX_GRIP_ANGLE / angle)) * palm
-	var target := Transform3D(palm, contact - palm * HOSE_GRASP)
+	return Transform3D(palm, contact - palm * HOSE_GRASP)
+
+
+func _fit_nozzle(local: Transform3D, valve_moved: bool) -> void:
+	# The nozzle moves independently. Recompute its orientation as the wrist moves.
+	var pose: Transform3D = extinguisher.nozzle_pose(extinguisher.to_global(extinguisher.nozzle_home))
+	var target := _nozzle_target(local * pose)
+	for i in REACH_ITERATIONS:
+		var adjust := _reach_adjustment(left_arm, left_forearm, left_hand, target.origin)
+		if adjust.is_zero_approx():
+			break
+		pose = extinguisher.nozzle_pose(pose.origin + arm_placement.global_basis * adjust)
+		target = _nozzle_target(local * pose)
+	if valve_moved or not pose.is_equal_approx(nozzle.global_transform):
+		nozzle.global_transform = pose
+		extinguisher.refresh_aim()
+	var collar := local * pose
 	_reach_hand(left_arm, left_forearm, left_hand, target, 1.0)
 	var thumb_pad := collar * Vector3(-0.019, 0.027, -0.052)
 	_point_joint(thumb_base, thumb_pad - skeleton.get_bone_global_pose(thumb_base).origin)
@@ -154,12 +190,15 @@ func _fit_nozzle(collar: Transform3D) -> void:
 	_point_joint(thumb_joint, thumb_tip - skeleton.get_bone_global_pose(thumb_joint).origin)
 
 
-func _fit_handle(local: Transform3D, valve: Basis) -> void:
+func _handle_target(local: Transform3D, valve: Basis) -> Transform3D:
 	# Center the grip between the fixed bar and the moving squeeze lever.
 	var center := local * handle.global_position.lerp(lever.global_position, 0.5)
 	var palm := valve * Basis(Vector3.UP, 0.42) * Basis(Vector3.RIGHT, 0.25)
 	palm *= Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
-	var target := Transform3D(palm, center - palm * Vector3(-0.028, 0.097, 0))
+	return Transform3D(palm, center - palm * Vector3(-0.028, 0.097, 0))
+
+
+func _fit_handle(local: Transform3D, target: Transform3D) -> void:
 	_reach_hand(right_arm, right_forearm, right_hand, target, -1.0)
 	var thumb_tip := local * lever.to_global(Vector3(-0.055, 0.004, 0.016))
 	_point_joint(right_thumb, thumb_tip - skeleton.get_bone_global_pose(right_thumb).origin)
@@ -196,6 +235,8 @@ func _reach_hand(arm_id: int, forearm_id: int, hand_id: int, target: Transform3D
 	var hand := skeleton.get_bone_global_pose(hand_id)
 	var supporting := arm_id == left_arm and nozzle.visible
 	var bend := NOZZLE_ELBOW if supporting else Vector3(0.9 * side, -1, 0)
+	if arm_id == left_arm and not supporting:
+		bend.z = -0.45 * smoothstep(0.0, 1.2, camera.rotation.x)
 	var elbow := _elbow_for(arm_id, forearm_id, hand_id, target.origin, bend)
 	var arm_turn := Quaternion(upper.origin.direction_to(lower.origin), upper.origin.direction_to(elbow))
 	upper.basis = (Basis(arm_turn) * upper.basis).orthonormalized()
