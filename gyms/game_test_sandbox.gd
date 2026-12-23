@@ -21,6 +21,11 @@ var shot_time := 0.0
 var shot_index := 0
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		controls.handle_book_back()
+
+
 func _enter_tree() -> void:
 	var window := get_window()
 	window.content_scale_size = Vector2i(960, 540)

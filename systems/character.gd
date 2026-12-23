@@ -88,6 +88,7 @@ func _ready() -> void:
 	inspect_ray.add_exception(self)
 	controls.look_dragged.connect(_look_around)
 	controls.inspect_pressed.connect(_inspect)
+	controls.book_opened.connect(_stop_movement)
 	_bind_settings()
 	_sync_ppe()
 
@@ -337,7 +338,7 @@ var _stride := 0.0
 
 
 func _physics_process(delta: float) -> void:
-	if not _input_enabled:
+	if not is_input_enabled():
 		return
 	var stick: Vector2 = controls.move_input
 	var direction := transform.basis * Vector3(stick.x, 0, stick.y)
@@ -420,7 +421,7 @@ func _update_character_animation(delta: float) -> void:
 
 
 func _look_around(amount: Vector2) -> void:
-	if not _input_enabled:
+	if not is_input_enabled():
 		return
 	var vertical := -amount.y if invert_y else amount.y
 	rotate_y(-amount.x * look_sensitivity)
@@ -432,7 +433,7 @@ func _look_around(amount: Vector2) -> void:
 
 
 func _inspect() -> void:
-	if not _input_enabled or not inspection_enabled:
+	if not is_input_enabled() or not inspection_enabled:
 		return
 	inspect_ray.force_raycast_update()
 	var target := inspect_ray.get_collider() as Node
@@ -454,7 +455,8 @@ func _inspect() -> void:
 
 
 func is_input_enabled() -> bool:
-	return _input_enabled
+	# Gameplay can change its own input lock while the book is open.
+	return _input_enabled and not controls.book_is_open
 
 
 func set_input_enabled(enabled: bool) -> void:
@@ -463,6 +465,10 @@ func set_input_enabled(enabled: bool) -> void:
 	if enabled:
 		$Body.show()
 		_finish_climb_animation()
+	_stop_movement()
+	controls.set_input_enabled(enabled)
+
+
+func _stop_movement() -> void:
 	velocity = Vector3.ZERO
 	locomotion.set("parameters/blend_position", Vector2.ZERO)
-	controls.set_input_enabled(enabled)

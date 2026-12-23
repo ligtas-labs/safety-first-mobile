@@ -1,126 +1,89 @@
-[gd_scene format=3]
-[ext_resource type="PackedScene" path="res://gyms/model_library.tscn" id="library"]
+[gd_scene format=3 uid="uid://cxv5446v4awfe"]
 
-[ext_resource type="Script" path="res://gyms/game_test_sandbox.gd" id="main"]
-[ext_resource type="PackedScene" path="res://content/player.tscn" id="player"]
-[ext_resource type="PackedScene" path="res://content/hud.tscn" id="controls"]
-[ext_resource type="Script" path="res://systems/events/events_manager.gd" id="events"]
-[ext_resource type="Script" path="res://systems/events/conditions_manager.gd" id="weather"]
-[ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass"]
-[ext_resource type="PackedScene" path="res://ui/gameplay/cinematic_bar.tscn" id="dialogue"]
-[ext_resource type="Shader" path="res://gyms/grid.gdshader" id="grid"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="worker"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/atmosphere.tscn" id="atmosphere"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/fleet.tscn" id="fleet"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/barricade.tscn" id="barricade"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/timber.tscn" id="timber"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/case.tscn" id="case"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="ppe_station_display"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/rail.tscn" id="rail"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/cradle.tscn" id="cradle"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/fire_source.tscn" id="fire_source"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/wet_wiring_spark.tscn" id="wet_wiring_spark"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/slippery_puddle.tscn" id="slippery_puddle"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/quake_debris.tscn" id="quake_debris"]
-[ext_resource type="PackedScene" path="res://content/shared/construction/models/FireExtinguisher.glb" id="ext"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/height/height0.tscn" id="height0"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/height/height1.tscn" id="height1"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/height/height2.tscn" id="height2"]
+[ext_resource type="PackedScene" path="res://gyms/model_library.tscn" id="library"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/access/access0.tscn" id="access0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/access/access1.tscn" id="access1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/access/access2.tscn" id="access2"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/scaffold/scaffold0.tscn" id="scaffold0"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/scaffold/scaffold1.tscn" id="scaffold1"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/scaffold/scaffold2.tscn" id="scaffold2"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/ppe/ppe0.tscn" id="ppe0"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/ppe/ppe1.tscn" id="ppe1"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/ppe/ppe2.tscn" id="ppe2"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/objects/objects0.tscn" id="objects0"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/objects/objects1.tscn" id="objects1"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/objects/objects2.tscn" id="objects2"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/atmosphere.tscn" id="atmosphere"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/barricade.tscn" id="barricade"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/case.tscn" id="case"]
+[ext_resource type="PackedScene" uid="uid://behsy7eg5r7ol" path="res://content/hud.tscn" id="controls"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/cradle.tscn" id="cradle"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/cinematic_bar.tscn" id="dialogue"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical0.tscn" id="electrical0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical1.tscn" id="electrical1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/electrical/electrical2.tscn" id="electrical2"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire0.tscn" id="fire0"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire1.tscn" id="fire1"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire2.tscn" id="fire2"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/housekeeping/housekeeping0.tscn" id="housekeeping0"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/housekeeping/housekeeping1.tscn" id="housekeeping1"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/housekeeping/housekeeping2.tscn" id="housekeeping2"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic0.tscn" id="traffic0"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic1.tscn" id="traffic1"]
-[ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic2.tscn" id="traffic2"]
+[ext_resource type="Script" path="res://systems/events/events_manager.gd" id="events"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/exposure/exposure0.tscn" id="exposure0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/exposure/exposure1.tscn" id="exposure1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/exposure/exposure2.tscn" id="exposure2"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/FireExtinguisher.glb" id="ext"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire0.tscn" id="fire0"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire1.tscn" id="fire1"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire2.tscn" id="fire2"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/fire_source.tscn" id="fire_source"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/fleet.tscn" id="fleet"]
+[ext_resource type="Shader" path="res://gyms/grid.gdshader" id="grid"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/height/height0.tscn" id="height0"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/height/height1.tscn" id="height1"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/height/height2.tscn" id="height2"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/housekeeping/housekeeping0.tscn" id="housekeeping0"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/housekeeping/housekeeping1.tscn" id="housekeeping1"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/housekeeping/housekeeping2.tscn" id="housekeeping2"]
+[ext_resource type="Script" path="res://gyms/game_test_sandbox.gd" id="main"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/objects/objects0.tscn" id="objects0"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/objects/objects1.tscn" id="objects1"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/objects/objects2.tscn" id="objects2"]
+[ext_resource type="PackedScene" uid="uid://20m2as2nf681" path="res://content/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/ppe/ppe0.tscn" id="ppe0"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/ppe/ppe1.tscn" id="ppe1"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/ppe/ppe2.tscn" id="ppe2"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/ppe_station_display.tscn" id="ppe_station_display"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/quake_debris.tscn" id="quake_debris"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/rail.tscn" id="rail"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/scaffold/scaffold0.tscn" id="scaffold0"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/scaffold/scaffold1.tscn" id="scaffold1"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/scaffold/scaffold2.tscn" id="scaffold2"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/slippery_puddle.tscn" id="slippery_puddle"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/timber.tscn" id="timber"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic0.tscn" id="traffic0"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic1.tscn" id="traffic1"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/traffic/traffic2.tscn" id="traffic2"]
+[ext_resource type="Script" path="res://systems/events/conditions_manager.gd" id="weather"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/weather/weather0.tscn" id="weather0"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/weather/weather1.tscn" id="weather1"]
 [ext_resource type="PackedScene" path="res://content/shared/hazards/weather/weather2.tscn" id="weather2"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/wet_wiring_spark.tscn" id="wet_wiring_spark"]
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="worker"]
 
 [sub_resource type="Environment" id="sky"]
 background_mode = 1
-background_color = Color(0.56, 0.70, 0.8, 1)
+background_color = Color(0.56, 0.7, 0.8, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.84, 0.9, 1, 1)
 fog_enabled = true
 
+[sub_resource type="BoxShape3D" id="floorShape"]
+size = Vector3(68, 0.2, 54)
+
 [sub_resource type="ShaderMaterial" id="floor"]
+render_priority = 0
 shader = ExtResource("grid")
+shader_parameter/rain = 0.0
 
 [sub_resource type="BoxMesh" id="plane"]
-size = Vector3(68, 0.2, 54)
 material = SubResource("floor")
-
-[sub_resource type="BoxShape3D" id="floorShape"]
 size = Vector3(68, 0.2, 54)
 
 [sub_resource type="BoxShape3D" id="step"]
 size = Vector3(2.55, 1.8, 2.2)
 
-[sub_resource type="BoxMesh" id="tile"]
-size = Vector3(2.6, 0.016, 2.25)
-
-[sub_resource type="StyleBoxFlat" id="panel"]
-bg_color = Color(0.035,0.08,0.14,0.95)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
-content_margin_left = 8.0
-content_margin_right = 8.0
-content_margin_top = 6.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="button"]
-bg_color = Color(0.115,0.19,0.28,1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
-content_margin_left = 12.0
-content_margin_right = 12.0
-
-[sub_resource type="StyleBoxFlat" id="over"]
-bg_color = Color(0.15,0.35,0.54,1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
-content_margin_left = 12.0
-content_margin_right = 12.0
-
-[sub_resource type="Theme" id="ui"]
-default_font_size = 15
-Button/styles/normal = SubResource("button")
-Button/styles/hover = SubResource("over")
-Button/styles/pressed = SubResource("over")
-OptionButton/styles/normal = SubResource("button")
-OptionButton/styles/hover = SubResource("over")
-OptionButton/styles/pressed = SubResource("over")
-PanelContainer/styles/panel = SubResource("panel")
-
 [sub_resource type="StandardMaterial3D" id="mat0"]
 albedo_color = Color(0.98, 0.349, 0.212, 1)
+
+[sub_resource type="BoxMesh" id="tile"]
+size = Vector3(2.6, 0.016, 2.25)
 
 [sub_resource type="StandardMaterial3D" id="mat1"]
 albedo_color = Color(0.886, 0.643, 0.098, 1)
@@ -131,1033 +94,1109 @@ albedo_color = Color(0.149, 0.545, 0.831, 1)
 [sub_resource type="StandardMaterial3D" id="mat3"]
 albedo_color = Color(0.047, 0.62, 0.463, 1)
 
-[node name="GameTestSandbox" type="Node3D"]
+[sub_resource type="StyleBoxFlat" id="over"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.15, 0.35, 0.54, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="button"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.115, 0.19, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.035, 0.08, 0.14, 0.95)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="Theme" id="ui"]
+default_font_size = 15
+Button/styles/hover = SubResource("over")
+Button/styles/normal = SubResource("button")
+Button/styles/pressed = SubResource("over")
+OptionButton/styles/hover = SubResource("over")
+OptionButton/styles/normal = SubResource("button")
+OptionButton/styles/pressed = SubResource("over")
+PanelContainer/styles/panel = SubResource("panel")
+
+[node name="GameTestSandbox" type="Node3D" unique_id=974246675]
 script = ExtResource("main")
 
-[node name="Environment" type="WorldEnvironment" parent="."]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=720057140]
 environment = SubResource("sky")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2061222720]
 directional_shadow_mode = 0
 directional_shadow_max_distance = 24.0
 
-[node name="Atmosphere" parent="." instance=ExtResource("atmosphere")]
+[node name="Atmosphere" parent="." unique_id=1803024444 instance=ExtResource("atmosphere")]
 
-[node name="Conditions" type="Node" parent="."]
+[node name="Conditions" type="Node" parent="." unique_id=146804729]
 script = ExtResource("weather")
 
-[node name="Events" type="Node" parent="."]
+[node name="Events" type="Node" parent="." unique_id=95525725]
 script = ExtResource("events")
 
-[node name="Ground" type="StaticBody3D" parent="."]
-position = Vector3(0,-0.1,-8)
+[node name="Ground" type="StaticBody3D" parent="." unique_id=15132486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -8)
 
-[node name="Shape" type="CollisionShape3D" parent="Ground"]
+[node name="Shape" type="CollisionShape3D" parent="Ground" unique_id=754533138]
 shape = SubResource("floorShape")
 
-[node name="Surface" type="MeshInstance3D" parent="Ground"]
+[node name="Surface" type="MeshInstance3D" parent="Ground" unique_id=1590972611]
 mesh = SubResource("plane")
 
-[node name="Player" parent="." instance=ExtResource("player")]
-position = Vector3(0,1.01,11)
+[node name="Player" parent="." unique_id=992621678 instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 11)
 walk_speed = 5.5
 
-[node name="HUD" parent="." instance=ExtResource("controls")]
+[node name="HUD" parent="." unique_id=397416727 instance=ExtResource("controls")]
 
-[node name="Pads" type="Node3D" parent="."]
+[node name="Pads" type="Node3D" parent="." unique_id=783095735]
 
-[node name="Fire" type="Area3D" parent="Pads"]
-position = Vector3(-4,0,4)
+[node name="Fire" type="Area3D" parent="Pads" unique_id=1008337446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
 collision_layer = 0
 
-[node name="Volume" type="CollisionShape3D" parent="Pads/Fire"]
-position = Vector3(0,0.9,0)
+[node name="Volume" type="CollisionShape3D" parent="Pads/Fire" unique_id=975950337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("step")
 
-[node name="Tile" type="MeshInstance3D" parent="Pads/Fire"]
-position = Vector3(0,0.009,0)
-mesh = SubResource("tile")
+[node name="Tile" type="MeshInstance3D" parent="Pads/Fire" unique_id=416210562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
 material_override = SubResource("mat0")
+mesh = SubResource("tile")
 
-[node name="Caption" type="Label3D" parent="Pads/Fire"]
-position = Vector3(0, 0.48, 0)
-billboard = 1
-pixel_size = 0.0065
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Pads/Fire" unique_id=849118334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
 visibility_range_begin = 2.45
-visibility_range_end = 26
+visibility_range_end = 26.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0065
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Fire drill"
+font_size = 42
+outline_size = 10
 
-[node name="Earthquake" type="Area3D" parent="Pads"]
-position = Vector3(0,0,4)
+[node name="Earthquake" type="Area3D" parent="Pads" unique_id=1912724137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 collision_layer = 0
 
-[node name="Volume" type="CollisionShape3D" parent="Pads/Earthquake"]
-position = Vector3(0,0.9,0)
+[node name="Volume" type="CollisionShape3D" parent="Pads/Earthquake" unique_id=353763096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("step")
 
-[node name="Tile" type="MeshInstance3D" parent="Pads/Earthquake"]
-position = Vector3(0,0.009,0)
-mesh = SubResource("tile")
+[node name="Tile" type="MeshInstance3D" parent="Pads/Earthquake" unique_id=458611473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
 material_override = SubResource("mat1")
+mesh = SubResource("tile")
 
-[node name="Caption" type="Label3D" parent="Pads/Earthquake"]
-position = Vector3(0, 0.48, 0)
-billboard = 1
-pixel_size = 0.0065
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Pads/Earthquake" unique_id=1209339944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
 visibility_range_begin = 2.45
-visibility_range_end = 26
+visibility_range_end = 26.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0065
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Earthquake"
+font_size = 42
+outline_size = 10
 
-[node name="Rain" type="Area3D" parent="Pads"]
-position = Vector3(4,0,4)
+[node name="Rain" type="Area3D" parent="Pads" unique_id=333681343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
 collision_layer = 0
 
-[node name="Volume" type="CollisionShape3D" parent="Pads/Rain"]
-position = Vector3(0,0.9,0)
+[node name="Volume" type="CollisionShape3D" parent="Pads/Rain" unique_id=375641097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("step")
 
-[node name="Tile" type="MeshInstance3D" parent="Pads/Rain"]
-position = Vector3(0,0.009,0)
-mesh = SubResource("tile")
+[node name="Tile" type="MeshInstance3D" parent="Pads/Rain" unique_id=132071443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
 material_override = SubResource("mat2")
+mesh = SubResource("tile")
 
-[node name="Caption" type="Label3D" parent="Pads/Rain"]
-position = Vector3(0, 0.48, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Pads/Rain" unique_id=73866934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+visibility_range_begin = 2.45
+visibility_range_end = 26.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.0065
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Toggle rain"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_begin = 2.45
-visibility_range_end = 26
-visibility_range_end_margin = 0.35
-text = "Toggle rain"
 
-[node name="Assembly" type="Area3D" parent="Pads"]
-position = Vector3(0,0,-4)
+[node name="Assembly" type="Area3D" parent="Pads" unique_id=1871934675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 collision_layer = 0
 
-[node name="Volume" type="CollisionShape3D" parent="Pads/Assembly"]
-position = Vector3(0,0.9,0)
+[node name="Volume" type="CollisionShape3D" parent="Pads/Assembly" unique_id=915201346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("step")
 
-[node name="Tile" type="MeshInstance3D" parent="Pads/Assembly"]
-position = Vector3(0,0.009,0)
-mesh = SubResource("tile")
+[node name="Tile" type="MeshInstance3D" parent="Pads/Assembly" unique_id=1347418455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
 material_override = SubResource("mat3")
+mesh = SubResource("tile")
 
-[node name="Caption" type="Label3D" parent="Pads/Assembly"]
-position = Vector3(0, 0.48, 0)
-billboard = 1
-pixel_size = 0.0065
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Pads/Assembly" unique_id=1355029869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
 visibility_range_begin = 2.45
-visibility_range_end = 26
+visibility_range_end = 26.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0065
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Assembly point"
-
-[node name="Fire" parent="." instance=ExtResource("fire_source")]
-position = Vector3(-4, 0, 0.35)
-visible = false
-process_mode = 4
-
-[node name="Extinguisher" parent="." instance=ExtResource("ext")]
-position = Vector3(-5.6, 0, 0.5)
-
-[node name="Debris" parent="." instance=ExtResource("quake_debris")]
-position = Vector3(3, 0, -2)
-visible = false
-process_mode = 4
-
-[node name="Water" type="Node3D" parent="."]
-
-[node name="Crew" type="Node3D" parent="."]
-
-[node name="Equipment" type="Node3D" parent="."]
-
-[node name="Hazards" type="Node3D" parent="."]
-
-[node name="Stops" type="Node3D" parent="."]
-
-[node name="Water" parent="Water" instance=ExtResource("slippery_puddle")]
-position = Vector3(9, 0, 3)
-
-[node name="Caption" type="Label3D" parent="Water/Water"]
-position = Vector3(0, 1.15, 0)
-billboard = 1
-pixel_size = 0.0048
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
+
+[node name="Fire" parent="." unique_id=1229636638 instance=ExtResource("fire_source")]
+process_mode = 4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0.35)
+visible = false
+
+[node name="Extinguisher" parent="." unique_id=929031113 instance=ExtResource("ext")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, 0.5)
+
+[node name="Debris" parent="." unique_id=256228407 instance=ExtResource("quake_debris")]
+process_mode = 4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -2)
+visible = false
+
+[node name="Water" type="Node3D" parent="." unique_id=2059585351]
+
+[node name="Water" parent="Water" unique_id=576316335 instance=ExtResource("slippery_puddle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 3)
+
+[node name="Caption" type="Label3D" parent="Water/Water" unique_id=1125599224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+visibility_range_end = 12.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0048
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Rainwater"
+font_size = 42
+outline_size = 10
 
-[node name="Wiring" parent="Water" instance=ExtResource("wet_wiring_spark")]
-position = Vector3(13, 0, 3)
+[node name="Wiring" parent="Water" unique_id=1243441934 instance=ExtResource("wet_wiring_spark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 3)
 
-[node name="Caption" type="Label3D" parent="Water/Wiring"]
-position = Vector3(0, 1.15, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Water/Wiring" unique_id=567650585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+visibility_range_end = 12.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.0048
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
-visibility_range_end_margin = 0.35
-text = "Wet wiring"
-
-[node name="GeneralWorker" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-22.0, 0, 0)
-role = "GeneralWorker"
-idle_clip = "Survey"
-
-[node name="Caption" type="Label3D" parent="Crew/GeneralWorker"]
-position = Vector3(0, 2.19, 0)
 billboard = 1
-pixel_size = 0.004
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Wet wiring"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
-text = "General Worker"
 
-[node name="Carpenter" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-19.88, 0, 0)
+[node name="Crew" type="Node3D" parent="." unique_id=2041355225]
+
+[node name="GeneralWorker" parent="Crew" unique_id=415488404 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 0)
+
+[node name="Caption" type="Label3D" parent="Crew/GeneralWorker" unique_id=1828466497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
+pixel_size = 0.004
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "General Worker"
+font_size = 42
+outline_size = 10
+
+[node name="Carpenter" parent="Crew" unique_id=1612804841 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.88, 0, 0)
 role = "Carpenter"
 idle_clip = "Walk"
 
-[node name="Caption" type="Label3D" parent="Crew/Carpenter"]
-position = Vector3(0, 2.19, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Crew/Carpenter" unique_id=1639710674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.004
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Carpenter"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
-text = "Carpenter"
 
-[node name="SteelWorker" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-17.759999999999998, 0, 0)
+[node name="SteelWorker" parent="Crew" unique_id=1575054045 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.76, 0, 0)
 role = "SteelWorker"
 idle_clip = "Carry"
 
-[node name="Caption" type="Label3D" parent="Crew/SteelWorker"]
-position = Vector3(0, 2.19, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Crew/SteelWorker" unique_id=792687321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.004
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Steel Worker"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
-text = "Steel Worker"
 
-[node name="Engineer" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-15.64, 0, 0)
+[node name="Engineer" parent="Crew" unique_id=984694072 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.64, 0, 0)
 role = "Engineer"
 idle_clip = "EvacRun"
 
-[node name="Caption" type="Label3D" parent="Crew/Engineer"]
-position = Vector3(0, 2.19, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Crew/Engineer" unique_id=1551287094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.004
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Engineer"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
-text = "Engineer"
 
-[node name="SafetyOfficer" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-13.52, 0, 0)
+[node name="SafetyOfficer" parent="Crew" unique_id=165208037 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.52, 0, 0)
 role = "SafetyOfficer"
 idle_clip = "Worried"
 
-[node name="Caption" type="Label3D" parent="Crew/SafetyOfficer"]
-position = Vector3(0, 2.19, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Crew/SafetyOfficer" unique_id=165697940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.004
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Safety Officer"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
-text = "Safety Officer"
 
-[node name="SiteSupervisor" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-11.399999999999999, 0, 0)
+[node name="SiteSupervisor" parent="Crew" unique_id=519034565 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 0, 0)
 role = "SiteSupervisor"
 idle_clip = "Fire"
 
-[node name="Caption" type="Label3D" parent="Crew/SiteSupervisor"]
-position = Vector3(0, 2.19, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Crew/SiteSupervisor" unique_id=1591257857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.004
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Site Supervisor"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
-text = "Site Supervisor"
 
-[node name="Surveyor" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-9.28, 0, 0)
+[node name="Surveyor" parent="Crew" unique_id=250077798 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.28, 0, 0)
 role = "Surveyor"
 idle_clip = "DuckCover"
 
-[node name="Caption" type="Label3D" parent="Crew/Surveyor"]
-position = Vector3(0, 2.19, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Crew/Surveyor" unique_id=141433288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.004
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Surveyor"
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
-text = "Surveyor"
 
-[node name="Visitor" parent="Crew" instance=ExtResource("worker")]
-position = Vector3(-7.16, 0, 0)
+[node name="Visitor" parent="Crew" unique_id=37957281 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.16, 0, 0)
 role = "Visitor"
 idle_clip = "Rain"
 
-[node name="Caption" type="Label3D" parent="Crew/Visitor"]
-position = Vector3(0, 2.19, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Crew/Visitor" unique_id=657638314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+visibility_range_end = 10.0
+visibility_range_end_margin = 0.35
 pixel_size = 0.004
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 10
-visibility_range_end_margin = 0.35
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Visitor"
-
-[node name="PPE" parent="Equipment" instance=ExtResource("ppe_station_display")]
-position = Vector3(18, 0, 2)
-
-[node name="Caption" type="Label3D" parent="Equipment/PPE"]
-position = Vector3(0, 2.55, 0)
-billboard = 1
-pixel_size = 0.0048
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
+
+[node name="Equipment" type="Node3D" parent="." unique_id=337038543]
+
+[node name="PPE" parent="Equipment" unique_id=2043575045 instance=ExtResource("ppe_station_display")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2)
+
+[node name="Caption" type="Label3D" parent="Equipment/PPE" unique_id=946622328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+visibility_range_end = 12.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0048
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "PPE rack"
-
-[node name="Barricade" parent="Equipment" instance=ExtResource("barricade")]
-position = Vector3(22, 0, 2)
-
-[node name="Caption" type="Label3D" parent="Equipment/Barricade"]
-position = Vector3(0, 1.8, 0)
-billboard = 1
-pixel_size = 0.0048
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
+
+[node name="Barricade" parent="Equipment" unique_id=1235221193 instance=ExtResource("barricade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 2)
+
+[node name="Caption" type="Label3D" parent="Equipment/Barricade" unique_id=1194921782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visibility_range_end = 12.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0048
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Barricade"
-
-[node name="Timber" parent="Equipment" instance=ExtResource("timber")]
-position = Vector3(26, 0, 2)
-
-[node name="Caption" type="Label3D" parent="Equipment/Timber"]
-position = Vector3(0, 1.8, 0)
-billboard = 1
-pixel_size = 0.0048
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
+
+[node name="Timber" parent="Equipment" unique_id=833174898 instance=ExtResource("timber")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 2)
+
+[node name="Caption" type="Label3D" parent="Equipment/Timber" unique_id=1694744184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visibility_range_end = 12.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0048
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Timber"
-
-[node name="Guardrail" parent="Equipment" instance=ExtResource("rail")]
-position = Vector3(22, 0, -4)
-
-[node name="Caption" type="Label3D" parent="Equipment/Guardrail"]
-position = Vector3(0, 1.8, 0)
-billboard = 1
-pixel_size = 0.0048
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
+
+[node name="Guardrail" parent="Equipment" unique_id=30638887 instance=ExtResource("rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -4)
+
+[node name="Caption" type="Label3D" parent="Equipment/Guardrail" unique_id=1754593059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visibility_range_end = 12.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0048
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Guardrail"
-
-[node name="Cradle" parent="Equipment" instance=ExtResource("cradle")]
-position = Vector3(17, 0, -4)
-
-[node name="Caption" type="Label3D" parent="Equipment/Cradle"]
-position = Vector3(0, 1.8, 0)
-billboard = 1
-pixel_size = 0.0048
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
+
+[node name="Cradle" parent="Equipment" unique_id=337959545 instance=ExtResource("cradle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -4)
+
+[node name="Caption" type="Label3D" parent="Equipment/Cradle" unique_id=2014616871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visibility_range_end = 12.0
 visibility_range_end_margin = 0.35
+pixel_size = 0.0048
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
 text = "Cradle"
-
-[node name="Case" parent="Equipment" instance=ExtResource("case")]
-position = Vector3(26, 0.33, -4)
-
-[node name="Caption" type="Label3D" parent="Equipment/Case"]
-position = Vector3(0, 1.8, 0)
-billboard = 1
-pixel_size = 0.0048
 font_size = 42
 outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 12
-visibility_range_end_margin = 0.35
-text = "Case"
 
-[node name="Mannequin" parent="Equipment" instance=ExtResource("worker")]
-position = Vector3(19.85, 0, 2.4)
+[node name="Case" parent="Equipment" unique_id=1351326846 instance=ExtResource("case")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.33, -4)
+
+[node name="Caption" type="Label3D" parent="Equipment/Case" unique_id=376143597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visibility_range_end = 12.0
+visibility_range_end_margin = 0.35
+pixel_size = 0.0048
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Case"
+font_size = 42
+outline_size = 10
+
+[node name="Mannequin" parent="Equipment" unique_id=1474965185 instance=ExtResource("worker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.85, 0, 2.4)
 role = "Visitor"
 
-[node name="Caption" type="Label3D" parent="Equipment/Mannequin"]
-position = Vector3(0, 2.12, 0)
-billboard = 1
+[node name="Caption" type="Label3D" parent="Equipment/Mannequin" unique_id=652411022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, 0)
 visibility_range_end = 9.0
-font_size = 40
+billboard = 1
 text = "Try on PPE"
+font_size = 40
 
-[node name="Fleet" parent="." instance=ExtResource("fleet")]
-position = Vector3(0, 0, 0)
+[node name="Hazards" type="Node3D" parent="." unique_id=1808002054]
 
-[node name="Mixer" parent="Fleet" index="0"]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,-19,0,14)
-
-[node name="Caption" type="Label3D" parent="Fleet/Mixer"]
-position = Vector3(0, 4.08, 0)
-billboard = 1
-pixel_size = 0.006
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 18
-visibility_range_end_margin = 0.35
-text = "Concrete mixer"
-
-[node name="Pickup" parent="Fleet" index="1"]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,-10,0,14)
-
-[node name="Caption" type="Label3D" parent="Fleet/Pickup"]
-position = Vector3(0, 2.28, 0)
-billboard = 1
-pixel_size = 0.006
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 18
-visibility_range_end_margin = 0.35
-text = "Pickup"
-
-[node name="Truck" parent="Fleet" index="2"]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,10,0,14)
-
-[node name="Caption" type="Label3D" parent="Fleet/Truck"]
-position = Vector3(0, 4.08, 0)
-billboard = 1
-pixel_size = 0.006
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 18
-visibility_range_end_margin = 0.35
-text = "Tipper"
-
-[node name="Delivery" parent="Fleet" index="3"]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,19,0,14)
-
-[node name="Caption" type="Label3D" parent="Fleet/Delivery"]
-position = Vector3(0, 2.28, 0)
-billboard = 1
-pixel_size = 0.006
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
-visibility_range_end = 18
-visibility_range_end_margin = 0.35
-text = "Delivery pickup"
-
-[node name="height0" parent="Hazards" instance=ExtResource("height0")]
-position = Vector3(-26.25, 0, -12)
+[node name="height0" parent="Hazards" unique_id=122604965 instance=ExtResource("height0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.25, 0, -12)
 metadata/description = "Open platform edge"
 
-[node name="Caption" type="Label3D" parent="Hazards/height0"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/height0" unique_id=763583674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Open platform edge\nHeight 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Open platform edge
+Height 01"
+font_size = 42
+outline_size = 10
 
-[node name="height1" parent="Hazards" instance=ExtResource("height1")]
-position = Vector3(-26.25, 0, -20)
+[node name="height1" parent="Hazards" unique_id=2057670750 instance=ExtResource("height1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.25, 0, -20)
 metadata/description = "Loose edge board"
 
-[node name="Caption" type="Label3D" parent="Hazards/height1"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/height1" unique_id=1733315572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Loose edge board\nHeight 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Loose edge board
+Height 02"
+font_size = 42
+outline_size = 10
 
-[node name="height2" parent="Hazards" instance=ExtResource("height2")]
-position = Vector3(-26.25, 0, -28)
+[node name="height2" parent="Hazards" unique_id=69441280 instance=ExtResource("height2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.25, 0, -28)
 metadata/description = "Incomplete end protection"
 
-[node name="Caption" type="Label3D" parent="Hazards/height2"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/height2" unique_id=1414666463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Incomplete end protection\nHeight 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Incomplete end protection
+Height 03"
+font_size = 42
+outline_size = 10
 
-[node name="access0" parent="Hazards" instance=ExtResource("access0")]
-position = Vector3(-21.0, 0, -12)
+[node name="access0" parent="Hazards" unique_id=1175056980 instance=ExtResource("access0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -12)
 metadata/description = "Lumber across route"
 
-[node name="Caption" type="Label3D" parent="Hazards/access0"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/access0" unique_id=1404029387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Lumber across route\nAccess 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Lumber across route
+Access 01"
+font_size = 42
+outline_size = 10
 
-[node name="access1" parent="Hazards" instance=ExtResource("access1")]
-position = Vector3(-21.0, 0, -20)
+[node name="access1" parent="Hazards" unique_id=836119624 instance=ExtResource("access1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -20)
 metadata/description = "Delivery crates in path"
 
-[node name="Caption" type="Label3D" parent="Hazards/access1"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/access1" unique_id=410555845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Delivery crates in path\nAccess 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Delivery crates in path
+Access 02"
+font_size = 42
+outline_size = 10
 
-[node name="access2" parent="Hazards" instance=ExtResource("access2")]
-position = Vector3(-21.0, 0, -28)
+[node name="access2" parent="Hazards" unique_id=1262032255 instance=ExtResource("access2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -28)
 metadata/description = "Pipe bundle across path"
 
-[node name="Caption" type="Label3D" parent="Hazards/access2"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/access2" unique_id=60877198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Pipe bundle across path\nAccess 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Pipe bundle across path
+Access 03"
+font_size = 42
+outline_size = 10
 
-[node name="scaffold0" parent="Hazards" instance=ExtResource("scaffold0")]
-position = Vector3(-15.75, 0, -12)
+[node name="scaffold0" parent="Hazards" unique_id=1128583500 instance=ExtResource("scaffold0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 0, -12)
 metadata/description = "Missing platform boards"
 
-[node name="Caption" type="Label3D" parent="Hazards/scaffold0"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/scaffold0" unique_id=1868198561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Missing platform boards\nScaffold 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Missing platform boards
+Scaffold 01"
+font_size = 42
+outline_size = 10
 
-[node name="scaffold1" parent="Hazards" instance=ExtResource("scaffold1")]
-position = Vector3(-15.75, 0, -20)
+[node name="scaffold1" parent="Hazards" unique_id=1032552830 instance=ExtResource("scaffold1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 0, -20)
 metadata/description = "Uneven plank deck"
 
-[node name="Caption" type="Label3D" parent="Hazards/scaffold1"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/scaffold1" unique_id=1413359808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Uneven plank deck\nScaffold 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Uneven plank deck
+Scaffold 02"
+font_size = 42
+outline_size = 10
 
-[node name="scaffold2" parent="Hazards" instance=ExtResource("scaffold2")]
-position = Vector3(-15.75, 0, -28)
+[node name="scaffold2" parent="Hazards" unique_id=218703697 instance=ExtResource("scaffold2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 0, -28)
 metadata/description = "Unverified scaffold tag"
 
-[node name="Caption" type="Label3D" parent="Hazards/scaffold2"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/scaffold2" unique_id=364825989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Unverified scaffold tag\nScaffold 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Unverified scaffold tag
+Scaffold 03"
+font_size = 42
+outline_size = 10
 
-[node name="ppe0" parent="Hazards" instance=ExtResource("ppe0")]
-position = Vector3(-10.5, 0, -12)
+[node name="ppe0" parent="Hazards" unique_id=171244240 instance=ExtResource("ppe0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -12)
 metadata/description = "Worker without helmet"
 
-[node name="Caption" type="Label3D" parent="Hazards/ppe0"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/ppe0" unique_id=415670766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Worker without helmet\nPpe 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Worker without helmet
+Ppe 01"
+font_size = 42
+outline_size = 10
 
-[node name="ppe1" parent="Hazards" instance=ExtResource("ppe1")]
-position = Vector3(-10.5, 0, -20)
+[node name="ppe1" parent="Hazards" unique_id=1013443380 instance=ExtResource("ppe1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -20)
 metadata/description = "Missing reflective vest"
 
-[node name="Caption" type="Label3D" parent="Hazards/ppe1"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/ppe1" unique_id=1420610996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Missing reflective vest\nPpe 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Missing reflective vest
+Ppe 02"
+font_size = 42
+outline_size = 10
 
-[node name="ppe2" parent="Hazards" instance=ExtResource("ppe2")]
-position = Vector3(-10.5, 0, -28)
+[node name="ppe2" parent="Hazards" unique_id=1315841122 instance=ExtResource("ppe2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -28)
 metadata/description = "Missing eye protection"
 
-[node name="Caption" type="Label3D" parent="Hazards/ppe2"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/ppe2" unique_id=746561425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Missing eye protection\nPpe 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Missing eye protection
+Ppe 03"
+font_size = 42
+outline_size = 10
 
-[node name="objects0" parent="Hazards" instance=ExtResource("objects0")]
-position = Vector3(-5.25, 0, -12)
+[node name="objects0" parent="Hazards" unique_id=1838946064 instance=ExtResource("objects0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0, -12)
 metadata/description = "Loose overhead pipe"
 
-[node name="Caption" type="Label3D" parent="Hazards/objects0"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/objects0" unique_id=91658502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Loose overhead pipe\nObjects 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Loose overhead pipe
+Objects 01"
+font_size = 42
+outline_size = 10
 
-[node name="objects1" parent="Hazards" instance=ExtResource("objects1")]
-position = Vector3(-5.25, 0, -20)
+[node name="objects1" parent="Hazards" unique_id=841478737 instance=ExtResource("objects1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0, -20)
 metadata/description = "Unsecured bucket above"
 
-[node name="Caption" type="Label3D" parent="Hazards/objects1"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/objects1" unique_id=691076700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Unsecured bucket above\nObjects 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Unsecured bucket above
+Objects 02"
+font_size = 42
+outline_size = 10
 
-[node name="objects2" parent="Hazards" instance=ExtResource("objects2")]
-position = Vector3(-5.25, 0, -28)
+[node name="objects2" parent="Hazards" unique_id=1336776002 instance=ExtResource("objects2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0, -28)
 metadata/description = "Loose elevated boards"
 
-[node name="Caption" type="Label3D" parent="Hazards/objects2"]
-position = Vector3(0, 3.53, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/objects2" unique_id=855867174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.53, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Loose elevated boards\nObjects 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Loose elevated boards
+Objects 03"
+font_size = 42
+outline_size = 10
 
-[node name="electrical0" parent="Hazards" instance=ExtResource("electrical0")]
-position = Vector3(0.0, 0, -12)
+[node name="electrical0" parent="Hazards" unique_id=1598749335 instance=ExtResource("electrical0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 metadata/description = "Damaged lead"
 
-[node name="Caption" type="Label3D" parent="Hazards/electrical0"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/electrical0" unique_id=881901318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Damaged lead\nElectrical 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Damaged lead
+Electrical 01"
+font_size = 42
+outline_size = 10
 
-[node name="electrical1" parent="Hazards" instance=ExtResource("electrical1")]
-position = Vector3(0.0, 0, -20)
+[node name="electrical1" parent="Hazards" unique_id=1486698960 instance=ExtResource("electrical1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 metadata/description = "Open distribution panel"
 
-[node name="Caption" type="Label3D" parent="Hazards/electrical1"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/electrical1" unique_id=772844009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Open distribution panel\nElectrical 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Open distribution panel
+Electrical 02"
+font_size = 42
+outline_size = 10
 
-[node name="electrical2" parent="Hazards" instance=ExtResource("electrical2")]
-position = Vector3(0.0, 0, -28)
+[node name="electrical2" parent="Hazards" unique_id=1445613797 instance=ExtResource("electrical2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
 metadata/description = "Cable beside water"
 
-[node name="Caption" type="Label3D" parent="Hazards/electrical2"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/electrical2" unique_id=1786102900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Cable beside water\nElectrical 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Cable beside water
+Electrical 03"
+font_size = 42
+outline_size = 10
 
-[node name="fire0" parent="Hazards" instance=ExtResource("fire0")]
-position = Vector3(5.25, 0, -12)
+[node name="fire0" parent="Hazards" unique_id=2091404681 instance=ExtResource("fire0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, -12)
 metadata/description = "Solvent beside hot work"
 
-[node name="Caption" type="Label3D" parent="Hazards/fire0"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/fire0" unique_id=258653498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Solvent beside hot work\nFire 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Solvent beside hot work
+Fire 01"
+font_size = 42
+outline_size = 10
 
-[node name="fire1" parent="Hazards" instance=ExtResource("fire1")]
-position = Vector3(5.25, 0, -20)
+[node name="fire1" parent="Hazards" unique_id=1853178151 instance=ExtResource("fire1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, -20)
 metadata/description = "Blocked fire equipment"
 
-[node name="Caption" type="Label3D" parent="Hazards/fire1"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/fire1" unique_id=1019938213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Blocked fire equipment\nFire 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Blocked fire equipment
+Fire 02"
+font_size = 42
+outline_size = 10
 
-[node name="fire2" parent="Hazards" instance=ExtResource("fire2")]
-position = Vector3(5.25, 0, -28)
+[node name="fire2" parent="Hazards" unique_id=2016903077 instance=ExtResource("fire2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, -28)
 metadata/description = "Fuel beside ignition source"
 
-[node name="Caption" type="Label3D" parent="Hazards/fire2"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/fire2" unique_id=642427237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Fuel beside ignition source\nFire 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Fuel beside ignition source
+Fire 03"
+font_size = 42
+outline_size = 10
 
-[node name="housekeeping0" parent="Hazards" instance=ExtResource("housekeeping0")]
-position = Vector3(10.5, 0, -12)
+[node name="housekeeping0" parent="Hazards" unique_id=815575142 instance=ExtResource("housekeeping0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -12)
 metadata/description = "Scattered offcuts"
 
-[node name="Caption" type="Label3D" parent="Hazards/housekeeping0"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/housekeeping0" unique_id=1928047562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Scattered offcuts\nHousekeeping 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Scattered offcuts
+Housekeeping 01"
+font_size = 42
+outline_size = 10
 
-[node name="housekeeping1" parent="Hazards" instance=ExtResource("housekeeping1")]
-position = Vector3(10.5, 0, -20)
+[node name="housekeeping1" parent="Hazards" unique_id=1458981304 instance=ExtResource("housekeeping1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -20)
 metadata/description = "Trailing cable"
 
-[node name="Caption" type="Label3D" parent="Hazards/housekeeping1"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/housekeeping1" unique_id=108979241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Trailing cable\nHousekeeping 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Trailing cable
+Housekeeping 02"
+font_size = 42
+outline_size = 10
 
-[node name="housekeeping2" parent="Hazards" instance=ExtResource("housekeeping2")]
-position = Vector3(10.5, 0, -28)
+[node name="housekeeping2" parent="Hazards" unique_id=1098695214 instance=ExtResource("housekeeping2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -28)
 metadata/description = "Broken blocks"
 
-[node name="Caption" type="Label3D" parent="Hazards/housekeeping2"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/housekeeping2" unique_id=705933394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Broken blocks\nHousekeeping 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Broken blocks
+Housekeeping 03"
+font_size = 42
+outline_size = 10
 
-[node name="traffic0" parent="Hazards" instance=ExtResource("traffic0")]
-position = Vector3(15.75, 0, -12)
+[node name="traffic0" parent="Hazards" unique_id=838395764 instance=ExtResource("traffic0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 0, -12)
 metadata/description = "Obscured rear view"
 
-[node name="Caption" type="Label3D" parent="Hazards/traffic0"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/traffic0" unique_id=544161343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Obscured rear view\nTraffic 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Obscured rear view
+Traffic 01"
+font_size = 42
+outline_size = 10
 
-[node name="traffic1" parent="Hazards" instance=ExtResource("traffic1")]
-position = Vector3(15.75, 0, -20)
+[node name="traffic1" parent="Hazards" unique_id=1406305939 instance=ExtResource("traffic1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 0, -20)
 metadata/description = "Pedestrian in truck path"
 
-[node name="Caption" type="Label3D" parent="Hazards/traffic1"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/traffic1" unique_id=700764742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Pedestrian in truck path\nTraffic 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Pedestrian in truck path
+Traffic 02"
+font_size = 42
+outline_size = 10
 
-[node name="traffic2" parent="Hazards" instance=ExtResource("traffic2")]
-position = Vector3(15.75, 0, -28)
+[node name="traffic2" parent="Hazards" unique_id=891681848 instance=ExtResource("traffic2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 0, -28)
 metadata/description = "Blind corner at delivery"
 
-[node name="Caption" type="Label3D" parent="Hazards/traffic2"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/traffic2" unique_id=865184090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Blind corner at delivery\nTraffic 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Blind corner at delivery
+Traffic 03"
+font_size = 42
+outline_size = 10
 
-[node name="exposure0" parent="Hazards" instance=ExtResource("exposure0")]
-position = Vector3(21.0, 0, -12)
+[node name="exposure0" parent="Hazards" unique_id=564905032 instance=ExtResource("exposure0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -12)
 metadata/description = "Heavy manual load"
 
-[node name="Caption" type="Label3D" parent="Hazards/exposure0"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/exposure0" unique_id=391811282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Heavy manual load\nExposure 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Heavy manual load
+Exposure 01"
+font_size = 42
+outline_size = 10
 
-[node name="exposure1" parent="Hazards" instance=ExtResource("exposure1")]
-position = Vector3(21.0, 0, -20)
+[node name="exposure1" parent="Hazards" unique_id=1858139238 instance=ExtResource("exposure1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -20)
 metadata/description = "Dust plume"
 
-[node name="Caption" type="Label3D" parent="Hazards/exposure1"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/exposure1" unique_id=522431718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Dust plume\nExposure 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Dust plume
+Exposure 02"
+font_size = 42
+outline_size = 10
 
-[node name="exposure2" parent="Hazards" instance=ExtResource("exposure2")]
-position = Vector3(21.0, 0, -28)
+[node name="exposure2" parent="Hazards" unique_id=543492020 instance=ExtResource("exposure2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -28)
 metadata/description = "Noisy equipment"
 
-[node name="Caption" type="Label3D" parent="Hazards/exposure2"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/exposure2" unique_id=1942601546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Noisy equipment\nExposure 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Noisy equipment
+Exposure 03"
+font_size = 42
+outline_size = 10
 
-[node name="weather0" parent="Hazards" instance=ExtResource("weather0")]
-position = Vector3(26.25, 0, -12)
+[node name="weather0" parent="Hazards" unique_id=196177631 instance=ExtResource("weather0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 0, -12)
 metadata/description = "Worker resting in direct sun"
 
-[node name="Caption" type="Label3D" parent="Hazards/weather0"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/weather0" unique_id=1545290714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Worker resting in direct sun\nWeather 01"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Worker resting in direct sun
+Weather 01"
+font_size = 42
+outline_size = 10
 
-[node name="weather1" parent="Hazards" instance=ExtResource("weather1")]
-position = Vector3(26.25, 0, -20)
+[node name="weather1" parent="Hazards" unique_id=782624257 instance=ExtResource("weather1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 0, -20)
 metadata/description = "Water on walkway"
 
-[node name="Caption" type="Label3D" parent="Hazards/weather1"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/weather1" unique_id=13370075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Water on walkway\nWeather 02"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Water on walkway
+Weather 02"
+font_size = 42
+outline_size = 10
 
-[node name="weather2" parent="Hazards" instance=ExtResource("weather2")]
-position = Vector3(26.25, 0, -28)
+[node name="weather2" parent="Hazards" unique_id=1003237290 instance=ExtResource("weather2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 0, -28)
 metadata/description = "Unshaded rest station"
 
-[node name="Caption" type="Label3D" parent="Hazards/weather2"]
-position = Vector3(0, 2.86, 0)
-billboard = 1
-pixel_size = 0.0046
-font_size = 42
-outline_size = 10
-outline_modulate = Color(0.03,0.06,0.11,1)
+[node name="Caption" type="Label3D" parent="Hazards/weather2" unique_id=823276586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
 visibility_range_end = 10.8
 visibility_range_end_margin = 0.35
-text = "Unshaded rest station\nWeather 03"
+pixel_size = 0.0046
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Unshaded rest station
+Weather 03"
+font_size = 42
+outline_size = 10
 
-[node name="Drills" type="Marker3D" parent="Stops"]
-position = Vector3(0, 1.01, 11)
-rotation_degrees = Vector3(0,0,0)
+[node name="Stops" type="Node3D" parent="." unique_id=459803296]
 
-[node name="Water" type="Marker3D" parent="Stops"]
-position = Vector3(11, 1.01, 8)
-rotation_degrees = Vector3(0,0,0)
+[node name="Drills" type="Marker3D" parent="Stops" unique_id=544229396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 11)
 
-[node name="Crew" type="Marker3D" parent="Stops"]
-position = Vector3(-14.6, 1.01, 7.6)
-rotation_degrees = Vector3(0,0,0)
+[node name="Water" type="Marker3D" parent="Stops" unique_id=635073562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.01, 8)
 
-[node name="Hazards" type="Marker3D" parent="Stops"]
-position = Vector3(0, 1.01, -6)
-rotation_degrees = Vector3(0,0,0)
+[node name="Crew" type="Marker3D" parent="Stops" unique_id=989789781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 1.01, 7.6)
 
-[node name="Equipment" type="Marker3D" parent="Stops"]
-position = Vector3(21, 1.01, 9)
-rotation_degrees = Vector3(0,0,0)
+[node name="Hazards" type="Marker3D" parent="Stops" unique_id=1387424956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, -6)
 
-[node name="Vehicles" type="Marker3D" parent="Stops"]
-position = Vector3(-14.6, 1.01, 5.4)
-rotation_degrees = Vector3(0,180,0)
+[node name="Equipment" type="Marker3D" parent="Stops" unique_id=81205813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 1.01, 9)
 
-[node name="Height" type="Marker3D" parent="Stops"]
-position = Vector3(-21, 1.01, -6)
-rotation_degrees = Vector3(0,0,0)
+[node name="Vehicles" type="Marker3D" parent="Stops" unique_id=1937188992]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14.6, 1.01, 5.4)
 
-[node name="Traffic" type="Marker3D" parent="Stops"]
-position = Vector3(21, 1.01, -6)
-rotation_degrees = Vector3(0,0,0)
+[node name="Height" type="Marker3D" parent="Stops" unique_id=1621010798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.01, -6)
 
-[node name="Wiring" type="Marker3D" parent="Stops"]
-position = Vector3(13, 1.01, 5.6)
-rotation_degrees = Vector3(0,0,0)
+[node name="Traffic" type="Marker3D" parent="Stops" unique_id=807985144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 1.01, -6)
 
-[node name="Walkway" type="Marker3D" parent="Stops"]
-position = Vector3(26.25, 1.01, -17.4)
+[node name="Wiring" type="Marker3D" parent="Stops" unique_id=1636665048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.01, 5.6)
 
-[node name="Dust" type="Marker3D" parent="Stops"]
-position = Vector3(21, 1.01, -16.8)
+[node name="Walkway" type="Marker3D" parent="Stops" unique_id=1022167790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 1.01, -17.4)
 
-[node name="Noise" type="Marker3D" parent="Stops"]
-position = Vector3(21, 1.01, -24.8)
+[node name="Dust" type="Marker3D" parent="Stops" unique_id=900632419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 1.01, -16.8)
 
-[node name="Tools" type="CanvasLayer" parent="."]
+[node name="Noise" type="Marker3D" parent="Stops" unique_id=1209428482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 1.01, -24.8)
+
+[node name="Fleet" parent="." unique_id=468500373 instance=ExtResource("fleet")]
+
+[node name="Mixer" parent="Fleet" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 14)
+
+[node name="Hull" parent="Fleet/Mixer/Body" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.73, 0)
+
+[node name="Caption" type="Label3D" parent="Fleet/Mixer" index="2" unique_id=1796529889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
+visibility_range_end = 18.0
+visibility_range_end_margin = 0.35
+pixel_size = 0.006
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Concrete mixer"
+font_size = 42
+outline_size = 10
+
+[node name="Pickup" parent="Fleet" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 14)
+
+[node name="Hull" parent="Fleet/Pickup/Body" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+
+[node name="Caption" type="Label3D" parent="Fleet/Pickup" index="2" unique_id=1006522465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.28, 0)
+visibility_range_end = 18.0
+visibility_range_end_margin = 0.35
+pixel_size = 0.006
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Pickup"
+font_size = 42
+outline_size = 10
+
+[node name="Truck" parent="Fleet" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 14)
+
+[node name="Hull" parent="Fleet/Truck/Body" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.63, 0)
+
+[node name="Caption" type="Label3D" parent="Fleet/Truck" index="2" unique_id=276074693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
+visibility_range_end = 18.0
+visibility_range_end_margin = 0.35
+pixel_size = 0.006
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Tipper"
+font_size = 42
+outline_size = 10
+
+[node name="Delivery" parent="Fleet" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 14)
+
+[node name="Hull" parent="Fleet/Delivery/Body" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+
+[node name="Caption" type="Label3D" parent="Fleet/Delivery" index="2" unique_id=1852075727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.28, 0)
+visibility_range_end = 18.0
+visibility_range_end_margin = 0.35
+pixel_size = 0.006
+billboard = 1
+outline_modulate = Color(0.03, 0.06, 0.11, 1)
+text = "Delivery pickup"
+font_size = 42
+outline_size = 10
+
+[node name="Tools" type="CanvasLayer" parent="." unique_id=2097304511]
 layer = 4
 
-[node name="Bar" type="PanelContainer" parent="Tools"]
+[node name="Bar" type="PanelContainer" parent="Tools" unique_id=817411368]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_top = 10.0
 grow_horizontal = 2
 theme = SubResource("ui")
 
-[node name="Actions" type="HBoxContainer" parent="Tools/Bar"]
+[node name="Actions" type="HBoxContainer" parent="Tools/Bar" unique_id=1046822302]
+layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Tools/Bar/Actions"]
+[node name="Title" type="Label" parent="Tools/Bar/Actions" unique_id=2019734196]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.27, 1)
 text = "Sandbox  "
-theme_override_colors/font_color = Color(1,0.8,0.27,1)
 
-[node name="Area" type="OptionButton" parent="Tools/Bar/Actions"]
+[node name="Area" type="OptionButton" parent="Tools/Bar/Actions" unique_id=766294750]
 custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
 item_count = 13
 popup/item_0/text = "Drills"
 popup/item_0/id = 0
@@ -1186,8 +1225,9 @@ popup/item_11/id = 11
 popup/item_12/text = "Models"
 popup/item_12/id = 12
 
-[node name="Weather" type="OptionButton" parent="Tools/Bar/Actions"]
+[node name="Weather" type="OptionButton" parent="Tools/Bar/Actions" unique_id=2062615131]
 custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
 item_count = 4
 popup/item_0/text = "Morning"
 popup/item_0/id = 0
@@ -1198,8 +1238,9 @@ popup/item_2/id = 2
 popup/item_3/text = "Rainy"
 popup/item_3/id = 3
 
-[node name="Motion" type="OptionButton" parent="Tools/Bar/Actions"]
+[node name="Motion" type="OptionButton" parent="Tools/Bar/Actions" unique_id=1556685894]
 custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
 item_count = 10
 popup/item_0/text = "All motions"
 popup/item_0/id = 0
@@ -1222,31 +1263,35 @@ popup/item_8/id = 8
 popup/item_9/text = "Rest"
 popup/item_9/id = 9
 
-[node name="Shuffle" type="Button" parent="Tools/Bar/Actions"]
+[node name="Shuffle" type="Button" parent="Tools/Bar/Actions" unique_id=1412365848]
+layout_mode = 2
 text = "New crew"
 
-[node name="Gloves" type="Button" parent="Tools/Bar/Actions"]
+[node name="Gloves" type="Button" parent="Tools/Bar/Actions" unique_id=2039193032]
+layout_mode = 2
 text = "Gloves"
 
-[node name="Reset" type="Button" parent="Tools/Bar/Actions"]
+[node name="Reset" type="Button" parent="Tools/Bar/Actions" unique_id=188429593]
+layout_mode = 2
 text = "Reset"
 
-[node name="Dot" type="Label" parent="Tools"]
+[node name="Dot" type="Label" parent="Tools" unique_id=1283844625]
+anchors_preset = 8
 anchor_left = 0.5
-anchor_right = 0.5
 anchor_top = 0.5
+anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-text = "+"
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 20
+text = "+"
 
-[node name="Message" type="PanelContainer" parent="Tools"]
+[node name="Message" type="PanelContainer" parent="Tools" unique_id=233007924]
+anchors_preset = 7
 anchor_left = 0.5
-anchor_right = 0.5
 anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
 offset_bottom = -12.0
 grow_horizontal = 2
@@ -1254,20 +1299,26 @@ grow_vertical = 0
 mouse_filter = 2
 theme = SubResource("ui")
 
-[node name="Hint" type="Label" parent="Tools/Message"]
-horizontal_alignment = 1
-mouse_filter = 2
+[node name="Hint" type="Label" parent="Tools/Message" unique_id=1842681495]
+layout_mode = 2
 text = "Step on a pad to start"
+horizontal_alignment = 1
 
-[node name="Activity" type="CanvasLayer" parent="."]
+[node name="Activity" type="CanvasLayer" parent="." unique_id=626389771]
 layer = 6
 
-[node name="TPass" parent="Activity" instance=ExtResource("tpass")]
+[node name="TPass" parent="Activity" unique_id=1671948025 instance=ExtResource("tpass")]
 visible = false
+layout_mode = 3
 
-[node name="Dialogue" parent="Activity" instance=ExtResource("dialogue")]
+[node name="Dialogue" parent="Activity" unique_id=406935638 instance=ExtResource("dialogue")]
 visible = false
-
-[editable path="Fleet"]
+layout_mode = 3
 
 [node name="ModelLibrary" parent="." instance=ExtResource("library")]
+
+[editable path="Fleet"]
+[editable path="Fleet/Mixer"]
+[editable path="Fleet/Pickup"]
+[editable path="Fleet/Truck"]
+[editable path="Fleet/Delivery"]

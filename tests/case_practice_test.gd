@@ -29,6 +29,15 @@ func answer(game, id) -> void:
 	check(game._attempt.completion_gap().is_empty(), "worksheet incomplete")
 
 
+func tap_settings(button: Button) -> void:
+	for down in [true, false]:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.position = button.get_global_rect().get_center()
+		tap.pressed = down
+		root.push_input(tap, true)
+
+
 func test() -> void:
 	var seen := {}
 	for i in 1000:
@@ -50,6 +59,36 @@ func test() -> void:
 		root.add_child(game)
 		game._action(0)
 		game._choose_weather("evening")
+		if variant == 0:
+			game._process(0.0)
+			check(game.guide_panel.visible, "Office task visible before opening book")
+			game._controls.open_book_button.pressed.emit()
+			game._process(0.0)
+			check(game._controls.hazard_book.visible and not game.guide_panel.visible, "Task hidden while reading hazard book")
+			var book = game._controls.hazard_book
+			var gear_button = game.get_node("Practice/Pause")
+			check(book.get_canvas_layer_node().layer > gear_button.get_canvas_layer_node().layer, "Book draws above Settings")
+			var elapsed = game.checkpoint_time
+			await process_frame
+			await process_frame
+			check(game.checkpoint_time > elapsed, "Inspection clock advances while reading")
+			tap_settings(gear_button)
+			check(game.mode == "" and book.active, "Settings cannot receive taps through book")
+			book.results[0].pressed.emit()
+			check(book.get_node("%Detail").visible, "Detail opens before Back")
+			game.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+			check(game.mode == "" and book.active and not book.get_node("%Detail").visible, "Back from detail returns only to index")
+			game.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+			check(game.mode == "" and not book.active and game._player.is_input_enabled(), "Back from index resumes inspection")
+			game.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+			check(game.mode == "pause", "Normal Back pauses after closing")
+			game._action(0)
+			game._process(0.0)
+			tap_settings(gear_button)
+			check(game.mode == "pause", "Settings accepts taps after closing")
+			game._action(0)
+			game._process(0.0)
+			check(game.guide_panel.visible, "Office task restored after closing book")
 		var before_office = game._player.position
 		game._player.global_position = game.get_node("Site/Office/OfficeWindow").global_position + Vector3.BACK
 		game._update_prompt()

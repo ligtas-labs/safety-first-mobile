@@ -43,6 +43,21 @@ func _check_scene(path: String, size: Vector2i) -> void:
 	await _frames(12)
 	_check(player.position.distance_to(origin) > 0.2, "Joystick moves the player")
 	_check(animation.is_playing() and not is_equal_approx(animation.current_animation_position, animation_position), "Hand animation advances while walking")
+	if path.contains("controls_test"):
+		player.enter_slippery_surface()
+		controls.open_book_button.pressed.emit()
+		var reading: Transform3D = player.transform
+		await _frames(6)
+		controls.hazard_book.close_book()
+		_drag(viewport, 0, joystick + Vector2(36, 0), Vector2(36, 0))
+		await _frames(4)
+		_check(player.transform.is_equal_approx(reading), "A held drag cannot restart motion after reading")
+		_touch(viewport, 0, joystick, false)
+		player.exit_slippery_surface()
+		_touch(viewport, 0, joystick, true)
+		_drag(viewport, 0, joystick + Vector2(36, 0), Vector2(36, 0))
+		await _frames(6)
+		_check(player.position.distance_to(reading.origin) > 0.05, "Fresh joystick input resumes movement")
 	var look_start: Vector3 = player.rotation
 	var look_point := Vector2(size) * Vector2(0.55, 0.4)
 	_touch(viewport, 1, look_point, true)

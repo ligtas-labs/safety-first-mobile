@@ -5,6 +5,7 @@ signal preview_closed
 signal exit_requested
 signal attempt_completed
 
+var _camera_visible_before_book := false
 var account_launch := false
 
 const HotWorkCase := preload("res://content/cases/hot_work/hot_work_case.gd")
@@ -70,6 +71,8 @@ func _ready() -> void:
 	_player.look_at(Vector3($Workshop/SparksTarget.position.x, _player.position.y, $Workshop/SparksTarget.position.z))
 	_camera.look_at($Workshop/SparksTarget.global_position)
 	super()
+	_controls.hazard_book.opened.connect(_suspend_camera)
+	_controls.hazard_book.closed.connect(_restore_camera)
 	_result.close_requested.connect(_close_worksheet)
 	_result.worksheet_requested.connect(_review_result_worksheet)
 	_result.retry_requested.connect(_retry_attempt)
@@ -179,7 +182,39 @@ func _open_assessment(opener: Button) -> void:
 		guidance = _assessment_summary()
 	_assessment.open(_attempt.stage, guidance)
 
+func _suspend_camera() -> void:
+	_camera_visible_before_book = _camera_layer.visible
+	_camera_layer.hide()
+
+
+func _restore_camera() -> void:
+	if _camera_visible_before_book and not _worksheet.visible and not _assessment.visible and not _capture_in_progress:
+		_camera_layer.show()
+
+
+func _physics_process(delta: float) -> void:
+	if not _controls.book_is_open:
+		super(delta)
+
+
+func _take_photo() -> void:
+	if not _controls.book_is_open:
+		super()
+
+
+func _open_initial_worksheet(opener: Button) -> void:
+	if not _controls.book_is_open:
+		super(opener)
+
+
+func _open_reassessment_worksheet(opener: Button) -> void:
+	if not _controls.book_is_open:
+		super(opener)
+
+
 func _submit_from_hud(opener: Button) -> void:
+	if _controls.book_is_open:
+		return
 	if _capture_in_progress: return
 	if _attempt.stage == "complete":
 		_worksheet_opener = opener
@@ -424,6 +459,8 @@ func _after_hazard_identified() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if is_node_ready() and _controls.handle_book_back():
+			return
 		if account_launch:
 			_request_leave()
 		else:
