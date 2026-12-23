@@ -64,7 +64,7 @@ godot --headless --path . --script res://tests/test_hirac_priority.gd
 
 The import command matches the current CI check. Existing headless tests cover browser handoff and student account behavior. The HIRAC checks use the synthetic `hot_work_v5` and `alternate_hirac_v2` fixtures. They cover camera shots, photo order, risk mapping, draft restoration, Phase 2 dropdowns, exposed groups, and measure-dependent reasons. Landscape checks at 844 × 390, 640 × 360, and 568 × 320 exercise the new controls and scrolling. Verify touch on a target Android device when an export is available. Record the engine version, build, device, Android version and applicable observed results. Follow [the test-first workflow](CONTRIBUTING.md#test-driven-development) for shared rules, saves and sync.
 
-The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `tests/fixtures/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
+The movement integration test exercises walking, collision blocking, multi-touch aiming and capture, worksheet input suspension, and resuming without held touches. It also runs the original `gyms/controls_test.tscn` and checks its Inspect feedback. The hot-work scene uses layer 1 for solid scenery and layer 2 for photo targets. The player walks against solid scenery, while the capture ray checks both layers and excludes the player.
 
 ## Repository layout
 

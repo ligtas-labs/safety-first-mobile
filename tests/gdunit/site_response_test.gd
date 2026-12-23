@@ -1,6 +1,70 @@
 extends GdUnitTestSuite
 
 
+func test_extinguisher_shoulders_and_reach() -> void:
+	var hud = auto_free(load("res://content/hud.tscn").instantiate())
+	add_child(hud)
+	var player = auto_free(load("res://content/player.tscn").instantiate())
+	add_child(player)
+	player.set_physics_process(false)
+	var held = player.extinguisher
+	var sk: Skeleton3D = player.skeleton
+	var body: Node3D = player.get_node("Body")
+	player.hands.hide()
+	held.show()
+	# Sample the authored hold pose before the reach solver runs.
+	player.hand_animation.mixer_applied.disconnect(player._fit_extinguisher_hand)
+	player.hand_animation.advance(0.0)
+	var lengths := {}
+	for bone in [player.left_forearm, player.left_hand, player.right_forearm, player.right_hand]:
+		lengths[bone] = sk.get_bone_pose_position(bone).length()
+	player.hand_animation.mixer_applied.connect(player._fit_extinguisher_hand)
+	var rig_home: Vector3 = held.rig_home
+	var nozzle_home: Vector3 = held.nozzle_home
+	for pitch in [-80, -40, 0, 40, 80, 75, 0]:
+		# Force both targets beyond reach, then return to the authored pose.
+		var offset := Vector3.FORWARD * 0.5 if pitch == 75 else Vector3.ZERO
+		held.rig_home = rig_home + offset
+		held.nozzle_home = nozzle_home + offset
+		player.camera.rotation_degrees.x = pitch
+		var aim: Vector3 = player.camera.to_global(Vector3(0.2, 0.1, -3))
+		held.reset_pose()
+		for phase in ["twist", "pull", "spray"]:
+			match phase:
+				"twist": held.set_twist_progress(0.4)
+				"pull": held.set_pull_progress(0.9)
+				"spray":
+					held.set_pull_progress(1.0)
+					held.aim_at(aim)
+					held.set_squeezing(true)
+			player.hand_animation.advance(0.0)
+			if not offset.is_zero_approx():
+				assert_float(held.rig.position.z).is_greater(held.rig_home.z)
+				if phase == "spray":
+					assert_float(held.nozzle.position.z).is_greater(held.nozzle_home.z)
+			assert_bool(player.arm_placement.is_visible_in_tree()).is_true()
+			for shoulder in [player.left_arm, player.right_arm]:
+				var origin := sk.get_bone_global_pose(shoulder).origin
+				assert_bool(player.arm_placement.to_global(origin).distance_to(body.to_global(origin)) < 0.001).is_true()
+			for bone in lengths:
+				assert_bool(absf(sk.get_bone_pose_position(bone).length() - lengths[bone]) < 0.001).is_true()
+			var left: Transform3D = body.global_transform * sk.get_bone_global_pose(player.left_hand)
+			var right: Transform3D = body.global_transform * sk.get_bone_global_pose(player.right_hand)
+			var center: Vector3 = player.handle.global_position.lerp(player.lever.global_position, 0.5)
+			assert_bool((right * Vector3(-0.028, 0.097, 0)).distance_to(center) < 0.002).is_true()
+			if phase == "spray":
+				var collar: Vector3 = held.nozzle.to_global(Vector3(0, 0, -0.023))
+				assert_bool((left * player.HOSE_GRASP).distance_to(collar) < 0.002).is_true()
+				var tip: Node3D = held.foam_particles
+				assert_bool((-tip.global_basis.z).dot(tip.global_position.direction_to(aim)) > 0.999).is_true()
+			else:
+				assert_bool((left * player.PIN_PINCH).distance_to(player.pin_ring.global_position) < 0.002).is_true()
+	assert_bool(held.rig.position.is_equal_approx(rig_home)).is_true()
+	assert_bool(held.nozzle.position.is_equal_approx(nozzle_home)).is_true()
+	held.hide()
+	assert_bool(player.arm_placement.get_parent() == player.hands).is_true()
+
+
 func test_case_emergency_response() -> void:
 	var game = load("res://content/cases/work_at_height/work_at_height.tscn").instantiate()
 	game.run = game.Generator.start(game.LEVEL, [])
