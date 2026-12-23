@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hazard_book/detail_page.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/hazard_book/hazard_figure.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/hazard_book/spine.tscn" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="arrow"]
+bg_color = Color(0.91, 0.87, 0.75, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+expand_margin_left = -8.0
+expand_margin_right = -8.0
+expand_margin_top = -8.0
+expand_margin_bottom = -8.0
+
+[sub_resource type="StyleBoxFlat" id="active"]
+bg_color = Color(1, 0.76, 0.33, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+expand_margin_left = -8.0
+expand_margin_right = -8.0
+expand_margin_top = -8.0
+expand_margin_bottom = -8.0
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+expand_margin_left = -8.0
+expand_margin_right = -8.0
+expand_margin_top = -8.0
+expand_margin_bottom = -8.0
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.44, 0.35, 0.22, 1)
+
+[node name="Detail" type="HBoxContainer" ]
+unique_name_in_owner = true
+size_flags_vertical = 3
+script = ExtResource("1")
+theme_override_constants/separation = 6
+
+
+[node name="LeftPage" type="Control" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Left" type="VBoxContainer" parent="LeftPage"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+[node name="BackButton" type="Button" parent="LeftPage/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("arrow")
+theme_override_styles/disabled = SubResource("arrow")
+theme_override_styles/hover = SubResource("active")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/focus = SubResource("focus")
+text = "<"
+tooltip_text = "Return to entries"
+size_flags_horizontal = 0
+
+[node name="Figure" parent="LeftPage/Left" instance=ExtResource("2")]
+unique_name_in_owner = true
+alignment_vertical = 0
+
+[node name="ImageGap" type="Control" parent="LeftPage/Left"]
+mouse_filter = 2
+
+
+
+[node name="HazardName" type="Label" parent="LeftPage/Left"]
+theme_type_variation = &"BookHeading"
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 20
+text = ""
+
+
+[node name="Caption" type="Label" parent="LeftPage/Left"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+text = ""
+
+
+[node name="Binding" parent="." instance=ExtResource("3")]
+custom_minimum_size = Vector2(20, 0)
+unique_name_in_owner = true
+
+
+
+[node name="Right" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+
+
+
+[node name="Navigation" type="HBoxContainer" parent="Right"]
+unique_name_in_owner = true
+alignment = 2
+
+[node name="NextHazard" type="Button" parent="Right/Navigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("arrow")
+theme_override_styles/disabled = SubResource("arrow")
+theme_override_styles/hover = SubResource("active")
+theme_override_styles/pressed = SubResource("active")
+theme_override_styles/focus = SubResource("focus")
+text = ">"
+tooltip_text = "Next hazard"
+
+[node name="DetailClose" type="Button" parent="Right/Navigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+text = "X"
+tooltip_text = "Close hazard book"
+
+[node name="Stack" type="MarginContainer" parent="Right"]
+size_flags_vertical = 3
+
+[node name="Reading" type="ScrollContainer" parent="Right/Stack"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+
+[node name="Body" type="VBoxContainer" parent="Right/Stack/Reading"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+
+
+[node name="Overview" type="VBoxContainer" parent="Right/Stack/Reading/Body"]
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+
+
+[node name="Heading0" type="Label" parent="Right/Stack/Reading/Body/Overview"]
+theme_type_variation = &"BookHeading"
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19
+text = "Description"
+
+
+[node name="Description" type="Label" parent="Right/Stack/Reading/Body/Overview"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+text = ""
+
+
+[node name="Heading1" type="Label" parent="Right/Stack/Reading/Body/Overview"]
+theme_type_variation = &"BookHeading"
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19
+text = "Who could be harmed"
+
+
+[node name="People" type="Label" parent="Right/Stack/Reading/Body/Overview"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+text = ""
+
+
+[node name="Guidance" type="VBoxContainer" parent="Right/Stack/Reading/Body"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 6
+
+
+[node name="Heading2" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+theme_type_variation = &"BookHeading"
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19
+text = "Possible harm"
+
+
+[node name="Harm" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+text = ""
+
+
+[node name="Heading3" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+theme_type_variation = &"BookHeading"
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19
+text = "Precautions"
+
+
+[node name="ControlText" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+text = ""
+
+
+[node name="Heading4" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+theme_type_variation = &"BookHeading"
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19
+text = "Sources"
+
+
+[node name="Sources" type="VBoxContainer" parent="Right/Stack/Reading/Body/Guidance"]
+unique_name_in_owner = true
+
+
+
+[node name="NoSources" type="Label" parent="Right/Stack/Reading/Body/Guidance"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+text = "No sources listed."
+
+
+
+
+[node name="Footer" type="HBoxContainer" parent="Right"]
+theme_override_constants/separation = 2
+unique_name_in_owner = true
+
+
+
+[node name="Folio" type="Label" parent="Right/Footer"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "1 / 2"
+
+
+[node name="Turn" type="Button" parent="Right/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,48)
+text = "Next page  ›"

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+[ext_resource type="Material" path="res://content/shared/hazards/site_surfaces.tres" id="finish"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/housekeeping/housekeeping0.glb" id="model"]
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(2.17, 0.19, 1.04)
+[node name="housekeeping0" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+metadata/hazard_id = "housekeeping"
+[node name="Art" parent="." instance=ExtResource("model")]
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.095, 0)
+shape = SubResource("hit")
+
+[node name="housekeeping0" parent="Art" index="0"]
+material_override = ExtResource("finish")
+
+[editable path="Art"]

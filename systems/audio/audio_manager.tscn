@@ -1,0 +1,148 @@
+[gd_scene format=3 uid="uid://e0r7ni8myou4"]
+
+[ext_resource type="AudioStream" uid="uid://b3ubc53moes4o" path="res://assets/audio/camera_shutter.wav" id="10_3dbr4"]
+[ext_resource type="AudioStream" uid="uid://d1vujhpxlx60n" path="res://assets/audio/alarm.wav" id="alarm"]
+[ext_resource type="AudioStream" uid="uid://cfbq4ohi74h3v" path="res://assets/audio/click.wav" id="click"]
+[ext_resource type="AudioStream" uid="uid://dw3110fsl7l8f" path="res://assets/audio/fire.ogg" id="fire"]
+[ext_resource type="AudioStream" uid="uid://dvf3lxoma4h8d" path="res://assets/audio/gear.wav" id="gear"]
+[ext_resource type="AudioStream" uid="uid://dn46j146rubbj" path="res://assets/audio/inspect.wav" id="inspect"]
+[ext_resource type="AudioStream" uid="uid://24t3ws88tn1g" path="res://assets/audio/page.wav" id="page"]
+[ext_resource type="AudioStream" uid="uid://ctc50pi7clgfk" path="res://assets/audio/quake.ogg" id="quake"]
+[ext_resource type="AudioStream" uid="uid://bvk6q7klrpn1c" path="res://assets/audio/rain.ogg" id="rain"]
+[ext_resource type="Script" uid="uid://c7ssd7pl7cgdh" path="res://systems/audio/audio_manager.gd" id="script"]
+[ext_resource type="AudioStream" uid="uid://cgyo5ghfirlwe" path="res://assets/audio/site.ogg" id="site"]
+[ext_resource type="AudioStream" uid="uid://x0sgufw008qw" path="res://assets/audio/splash.wav" id="splash"]
+[ext_resource type="AudioStream" uid="uid://bu2cn0xjpfwni" path="res://assets/audio/spray.ogg" id="spray"]
+[ext_resource type="AudioStream" uid="uid://dcyalqg3uf4ic" path="res://assets/audio/start.wav" id="start"]
+[ext_resource type="AudioStream" uid="uid://hnqso0wyk22e" path="res://assets/audio/step.wav" id="step"]
+[ext_resource type="PackedScene" path="res://systems/audio/site_voices.tscn" id="voices"]
+
+[node name="AudioManager" type="Node" unique_id=1058717967]
+process_mode = 3
+script = ExtResource("script")
+
+[node name="alarm" type="AudioStreamPlayer" parent="." unique_id=466251058]
+process_mode = 1
+stream = ExtResource("alarm")
+volume_db = -18.0
+bus = &"Effects"
+
+[node name="click" type="AudioStreamPlayer" parent="." unique_id=1881520039]
+process_mode = 3
+stream = ExtResource("click")
+volume_db = -11.0
+max_polyphony = 3
+bus = &"Interface"
+
+[node name="fire" type="AudioStreamPlayer" parent="." unique_id=1354705343]
+process_mode = 1
+stream = ExtResource("fire")
+volume_db = -7.0
+bus = &"Ambience"
+
+[node name="gear" type="AudioStreamPlayer" parent="." unique_id=1222679647]
+process_mode = 1
+stream = ExtResource("gear")
+volume_db = -3.0
+bus = &"Effects"
+
+[node name="inspect" type="AudioStreamPlayer" parent="." unique_id=2046947256]
+process_mode = 1
+stream = ExtResource("inspect")
+volume_db = -3.0
+bus = &"Effects"
+
+[node name="page" type="AudioStreamPlayer" parent="." unique_id=1246548628]
+process_mode = 3
+stream = ExtResource("page")
+volume_db = -3.0
+bus = &"Interface"
+
+[node name="quake" type="AudioStreamPlayer" parent="." unique_id=340511353]
+process_mode = 1
+stream = ExtResource("quake")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="rain" type="AudioStreamPlayer" parent="." unique_id=1324263686]
+process_mode = 1
+stream = ExtResource("rain")
+volume_db = -8.0
+bus = &"Ambience"
+
+[node name="shutter" type="AudioStreamPlayer" parent="." unique_id=1752616309]
+process_mode = 1
+stream = ExtResource("10_3dbr4")
+volume_db = -3.0
+bus = &"Effects"
+
+[node name="site" type="AudioStreamPlayer" parent="." unique_id=432391832]
+process_mode = 1
+stream = ExtResource("site")
+volume_db = -17.0
+bus = &"Ambience"
+
+[node name="splash" type="AudioStreamPlayer" parent="." unique_id=572117206]
+process_mode = 1
+stream = ExtResource("splash")
+volume_db = -9.0
+bus = &"Effects"
+
+[node name="spray" type="AudioStreamPlayer" parent="." unique_id=286036031]
+process_mode = 1
+stream = ExtResource("spray")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="start" type="AudioStreamPlayer" parent="." unique_id=1274117441]
+process_mode = 1
+stream = ExtResource("start")
+volume_db = -6.0
+bus = &"Music"
+
+[node name="step" type="AudioStreamPlayer" parent="." unique_id=1582279395]
+process_mode = 1
+stream = ExtResource("step")
+volume_db = -10.0
+bus = &"Effects"
+
+[node name="Voices" parent="." unique_id=2046047533 instance=ExtResource("voices")]
+
+[node name="Spatial" type="Node" parent="." unique_id=1983187315]
+process_mode = 1
+
+[node name="SourceBlaze" type="AudioStreamPlayer3D" parent="Spatial" unique_id=431781141]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source0" type="AudioStreamPlayer3D" parent="Spatial" unique_id=1005491850]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source1" type="AudioStreamPlayer3D" parent="Spatial" unique_id=1365859084]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source2" type="AudioStreamPlayer3D" parent="Spatial" unique_id=554672309]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source3" type="AudioStreamPlayer3D" parent="Spatial" unique_id=1955578618]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source4" type="AudioStreamPlayer3D" parent="Spatial" unique_id=146538443]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source5" type="AudioStreamPlayer3D" parent="Spatial" unique_id=98604151]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source6" type="AudioStreamPlayer3D" parent="Spatial" unique_id=1668561856]
+unit_size = 2.5
+max_distance = 18.0
+
+[node name="Source7" type="AudioStreamPlayer3D" parent="Spatial" unique_id=1881575643]
+unit_size = 2.5
+max_distance = 18.0

@@ -1,0 +1,80 @@
+[gd_resource type="Theme" format=3 uid="uid://cbph50pfhk1qf"]
+
+[ext_resource type="FontVariation" path="res://ui/shared/branding/body.tres" id="body"]
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="heading"]
+
+[sub_resource type="StyleBoxFlat" id="over"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.98, 0.89, 0.66, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="selected"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(1, 0.76, 0.33, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.91, 0.87, 0.75, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="search"]
+content_margin_left = 10.0
+content_margin_right = 8.0
+bg_color = Color(0.08, 0.16, 0.22, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="search_focus"]
+draw_center = false
+border_color = Color(1, 0.76, 0.33, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[resource]
+default_font = ExtResource("body")
+BookHeading/base_type = &"Label"
+BookHeading/fonts/font = ExtResource("heading")
+default_font_size = 16
+Button/colors/font_color = Color(0.08, 0.16, 0.22, 1)
+Button/colors/font_focus_color = Color(0.08, 0.16, 0.22, 1)
+Button/colors/font_hover_color = Color(0.08, 0.16, 0.22, 1)
+Button/colors/font_hover_pressed_color = Color(0.08, 0.16, 0.22, 1)
+Button/colors/font_pressed_color = Color(0.08, 0.16, 0.22, 1)
+Button/colors/font_disabled_color = Color(0.38, 0.39, 0.39, 1)
+Button/styles/disabled = SubResource("normal")
+Button/styles/hover = SubResource("over")
+Button/styles/hover_pressed = SubResource("selected")
+Button/styles/normal = SubResource("normal")
+Button/styles/pressed = SubResource("selected")
+Label/colors/font_color = Color(0.08, 0.16, 0.22, 1)
+LineEdit/colors/font_placeholder_color = Color(0.88, 0.9, 0.93, 1)
+LineEdit/styles/normal = SubResource("search")
+LineEdit/styles/focus = SubResource("search_focus")
+OptionButton/styles/normal = SubResource("search")

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dr3o0n3v78vwj"]
+
+[ext_resource type="Script" uid="uid://cbfj8kcthqfk5" path="res://content/shared/construction/worker.gd" id="script"]
+[ext_resource type="PackedScene" uid="uid://bmhbiw81ar86m" path="res://content/cases/work_at_height/models/Worker.glb" id="Worker"]
+
+[sub_resource type="BoxShape3D" id="Crew"]
+size = Vector3(0.9, 1.85, 0.6)
+
+[node name="Worker" type="StaticBody3D" unique_id=1821368624]
+script = ExtResource("script")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=197805186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("Crew")
+
+[node name="Model" parent="." unique_id=874395099 instance=ExtResource("Worker")]
