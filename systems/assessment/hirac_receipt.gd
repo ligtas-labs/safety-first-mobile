@@ -18,6 +18,30 @@ static func matches(receipt: Variant, saved: Dictionary, archived := false) -> b
 	var grade: Variant = receipt.get("assessment")
 	if not grade is Dictionary or not is_same(grade.get("status"), "confirmed"):
 		return false
+	if saved.get("format") == 3:
+		if saved.upload.mode == "guided":
+			return grade.get("mode") == "guided" and not grade.has("overall_rating")
+		if not grade.get("items") is Array or grade.items.is_empty():
+			return false
+		var essential_miss := false
+		for item in grade.items:
+			if not item is Dictionary or not item.get("area") is String or item.get("possible") != 1:
+				return false
+			if not _is_points(item.get("earned")) or item.earned > 1 or not item.get("essential") is bool:
+				return false
+			essential_miss = essential_miss or (item.essential and item.earned == 0)
+		var calculated := Scoring.calculate(grade.items)
+		if calculated.is_empty() or grade.get("passes") != calculated.passes or not _same_number(grade.get("overall_rating"), calculated.overall_rating):
+			return false
+		if not grade.get("unmet_conditions") is Dictionary or grade.unmet_conditions.get("essential") != essential_miss:
+			return false
+		for key in ["area_ratings", "area_percentages", "area_counts", "area_points"]:
+			if not grade.get(key) is Dictionary or grade[key].size() != 7 or calculated[key].size() != 7:
+				return false
+			for area in calculated[key]:
+				if not _same_number(grade[key].get(area), calculated[key][area]):
+					return false
+		return true
 	var original: Variant = saved.get("assessment", {}).get("items")
 	var items: Variant = grade.get("items")
 	if not original is Array or not items is Array or items.size() != original.size():

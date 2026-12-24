@@ -172,7 +172,7 @@ func _refresh() -> void:
 		current = history[0]
 	$Details/%HistoryTab.disabled = false
 	$Details/%Play.disabled = false
-	$Details/%Restart.visible = not current.is_empty()
+	$Details/%Restart.visible = guest and not current.is_empty()
 	$Details/%Play.text = "Start practice" if current.is_empty() else "Continue case"
 	$Details/%HistoryTab.text = "Attempt history (%d)" % history.size() if not history.is_empty() else "Attempt history"
 	$Details/%Status.text = "Local practice"
@@ -229,6 +229,7 @@ func _show_attempt(open: bool, card: Control) -> void:
 
 
 func _restart() -> void:
+	if not guest: return
 	var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
 	var replacement := Generator.start(Level, history, {}, count)
 	if not replacement.is_empty():
@@ -315,7 +316,7 @@ func _finish_launch(packed: PackedScene, attempt: Dictionary, warm_up := false) 
 	host.get_parent().add_child(scene)
 
 
-func _return(action: String, previous: Dictionary) -> void:
+func _return(action: String, _previous: Dictionary) -> void:
 	if not scene:
 		return
 	scene.free()
@@ -332,4 +333,4 @@ func _return(action: String, previous: Dictionary) -> void:
 		_list()
 	if action in ["new", "retry"] and not $Details/%Play.disabled:
 		var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
-		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}, count))
+		_launch(MAP, Generator.start(Level, history, {}, count))

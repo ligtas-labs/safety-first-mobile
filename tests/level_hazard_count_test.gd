@@ -21,7 +21,10 @@ func test() -> void:
 	var history := []
 	var seen := {}
 	var count := Gen.scene_hazard_count(Map.resource_path, Level.hazard_count)
-	for i in 26:
+	# Three mandatory groups leave just one rotating slot at the four-hazard override.
+	# Delivery also consumes that slot once per event cycle.
+	var rounds := 26 if count >= 6 else Level.variants.size() * 2
+	for i in rounds:
 		var run := Gen.start(Level, history, {}, count)
 		check(run.selection.size() == count, "configured hazard count")
 		for group in run.selection:
@@ -50,6 +53,9 @@ func test() -> void:
 		catalog.host = host
 		catalog.history = history
 		catalog.current = history.front()
+		catalog._restart()
+		check(catalog.scene == null and catalog.current.id == history.front().id, "learner cannot discard the first attempt")
+		catalog.guest = true
 		catalog._restart()
 		var fresh: Dictionary = catalog.scene.run
 		check(fresh.replaces == history.front().id and fresh.parent.is_empty(), "restart is independent")

@@ -31,7 +31,15 @@ func answer(game, id) -> void:
 
 func test() -> void:
 	var seen := {}
-	check(Gen.scene_hazard_count(Map.resource_path, Level.hazard_count) >= 5, "room for facade")
+	var configured := Gen.scene_hazard_count(Map.resource_path, Level.hazard_count)
+	for event in Level.changes.size():
+		var configured_picks := Gen.select_hazards(Level, event, 42, configured)
+		check(configured_picks.size() == configured and configured_picks.has(Level.changes[event].affected), "configured change target")
+		var mandatory := Level.required_hazards.size() + int(not Level.required_hazards.has(Level.changes[event].affected))
+		if configured > mandatory:
+			check(configured_picks.has("edge_bay") or configured_picks.has("deck_gap"), "configured upper facade missing")
+		else:
+			check(configured_picks.has_all(Level.required_hazards), "mandatory groups take precedence when no facade slot is available")
 	for seed_index in 24:
 		var picks = Gen.select_hazards(Level, seed_index % 3, seed_index)
 		check(picks.has("edge_bay") or picks.has("deck_gap"), "upper facade missing")
@@ -152,6 +160,14 @@ func test() -> void:
 		check(game.has_node("Results/Score") and game.get_node("Results/Score").is_visible_in_tree(), "automatic score")
 		check(game.run.practice_rubric.get("score", {}).get("overall_rating", 0) >= 1, "persisted score")
 		var completed: Dictionary = store.history(Level.level_id)[0]
+		var outbox := preload("res://systems/attempts/hirac_checkpoint_store.gd").new()
+		outbox.path = store.path
+		var jobs := outbox.list_checkpoints(store.scope, Level.level_id)
+		check(jobs.size() == variant + 1 and jobs.back().queued and jobs.back().checkpoint.attempt_id == id, "one durable evidence reference per completion")
+		check(not jobs.is_empty() and jobs.back().receipt.get("code") == "hirac_version_unavailable", "unpublished case must not send synthetic choices")
+		var overwrite := completed.duplicate(true)
+		overwrite.state = "initial"
+		check(not store.save(overwrite) and store.history(Level.level_id)[0].state == "complete", "cannot reopen completed work")
 		check(completed.get("practice_rubric", {}).get("version") == 3, "Case 1 rubric saved")
 		check(completed.get("practice_rubric", {}).get("criteria", []).size() == 4, "Case 1 rubric criteria")
 		check(completed.practice_rubric.get("feedback", []).size() >= 2, "both worksheet stages have feedback")

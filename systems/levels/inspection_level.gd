@@ -559,7 +559,7 @@ func _ready() -> void:
 		_dialog("change", "Resume reassessment", "Site conditions changed. Review updated Site Office files and photograph the changed condition. Files remaining: %d" % SiteRecords.remaining(run), ["Continue"])
 		return
 	if run.state == "complete":
-		_dialog("complete", "Local practice complete", "This practice attempt is already submitted.", ["Retry", "New practice", "Modules"])
+		_dialog("complete", "Local practice complete", "This practice attempt is already submitted.", ["Start new attempt", "Modules"])
 		_show_practice_score()
 		return
 	_dialog("brief", "Work at Height and Pre-Work Checks", "Collect Site Files at the Office window, check compliance, photograph hazards, and complete HIRAC.", ["Continue"])
@@ -1225,7 +1225,7 @@ func _finish_transition() -> void:
 		for event in run.events:
 			if event.has("decision"): choices.append(event.decision)
 		var summary := " / ".join(choices) + "\n" + Progress.debrief(run, active_level())
-		_dialog("complete", "Local practice complete", summary, ["Retry", "New practice", "Modules"])
+		_dialog("complete", "Local practice complete", summary, ["Start new attempt", "Modules"])
 		_show_practice_score()
 
 
@@ -1233,6 +1233,9 @@ func _show_practice_score() -> void:
 	if has_node("Results/Score") and run.get("practice_rubric", {}).has("score"):
 		var score: Dictionary = run.practice_rubric.score
 		$Results/Score.open(score, {}, score.labels)
+		$Results/Score.get_node("%Retry").text = "Start new attempt"
+		$Results/Score.get_node("%ConfirmRetry").title = "Start a new attempt?"
+		$Results/Score.get_node("%ConfirmRetry").ok_button_text = "Start new attempt"
 		$Results/Score.get_node("%Title").text = "Practice score"
 		$Results/Score.get_node("%ReviewInitial").hide()
 		$Results/Score.get_node("%ReviewReassessment").hide()
@@ -1494,7 +1497,7 @@ func _action(index: int) -> void:
 				_equip()
 				return
 		"complete":
-			leave.emit(["retry","new","modules"][index], run)
+			leave.emit("new" if index == 0 else "modules", run)
 			return
 		"office_submit":
 			if index < 2:
