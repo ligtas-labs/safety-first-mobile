@@ -52,40 +52,17 @@ func _run() -> void:
 	await process_frame
 	screen._choose_hot_work()
 	screen.get_node("HotWorkPicker").custom_action.emit(&"new")
-	var confirm := screen.get_node_or_null("DiscardHotWork")
-	if not _check(confirm != null and confirm.visible and screen._tutorial == null, "start over waits for confirmation"):
+	screen._open_hot_work(true)
+	if not _check(not screen._new_attempt_button.visible and screen._tutorial == null, "new attempt cannot discard unfinished work"):
 		return
-	confirm.get_cancel_button().pressed.emit()
-	await process_frame
-	if not _check(not confirm.visible and screen._tutorial == null, "cancel closes the discard prompt"):
+	if not _check(screen._hirac_store.load_checkpoint(screen.client.cache_scope(), "hot-work", first_id).stage == "initial", "first attempt retained"):
 		return
-	screen._choose_hot_work()
-	screen.get_node("HotWorkPicker").custom_action.emit(&"new")
-	confirm.close_requested.emit()
-	await process_frame
-	if not _check(not confirm.visible and screen._tutorial == null, "closing the prompt leaves the draft alone"):
-		return
-	screen._choose_hot_work()
 	screen.get_node("HotWorkPicker").hide()
-	screen.get_node("HotWorkPicker").confirmed.emit()
-	if not _check(screen._tutorial._attempt.attempt_id == first_id and screen._tutorial._session.current_draft() == answer, "cancel preserves the original draft"):
-		return
-	screen._tutorial._request_leave()
-	await process_frame
-	screen._choose_hot_work()
-	screen.get_node("HotWorkPicker").custom_action.emit(&"new")
-	confirm.get_ok_button().pressed.emit()
-	if not _check(screen._tutorial._attempt.attempt_id != first_id and screen._tutorial._session.identified_hazard_ids().is_empty(), "start over begins a new blank attempt"):
-		return
-	if not _check(screen._hirac_store.load_checkpoint(screen.client.cache_scope(), "hot-work", first_id).is_empty(), "old draft is discarded"):
-		return
-	screen._tutorial._request_leave()
-	await process_frame
 	screen.open_student_destination("Progress")
 	var progress: Control = screen.student_pages.get_node("Progress")
 	if not _check(progress.has_node("Actions/Sync"), "progress offers manual sync"):
 		return
-	if not _check(progress.get_node("Summary").text.contains("Complete a Hot Work"), "draft stays out of history"):
+	if not _check(progress.get_node("Summary").text.contains("Complete a practice"), "draft stays out of history"):
 		return
 	var attempt = preload("res://systems/assessment/hirac_attempt.gd").new(Case.DATA, Case.reassessment_data(), preload("res://content/cases/hot_work/hot_work_rubric_v1.gd").package())
 	preload("res://tests/test_hirac_reassessment.gd").fill(attempt.active, Case.DATA, Case.SPARK_HAZARD_ID)
@@ -107,7 +84,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(screen._hirac_store.path)
 	if FileAccess.file_exists(screen.client.cache.path):
 		DirAccess.remove_absolute(screen.client.cache.path)
-	print("Signed-in hot-work launch, resume and start over passed")
+	print("Signed-in hot-work launch, resume and draft lock passed")
 	quit()
 
 func _check(valid: bool, message: String) -> bool:

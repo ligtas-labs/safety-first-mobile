@@ -23,6 +23,8 @@ class FakeTransport extends Node:
 	var calls: Array[Dictionary] = []
 	var failures := {}
 	var receipts := {}
+	var during_request := Callable()
+	var retry_after := 0
 
 	func cache_scope() -> String:
 		return scope
@@ -31,13 +33,17 @@ class FakeTransport extends Node:
 		if path != "attempts/hirac" or method != HTTPClient.METHOD_POST:
 			return {"status": 400, "data": null}
 		calls.append(body.duplicate(true))
+		if during_request.is_valid():
+			var callback := during_request
+			during_request = Callable()
+			await callback.call()
 		if receipts.has(body.clientAttemptId):
 			return {"status": 200, "data": receipts[body.clientAttemptId]}
 		if failures.has(body.clientAttemptId):
 			return {"status": 409, "data": {"code": failures[body.clientAttemptId]}}
 		if lose_first_reply:
 			lose_first_reply = false
-			return {"status": response_status, "data": null}
+			return {"status": response_status, "data": null, "retry_after": retry_after}
 		return {"status": 200, "data": {
 			"clientAttemptId": body.clientAttemptId, "attemptId": Attempt._new_attempt_id(),
 			"assessment": JSON.parse_string(JSON.stringify(assessment)),
@@ -62,6 +68,14 @@ func _run() -> void:
 		return
 	await sync.flush(client, store)
 	if not _check(client.calls.size() == 1 and store.list_checkpoints(client.scope, LEVEL)[0].status == "pending", "a lost reply keeps the original pending"):
+		return
+	var restarted := Store.new()
+	restarted.path = store.path
+	var row: Dictionary = restarted.list_checkpoints(client.scope, LEVEL)[0]
+	if not _check(row.get("tries", 0) == 1 and row.get("next_due", 0) > Time.get_unix_time_from_system(), "restart retains backoff"):
+		return
+	await Sync.new().flush(client, restarted, false)
+	if not _check(client.calls.size() == 1, "automatic sync respects backoff"):
 		return
 	client.assessment = {"status": "confirmed"}
 	await sync.flush(client, store)
@@ -171,6 +185,54 @@ func _run() -> void:
 	await sync.flush(client, failing_store)
 	if not _check(client.calls.size() == previous_calls + 1, "confirmation storage failure pauses uploads"): return
 	if not _check(store.list_checkpoints(client.scope, LEVEL)[0].status == "pending", "storage failure preserves pending evidence"): return
+	client.scope = "parallel"
+	if not _finish(Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package()), store, client.scope): return
+	var count := client.calls.size()
+	client.during_request = func(): await Sync.new().flush(client, store)
+	await sync.flush(client, store, false)
+	if not _check(client.calls.size() == count + 1, "manual sync during automatic request does not double-send"): return
+	client.scope = "rate-limit"
+	if not _finish(Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package()), store, client.scope): return
+	client.lose_first_reply = true
+	client.response_status = 429
+	client.retry_after = 60
+	await sync.flush(client, store)
+	count = client.calls.size()
+	await sync.flush(client, store)
+	if not _check(client.calls.size() == count, "manual sync respects Retry-After"): return
+	client.scope = "before-switch"
+	if not _finish(Attempt.new(Case.DATA, Case.reassessment_data(), Rubric.package()), store, client.scope): return
+	client.during_request = func(): client.scope = "after-switch"
+	await sync.flush(client, store)
+	if not _check(store.list_checkpoints("before-switch", LEVEL)[0].status == "pending" and store.list_checkpoints(client.scope, LEVEL).is_empty(), "ignore response after account switch"): return
+	client.scope = "height-learner"
+	var upload: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/hirac_work_at_height_proposed.json"))
+	var guide := upload.duplicate(true)
+	guide.mode = "guided"
+	guide.clientAttemptId = upload.prerequisiteId
+	guide.prerequisiteId = null
+	guide.eventId = "delivery"
+	guide.variantId = "synthetic_wah_variant_2"
+	guide.worksheets.initial = guide.worksheets.reassessment.duplicate(true)
+	guide.localAssessment = null
+	if not _check(store.has_method("finalize_height"), "supports versioned evidence"): return
+	if not _check(store.call("finalize_height", client.scope, guide) and store.call("finalize_height", client.scope, upload), "queue both stages"): return
+	var replay := Store.new()
+	replay.path = store.path
+	var before := client.calls.size()
+	client.assessment = {"status": "confirmed", "mode": "guided"}
+	await sync.flush(client, replay)
+	if not _check(client.calls.size() == before + 2 and JSON.parse_string(JSON.stringify(client.calls[before])) == JSON.parse_string(JSON.stringify(guide)) and JSON.parse_string(JSON.stringify(client.calls.back())) == JSON.parse_string(JSON.stringify(upload)), "guided then graded after restart"): return
+	var wire := JSON.stringify(client.calls.back())
+	if not _check(wire.contains('"schemaVersion":2,') and wire.contains('"authorityRevision":1,') and not wire.contains('"likelihood_id":2.0') and not wire.contains('"severity_id":3.0'), "integer version fields on HTTP wire"): return
+	var height_rows := replay.list_checkpoints(client.scope, "work_at_height")
+	if not _check(height_rows[0].status == "confirmed" and height_rows[1].status == "pending", "guided receipt cannot confirm graded work"): return
+	var scored: Dictionary = height_rows[1].checkpoint.assessment
+	if not _check(scored.area_ratings.size() == 7 and scored.area_ratings.keys().all(func(key): return scored.area_ratings[key] == upload.localAssessment.area_ratings[key]) and not scored.passes and is_equal_approx(scored.overall_rating, 25.0 / 7), "seven-area offline grade with essential omission"): return
+	client.assessment = scored.duplicate(true)
+	client.assessment.status = "confirmed"
+	await sync.flush(client, replay)
+	if not _check(replay.list_checkpoints(client.scope, "work_at_height")[1].status == "confirmed", "matching height receipt releases outbox"): return
 	DirAccess.remove_absolute(store.path)
 	client.queue_free()
 	print("HIRAC upload replay, parent order and owner isolation passed")

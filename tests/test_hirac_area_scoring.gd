@@ -25,5 +25,16 @@ func _initialize() -> void:
 		push_error("An empty rubric must not produce a result")
 		quit(1)
 		return
+	for example in [["3333333", false, true], ["2333333", false, false], ["1444444", false, false], ["3334444", true, false], ["3334444", false, true]]:
+		var items := []
+		var correct := [0, 0, 3, 4, 5]
+		for area in 7:
+			for i in 5:
+				items.append({"area": str(area), "earned": int(i < correct[int(example[0][area])]),
+					"possible": 1, "essential": example[1] and area == 0 and i == 4})
+		if Scoring.calculate(items).passes != example[2]:
+			push_error("Stage gate mismatch: %s" % [example])
+			quit(1)
+			return
 	print("HIRAC area scoring fixtures passed")
 	quit()

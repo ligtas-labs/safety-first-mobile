@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 2,
+  "clientAttemptId": "11111111-1111-4111-8111-111111111111",
+  "deviceId": "22222222-2222-4222-8222-222222222222",
+  "prerequisiteId": "33333333-3333-4333-8333-333333333333",
+  "previousAttemptId": null,
+  "authorityRevision": 1,
+  "mode": "independent",
+  "moduleCode": "work_at_height",
+  "caseVersionId": "synthetic_wah_case_1",
+  "reassessmentVersionId": "synthetic_wah_event_1",
+  "rubricVersionId": "provisional_wah_1",
+  "variantId": "synthetic_wah_variant_1",
+  "generatedHazardIds": [
+    "activity",
+    "edge_bay",
+    "equipment",
+    "platform",
+    "scaffold",
+    "traffic"
+  ],
+  "eventId": "equipment",
+  "startedAt": "2026-12-01T10:00:00Z",
+  "completedAt": "2026-12-01T10:14:00Z",
+  "worksheets": {
+    "initial": {
+      "identified": [
+        "activity",
+        "equipment",
+        "platform",
+        "scaffold",
+        "traffic"
+      ],
+      "confirmedNone": false,
+      "order": [
+        "activity",
+        "equipment",
+        "platform",
+        "scaffold",
+        "traffic"
+      ],
+      "drafts": {
+        "activity": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "equipment": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "platform": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "scaffold": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "traffic": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        }
+      }
+    },
+    "reassessment": {
+      "identified": [
+        "activity",
+        "edge_bay",
+        "equipment",
+        "platform",
+        "scaffold",
+        "traffic"
+      ],
+      "confirmedNone": false,
+      "order": [
+        "activity",
+        "edge_bay",
+        "equipment",
+        "platform",
+        "scaffold",
+        "traffic"
+      ],
+      "drafts": {
+        "activity": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "edge_bay": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "equipment": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "platform": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "scaffold": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        },
+        "traffic": {
+          "hazard_option_id": "choice_0",
+          "possible_harm_option_id": "choice_0",
+          "existing_control_option_id": "choice_0",
+          "control_option_id": "choice_0",
+          "control_reason_id": "choice_0",
+          "exposed_group_ids": [
+            "choice_0"
+          ],
+          "likelihood_id": 2,
+          "severity_id": 3
+        }
+      }
+    }
+  },
+  "decisions": {
+    "initial": "proceed",
+    "reassessment": "defer",
+    "planning": {
+      "responsibility": "role_1",
+      "procedure": "procedure_1",
+      "resources": [
+        "resource_1"
+      ],
+      "training": "training_1"
+    },
+    "emergency": {
+      "equipment": "equipment_1",
+      "route": "route_1",
+      "assembly": "assembly_1",
+      "headcount": "method_1"
+    },
+    "documentation": {
+      "records": [
+        "record_1",
+        "record_2",
+        "record_3"
+      ],
+      "inspectionResponse": "response_1"
+    }
+  },
+  "localAssessment": {
+    "area_ratings": {
+      "hazard_identification": 3,
+      "risk_assessment": 3,
+      "protective_measures": 3,
+      "reassessment": 4,
+      "safety_planning": 4,
+      "emergency_preparedness": 4,
+      "documentation": 4
+    },
+    "overall_rating": 3.5714285714285716,
+    "passes": false,
+    "missedEssential": [
+      {
+        "stage": "initial",
+        "hazard": "edge_bay",
+        "criterion": "identify_edge_bay"
+      }
+    ]
+  }
+}

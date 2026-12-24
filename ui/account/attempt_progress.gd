@@ -32,19 +32,22 @@ func format_completion(seconds: int, offset_minutes: int) -> String:
 
 func _save_message(entry: Dictionary) -> String:
 	match entry.status:
-		"confirmed": return "Saved to your account"
+		"confirmed": return "Synced"
+		"superseded": return "Superseded · Continued on another device"
 		"blocked": return "Check the first attempt before syncing this retry."
-		"attention": return "Couldn’t sync. Open your results for help."
+		"attention": return "Sync failed. Review the saved result for details."
 	match entry.receipt.get("code", ""):
 		"hirac_version_unavailable": return "Saved here. This activity can’t sync yet."
 		"sign_in_required": return "Saved here. Sign in again to sync."
 		"invalid_confirmation": return "Saved here. We’ll check your result again."
-	return "Saved on this device"
+	if entry.get("error_code") == "temporary":
+		return "Saved offline · Sync resumes automatically"
+	return "Pending sync"
 
 
 func _summary(total: int, pending: int, attention: int) -> String:
 	if total == 0:
-		return "Complete a Hot Work practice session to see your results here."
+		return "Complete a practice session to see your results here."
 	var lines := PackedStringArray()
 	if pending:
 		lines.append("1 attempt waiting to sync" if pending == 1 else "%d attempts waiting to sync" % pending)
@@ -71,13 +74,19 @@ func present(entries: Array, syncing: bool) -> void:
 		var kind := "First attempt" if saved.get("retry_of_id", "").is_empty() else "Practice retry"
 		if entry.status in ["blocked", "attention"]:
 			attention += 1
-		elif not confirmed:
+		elif not confirmed and entry.status != "superseded":
 			pending += 1
-		row.get_node("Title").text = "Hot Work · " + kind
+		var height: bool = saved.get("format") in [3, 4]
+		var guided: bool = saved.get("format") == 3 and saved.upload.mode == "guided"
+		if height:
+			kind = "Local practice" if saved.format == 4 else ("Guided Practice" if guided else "Graded Independent")
+		row.get_node("Title").text = ("Work at Height · " if height else "Hot Work · ") + kind
 		row.get_node("Completed").text = format_completion(saved.get("completed_unix", 0), offset_minutes)
-		row.get_node("Status").text = _save_message(entry)
+		row.get_node("Status").text = "Syncing..." if syncing and saved.get("format") != 4 and entry.status == "pending" else _save_message(entry)
+		if confirmed and not guided and saved.get("assessment", {}).get("passes") != grade.get("passes"):
+			row.get_node("Status").text = "Synced · Server corrected your result"
 		var rating: Variant = grade.get("overall_rating")
-		var result := "Score unavailable"
+		var result := "Completed" if guided else "Score unavailable"
 		if rating is float or rating is int:
 			var score := "%.2f" % rating
 			score = score.trim_suffix("0").trim_suffix("0").trim_suffix(".")
@@ -86,7 +95,10 @@ func present(entries: Array, syncing: bool) -> void:
 			if not confirmed:
 				result = "Estimated score: " + result
 		row.get_node("Rating").text = result
-		row.get_node("Review").pressed.connect(review_requested.emit.bind(saved.attempt_id))
+		if height:
+			row.get_node("Review").hide()
+		else:
+			row.get_node("Review").pressed.connect(review_requested.emit.bind(saved.attempt_id))
 		$Records.add_child(row)
 	$Summary.text = _summary(completed.size(), pending, attention)
 	$Actions.visible = pending > 0

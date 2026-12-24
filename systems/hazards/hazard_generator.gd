@@ -176,7 +176,9 @@ static func select_hazards(level: Resource, variant: int, seed_value: int, hazar
 				priority[id] = age * 2 + int(not previous.has(id))
 			options.sort_custom(func(a, b): return priority.get(a, -1) > priority.get(b, -1))
 		# Reserve a top-floor inspection after mandatory and change targets.
-		if level.level_id == "work_at_height" and target_count > required.size():
+		# With one rotating slot, reserving it forever starves every other group.
+		var spare := target_count - required.size()
+		if level.level_id == "work_at_height" and (spare >= 2 or (spare == 1 and ages.is_empty())):
 			for candidate in options:
 				if candidate in ["edge_bay", "deck_gap"] and not order.has(candidate):
 					order.append(candidate)
