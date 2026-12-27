@@ -1,0 +1,97 @@
+[gd_resource type="Resource" format=3 uid="uid://bu3i5707bo72l"]
+
+[ext_resource type="Texture2D" uid="uid://bbnwetyqle8aw" path="res://content/shared/hazards/fire/fire0.jpg" id="photo"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire0.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://dy7a10bbei28k" path="res://systems/hazards/hazard_variant.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+scene = ExtResource("scene")
+fields = {
+"control_options": [{
+"id": "choice_0",
+"label": "Stop activity and request fire safety review",
+"reasons": [{
+"id": "choice_0",
+"label": "Exposure remains unresolved"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Current separation is adequate"
+}]
+}, {
+"id": "choice_1",
+"label": "Proceed without changes",
+"reasons": [{
+"id": "choice_0",
+"label": "Exposure remains unresolved"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Current separation is adequate"
+}]
+}, {
+"id": "choice_2",
+"label": "Defer for qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Exposure remains unresolved"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Current separation is adequate"
+}]
+}],
+"existing_control": "Site boundary",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Site boundary"
+}, {
+"id": "choice_1",
+"label": "Warning sign"
+}, {
+"id": "choice_2",
+"label": "None observed"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Ground crew"
+}, {
+"id": "choice_1",
+"label": "Elevated crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Solvent beside hot work",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Solvent beside hot work"
+}, {
+"id": "choice_1",
+"label": "Blocked fire equipment"
+}, {
+"id": "choice_2",
+"label": "Fuel beside ignition source"
+}],
+"possible_harm": "Burn injury",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Burn injury"
+}, {
+"id": "choice_1",
+"label": "Eye irritation"
+}, {
+"id": "choice_2",
+"label": "Bruising"
+}],
+"tab_label": "Fire",
+"work_activity": "Fire"
+}
+photo = ExtResource("photo")

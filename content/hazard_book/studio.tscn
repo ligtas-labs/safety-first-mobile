@@ -1,0 +1,17 @@
+[gd_scene format=3]
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.63,0.78,0.9,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82,0.9,1,1)
+ambient_light_energy = 0.34
+tonemap_mode = 2
+[node name="Studio" type="Node3D"]
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-47,-34,0)
+light_color = Color(1,0.92,0.8,1)
+light_energy = 0.46
+shadow_enabled = true
+directional_shadow_max_distance = 24

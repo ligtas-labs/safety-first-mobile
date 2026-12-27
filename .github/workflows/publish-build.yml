@@ -4,16 +4,53 @@ on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: Repository workflow run ID that produced the APK
+        description: Repository workflow run ID that produced the APK (works for PR, push, or manual builds)
         required: true
         type: string
       artifact_name:
-        description: GitHub Actions artifact containing one APK
-        required: true
+        description: Optional GitHub Actions artifact name (leave blank to auto-detect the single APK artifact)
+        required: false
         type: string
+        default: ''
       changes:
         description: Optional summary for testers
+        required: false
         type: string
+        default: ''
+  workflow_call:
+    inputs:
+      artifact_name:
+        description: GitHub Actions artifact containing one APK from the calling workflow run
+        required: true
+        type: string
+      branch:
+        description: Source branch or ref name
+        required: true
+        type: string
+      sha:
+        description: Source commit SHA
+        required: true
+        type: string
+      build_mode:
+        description: Build mode (dev or release)
+        required: false
+        type: string
+        default: ''
+      version_name:
+        description: Android versionName (optional)
+        required: false
+        type: string
+        default: ''
+      version_code:
+        description: Android versionCode (optional)
+        required: false
+        type: string
+        default: ''
+      changes:
+        description: Optional summary for testers
+        required: false
+        type: string
+        default: ''
 
 permissions:
   actions: read
@@ -24,39 +61,84 @@ jobs:
     runs-on: ubuntu-latest
     environment: mobile-builds
     steps:
-      - name: Download APK artifact
+      - name: Download APK artifact from current run
+        if: inputs.build_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: downloaded
+
+      - name: Download APK artifact from build run
+        if: inputs.build_run_id != ''
         uses: actions/download-artifact@v4
         with:
           name: ${{ inputs.artifact_name }}
           run-id: ${{ inputs.build_run_id }}
           github-token: ${{ github.token }}
           path: downloaded
+
       - name: Prepare build and release notes
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+          INPUT_SHA: ${{ inputs.sha }}
+          INPUT_BUILD_MODE: ${{ inputs.build_mode }}
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
           CHANGES: ${{ inputs.changes }}
         run: |
           set -euo pipefail
-          [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID")
-          jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .head_repository.full_name == $repo' <<< "$run" > /dev/null
-          branch=$(jq -r '.head_branch' <<< "$run")
-          sha=$(jq -r '.head_sha' <<< "$run")
-          build_date=$(jq -r '.created_at[0:10]' <<< "$run")
-          safe_branch=$(printf '%s' "$branch" | tr -c 'a-zA-Z0-9._-' '-')
+          if [[ -n "$BUILD_RUN_ID" ]]; then
+            [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID")
+            jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .head_repository.full_name == $repo' <<< "$run" > /dev/null
+            branch=$(jq -r '.head_branch' <<< "$run")
+            sha=$(jq -r '.head_sha' <<< "$run")
+            build_date=$(jq -r '.created_at[0:10]' <<< "$run")
+          else
+            BUILD_RUN_ID="$GITHUB_RUN_ID"
+            branch="$INPUT_BRANCH"
+            sha="$INPUT_SHA"
+            build_date=$(date -u +%Y-%m-%d)
+          fi
           mapfile -d '' apks < <(find downloaded -type f -name '*.apk' -print0)
           if [[ "${#apks[@]}" -ne 1 ]]; then
             echo 'The artifact must contain exactly one APK.' >&2
             exit 1
           fi
-          mkdir upload
+          metadata="$(dirname -- "${apks[0]}")/build-metadata.json"
+          if [[ -f "$metadata" ]]; then
+            jq -se '
+              length == 1 and (.[0] |
+                (.branch | type == "string" and length > 0 and . != "." and . != ".." and (test("[[:cntrl:]]") | not)) and
+                (.sha | test("^[0-9a-f]{40}$") and length == 40) and
+                (.mode == "dev" or .mode == "release"))
+            ' "$metadata" > /dev/null
+            branch=$(jq -r '.branch' "$metadata")
+            sha=$(jq -r '.sha' "$metadata")
+            build_mode=$(jq -r '.mode' "$metadata")
+          elif [[ -n "$INPUT_BUILD_MODE" ]]; then
+            build_mode="$INPUT_BUILD_MODE"
+          elif [[ "$ARTIFACT_NAME ${apks[0]}" == *release* ]]; then
+            build_mode='release'
+          elif [[ "$ARTIFACT_NAME ${apks[0]}" == *dev* || "$ARTIFACT_NAME ${apks[0]}" == *debug* ]]; then
+            build_mode='dev'
+          else
+            build_mode='unspecified'
+          fi
+          safe_branch=$(printf '%s' "$branch" | tr -c 'a-zA-Z0-9._-' '-')
+          mkdir -p upload
           cp -- "${apks[0]}" upload/Safety-First.apk
           gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq .commit.message > commit-message.txt
           {
             printf '# Safety First Android build\n\n'
-            printf 'Branch: %s\nCommit: %s\nBuild run: https://github.com/%s/actions/runs/%s\n\n' "$branch" "$sha" "$GITHUB_REPOSITORY" "$BUILD_RUN_ID"
+            if [[ -n "$INPUT_VERSION_NAME" ]]; then
+              printf 'Version: %s (%s)\n' "$INPUT_VERSION_NAME" "${INPUT_VERSION_CODE:-?}"
+            fi
+            printf 'Branch: %s\nMode: %s\nCommit: %s\nBuild run: https://github.com/%s/actions/runs/%s\n\n' "$branch" "$build_mode" "$sha" "$GITHUB_REPOSITORY" "$BUILD_RUN_ID"
             printf '## Changes\n\n'
             if [[ -n "$CHANGES" ]]; then
               printf '%s\n' "$CHANGES"
@@ -65,6 +147,7 @@ jobs:
             fi
           } > upload/CHANGES.md
           printf 'DRIVE_DESTINATION=%s/%s/%s-%s\n' "$build_date" "$safe_branch" "${sha:0:7}" "$BUILD_RUN_ID" >> "$GITHUB_ENV"
+
       - name: Upload APK and notes
         shell: bash
         env:

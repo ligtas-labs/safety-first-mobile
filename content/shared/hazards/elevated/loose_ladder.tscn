@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="crew"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.51,0.57,0.61,1)
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(1,0.55,0.02,1)
+
+[sub_resource type="StandardMaterial3D" id="Green"]
+albedo_color = Color(0.04,0.42,0.19,1)
+
+[sub_resource type="StandardMaterial3D" id="Navy"]
+albedo_color = Color(0.03,0.065,0.1,1)
+
+[sub_resource type="BoxMesh" id="Stile0"]
+material = SubResource("Amber")
+size = Vector3(0.065, 3.1, 0.085)
+
+[sub_resource type="BoxMesh" id="Foot0"]
+material = SubResource("Navy")
+size = Vector3(0.105, 0.11, 0.13)
+
+[sub_resource type="BoxMesh" id="Clamp0"]
+material = SubResource("Green")
+size = Vector3(0.22, 0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="Stile1"]
+material = SubResource("Amber")
+size = Vector3(0.065, 3.1, 0.085)
+
+[sub_resource type="BoxMesh" id="Foot1"]
+material = SubResource("Navy")
+size = Vector3(0.105, 0.11, 0.13)
+
+[sub_resource type="BoxMesh" id="Clamp1"]
+material = SubResource("Green")
+size = Vector3(0.22, 0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="Step0"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step1"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step2"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step3"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step4"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step5"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step6"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step7"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step8"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxMesh" id="Step9"]
+material = SubResource("Steel")
+size = Vector3(0.54, 0.044, 0.08)
+
+[sub_resource type="BoxShape3D" id="target"]
+size = Vector3(1.2, 1.6, 0.58)
+
+[node name="loose_ladder" type="StaticBody3D"]
+metadata/hazard_id = "loose_ladder"
+metadata/elevated = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.8,0)
+shape = SubResource("target")
+
+[node name="Unsafe" type="Node3D" parent="."]
+
+[node name="Fixed" type="Node3D" parent="."]
+visible = false
+
+[node name="Observer" parent="." instance=ExtResource("crew")]
+position = Vector3(-0.72, 0, 0.33)
+idle_clip = "Survey"
+metadata/hazard_id = "loose_ladder"
+
+[node name="Stile0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(-0.060000000000000026, 1.54, 0)
+rotation_degrees = Vector3(0,0,-8)
+mesh = SubResource("Stile0")
+
+[node name="Foot0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(-0.27, 0.055, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Foot0")
+
+[node name="Clamp0" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0.12, 2.81, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Clamp0")
+
+[node name="Stile1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.48, 1.54, 0)
+rotation_degrees = Vector3(0,0,-8)
+mesh = SubResource("Stile1")
+
+[node name="Foot1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.27, 0.055, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Foot1")
+
+[node name="Clamp1" type="MeshInstance3D" parent="Fixed"]
+position = Vector3(0.66, 2.81, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Clamp1")
+
+[node name="Step0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.04, 0.28, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step0")
+
+[node name="Step1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.079, 0.56, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step1")
+
+[node name="Step2" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.118, 0.8400000000000001, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step2")
+
+[node name="Step3" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.157, 1.12, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step3")
+
+[node name="Step4" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.196, 1.4000000000000001, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step4")
+
+[node name="Step5" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.23500000000000001, 1.6800000000000002, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step5")
+
+[node name="Step6" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.27399999999999997, 1.9600000000000002, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step6")
+
+[node name="Step7" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.313, 2.24, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step7")
+
+[node name="Step8" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.352, 2.5200000000000005, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step8")
+
+[node name="Step9" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.39099999999999996, 2.8000000000000007, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Step9")

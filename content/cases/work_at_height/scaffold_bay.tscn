@@ -1,0 +1,50 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/shared/construction/models/ScaffoldBoards.glb" id="boards"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.36, 0.43, 0.49, 1)
+metallic = 0.45
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(2, 0.16, 2.8)
+
+[sub_resource type="CylinderMesh" id="tube"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 3.12
+radial_segments = 8
+material = SubResource("steel")
+
+[sub_resource type="CylinderMesh" id="brace"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 3.39
+radial_segments = 7
+material = SubResource("steel")
+
+[node name="ScaffoldBay" type="StaticBody3D" groups=["static_site_module"]]
+
+[node name="Floor" type="CollisionShape3D" parent="."]
+position = Vector3(0, 3.12, 0)
+shape = SubResource("floor")
+
+[node name="Boards" parent="." instance=ExtResource("boards")]
+position = Vector3(0,3.12,0)
+
+[node name="Standard0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.96, 1.56, -1.34)
+mesh = SubResource("tube")
+
+[node name="Standard1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.96, 1.56, 1.34)
+mesh = SubResource("tube")
+
+[node name="Diagonal-1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.52, -1.34)
+rotation_degrees = Vector3(0, 0, -34.5)
+mesh = SubResource("brace")
+
+[node name="Diagonal1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.52, 1.34)
+rotation_degrees = Vector3(0, 0, 34.5)
+mesh = SubResource("brace")

@@ -1,7 +1,10 @@
 extends Node
 
 const Handoff = preload("res://systems/account/browser_handoff.gd")
+const AccountCache = preload("res://systems/account/account_cache.gd")
+const CLASS_RESOURCES := ["classes", "classes?archived=true"]
 enum Result { OKAY, OFFLINE, SIGN_IN, STORAGE_ERROR }
+var cache := AccountCache.new()
 var flow := Handoff.new()
 var config: Dictionary = {}
 var session: Dictionary = {}
@@ -33,8 +36,34 @@ func has_verified_student() -> bool:
 	return session.has("student_id")
 
 func remember_student(student_id: String) -> bool:
+	if session.get("student_id") != student_id:
+		cache.clear(cache_scope())
 	session.student_id = student_id
 	return persist()
+
+func cache_scope() -> String:
+	if config.is_empty() or not has_saved_session() or not has_verified_student(): return ""
+	return JSON.stringify([config, session.student_id]).sha256_text()
+
+func cache_profile(profile: Dictionary) -> void:
+	if profile.get("id") == session.get("student_id") and profile.get("role") == "student" and profile.get("status") == "active":
+		cache.write(cache_scope(), "account", profile)
+
+func cached(resource: String) -> Variant:
+	return cache.read(cache_scope(), resource)
+
+func forget_verified_student() -> bool:
+	cache.clear(cache_scope())
+	if not has_verified_student(): return true
+	session.erase("student_id")
+	return persist()
+
+func clear_cached_classes() -> void:
+	cache.clear(cache_scope(), true)
+
+func cache_classes(resource: String, payload: Array) -> void:
+	if resource in CLASS_RESOURCES:
+		cache.write(cache_scope(), resource, payload)
 
 func cancel_login() -> void:
 	flow.cancel()
@@ -68,6 +97,7 @@ func exchange_callback(link: String) -> int:
 	return await tokens(request, true)
 
 func refresh() -> int:
+	if not has_saved_session(): return Result.SIGN_IN
 	return await tokens({"grant_type":"refresh_token", "refresh_token":session.refresh_token}, false)
 
 func send(url: String, headers: PackedStringArray, method: HTTPClient.Method, body := "") -> Dictionary:
@@ -97,10 +127,11 @@ func tokens(params: Dictionary, new_login: bool) -> int:
 	var reply := await send(config.auth_url + "/oauth2/token", ["Content-Type: application/x-www-form-urlencoded"],
 		HTTPClient.METHOD_POST, HTTPClient.new().query_string_from_dict(params))
 	if reply.status != 200 or not reply.data is Dictionary or not reply.data.has("access_token"):
-		if not new_login and reply.status == 0 and session.has("student_id"):
+		if not new_login and reply.status in [0, 500, 502, 503, 504] and has_verified_student():
 			return Result.OFFLINE
 		return Result.SIGN_IN
 	if new_login:
+		cache.clear(cache_scope())
 		session.clear()
 	session.access_token = reply.data.access_token
 	if reply.data.has("refresh_token"): session.refresh_token = reply.data.refresh_token
@@ -113,13 +144,14 @@ func api(path: String, method := HTTPClient.METHOD_GET, data := {}) -> Dictionar
 	return await send(config.api_origin + "/api/" + path, ["Authorization: Bearer " + str(session.get("access_token","")),
 		"Content-Type: application/json"], method, "" if data.is_empty() else JSON.stringify(data))
 
-func clear_session() -> bool:
+func clear_session(revoke_remote := true) -> bool:
 	flow.cancel()
 	if native_store and not native_store.clear(activity):
 		return false
 	var refresh_token: String = session.get("refresh_token", "")
+	cache.clear(cache_scope())
 	session.clear()
-	if not refresh_token.is_empty():
+	if revoke_remote and not refresh_token.is_empty():
 		revoke(refresh_token)
 	return true
 

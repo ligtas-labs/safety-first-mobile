@@ -39,6 +39,8 @@ Follow the [target modular layout](docs/DESIGN.md#target-modular-layout) for new
 
 Move referenced resources in Godot with their metadata. Run headless import and check affected scene references afterward. Preserve UIDs, `res://` references, `user://` save compatibility, stable attempt IDs and versioned case and rubric identifiers. Keep generated imports and signing keys out of Git. See [Godot file protections](docs/DESIGN.md#files-and-identifiers-to-protect).
 
+Building a new inspection level? Follow the [Case 1 contributor walkthrough](docs/NEW_CASE.md) from scene setup through both HIRAC submissions and Android verification.
+
 Reference: [Godot project organization](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html).
 
 ## Pull request checklist

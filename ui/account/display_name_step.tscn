@@ -1,0 +1,59 @@
+[gd_scene format=3]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
+[ext_resource type="StyleBox" path="res://ui/account/page_surface.tres" id="paper"]
+[node name="NameStep" type="PanelContainer"]
+offset_right = 328.0
+theme = ExtResource("app")
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Body" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="Progress" type="Label" parent="Body" unique_id=1155467127]
+layout_mode = 2
+text = "Step 1 of 2"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="Body" unique_id=1191575332]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "What should we call you?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DisplayName" type="VBoxContainer" parent="Body" unique_id=918420899]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Body/DisplayName" unique_id=1010818643]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Display name"
+autowrap_mode = 3
+
+[node name="Input" type="LineEdit" parent="Body/DisplayName" unique_id=2044476542]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+accessibility_name = "Display name"
+placeholder_text = "Enter your display name"
+max_length = 120
+
+[node name="Count" type="Label" parent="Body/DisplayName"]
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+
+[node name="FieldError" type="Label" parent="Body/DisplayName" unique_id=1212545071]
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountErrorText"
+autowrap_mode = 3
+
+[node name="Continue" type="Button" parent="Body" unique_id=1888632224]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Continue"

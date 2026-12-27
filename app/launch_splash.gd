@@ -7,6 +7,8 @@ extends Control
 @onready var mark: Node2D = $Artwork/SafeArea/MarkSlot/Mark
 
 func _ready() -> void:
+	if not Engine.is_editor_hint():
+		get_node("/root/AudioManager").cue("start")
 	resized.connect(fit_artwork)
 	mark_slot.resized.connect(fit_mark)
 	fit_artwork()

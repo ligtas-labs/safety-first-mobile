@@ -1,0 +1,421 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://ui/gameplay/settings_gear.svg" id="gear_icon"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/site_menu.tscn" id="menu"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/ppe_station_overlay.tscn" id="ppe_station"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/tpass_hud.tscn" id="tpass_hud"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/cinematic_bar.tscn" id="cinematic_bar"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/document_folder_overlay.tscn" id="document_folder"]
+[ext_resource type="PackedScene" path="res://ui/gameplay/event_banner.tscn" id="event_banner"]
+[ext_resource type="PackedScene" path="res://ui/debug/dev_debugger.tscn" id="debugger"]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="theme"]
+
+[ext_resource type="FontVariation" path="res://ui/shared/branding/heading.tres" id="sf_heading"]
+[sub_resource type="StyleBoxEmpty" id="gear_clear"]
+[sub_resource type="SystemFont" id="handwritten_font"]
+font_names = PackedStringArray("Segoe Script", "Comic Sans MS", "Bradley Hand", "cursive", "serif")
+font_italic = true
+
+[sub_resource type="StyleBoxFlat" id="selected"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+border_width_left = 4
+border_color = Color(1, 0.92, 0.55, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="gear_idle"]
+bg_color = Color(0.1, 0.15, 0.22, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.37, 0.48, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="btn_primary"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_hover"]
+bg_color = Color(1, 0.82, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary"]
+bg_color = Color(0.12, 0.17, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.42, 0.55, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_hover"]
+bg_color = Color(0.18, 0.25, 0.35, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.72, 0.08, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.05, 0.08, 0.12, 0.98)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.72, 0.08, 0.9)
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[sub_resource type="StyleBoxFlat" id="guide_card"]
+bg_color = Color(0.05, 0.09, 0.14, 0.9)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.99, 0.72, 0.08, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 6.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="task_pill"]
+bg_color = Color(0.99, 0.72, 0.08, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="paper_sheet"]
+bg_color = Color(0.98, 0.95, 0.87, 0.98)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.78, 0.68, 0.5, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="guide_toggle"]
+bg_color = Color(0.09, 0.14, 0.21, 0.92)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+content_margin_left = 6.0
+content_margin_right = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="close_x"]
+bg_color = Color(0.07, 0.1, 0.16, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.99, 0.72, 0.08, 0.95)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+corner_radius_bottom_right = 20
+
+[node name="Practice" type="CanvasLayer"]
+layer = 4
+
+[node name="Pause" type="Button" parent="."]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 64.0
+offset_bottom = 62.0
+theme = ExtResource("theme")
+icon = ExtResource("gear_icon")
+icon_alignment = 1
+tooltip_text = "Pause and settings"
+accessibility_name = "Pause and settings"
+theme_override_styles/normal = SubResource("gear_clear")
+theme_override_styles/pressed = SubResource("gear_clear")
+theme_override_styles/hover = SubResource("gear_clear")
+theme_override_colors/icon_hover_color = Color(1.25, 1.25, 1.25, 1)
+
+[node name="GuidePanel" type="PanelContainer" parent="."]
+offset_left = 16.0
+offset_top = 64.0
+offset_right = 262.0
+offset_bottom = 104.0
+theme_override_styles/panel = SubResource("guide_card")
+
+[node name="Stack" type="VBoxContainer" parent="GuidePanel"]
+theme_override_constants/separation = 6
+
+[node name="HeaderRow" type="HBoxContainer" parent="GuidePanel/Stack"]
+theme_override_constants/separation = 6
+
+[node name="TaskBadge" type="PanelContainer" parent="GuidePanel/Stack/HeaderRow"]
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("task_pill")
+
+[node name="BadgeLabel" type="Label" parent="GuidePanel/Stack/HeaderRow/TaskBadge"]
+text = "TASK"
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
+
+[node name="Toggle" type="Button" parent="GuidePanel/Stack/HeaderRow"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 28)
+toggle_mode = true
+button_pressed = true
+alignment = 0
+theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92, 0.56, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("guide_toggle")
+theme_override_styles/hover = SubResource("guide_toggle")
+theme_override_styles/pressed = SubResource("guide_toggle")
+theme_override_styles/hover_pressed = SubResource("guide_toggle")
+text = "▾  Check-in"
+
+[node name="Body" type="VBoxContainer" parent="GuidePanel/Stack"]
+theme_override_constants/separation = 4
+
+[node name="Paper" type="PanelContainer" parent="GuidePanel/Stack/Body"]
+theme_override_styles/panel = SubResource("paper_sheet")
+
+[node name="PaperStack" type="VBoxContainer" parent="GuidePanel/Stack/Body/Paper"]
+theme_override_constants/separation = 3
+
+[node name="PaperTitle" type="Label" parent="GuidePanel/Stack/Body/Paper/PaperStack"]
+text = "Field Checklist"
+theme_override_fonts/font = SubResource("handwritten_font")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.18, 0.15, 0.11, 1)
+
+[node name="Rule" type="ColorRect" parent="GuidePanel/Stack/Body/Paper/PaperStack"]
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.76, 0.67, 0.52, 0.85)
+
+[node name="Objective" type="Label" parent="GuidePanel/Stack/Body/Paper/PaperStack"]
+custom_minimum_size = Vector2(1, 0)
+vertical_alignment = 0
+theme_override_fonts/font = SubResource("handwritten_font")
+theme_override_colors/font_color = Color(0.14, 0.16, 0.2, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+text = "☐ Collect files at the Site Office window"
+
+[node name="SignOverlay" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.02, 0.04, 0.78)
+
+[node name="Center" type="CenterContainer" parent="SignOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="SignHolder" type="Control" parent="SignOverlay/Center"]
+custom_minimum_size = Vector2(440, 310)
+mouse_filter = 2
+
+[node name="SignImage" type="TextureRect" parent="SignOverlay/Center/SignHolder"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 12.0
+offset_right = -10.0
+offset_bottom = -8.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CloseSign" type="Button" parent="SignOverlay/Center/SignHolder"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -36.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 36.0
+text = "✕"
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.99, 0.78, 0.2, 1)
+theme_override_styles/normal = SubResource("close_x")
+theme_override_styles/hover = SubResource("close_x")
+theme_override_styles/pressed = SubResource("close_x")
+
+[node name="Shade" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.56)
+
+[node name="Card" type="PanelContainer" parent="Shade"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_right = 190.0
+offset_top = -60.0
+offset_bottom = 60.0
+custom_minimum_size = Vector2(380, 0)
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Body" type="VBoxContainer" parent="Shade/Card"]
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="Shade/Card/Body"]
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.99, 0.76, 0.14, 1)
+
+[node name="Message" type="Label" parent="Shade/Card/Body"]
+custom_minimum_size = Vector2(1, 0)
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.89, 0.93, 0.97, 1)
+autowrap_mode = 3
+size_flags_vertical = 0
+
+[node name="Sign" type="TextureRect" parent="Shade/Card/Body"]
+visible = false
+custom_minimum_size = Vector2(300, 195)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Actions" type="HBoxContainer" parent="Shade/Card/Body"]
+theme_override_constants/separation = 8
+
+[node name="Action0" type="Button" parent="Shade/Card/Body/Actions"]
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_primary")
+theme_override_styles/hover = SubResource("btn_primary_hover")
+theme_override_styles/pressed = SubResource("btn_primary_hover")
+
+[node name="Action1" type="Button" parent="Shade/Card/Body/Actions"]
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Action2" type="Button" parent="Shade/Card/Body/Actions"]
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.93, 0.96, 0.99, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("btn_secondary")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_hover")
+
+[node name="Interact" type="Button" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -95
+offset_right = 95
+offset_top = 53
+offset_bottom = 99
+theme_override_fonts/font = ExtResource("sf_heading")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.08, 0.13, 1)
+theme_override_styles/normal = SubResource("btn_primary")
+theme_override_styles/hover = SubResource("btn_primary_hover")
+theme_override_styles/pressed = SubResource("btn_primary_hover")
+
+[node name="Menu" parent="." instance=ExtResource("menu")]
+visible = false
+
+[node name="PpeStation" parent="." instance=ExtResource("ppe_station")]
+visible = false
+
+[node name="TpassMinigame" parent="." instance=ExtResource("tpass_hud")]
+visible = false
+
+[node name="EventBanner" parent="." instance=ExtResource("event_banner")]
+visible = false
+
+[node name="CinematicBar" parent="." instance=ExtResource("cinematic_bar")]
+visible = false
+
+[node name="DocumentFolder" parent="." instance=ExtResource("document_folder")]
+visible = false
+
+[node name="DevDebugger" parent="." instance=ExtResource("debugger")]

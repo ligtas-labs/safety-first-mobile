@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="WorksheetChoice" type="CheckBox"]
+custom_minimum_size = Vector2(44, 44)
+theme_type_variation = &"WorksheetChoice"
+autowrap_mode = 3

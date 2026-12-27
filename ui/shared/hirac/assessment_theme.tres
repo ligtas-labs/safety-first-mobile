@@ -1,0 +1,108 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="SystemFont" id="Arial"]
+font_names = PackedStringArray("Arial", "Roboto")
+
+[sub_resource type="SystemFont" id="Bold"]
+font_names = PackedStringArray("Arial", "Roboto")
+font_weight = 700
+
+[sub_resource type="StyleBoxFlat" id="Sheet"]
+bg_color = Color(0.965, 0.941, 0.882, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.714, 0.663, 0.537, 1)
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_top_left = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.914, 0.875, 0.788, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.604, 0.498, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="StyleBoxFlat" id="Active"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.859, 0.776, 0.639, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.604, 0.459, 0.314, 1)
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.365, 0.463, 0.596, 1)
+
+[sub_resource type="StyleBoxFlat" id="Row"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.985, 0.975, 0.94, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.812, 0.761, 0.663, 1)
+
+[sub_resource type="StyleBoxLine" id="Line"]
+color = Color(0.812, 0.761, 0.663, 1)
+thickness = 1
+
+[resource]
+default_font = SubResource("Arial")
+default_font_size = 13
+Label/colors/font_color = Color(0.161, 0.145, 0.122, 1)
+WorksheetTitle/base_type = &"Label"
+WorksheetTitle/fonts/font = SubResource("Bold")
+WorksheetTitle/font_sizes/font_size = 20
+WorksheetText/base_type = &"Label"
+WorksheetText/font_sizes/font_size = 11
+SectionHeading/base_type = &"Label"
+SectionHeading/fonts/font = SubResource("Bold")
+SectionHeading/font_sizes/font_size = 16
+AssessmentPanel/base_type = &"PanelContainer"
+AssessmentPanel/styles/panel = SubResource("Sheet")
+AssessmentRow/base_type = &"PanelContainer"
+AssessmentRow/styles/panel = SubResource("Row")
+Button/font_sizes/font_size = 12
+Button/colors/font_color = Color(0.188, 0.153, 0.114, 1)
+Button/colors/font_hover_color = Color(0.188, 0.153, 0.114, 1)
+Button/colors/font_pressed_color = Color(0.188, 0.153, 0.114, 1)
+Button/colors/font_hover_pressed_color = Color(0.188, 0.153, 0.114, 1)
+Button/colors/font_focus_color = Color(0.188, 0.153, 0.114, 1)
+Button/styles/normal = SubResource("Button")
+Button/styles/pressed = SubResource("Active")
+Button/styles/hover = SubResource("Active")
+Button/styles/hover_pressed = SubResource("Active")
+Button/styles/focus = SubResource("Focus")
+WorksheetButton/base_type = &"Button"
+WorksheetAction/base_type = &"Button"
+WorksheetAction/fonts/font = SubResource("Bold")
+WorksheetAction/styles/normal = SubResource("Active")
+HSeparator/styles/separator = SubResource("Line")
+HSeparator/constants/separation = 1
+VSeparator/styles/separator = SubResource("Line")
+VSeparator/constants/separation = 1

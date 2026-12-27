@@ -1,0 +1,13 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/hazard_book/studio.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://content/hazard_book/models/trench.glb" id="2"]
+[node name="Shot" type="Node3D"]
+[node name="Studio" parent="." instance=ExtResource("1")]
+[node name="Site" parent="." instance=ExtResource("2")]
+[node name="Focus" type="Node3D" parent="."]
+position = Vector3(0,-0.2,0)
+rotation_degrees = Vector3(-40,54,0)
+[node name="Camera" type="Camera3D" parent="Focus"]
+position = Vector3(0,0,6)
+current = true
+fov = 36

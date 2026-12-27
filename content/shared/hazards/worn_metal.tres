@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://content/shared/hazards/worn_metal.png" id="atlas"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("atlas")
+roughness = 0.55
+metallic = 0.12
+texture_filter = 5

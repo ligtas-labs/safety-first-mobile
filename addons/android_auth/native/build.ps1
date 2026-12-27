@@ -36,11 +36,11 @@ final class ClientSettings {
 "@
 $configJava = Join-Path $stage "ClientSettings.java"
 [IO.File]::WriteAllText($configJava, $source)
-& "$JavaHome/bin/javac.exe" --release 11 -cp $AndroidJar -d $classes.FullName $configJava "$PSScriptRoot/CallbackActivity.java" "$PSScriptRoot/SessionStorage.java"
+& "$JavaHome/bin/javac" --release 11 -cp $AndroidJar -d $classes.FullName $configJava "$PSScriptRoot/CallbackActivity.java" "$PSScriptRoot/SessionStorage.java"
 if ($LASTEXITCODE) { throw "Android auth Java compilation failed" }
-& "$JavaHome/bin/jar.exe" cf "$($archive.FullName)/classes.jar" -C $classes.FullName .
+& "$JavaHome/bin/jar" cf "$($archive.FullName)/classes.jar" -C $classes.FullName .
 if ($LASTEXITCODE) { throw "Creating classes.jar failed" }
 $manifest = Get-Content -Raw -LiteralPath "$PSScriptRoot/AndroidManifest.xml"
 [IO.File]::WriteAllText((Join-Path $archive.FullName "AndroidManifest.xml"), $manifest.Replace("CALLBACK_HOST", $hostName))
-& "$JavaHome/bin/jar.exe" cf "$PSScriptRoot/auth.aar" -C $archive.FullName .
+& "$JavaHome/bin/jar" cf "$PSScriptRoot/auth.aar" -C $archive.FullName .
 if ($LASTEXITCODE) { throw "Creating auth.aar failed" }

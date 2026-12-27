@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://6nd253cogafh"]
+
+[sub_resource type="Shader" id="shader"]
+code = "shader_type spatial;
+render_mode blend_mix, depth_draw_never;
+varying vec3 p;
+void vertex() {
+	p = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+}
+void fragment() {
+	float dirt = fract(52.982 * fract(dot(floor((p.xz + p.y * .61) * 38.),vec2(.06711,.00584))));
+	ALBEDO = vec3(.32,.17,.07);
+	ALPHA = (1.-smoothstep(.0,1.42,p.y)) * (.09+.44*pow(dirt, 3.));
+}"
+
+[resource]
+render_priority = 0
+shader = SubResource("shader")

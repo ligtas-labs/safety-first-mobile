@@ -1,0 +1,33 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://content/cases/work_at_height/models/Worker.glb" id="model"]
+[ext_resource type="Script" path="res://content/shared/construction/worker.gd" id="worker"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/weather/Bench.glb" id="bench"]
+[ext_resource type="Material" path="res://content/shared/hazards/site_surfaces.tres" id="finish"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(0.79, 1.42, 0.86)
+
+[sub_resource type="BoxShape3D" id="seat"]
+size = Vector3(1.55, 0.44, 0.4)
+
+[node name="weather0" type="StaticBody3D"]
+script = ExtResource("worker")
+idle_clip = "Rest"
+metadata/hazard_id = "weather"
+[node name="Model" parent="." instance=ExtResource("model")]
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.71,0.13)
+shape = SubResource("hit")
+
+[node name="Bench" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Bench"]
+position = Vector3(0, 0.22, 0)
+shape = SubResource("seat")
+
+[node name="Seat" parent="Bench" instance=ExtResource("bench")]
+
+[node name="Bench" parent="Bench/Seat" index="0"]
+material_override = ExtResource("finish")
+
+[editable path="Bench/Seat"]

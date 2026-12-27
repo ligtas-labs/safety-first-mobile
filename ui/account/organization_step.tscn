@@ -1,0 +1,85 @@
+[gd_scene format=3]
+[ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
+[ext_resource type="StyleBox" path="res://ui/account/page_surface.tres" id="paper"]
+[node name="SchoolStep" type="PanelContainer"]
+offset_right = 328.0
+theme = ExtResource("app")
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Body" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="Progress" type="Label" parent="Body" unique_id=1155467127]
+layout_mode = 2
+text = "Step 2 of 2"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="Body" unique_id=1191575332]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountHeading"
+text = "Choose your organization"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Body" unique_id=1673279849]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+text = "Select your school or training organization."
+autowrap_mode = 3
+
+[node name="Picker" type="VBoxContainer" parent="Body" unique_id=129282039]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Body/Picker" unique_id=552660475]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountFieldLabel"
+text = "Organization"
+autowrap_mode = 3
+
+[node name="Input" type="OptionButton" parent="Body/Picker" unique_id=1752395443]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+accessibility_name = "Organization"
+text_overrun_behavior = 3
+fit_to_longest_item = false
+item_count = 1
+selected = 0
+popup/item_0/text = "Select organization"
+popup/item_0/id = 0
+popup/item_0/disabled = true
+
+[node name="FieldError" type="Label" parent="Body/Picker" unique_id=37857522]
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountErrorText"
+autowrap_mode = 3
+
+[node name="SelectedOrganization" type="Label" parent="Body" unique_id=1394494109]
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"AccountDescription"
+autowrap_mode = 3
+
+[node name="Join" type="Button" parent="Body" unique_id=79015229]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+text = "Join organization"
+text_overrun_behavior = 3
+
+[node name="Back" type="Button" parent="Body" unique_id=466487229]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_type_variation = &"AccountSecondaryAction"
+text = "Back"
+
+[node name="Reload" type="Button" parent="Body" unique_id=1253401227]
+visible = false
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Check again"

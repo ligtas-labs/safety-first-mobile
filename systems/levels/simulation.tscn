@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/levels/object_pool.gd" id="object_pool"]
+[ext_resource type="Script" path="res://systems/levels/task_manager.gd" id="task_manager"]
+[ext_resource type="Script" path="res://systems/hazards/hazard_manager.gd" id="hazard_manager"]
+[ext_resource type="Script" path="res://systems/events/events_manager.gd" id="events_manager"]
+[ext_resource type="Script" path="res://systems/levels/equippable_manager.gd" id="equippable_manager"]
+[ext_resource type="Script" path="res://systems/events/conditions_manager.gd" id="conditions_manager"]
+
+[node name="Simulation" type="Node"]
+
+[node name="ObjectPool" type="Node" parent="."]
+script = ExtResource("object_pool")
+
+[node name="TaskManager" type="Node" parent="."]
+script = ExtResource("task_manager")
+
+[node name="HazardManager" type="Node" parent="."]
+script = ExtResource("hazard_manager")
+
+[node name="EventsManager" type="Node" parent="."]
+script = ExtResource("events_manager")
+
+[node name="EquippableManager" type="Node" parent="."]
+script = ExtResource("equippable_manager")
+
+[node name="ConditionsManager" type="Node" parent="."]
+script = ExtResource("conditions_manager")

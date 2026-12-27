@@ -1,0 +1,342 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+    branches: [development, main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Optional branch, tag, or commit SHA to build (blank = selected branch)
+        required: false
+        type: string
+        default: ''
+      build_mode:
+        description: Build mode — auto (dev on development/PRs, release on main), dev, or release
+        type: choice
+        default: auto
+        options:
+          - auto
+          - dev
+          - release
+      upload_to_drive:
+        description: Upload the built APK to Google Drive after the build succeeds
+        type: boolean
+        default: false
+      changes:
+        description: Optional summary for testers when uploading to Drive
+        required: false
+        type: string
+        default: ''
+      smoke_test:
+        description: Use example settings to test packaging only (no sign-in)
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-android-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      artifact_name: ${{ steps.meta.outputs.artifact_name }}
+      build_mode: ${{ steps.meta.outputs.build_mode }}
+      branch: ${{ steps.meta.outputs.branch }}
+      sha: ${{ steps.meta.outputs.sha }}
+      version_name: ${{ steps.meta.outputs.version_name }}
+      version_code: ${{ steps.meta.outputs.version_code }}
+      is_smoke_test: ${{ steps.auth.outputs.is_smoke_test }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || '' }}
+          lfs: true
+          persist-credentials: false
+
+      - name: Resolve build mode and metadata
+        id: meta
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_BUILD_MODE: ${{ inputs.build_mode }}
+          PR_HEAD_REF: ${{ github.head_ref }}
+          PR_BASE_REF: ${{ github.base_ref }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          is_fork_pr='false'
+          if [[ "$EVENT_NAME" == 'pull_request' ]]; then
+            branch="$PR_HEAD_REF"
+            default_branch="$PR_BASE_REF"
+            if [[ "$PR_HEAD_REPO" != "$GITHUB_REPOSITORY" ]]; then
+              is_fork_pr='true'
+            fi
+          elif [[ "$EVENT_NAME" == 'push' ]]; then
+            branch="$GITHUB_REF_NAME"
+            default_branch="$GITHUB_REF_NAME"
+          else
+            branch="${INPUT_REF:-$GITHUB_REF_NAME}"
+            default_branch="$branch"
+          fi
+
+          if [[ "$EVENT_NAME" == 'workflow_dispatch' && -n "$INPUT_BUILD_MODE" && "$INPUT_BUILD_MODE" != 'auto' ]]; then
+            build_mode="$INPUT_BUILD_MODE"
+          elif [[ "$default_branch" == 'main' ]]; then
+            build_mode='release'
+          else
+            build_mode='dev'
+          fi
+
+          jq -n --arg branch "$branch" --arg sha "$sha" --arg mode "$build_mode" \
+            '{branch: $branch, sha: $sha, mode: $mode}' > "$RUNNER_TEMP/build-metadata.json"
+
+          artifact_name="android-${build_mode}-apk"
+          base_version=$(sed -nE 's|^config/version="([^"]+)"$|\1|p' project.godot | head -n 1)
+          base_version="${base_version:-0.1.0}"
+          version_code="$GITHUB_RUN_NUMBER"
+          if [[ "$build_mode" == 'release' ]]; then
+            version_name="$base_version"
+          else
+            version_name="${base_version}-dev.${version_code}+${sha:0:7}"
+          fi
+          {
+            echo "build_mode=$build_mode"
+            echo "artifact_name=$artifact_name"
+            echo "branch=$branch"
+            echo "sha=$sha"
+            echo "version_name=$version_name"
+            echo "version_code=$version_code"
+            echo "is_fork_pr=$is_fork_pr"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android export packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.1.0' 'ndk;29.0.14206865'
+
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Build native sign-in library
+        id: auth
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BUILD_MODE: ${{ steps.meta.outputs.build_mode }}
+          IS_FORK_PR: ${{ steps.meta.outputs.is_fork_pr }}
+          INPUT_SMOKE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.smoke_test || false }}
+          DEV_AUTH_URL: ${{ vars.SAFETY_FIRST_AUTH_URL }}
+          DEV_CLIENT_ID: ${{ vars.SAFETY_FIRST_CLIENT_ID }}
+          DEV_API_ORIGIN: ${{ vars.SAFETY_FIRST_API_ORIGIN }}
+          DEV_WEB_ORIGIN: ${{ vars.SAFETY_FIRST_WEB_ORIGIN }}
+          PROD_AUTH_URL: ${{ vars.SAFETY_FIRST_PROD_AUTH_URL }}
+          PROD_CLIENT_ID: ${{ vars.SAFETY_FIRST_PROD_CLIENT_ID }}
+          PROD_API_ORIGIN: ${{ vars.SAFETY_FIRST_PROD_API_ORIGIN }}
+          PROD_WEB_ORIGIN: ${{ vars.SAFETY_FIRST_PROD_WEB_ORIGIN }}
+        run: |
+          $useSmoke = ($env:INPUT_SMOKE_TEST -eq 'true') -or ($env:IS_FORK_PR -eq 'true')
+          $resolved = @{}
+          $missing = @()
+
+          if (-not $useSmoke) {
+            foreach ($key in 'AUTH_URL', 'CLIENT_ID', 'API_ORIGIN', 'WEB_ORIGIN') {
+              $prodValue = [Environment]::GetEnvironmentVariable("PROD_$key")
+              $devValue = [Environment]::GetEnvironmentVariable("DEV_$key")
+              $value = if ($env:BUILD_MODE -eq 'release' -and -not [string]::IsNullOrWhiteSpace($prodValue)) {
+                $prodValue
+              } else {
+                $devValue
+              }
+              if ([string]::IsNullOrWhiteSpace($value)) {
+                $missing += "SAFETY_FIRST_$key"
+              } else {
+                $resolved[$key] = $value
+              }
+            }
+
+            if ($missing.Count -gt 0) {
+              if ($env:EVENT_NAME -eq 'pull_request') {
+                Write-Output "::warning::Missing repository variable(s): $($missing -join ', '). Falling back to smoke_test endpoints for this PR build."
+                $useSmoke = $true
+              } else {
+                throw "Set repository variable(s) $($missing -join ', ') or choose smoke_test for a packaging-only build."
+              }
+            }
+          }
+
+          if ($useSmoke) {
+            Copy-Item auth-client.example.json auth-client.local.json
+            'is_smoke_test=true' >> $env:GITHUB_OUTPUT
+          } else {
+            foreach ($key in $resolved.Keys) {
+              [Environment]::SetEnvironmentVariable("SAFETY_FIRST_$key", $resolved[$key], 'Process')
+            }
+            'is_smoke_test=false' >> $env:GITHUB_OUTPUT
+          }
+
+          ./addons/android_auth/native/build.ps1 -JavaHome $env:JAVA_HOME -AndroidJar "$env:ANDROID_HOME/platforms/android-36/android.jar"
+
+      - name: Configure Godot and export signed APK
+        shell: bash
+        env:
+          BUILD_MODE: ${{ steps.meta.outputs.build_mode }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          IS_FORK_PR: ${{ steps.meta.outputs.is_fork_pr }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_ALIAS_SECRET: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          KEYSTORE_PASS_SECRET: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_ALIAS_SECRET: ${{ secrets.ANDROID_RELEASE_KEYSTORE_ALIAS }}
+          RELEASE_KEYSTORE_PASS_SECRET: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          python3 scripts/install_godot_addons.py
+          mkdir -p "$HOME/.config/godot"
+
+          chosen_b64=''
+          chosen_alias=''
+          chosen_pass=''
+          if [[ "$IS_FORK_PR" != 'true' ]]; then
+            if [[ "$BUILD_MODE" == 'release' && -n "$RELEASE_KEYSTORE_B64" ]]; then
+              chosen_b64="$RELEASE_KEYSTORE_B64"
+              chosen_alias="$RELEASE_KEYSTORE_ALIAS_SECRET"
+              chosen_pass="$RELEASE_KEYSTORE_PASS_SECRET"
+            elif [[ -n "$KEYSTORE_B64" ]]; then
+              chosen_b64="$KEYSTORE_B64"
+              chosen_alias="$KEYSTORE_ALIAS_SECRET"
+              chosen_pass="$KEYSTORE_PASS_SECRET"
+            fi
+          fi
+
+          if [[ -n "$chosen_b64" ]]; then
+            if [[ -z "$chosen_alias" || -z "$chosen_pass" ]]; then
+              echo '::error::Keystore base64 secret is set, but alias or password secret is missing.'
+              exit 1
+            fi
+            umask 077
+            KEYSTORE_PATH="$RUNNER_TEMP/signing.keystore"
+            printf '%s' "$chosen_b64" | tr -d ' \r\n' | base64 --decode > "$KEYSTORE_PATH"
+            KEYSTORE_ALIAS="$chosen_alias"
+            KEYSTORE_PASSWORD="$chosen_pass"
+            cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          else
+            echo '::warning::No signing keystore secret configured; using a temporary signing key. Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_ALIAS, and ANDROID_KEYSTORE_PASSWORD for verified App Links and in-place updates.'
+            echo '> **Note:** Signed with a temporary keystore. Configure `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, and `ANDROID_KEYSTORE_PASSWORD` secrets for verified Android App Links and in-place updates.' >> "$GITHUB_STEP_SUMMARY"
+            KEYSTORE_PATH="$RUNNER_TEMP/debug.keystore"
+            KEYSTORE_ALIAS="androiddebugkey"
+            KEYSTORE_PASSWORD="android"
+            keytool -genkeypair -keystore "$KEYSTORE_PATH" -storetype JKS \
+              -alias "$KEYSTORE_ALIAS" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$KEYSTORE_PATH"
+          export/android/debug_keystore_user = "$KEYSTORE_ALIAS"
+          export/android/debug_keystore_pass = "$KEYSTORE_PASSWORD"
+          EOF
+          fi
+
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$KEYSTORE_PATH"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="$KEYSTORE_ALIAS"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="$KEYSTORE_PASSWORD"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYSTORE_PATH"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEYSTORE_ALIAS"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEYSTORE_PASSWORD"
+
+          # The pinned SQLite extension ships ARM64 but no ARM32 library.
+          sed -i 's|^architectures/armeabi-v7a=true|architectures/armeabi-v7a=false|' export_presets.cfg
+          sed -i "s|^version/code=.*|version/code=${VERSION_CODE}|" export_presets.cfg
+          sed -i "s|^version/name=.*|version/name=\"${VERSION_NAME}\"|" export_presets.cfg
+          godot --headless --path . --import
+
+          export_flag='--export-debug'
+          if [[ "$BUILD_MODE" == 'release' ]]; then
+            export_flag='--export-release'
+          fi
+
+          godot --headless --path . --install-android-build-template \
+            "$export_flag" "Android Auth Debug" "$RUNNER_TEMP/Safety-First.apk"
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --print-certs "$RUNNER_TEMP/Safety-First.apk"
+
+          unzip -Z1 "$RUNNER_TEMP/Safety-First.apk" | grep -E '^lib/arm64-v8a/libgdsqlite.*\.so$'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.artifact_name }}
+          path: |
+            ${{ runner.temp }}/Safety-First.apk
+            ${{ runner.temp }}/build-metadata.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Show build summary and Drive publisher inputs
+        shell: bash
+        env:
+          BUILD_MODE: ${{ steps.meta.outputs.build_mode }}
+          ARTIFACT_NAME: ${{ steps.meta.outputs.artifact_name }}
+          BRANCH: ${{ steps.meta.outputs.branch }}
+          SHA: ${{ steps.meta.outputs.sha }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          IS_SMOKE_TEST: ${{ steps.auth.outputs.is_smoke_test }}
+        run: |
+          if [[ "$BUILD_MODE" == 'release' ]]; then
+            mode_label='prod / no dev mode'
+          else
+            mode_label='dev mode enabled'
+          fi
+          {
+            echo "### Android APK Build Summary"
+            echo "- **Version:** \`$VERSION_NAME\` (code \`$VERSION_CODE\`)"
+            echo "- **Branch:** \`$BRANCH\`"
+            echo "- **Commit:** \`$SHA\`"
+            echo "- **Mode:** \`$BUILD_MODE\` ($mode_label)"
+            if [[ "$IS_SMOKE_TEST" == 'true' ]]; then
+              echo "- **Auth endpoints:** Smoke test only (sign-in disabled)"
+            else
+              echo "- **Auth endpoints:** Configured repository endpoints"
+            fi
+            echo "- **Drive publisher inputs:** \`build_run_id: $GITHUB_RUN_ID\`, \`artifact_name: $ARTIFACT_NAME\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload_to_drive)
+    uses: ./.github/workflows/publish-build.yml
+    with:
+      artifact_name: ${{ needs.build.outputs.artifact_name }}
+      branch: ${{ needs.build.outputs.branch }}
+      sha: ${{ needs.build.outputs.sha }}
+      build_mode: ${{ needs.build.outputs.build_mode }}
+      version_name: ${{ needs.build.outputs.version_name }}
+      version_code: ${{ needs.build.outputs.version_code }}
+      changes: ${{ github.event_name == 'workflow_dispatch' && inputs.changes || '' }}
+    secrets: inherit

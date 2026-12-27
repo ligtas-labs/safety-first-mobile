@@ -1,0 +1,229 @@
+[gd_scene format=3 uid="uid://divnpukhjcjs1"]
+[ext_resource type="Script" path="res://ui/hazard_book/hazard_book.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/hazard_book/book_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://ui/hazard_book/detail_page.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/controls/hazard_book.png" id="4"]
+[ext_resource type="ShaderMaterial" path="res://ui/hazard_book/paper.tres" id="5"]
+[ext_resource type="PackedScene" path="res://ui/hazard_book/spine.tscn" id="6"]
+[ext_resource type="Shader" path="res://ui/hazard_book/leaf.gdshader" id="7"]
+
+[sub_resource type="ShaderMaterial" id="paper_fold"]
+resource_local_to_scene = true
+shader = ExtResource("7")
+
+[sub_resource type="StyleBoxFlat" id="cover"]
+bg_color = Color(0.08,0.16,0.22,0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+[sub_resource type="StyleBoxFlat" id="page"]
+resource_local_to_scene = true
+bg_color = Color(0.99,0.965,0.88,1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 18.0
+content_margin_bottom = 12.0
+
+[node name="HazardBook" type="PanelContainer" ]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+theme = ExtResource("2")
+theme_override_styles/panel = SubResource("cover")
+
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+
+
+[node name="Spread" type="HBoxContainer" parent="SafeArea"]
+unique_name_in_owner = true
+theme_override_constants/separation = 0
+
+[node name="RailSpace" type="Control" parent="SafeArea/Spread"]
+custom_minimum_size = Vector2(48, 0)
+mouse_filter = 2
+
+[node name="BookPanel" type="PanelContainer" parent="SafeArea/Spread"]
+z_index = 1
+unique_name_in_owner = true
+material = ExtResource("5")
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("page")
+
+[node name="Index" type="HBoxContainer" parent="SafeArea/Spread/BookPanel"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="TitlePage" type="VBoxContainer" parent="SafeArea/Spread/BookPanel/Index"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Spread/BookPanel/Index/TitlePage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64,64)
+size_flags_horizontal = 4
+modulate = Color(0.08,0.16,0.22,1)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="SafeArea/Spread/BookPanel/Index/TitlePage"]
+theme_type_variation = &"BookHeading"
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "hazard book"
+
+[node name="Subtitle" type="Label" parent="SafeArea/Spread/BookPanel/Index/TitlePage"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "use this as reference in identifying the hazards on site"
+
+[node name="Spine" parent="SafeArea/Spread/BookPanel/Index" instance=ExtResource("6")]
+custom_minimum_size = Vector2(20, 0)
+unique_name_in_owner = true
+
+
+[node name="Results" type="VBoxContainer" parent="SafeArea/Spread/BookPanel/Index"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Filters" type="HBoxContainer" parent="SafeArea/Spread/BookPanel/Index/Results"]
+theme_override_constants/separation = 4
+unique_name_in_owner = true
+
+
+[node name="Search" type="LineEdit" parent="SafeArea/Spread/BookPanel/Index/Results/Filters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(66,48)
+size_flags_horizontal = 3
+placeholder_text = "Search"
+theme_override_constants/minimum_character_width = 1
+
+[node name="ClearFilters" type="Button" parent="SafeArea/Spread/BookPanel/Index/Results/Filters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+text = "Reset"
+tooltip_text = "Clear search and category"
+
+[node name="CloseButton" type="Button" parent="SafeArea/Spread/BookPanel/Index/Results/Filters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+text = "X"
+tooltip_text = "Close hazard book"
+
+[node name="Count" type="Label" parent="SafeArea/Spread/BookPanel/Index/Results"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+text = "All hazards"
+
+[node name="Rows" type="Control" parent="SafeArea/Spread/BookPanel/Index/Results"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="ActivityGrid" type="VBoxContainer" parent="SafeArea/Spread/BookPanel/Index/Results/Rows"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EmptyResults" type="Label" parent="SafeArea/Spread/BookPanel/Index/Results/Rows"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+autowrap_mode = 3
+text = "No hazards found."
+
+[node name="PagerSlot" type="Control" parent="SafeArea/Spread/BookPanel/Index/Results"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,48)
+
+[node name="Pager" type="HBoxContainer" parent="SafeArea/Spread/BookPanel/Index/Results/PagerSlot"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="IndexPrevious" type="Button" parent="SafeArea/Spread/BookPanel/Index/Results/PagerSlot/Pager"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+text = "‹"
+tooltip_text = "Previous entries"
+
+[node name="IndexFolio" type="Label" parent="SafeArea/Spread/BookPanel/Index/Results/PagerSlot/Pager"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+size_flags_horizontal = 3
+
+[node name="IndexNext" type="Button" parent="SafeArea/Spread/BookPanel/Index/Results/PagerSlot/Pager"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+text = "›"
+tooltip_text = "Next entries"
+
+[node name="Detail" parent="SafeArea/Spread/BookPanel" instance=ExtResource("3")]
+unique_name_in_owner = true
+visible = false
+
+[node name="TurnLayer" type="Control" parent="SafeArea/Spread/BookPanel"]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Leaf" type="ColorRect" parent="SafeArea/Spread/BookPanel/TurnLayer"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = -16.0
+offset_top = -18.0
+offset_right = 16.0
+offset_bottom = 12.0
+visible = false
+material = SubResource("paper_fold")
+mouse_filter = 0
+
+[node name="BookmarkLayer" type="Control" parent="SafeArea"]
+mouse_filter = 2
+
+[node name="Reveal" type="Control" parent="SafeArea/BookmarkLayer"]
+unique_name_in_owner = true
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_right = 48.0
+mouse_filter = 2
+
+[node name="Tabs" type="VBoxContainer" parent="SafeArea/BookmarkLayer/Reveal"]
+unique_name_in_owner = true
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_right = 54.0
+alignment = 1
+mouse_filter = 2

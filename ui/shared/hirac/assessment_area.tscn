@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="Normal"]
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 1
+border_color = Color(0.812, 0.761, 0.663, 1)
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.859, 0.776, 0.639, 0.35)
+border_width_bottom = 1
+border_color = Color(0.812, 0.761, 0.663, 1)
+
+[node name="Area" type="Button"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+toggle_mode = true
+theme_override_styles/normal = SubResource("Normal")
+theme_override_styles/pressed = SubResource("Normal")
+theme_override_styles/hover = SubResource("Hover")
+theme_override_styles/hover_pressed = SubResource("Hover")
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="Score" type="Label" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.149, 0.247, 0.408, 1)
+theme_override_font_sizes/font_size = 12

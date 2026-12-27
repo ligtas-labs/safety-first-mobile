@@ -1,0 +1,97 @@
+[gd_resource type="Resource" format=3 uid="uid://bpwnnud5wxepx"]
+
+[ext_resource type="Texture2D" uid="uid://b4g2fp020k4um" path="res://content/shared/hazards/elevated/edge_bay.jpg" id="photo"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/elevated/edge_bay.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://dy7a10bbei28k" path="res://systems/hazards/hazard_variant.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+scene = ExtResource("scene")
+fields = {
+"control_options": [{
+"id": "choice_0",
+"label": "Close the bay and restore end protection",
+"reasons": [{
+"id": "choice_0",
+"label": "An open end leaves a fall path"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Existing precautions are sufficient"
+}]
+}, {
+"id": "choice_1",
+"label": "Post warning tape only",
+"reasons": [{
+"id": "choice_0",
+"label": "An open end leaves a fall path"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Existing precautions are sufficient"
+}]
+}, {
+"id": "choice_2",
+"label": "Defer for qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "An open end leaves a fall path"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Existing precautions are sufficient"
+}]
+}],
+"existing_control": "Side rails only",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Side rails only"
+}, {
+"id": "choice_1",
+"label": "Area closed for inspection"
+}, {
+"id": "choice_2",
+"label": "None observed"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Ground crew"
+}, {
+"id": "choice_1",
+"label": "Elevated crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Missing end rail",
+"hazard_options": [{
+"id": "choice_0",
+"label": "No visible hazard"
+}, {
+"id": "choice_1",
+"label": "Missing end rail"
+}, {
+"id": "choice_2",
+"label": "Exposed cable"
+}],
+"possible_harm": "Fall from deck",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall from deck"
+}, {
+"id": "choice_1",
+"label": "Hearing loss"
+}, {
+"id": "choice_2",
+"label": "Skin irritation"
+}],
+"tab_label": "Facade edge",
+"work_activity": "Facade edge"
+}
+photo = ExtResource("photo")

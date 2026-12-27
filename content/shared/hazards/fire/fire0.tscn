@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/hazards/flame_crackle.tscn" id="sound"]
+[ext_resource type="Material" path="res://content/shared/hazards/worn_metal.tres" id="finish"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/fire/fire0.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(2, 1.6, 0.87)
+
+[node name="fire0" type="StaticBody3D"]
+metadata/hazard_id = "fire"
+
+[node name="Art" parent="." instance=ExtResource("model")]
+
+[node name="fire0" parent="Art" index="0"]
+material_override = ExtResource("finish")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(-0.01, 0.8, -0.02)
+shape = SubResource("hit")
+
+[node name="HazardSound" parent="." instance=ExtResource("sound")]
+position = Vector3(0, 0.8, 0)
+
+[editable path="Art"]

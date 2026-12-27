@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[sub_resource type="MultiMesh" id="instances"]
+resource_local_to_scene = true
+transform_format = 1
+
+[node name="StaticBatch" type="MultiMeshInstance3D"]
+multimesh = SubResource("instances")

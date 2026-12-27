@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="crew"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.51,0.57,0.61,1)
+
+[sub_resource type="StandardMaterial3D" id="Green"]
+albedo_color = Color(0.04,0.42,0.19,1)
+
+[sub_resource type="StandardMaterial3D" id="Navy"]
+albedo_color = Color(0.03,0.065,0.1,1)
+
+[sub_resource type="StandardMaterial3D" id="White"]
+albedo_color = Color(0.98,0.95,0.87,1)
+
+[sub_resource type="CylinderMesh" id="Upright"]
+material = SubResource("Steel")
+top_radius = 0.048
+bottom_radius = 0.048
+height = 1.94
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BayPanel"]
+material = SubResource("Navy")
+size = Vector3(0.64, 0.19, 0.058)
+
+[sub_resource type="BoxMesh" id="Tag"]
+material = SubResource("Green")
+size = Vector3(0.52, 0.52, 0.06)
+
+[sub_resource type="BoxMesh" id="Stripe"]
+material = SubResource("White")
+size = Vector3(0.36, 0.02, 0.01)
+
+[sub_resource type="BoxShape3D" id="target"]
+size = Vector3(1.2, 1.6, 0.58)
+
+[node name="bay_tag" type="StaticBody3D"]
+metadata/hazard_id = "bay_tag"
+metadata/elevated = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.8,0)
+shape = SubResource("target")
+
+[node name="Unsafe" type="Node3D" parent="."]
+
+[node name="Fixed" type="Node3D" parent="."]
+visible = false
+
+[node name="Observer" parent="." instance=ExtResource("crew")]
+position = Vector3(-0.73, 0, 0)
+idle_clip = "Survey"
+metadata/hazard_id = "bay_tag"
+
+[node name="Upright" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 0.97, 0)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Upright")
+
+[node name="BayPanel" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 1.68, 0.06)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("BayPanel")
+
+[node name="Tag" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 1.24, 0.09)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Tag")
+
+[node name="Bay" type="Label3D" parent="Unsafe"]
+position = Vector3(0, 1.68, 0.095)
+text = "BAY A"
+font_size = 70
+pixel_size = 0.0014
+outline_size = 5
+
+[node name="TagID" type="Label3D" parent="Unsafe"]
+position = Vector3(0, 1.3, 0.13)
+text = "BAY B"
+font_size = 70
+pixel_size = 0.0014
+outline_size = 5
+
+[node name="Stripe" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0, 1.13, 0.124)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Stripe")

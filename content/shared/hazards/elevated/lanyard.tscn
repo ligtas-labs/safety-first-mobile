@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://content/shared/construction/worker.tscn" id="crew"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.51,0.57,0.61,1)
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(1,0.55,0.02,1)
+
+[sub_resource type="BoxMesh" id="Webbing0"]
+material = SubResource("Amber")
+size = Vector3(0.045, 0.58, 0.024)
+
+[sub_resource type="BoxMesh" id="Webbing1"]
+material = SubResource("Amber")
+size = Vector3(0.045, 0.58, 0.024)
+
+[sub_resource type="BoxMesh" id="Clip0"]
+material = SubResource("Steel")
+size = Vector3(0.026, 0.13, 0.032)
+
+[sub_resource type="BoxMesh" id="Clip1"]
+material = SubResource("Steel")
+size = Vector3(0.026, 0.13, 0.032)
+
+[sub_resource type="BoxMesh" id="Clip2"]
+material = SubResource("Steel")
+size = Vector3(0.026, 0.13, 0.032)
+
+[sub_resource type="BoxShape3D" id="target"]
+size = Vector3(1.05, 1.83, 0.96)
+
+[node name="lanyard" type="StaticBody3D"]
+metadata/hazard_id = "lanyard"
+metadata/elevated = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0,1.02,0.19)
+shape = SubResource("target")
+
+[node name="Unsafe" type="Node3D" parent="."]
+
+[node name="Fixed" type="Node3D" parent="."]
+visible = false
+
+[node name="Observer" parent="." instance=ExtResource("crew")]
+position = Vector3(0, 0, 0)
+idle_clip = "Survey"
+collision_layer = 0
+metadata/hazard_id = "lanyard"
+
+[node name="Webbing0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.25, 0.98, 0.24)
+rotation_degrees = Vector3(0,0,22)
+mesh = SubResource("Webbing0")
+
+[node name="Webbing1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.34, 0.48, 0.24)
+rotation_degrees = Vector3(0,0,-8)
+mesh = SubResource("Webbing1")
+
+[node name="Clip0" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.3, 0.2, 0.24)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Clip0")
+
+[node name="Clip1" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.35, 0.1, 0.24)
+rotation_degrees = Vector3(0,0,90)
+mesh = SubResource("Clip1")
+
+[node name="Clip2" type="MeshInstance3D" parent="Unsafe"]
+position = Vector3(0.4, 0.14, 0.24)
+rotation_degrees = Vector3(0,0,0)
+mesh = SubResource("Clip2")

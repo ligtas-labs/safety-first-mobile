@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hazard_book/category_tab.gd" id="tab"]
+
+[sub_resource type="StyleBoxFlat" id="paper"]
+bg_color = Color(0.91, 0.87, 0.75, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+expand_margin_right = 9.0
+corner_radius_top_left = 8
+corner_radius_bottom_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+border_width_bottom = 2
+border_color = Color(0.38, 0.24, 0.11, 0.32)
+shadow_color = Color(0.02, 0.05, 0.08, 0.32)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="amber"]
+bg_color = Color(1, 0.76, 0.33, 1)
+expand_margin_left = 6.0
+content_margin_left = 6.0
+content_margin_right = 6.0
+expand_margin_right = 9.0
+corner_radius_top_left = 8
+corner_radius_bottom_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+border_width_bottom = 2
+border_color = Color(0.38, 0.24, 0.11, 0.32)
+shadow_color = Color(0.02, 0.05, 0.08, 0.32)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.98, 0.89, 0.66, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+expand_margin_right = 9.0
+corner_radius_top_left = 8
+corner_radius_bottom_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+border_width_bottom = 2
+border_color = Color(0.38, 0.24, 0.11, 0.32)
+shadow_color = Color(0.02, 0.05, 0.08, 0.32)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="shadow"]
+offsets = PackedFloat32Array(0, 0.5, 0.83, 1)
+colors = PackedColorArray(0.19, 0.1, 0.04, 0, 0.19, 0.1, 0.04, 0.08, 0.19, 0.1, 0.04, 0.26, 0.19, 0.1, 0.04, 0.48)
+
+[sub_resource type="GradientTexture1D" id="page_shadow"]
+gradient = SubResource("shadow")
+width = 32
+
+[node name="Tab" type="Button" ]
+script = ExtResource("tab")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+toggle_mode = true
+alignment = 0
+theme_override_constants/h_separation = 8
+theme_override_styles/normal = SubResource("paper")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("amber")
+theme_override_styles/hover_pressed = SubResource("amber")
+
+[node name="PageShadow" type="TextureRect" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -13.0
+mouse_filter = 2
+texture = SubResource("page_shadow")
+expand_mode = 1

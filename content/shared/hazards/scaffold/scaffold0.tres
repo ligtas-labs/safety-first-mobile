@@ -1,0 +1,97 @@
+[gd_resource type="Resource" format=3 uid="uid://bx3jkes5a48ek"]
+
+[ext_resource type="Texture2D" uid="uid://gmwvgfu8pps" path="res://content/shared/hazards/scaffold/scaffold0.jpg" id="photo"]
+[ext_resource type="PackedScene" path="res://content/shared/hazards/scaffold/scaffold0.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://dy7a10bbei28k" path="res://systems/hazards/hazard_variant.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+scene = ExtResource("scene")
+fields = {
+"control_options": [{
+"id": "choice_0",
+"label": "Request scaffold inspection",
+"reasons": [{
+"id": "choice_0",
+"label": "Exposure remains unresolved"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Current separation is adequate"
+}]
+}, {
+"id": "choice_1",
+"label": "Proceed without changes",
+"reasons": [{
+"id": "choice_0",
+"label": "Exposure remains unresolved"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Current separation is adequate"
+}]
+}, {
+"id": "choice_2",
+"label": "Defer for qualified review",
+"reasons": [{
+"id": "choice_0",
+"label": "Exposure remains unresolved"
+}, {
+"id": "choice_1",
+"label": "The task is urgent"
+}, {
+"id": "choice_2",
+"label": "Current separation is adequate"
+}]
+}],
+"existing_control": "Site boundary",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Site boundary"
+}, {
+"id": "choice_1",
+"label": "Warning sign"
+}, {
+"id": "choice_2",
+"label": "None observed"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Ground crew"
+}, {
+"id": "choice_1",
+"label": "Elevated crew"
+}, {
+"id": "choice_2",
+"label": "Visitors"
+}],
+"hazard": "Missing platform boards",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Missing platform boards"
+}, {
+"id": "choice_1",
+"label": "Uneven plank deck"
+}, {
+"id": "choice_2",
+"label": "Unverified scaffold tag"
+}],
+"possible_harm": "Fall injury",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "Fall injury"
+}, {
+"id": "choice_1",
+"label": "Eye irritation"
+}, {
+"id": "choice_2",
+"label": "Bruising"
+}],
+"tab_label": "Scaffolding",
+"work_activity": "Scaffolding"
+}
+photo = ExtResource("photo")

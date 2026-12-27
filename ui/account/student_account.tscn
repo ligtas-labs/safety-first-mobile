@@ -17,12 +17,29 @@ script = ExtResource("1")
 
 [node name="LandscapeLayout" parent="." unique_id=1648733507 instance=ExtResource("17")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="PortraitLayout" parent="." unique_id=1285597307 instance=ExtResource("16")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="Workspace" parent="." unique_id=1089414096 instance=ExtResource("18")]
 unique_name_in_owner = true
 layout_mode = 2
+[node name="HiracSyncTimer" type="Timer" parent="."]
+wait_time = 30.0
+autostart = true
+
+[node name="HotWorkPicker" type="ConfirmationDialog" parent="."]
+title = "Hot-work tutorial"
+initial_position = 1
+
+[node name="DiscardHotWork" type="ConfirmationDialog" parent="."]
+title = "Discard this draft?"
+initial_position = 1
+dialog_text = "Starting over deletes your unfinished worksheets. Your completed attempts stay saved."
+dialog_autowrap = true
+min_size = Vector2i(300, 170)
+ok_button_text = "Discard and start over"

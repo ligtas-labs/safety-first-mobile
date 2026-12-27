@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CinematicSequence" format=3 uid="uid://b3r7h3o8m6jnq"]
+
+[ext_resource type="Script" uid="uid://l1pxslefn04a" path="res://systems/cinematics/cinematic_sequence.gd" id="1"]
+[ext_resource type="Script" uid="uid://b21y5w30eeoy2" path="res://systems/cinematics/cinematic_shot.gd" id="2"]
+
+[sub_resource type="Resource" id="shot_0"]
+script = ExtResource("2")
+from_pos = Vector3(2, 2.6, 9.8)
+to_pos = Vector3(0.5, 3.2, 7.8)
+look_from = Vector3(0, 5.2, -10.5)
+look_to = Vector3(0, 4.4, -10.5)
+duration = 2.1
+shake = 0.09
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("2")
+from_pos = Vector3(-1.5, 2.5, 4.8)
+to_pos = Vector3(2.4, 2, 6.8)
+look_from = Vector3(-1.8, 0.4, -3.2)
+look_to = Vector3(3.2, 0.8, 5.5)
+duration = 2.1
+shake = 0.07
+
+[resource]
+script = ExtResource("1")
+tag = "earthquake"
+alarm_mode = "earthquake"
+shots = Array[ExtResource("2")]([SubResource("shot_0"), SubResource("shot_1")])
