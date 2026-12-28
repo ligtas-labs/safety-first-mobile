@@ -142,32 +142,56 @@ Auth, onboarding, Classes, and Account follow device rotation on Android. The ho
 
 ## Build an Android APK in GitHub Actions
 
-The **Build Android APK** workflow exports an ARM64 APK using the `Android Auth Debug` preset (ARM32 is disabled because the pinned SQLite extension ships ARM64 only). It reads the base version from `project.godot` (`application/config/version`, editable in Godot under **Project Settings → Application → Config → Version**), sets Android `version/code` to the GitHub Actions run number, and sets `version/name` to `<version>` on release builds or `<version>-dev.<run>+<sha>` on dev builds.
+The **Build Android APK** workflow exports an ARM64 APK using the `Android Auth Debug` preset (`dev.ligtas.safetyfirst.authdebug`; ARM32 is disabled because the pinned SQLite extension ships ARM64 only). It reads the base version from `project.godot` (`application/config/version`, editable in Godot under **Project Settings → Application → Config → Version**), sets Android `version/code` to the GitHub Actions run number, and sets `version/name` to `<version>` on release builds or `<version>-dev.<run>+<sha>` on dev builds.
 
-- **Merges to `development`:** Automatically builds in **dev mode** (`--export-debug`, `OS.is_debug_build() == true`) and uploads the APK to Google Drive.
-- **Merges to `main`:** Automatically builds in **release mode** (`--export-release`, `OS.is_debug_build() == false` — dev mode disabled) and uploads the APK to Google Drive.
-- **Pull requests into `development` or `main`:** Builds an APK artifact on every commit (`android-dev-apk` for PRs into `development`, `android-release-apk` for PRs into `main`) without auto-uploading to Drive. Copy the `build_run_id` from the job summary into **Publish Android build to Drive** whenever you want to publish a PR build.
-- **Manual run (`Actions → Build Android APK → Run workflow`):** Optionally specify a `ref` (branch, tag, or commit SHA), choose `build_mode` (`auto`, `dev`, or `release`), toggle `upload_to_drive`, add tester `changes`, or enable `smoke_test` (packaging-only with example endpoints).
+- **Merges to `development`:** Automatically builds a **dev** distribution APK (`--export-debug`, `OS.is_debug_build() == true`) signed with the approved dev keystore and uploads it to Google Drive.
+- **Merges to `main`:** Automatically builds a **release** distribution APK (`--export-release`, `OS.is_debug_build() == false` — dev mode disabled) signed with the approved release keystore and uploads it to Google Drive.
+- **Pull requests into `development` or `main`:** Always builds in packaging-only mode using `auth-client.example.json` (example endpoints) and a temporary signing key, uploading the APK artifact (`android-dev-apk` or `android-release-apk`) for verification only. PR builds never publish to Google Drive (neither automatically nor manually).
+- **Manual run (`Actions → Build Android APK → Run workflow`):** Optionally specify a `ref` (branch, tag, or commit SHA), choose `build_mode` (`auto`, `dev`, or `release`), toggle `upload_to_drive`, add tester `changes`, or enable `smoke_test`. Non-smoke manual distribution runs must target `development` or `main` at its workflow commit and use the configured endpoints and approved signing key. Explicit `smoke_test` runs (required for other refs) always use `auth-client.example.json` and a temporary signing key and never publish to Google Drive.
 
 ### Required GitHub configuration
 
 1. **Auth endpoints (Repository Variables under Settings → Secrets and variables → Actions → Variables):**
    - Set `SAFETY_FIRST_AUTH_URL`, `SAFETY_FIRST_CLIENT_ID`, `SAFETY_FIRST_API_ORIGIN`, and `SAFETY_FIRST_WEB_ORIGIN` (the same four public values from `auth-client.local.json`).
    - Optionally set `SAFETY_FIRST_PROD_AUTH_URL`, `SAFETY_FIRST_PROD_CLIENT_ID`, `SAFETY_FIRST_PROD_API_ORIGIN`, and `SAFETY_FIRST_PROD_WEB_ORIGIN` if `release` builds should point to separate production endpoints. Never store private credentials in variables.
-2. **Signing keystore (Optional Repository Secrets under Settings → Secrets and variables → Actions → Secrets):**
-   - Set `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, and `ANDROID_KEYSTORE_PASSWORD` so CI builds match the signing certificate registered in `/.well-known/assetlinks.json` (required for verified Android App Links and installing updates over an existing APK without uninstalling).
-   - Optionally set `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_KEYSTORE_ALIAS`, and `ANDROID_RELEASE_KEYSTORE_PASSWORD` to use a separate signing key for `release` builds.
-   - If no keystore secrets are configured, CI signs with a temporary key (installing over another build may fail and App Links will not verify).
+2. **Distribution signing keystores and certificate fingerprints (Required for distribution builds):**
+   - **`dev` distribution builds:**
+	 - **Repository Secrets** (`Settings → Secrets and variables → Actions → Secrets`): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, and `ANDROID_KEYSTORE_PASSWORD`.
+	 - **Repository Variable** (`Settings → Secrets and variables → Actions → Variables`): `ANDROID_CERT_SHA256` matching the 64-hex-character SHA-256 certificate fingerprint (colons optional) of the `dev` keystore.
+   - **`release` distribution builds:**
+	 - **Repository Secrets**: `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_KEYSTORE_ALIAS`, and `ANDROID_RELEASE_KEYSTORE_PASSWORD`.
+	 - **Repository Variable**: `ANDROID_RELEASE_CERT_SHA256` matching the 64-hex-character SHA-256 certificate fingerprint (colons optional) of the `release` keystore.
+   - Distribution builds fail if the required keystore secrets or matching certificate fingerprint variable are missing or do not match the signed APK; they never fall back to a temporary key. Keep keystore files, base64 payloads, and passwords out of Git, CI logs, and repository variables.
+   - **Shared package recommendation:** Both `dev` and `release` builds currently export the same Android package (`dev.ligtas.safetyfirst.authdebug`). Configure the same approved signing key (and matching SHA-256 fingerprint) for both the `ANDROID_*` and `ANDROID_RELEASE_*` entries if `dev` and `release` builds should update each other in place without uninstalling. Using separate keys prevents in-place updates between tracks and requires listing both fingerprints in `/.well-known/assetlinks.json` when both share the same web origin.
 
 ## Publish Android artifacts to Drive
 
-Each new build stores `build-metadata.json` beside the APK. The Drive folder and release notes use the selected ref, checked-out commit (the merge commit for PR builds), and build mode. For older artifacts without metadata, manual publishing uses the workflow run's branch and commit. Rebuild older ref overrides before publishing to avoid a misleading label.
+Each build stores `build-metadata.json` beside `Safety-First.apk` with the selected ref, checked-out commit, build mode, and signing/provenance metadata used to gate publishing.
 
-The **Publish Android build to Drive** workflow copies an APK artifact to the Safety First Mobile Builds folder at `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` alongside `CHANGES.md`.
+The **Publish Android build to Drive** workflow copies an eligible APK artifact to the Safety First Mobile Builds folder at `YYYY-MM-DD/branch/commit-run-id/Safety-First.apk` alongside `CHANGES.md`.
 
 1. In GitHub, configure the `mobile-builds` environment (ensure `development` and `main`, plus any branches used for manual runs, are allowed by its deployment branch policy). Set `MOBILE_BUILDS_DRIVE_FOLDER_ID` to `1o1EyweDwl9Pg5BQXYbg-sWBbaIrjQEJ9` and add `MOBILE_BUILDS_RCLONE_CONFIG` as an environment secret with an rclone remote named `drive`. Keep the config out of Git and CI logs.
-2. Merges to `development` and `main` (and manual builds with `upload_to_drive` checked) invoke this workflow automatically after the APK build succeeds.
-3. To manually publish any previous build (including a PR commit build), open **Actions → Publish Android build to Drive → Run workflow**, paste the numeric `build_run_id` from the build summary (leaving `artifact_name` blank auto-detects the single APK artifact), and optionally enter a tester summary in `changes`.
+2. Merges to `development` and `main` (and non-smoke manual builds with `upload_to_drive` checked) invoke this workflow automatically after the APK build succeeds.
+3. To manually publish an eligible previous distribution build, open **Actions → Publish Android build to Drive → Run workflow**, paste the numeric `build_run_id` from the build summary (leaving `artifact_name` blank auto-detects the single APK artifact), and optionally enter a tester summary in `changes`.
+4. **Publishing guardrails:** Manual publish requires current `build-metadata.json` and rejects artifacts with old or missing metadata, pull request builds, and temporary-key builds (including `smoke_test` runs). Rebuild from a distribution branch or non-smoke manual run before publishing.
+
+### One-time migration from temporary-key builds, App Links setup, and APK verification
+
+The prior published APK from GitHub Actions run `52132026455` was signed with a temporary key. Because Android rejects in-place upgrades when an APK for `dev.ligtas.safetyfirst.authdebug` is signed with a different certificate, devices with run `52132026455` (or any earlier temporary-key build) require a one-time clean reinstall to move onto the approved signing key.
+
+> **Data preservation warning:** Uninstalling `dev.ligtas.safetyfirst.authdebug` permanently deletes local app data on the device—including cached profile/class records, local SQLite and `user://` save files, and encrypted auth tokens. Before uninstalling, have testers and students finish or sync any online work, note that unsynced local data will be lost, and expect to sign in again after reinstalling.
+
+1. **One-time device migration:**
+   - Confirm any important online activity is synced before removing the old build.
+   - Uninstall the existing **Safety First** app (`dev.ligtas.safetyfirst.authdebug`) from Android Settings or with `adb uninstall dev.ligtas.safetyfirst.authdebug`.
+   - Install the new APK signed with the approved persistent keystore and sign in again. Subsequent builds signed with the same approved key will update in place.
+2. **Digital Asset Links (App Links) setup:**
+   - Serve `/.well-known/assetlinks.json` over HTTPS on the configured web origin (`SAFETY_FIRST_WEB_ORIGIN`, and `SAFETY_FIRST_PROD_WEB_ORIGIN` if separate) with `package_name` set to `dev.ligtas.safetyfirst.authdebug` and the SHA-256 certificate fingerprint(s) matching `ANDROID_CERT_SHA256` (and `ANDROID_RELEASE_CERT_SHA256` if using a distinct release key).
+   - Return HTTP 200 with JSON and no redirect. Use relation `delegate_permission/common.handle_all_urls` and target namespace `android_app`. On Android 11, inspect `adb shell dumpsys package domain-preferred-apps` instead of `pm get-app-links`. A status of `ask` does not establish verification.
+   - On Android 12 or newer, after installing the approved APK on an Android device, confirm domain verification with `adb shell pm get-app-links dev.ligtas.safetyfirst.authdebug` (the configured web origin must report `verified`) and test the browser sign-in return flow.
+3. **Two APK verification checks:**
+   - **Signing certificate check:** Run `apksigner verify --print-certs Safety-First.apk` on both APKs under test and confirm verification succeeds, both report the same `Signer #1 certificate SHA-256 digest`, and that digest matches the configured `ANDROID_CERT_SHA256` / `ANDROID_RELEASE_CERT_SHA256` variable and `/.well-known/assetlinks.json`.
+   - **Two-APK in-place upgrade check:** Install the first approved-key APK on a device (after the one-time uninstall if run `52132026455` or another temporary-key build was installed), verify App Links (`adb shell pm get-app-links dev.ligtas.safetyfirst.authdebug`), and sign in to establish local state. Then install a second approved-key APK with a higher `version/code` over it (`adb install -r <second-apk>`) without uninstalling, and confirm the upgrade succeeds and preserves the session and local data.
 
 The General tab above the hazard tabs compares identified hazards. Rated hazards default to descending likelihood × severity score; equal scores keep discovery order. Chevron buttons select a manual order, and Use rating order restores automatic sorting. Incomplete hazards remain visible with Enter ratings. Ranking is held by the current session independently of hazard discovery order. New eligible hazards append in manual mode; changes to complete ratings preserve the chosen manual order.
 
