@@ -64,7 +64,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          sparse-checkout: scripts/verify_apk.sh
+          sparse-checkout: |
+            scripts/verify_apk.sh
+            scripts/check_android_identity.sh
           sparse-checkout-cone-mode: false
 
       - name: Download APK artifact from current run
@@ -130,6 +132,7 @@ jobs:
           build_mode=$(jq -r '.mode' "$metadata")
           [[ -z "$INPUT_BUILD_MODE" || "$INPUT_BUILD_MODE" == "$build_mode" ]]
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          bash scripts/check_android_identity.sh "${apks[0]}" "$build_mode" "$(dirname "$signer")/aapt"
           bash scripts/verify_apk.sh "$signer" "${apks[0]}" "$build_mode"
           safe_branch=$(printf '%s' "$branch" | tr -c 'a-zA-Z0-9._-' '-')
           mkdir -p upload
