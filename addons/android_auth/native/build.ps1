@@ -1,4 +1,5 @@
-param([Parameter(Mandatory)][string]$JavaHome, [Parameter(Mandatory)][string]$AndroidJar)
+param([Parameter(Mandatory)][string]$JavaHome, [Parameter(Mandatory)][string]$AndroidJar,
+      [ValidateSet("dev", "release")][string]$BuildMode = "dev")
 $ErrorActionPreference = "Stop"
 # Only these public OAuth client settings may enter the Android library.
 $localPath = Join-Path $PSScriptRoot "../../../auth-client.local.json"
@@ -21,6 +22,7 @@ foreach ($name in @("auth_url", "client_id", "api_origin", "web_origin")) {
     }
     $settings[$name] = $value
 }
+$settings.callback_path = "/mobile/callback/" + $BuildMode.ToLowerInvariant()
 $hostName = ([Uri]$settings.web_origin).DnsSafeHost
 $stage = Join-Path ([IO.Path]::GetTempPath()) ("safetyfirst-aar-" + [guid]::NewGuid().ToString("N"))
 $classes = New-Item -ItemType Directory (Join-Path $stage "classes")
@@ -30,6 +32,7 @@ $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($configJson)
 $source = @"
 package dev.ligtas.safetyfirst.auth;
 final class ClientSettings {
+    static final String CALLBACK_PATH = "$($settings.callback_path)";
     static final String HOST = "$hostName";
     static final String ENCODED = "$encoded";
 }
@@ -41,6 +44,6 @@ if ($LASTEXITCODE) { throw "Android auth Java compilation failed" }
 & "$JavaHome/bin/jar" cf "$($archive.FullName)/classes.jar" -C $classes.FullName .
 if ($LASTEXITCODE) { throw "Creating classes.jar failed" }
 $manifest = Get-Content -Raw -LiteralPath "$PSScriptRoot/AndroidManifest.xml"
-[IO.File]::WriteAllText((Join-Path $archive.FullName "AndroidManifest.xml"), $manifest.Replace("CALLBACK_HOST", $hostName))
+[IO.File]::WriteAllText((Join-Path $archive.FullName "AndroidManifest.xml"), $manifest.Replace("CALLBACK_HOST", $hostName).Replace("CALLBACK_PATH", $settings.callback_path))
 & "$JavaHome/bin/jar" cf "$PSScriptRoot/auth.aar" -C $archive.FullName .
 if ($LASTEXITCODE) { throw "Creating auth.aar failed" }

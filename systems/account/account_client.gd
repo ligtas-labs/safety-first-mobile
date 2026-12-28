@@ -21,7 +21,7 @@ func _ready() -> void:
 		if not callback_class or not native_store:
 			return
 		var settings = JSON.parse_string(callback_class.configuration())
-		if not settings is Dictionary:
+		if not settings is Dictionary or not settings.has("callback_path"):
 			return
 		config = settings
 		var stored: String = native_store.load(activity)
@@ -74,7 +74,7 @@ func open_recovery() -> bool:
 func begin_login() -> bool:
 	if config.is_empty(): return false
 	var params := flow.begin()
-	params.merge({"client_id": config.client_id, "redirect_uri": (config.web_origin + "/mobile/callback"), "response_type": "code",
+	params.merge({"client_id": config.client_id, "redirect_uri": (config.web_origin + config.callback_path), "response_type": "code",
 		"scope": "openid profile email offline_access", "resource": config.api_origin})
 	if OS.shell_open(config.auth_url + "/oauth2/authorize?" + HTTPClient.new().query_string_from_dict(params)) != OK:
 		flow.cancel()
@@ -85,7 +85,7 @@ func take_callback() -> String:
 	return callback_class.takeCallback() if callback_class and not config.is_empty() else ""
 
 func exchange_callback(link: String) -> int:
-	if link.get_slice("?", 0) != (config.web_origin + "/mobile/callback"): return Result.SIGN_IN
+	if link.get_slice("?", 0) != (config.web_origin + config.callback_path): return Result.SIGN_IN
 	var query := {}
 	for part in link.get_slice("?", 1).split("&"):
 		var pair := part.split("=", true, 1)
@@ -93,7 +93,7 @@ func exchange_callback(link: String) -> int:
 	var request := flow.exchange(query.get("state",""), query.get("code",""))
 	if request.is_empty():
 		return Result.SIGN_IN
-	request.merge({"grant_type":"authorization_code", "redirect_uri":(config.web_origin + "/mobile/callback")})
+	request.merge({"grant_type":"authorization_code", "redirect_uri":(config.web_origin + config.callback_path)})
 	return await tokens(request, true)
 
 func refresh() -> int:

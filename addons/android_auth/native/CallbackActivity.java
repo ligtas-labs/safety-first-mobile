@@ -14,7 +14,7 @@ public final class CallbackActivity extends Activity {
         Uri uri = getIntent().getData();
         if (uri != null && "https".equals(uri.getScheme())
                 && ClientSettings.HOST.equals(uri.getAuthority())
-                && "/mobile/callback".equals(uri.getPath())) {
+                && ClientSettings.CALLBACK_PATH.equals(uri.getPath())) {
             callback.set(uri.toString());
             Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
             if (launch != null) {
