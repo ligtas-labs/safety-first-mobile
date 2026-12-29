@@ -1,0 +1,190 @@
+[gd_scene format=3 uid="uid://b3o2lc6u1khy"]
+
+[ext_resource type="Material" uid="uid://b1ihew67efadv" path="res://kentex_factory_inspired/materials/machine_dark_metal.tres" id="1_f5wip"]
+[ext_resource type="Material" uid="uid://ck83f2ls7pehk" path="res://kentex_factory_inspired/materials/machine_polished_steel.tres" id="2_axup5"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_wud1t"]
+size = Vector3(0.06, 2.8, 0.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wgprx"]
+size = Vector3(0.06, 2.8, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7iisu"]
+size = Vector3(0.06, 2.8, 0.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e0iig"]
+size = Vector3(0.06, 2.8, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oh6q5"]
+size = Vector3(1.08, 0.06, 0.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a4sq4"]
+size = Vector3(1.08, 0.06, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2nqtr"]
+albedo_color = Color(0.4117647, 0.46666667, 0.49019608, 1)
+metallic = 0.45
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_ayngp"]
+size = Vector3(1.08, 2.7, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a0e0k"]
+size = Vector3(1.08, 2.7, 0.06)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_clgv8"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.15
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xvnpc"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.15
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_el5m6"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.15
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_q6wha"]
+size = Vector3(0.12, 0.12, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dsiay"]
+size = Vector3(0.12, 0.12, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k4gfh"]
+size = Vector3(0.88, 0.06, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vwj2l"]
+size = Vector3(0.1, 0.18, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ofnut"]
+size = Vector3(0.18, 0.04, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vywdq"]
+albedo_color = Color(0.15294118, 0.46666667, 0.2784314, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_aod2a"]
+size = Vector3(0.5, 0.16, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ypj6k"]
+size = Vector3(1, 0.28, 0.04)
+
+[node name="EmergencyExitDoor" type="Node3D" unique_id=1435363328]
+
+[node name="DoorFrame" type="Node3D" parent="." unique_id=2144889749]
+
+[node name="VerticalFrame" type="MeshInstance3D" parent="DoorFrame" unique_id=72064961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 1.4, 0)
+material_override = ExtResource("1_f5wip")
+mesh = SubResource("BoxMesh_wud1t")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="DoorFrame/VerticalFrame" unique_id=358946304]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorFrame/VerticalFrame/StaticBody3D" unique_id=1741299202]
+shape = SubResource("BoxShape3D_wgprx")
+
+[node name="VerticalFrame2" type="MeshInstance3D" parent="DoorFrame" unique_id=1330576031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 1.4, 0)
+material_override = ExtResource("1_f5wip")
+mesh = SubResource("BoxMesh_7iisu")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="DoorFrame/VerticalFrame2" unique_id=368048524]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorFrame/VerticalFrame2/StaticBody3D" unique_id=2075463630]
+shape = SubResource("BoxShape3D_e0iig")
+
+[node name="TopFrame" type="MeshInstance3D" parent="DoorFrame" unique_id=1837366552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.77, 0)
+material_override = ExtResource("1_f5wip")
+mesh = SubResource("BoxMesh_oh6q5")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="DoorFrame/TopFrame" unique_id=1830094561]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorFrame/TopFrame/StaticBody3D" unique_id=1063566122]
+shape = SubResource("BoxShape3D_a4sq4")
+
+[node name="DoorPivot" type="Node3D" parent="." unique_id=849878995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54, 0, 0)
+
+[node name="DoorPanel" type="MeshInstance3D" parent="DoorPivot" unique_id=62442131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.37, 0)
+material_override = SubResource("StandardMaterial3D_2nqtr")
+mesh = SubResource("BoxMesh_ayngp")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="DoorPivot/DoorPanel" unique_id=1233765714]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorPivot/DoorPanel/StaticBody3D" unique_id=1305779712]
+shape = SubResource("BoxShape3D_a0e0k")
+
+[node name="Hinge" type="MeshInstance3D" parent="DoorPivot" unique_id=1172583770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.05)
+material_override = ExtResource("2_axup5")
+mesh = SubResource("CylinderMesh_clgv8")
+
+[node name="Hinge2" type="MeshInstance3D" parent="DoorPivot" unique_id=1910134206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.37, -0.05)
+material_override = ExtResource("2_axup5")
+mesh = SubResource("CylinderMesh_xvnpc")
+
+[node name="Hinge3" type="MeshInstance3D" parent="DoorPivot" unique_id=2045384869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.44, -0.05)
+material_override = ExtResource("2_axup5")
+mesh = SubResource("CylinderMesh_el5m6")
+
+[node name="PushBarMount" type="MeshInstance3D" parent="DoorPivot" unique_id=1031610014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 1.1, 0.06)
+material_override = ExtResource("1_f5wip")
+mesh = SubResource("BoxMesh_q6wha")
+
+[node name="PushBarMount2" type="MeshInstance3D" parent="DoorPivot" unique_id=1144115232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 1.1, 0.06)
+material_override = ExtResource("1_f5wip")
+mesh = SubResource("BoxMesh_dsiay")
+
+[node name="PanicPushBar" type="MeshInstance3D" parent="DoorPivot" unique_id=1073136157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.1, 0.11)
+material_override = ExtResource("2_axup5")
+mesh = SubResource("BoxMesh_k4gfh")
+
+[node name="HandleMount" type="MeshInstance3D" parent="DoorPivot" unique_id=1100506240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 1.1, -0.05)
+material_override = ExtResource("1_f5wip")
+mesh = SubResource("BoxMesh_vwj2l")
+
+[node name="ExteriorHandle" type="MeshInstance3D" parent="DoorPivot" unique_id=486550616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 1.1, -0.09)
+material_override = ExtResource("2_axup5")
+mesh = SubResource("BoxMesh_ofnut")
+
+[node name="InstructionPlate" type="MeshInstance3D" parent="DoorPivot" unique_id=673392394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.35, 0.04)
+material_override = SubResource("StandardMaterial3D_vywdq")
+mesh = SubResource("BoxMesh_aod2a")
+
+[node name="InstructionText" type="Label3D" parent="DoorPivot" unique_id=1829738645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.35, 0.05)
+pixel_size = 0.0015
+text = "PUSH TO OPEN"
+outline_size = 0
+
+[node name="ExitSign" type="Node3D" parent="." unique_id=1618040524]
+
+[node name="SignBoard" type="MeshInstance3D" parent="ExitSign" unique_id=906922726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0.15)
+material_override = SubResource("StandardMaterial3D_vywdq")
+mesh = SubResource("BoxMesh_ypj6k")
+
+[node name="ExitText" type="Label3D" parent="ExitSign" unique_id=1075036888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0.18)
+pixel_size = 0.0025
+text = "EMERGENCY EXIT"
+outline_size = 0

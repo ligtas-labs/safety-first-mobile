@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://6hqlrs5bsy7k"]
+
+[ext_resource type="Material" uid="uid://cp7r1xsveghtu" path="res://kentex_factory_inspired/materials/footwear_sole.tres" id="1_jilvg"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_oeidw"]
+size = Vector3(0.8, 0.04, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oqaul"]
+size = Vector3(0.8, 0.04, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7trm6"]
+size = Vector3(0.8, 0.04, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_es7bx"]
+size = Vector3(0.8, 0.04, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3h5mp"]
+size = Vector3(0.8, 0.04, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8v126"]
+size = Vector3(0.8, 0.04, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_psj1s"]
+size = Vector3(0.8, 0.24, 0.35)
+
+[node name="RubberSheetStack" type="Node3D" unique_id=360179716]
+
+[node name="RubberSheet" type="MeshInstance3D" parent="." unique_id=1011907463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = ExtResource("1_jilvg")
+mesh = SubResource("BoxMesh_oeidw")
+
+[node name="RubberSheet2" type="MeshInstance3D" parent="." unique_id=807887409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = ExtResource("1_jilvg")
+mesh = SubResource("BoxMesh_oqaul")
+
+[node name="RubberSheet3" type="MeshInstance3D" parent="." unique_id=1376296616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = ExtResource("1_jilvg")
+mesh = SubResource("BoxMesh_7trm6")
+
+[node name="RubberSheet4" type="MeshInstance3D" parent="." unique_id=1453350891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+material_override = ExtResource("1_jilvg")
+mesh = SubResource("BoxMesh_es7bx")
+
+[node name="RubberSheet5" type="MeshInstance3D" parent="." unique_id=1003156548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+material_override = ExtResource("1_jilvg")
+mesh = SubResource("BoxMesh_3h5mp")
+
+[node name="RubberSheet6" type="MeshInstance3D" parent="." unique_id=173216809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+material_override = ExtResource("1_jilvg")
+mesh = SubResource("BoxMesh_8v126")
+
+[node name="StorageCollision" type="StaticBody3D" parent="." unique_id=918098727]
+
+[node name="MainBodyCollision" type="CollisionShape3D" parent="StorageCollision" unique_id=86670217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+shape = SubResource("BoxShape3D_psj1s")
