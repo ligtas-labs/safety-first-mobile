@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SiteDocument" load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://3kt3fwwjmlv0" path="res://systems/levels/site_document.gd" id="1_doc"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/textures/kentex_msds.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_doc")
+record_id = "msds"
+doc_code = "DOC-02"
+title = "Chemical & Adhesive Safety Sheet (SDS)"
+category = "MATERIAL SAFETY"
+summary = "Training example only. Adhesive A-7 is fictional. Its vapors can ignite near welding sparks."
+compliance_notes = PackedStringArray("Move flammable stock to approved storage. Keep containers closed.", "Hold welding until the area is clear of flammable vapors.")
+attachment_texture = ExtResource("2_sheet")

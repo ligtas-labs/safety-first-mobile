@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SiteDocument" load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://3kt3fwwjmlv0" path="res://systems/levels/site_document.gd" id="1_doc"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/textures/kentex_hot_work_permit.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_doc")
+record_id = "hot_work_permit"
+doc_code = "DOC-03"
+title = "Hot-Work Permit (PTW)"
+category = "PERMIT TO WORK"
+summary = "Training permit on hold. Combustibles remain beside the welding station."
+compliance_notes = PackedStringArray("Clear exits and access to alarms. Check welding and firefighting equipment.", "Assign a trained fire watch during and after work.", "After an incident, inspect the area and equipment before reauthorization.")
+attachment_texture = ExtResource("2_sheet")
