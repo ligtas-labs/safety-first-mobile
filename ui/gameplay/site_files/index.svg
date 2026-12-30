@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="92" viewBox="0 0 260 92">
+<defs>
+<linearGradient id="card" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="#eee"/><stop offset=".8" stop-color="#ddd"/><stop offset="1" stop-color="#aaa"/></linearGradient>
+</defs>
+<path fill="#301600" fill-opacity=".44" d="M0 91L23 23 Q27 10 45 10 H219 Q237 10 243 31L260 91Z"/>
+<path fill="url(#card)" stroke="#715638" stroke-width="2" d="M1 87L20 24 Q25 5 43 5H215Q231 5 236 23L258 87Z"/>
+<path fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="3" d="M6 82L23 25 Q28 8 45 8H214Q230 8 234 24L253 82"/>
+</svg>

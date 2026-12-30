@@ -1597,7 +1597,7 @@ func _notification(what: int) -> void:
 			return
 		if cinematic_manager != null and cinematic_manager.is_playing: cinematic_manager.skip()
 		elif dev_debugger.popup_open: dev_debugger.set_popup_open(false)
-		elif mode == "documents": document_folder.close_binder()
+		elif mode == "documents": document_folder.dismiss()
 		elif mode == "tpass": tpass_minigame.close_btn.pressed.emit()
 		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)

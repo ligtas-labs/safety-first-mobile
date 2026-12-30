@@ -294,6 +294,31 @@ func test_spawn_points_only_allow_listed_variants() -> void:
 		used.append(pick.position)
 
 
+func test_file_checks_distinguish_the_register_from_the_installed_plate() -> void:
+	var binder = auto_free(load("res://ui/gameplay/document_folder_overlay.tscn").instantiate())
+	add_child(binder)
+	binder.configure_case({"field_version":"wah_site_1", "selection":{"equipment":{}}, "event_id":"equipment", "state":"reassessment"})
+	binder.open_binder(Level.documents, [], true)
+	assert_str(binder.field_files.log.value).is_equal("P-17")
+	assert_str(binder.field_files.plate.value).is_equal("P-22")
+	binder.show_evidence()
+	binder.check_detail("P-17")
+	assert_bool(binder.get_node("%Loupe").visible).is_true()
+	assert_array(binder.viewed_ids).is_empty()
+	binder.dismiss()
+	assert_bool(binder.visible).is_true()
+	binder.check_detail("P-19")
+	assert_array(binder.viewed_ids).is_empty()
+	binder.check_detail("P-17")
+	assert_array(binder.viewed_ids).contains_exactly(["log"])
+	binder.show_page(1)
+	assert_str(binder.check_key).is_equal("P-22")
+	binder.show_page(2)
+	assert_str(binder.check_key).is_equal("West Gate")
+	binder.dismiss()
+	assert_bool(binder.visible).is_false()
+
+
 func test_files_turn_independently_of_documents() -> void:
 	var binder = auto_free(load("res://ui/gameplay/document_folder_overlay.tscn").instantiate())
 	var window := auto_free(SubViewport.new()) as SubViewport

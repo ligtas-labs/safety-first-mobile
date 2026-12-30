@@ -47,11 +47,11 @@ func run_test() -> void:
 		binder.open_binder(Level.documents, [], true, 1)
 		await process_frame
 		await process_frame
-		if binder.sheet_preview.texture != Level.documents[1].attachment_texture: failed = true
+		if binder.get_node("%UnitID").text != "P-19": failed = true
 		binder.configure_case({"selection":{"equipment":{}}, "event_id":"equipment"})
 		binder.show_page(1)
 		await process_frame
-		if binder.sheet_preview.texture != Level.documents[1].reassessment_texture: failed = true
+		if binder.get_node("%UnitID").text != "P-22": failed = true
 		if binder.get_node("%Copy").get_minimum_size().y > binder.get_node("%TextArea").size.y: failed = true
 	binder.configure_case({"field_version":"wah_site_1","selection":{}, "event_id":"delivery","state":"initial"})
 	binder.open_binder(Level.documents, [])
