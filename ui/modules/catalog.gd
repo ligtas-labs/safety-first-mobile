@@ -175,7 +175,7 @@ func _refresh() -> void:
 	$Details/%Restart.visible = guest and not current.is_empty()
 	$Details/%Play.text = "Start practice" if current.is_empty() else "Continue case"
 	$Details/%HistoryTab.text = "Attempt history (%d)" % history.size() if not history.is_empty() else "Attempt history"
-	$Details/%Status.text = "Local practice"
+	$Details/%Status.text = "Field practice"
 	if current:
 		$Details/%Status.text = Progress.next_task(current)
 		if current.get("flow_version", 1) > 2 or current.get("variant", -1) not in [0, 1, 2]:
@@ -308,6 +308,8 @@ func _finish_launch(packed: PackedScene, attempt: Dictionary, warm_up := false) 
 	host.hide()
 	host.process_mode = Node.PROCESS_MODE_DISABLED
 	if attempt:
+		if not guest and host.has_method("_sync_hot_work"):
+			scene.field_completed.connect(host._sync_hot_work, CONNECT_DEFERRED)
 		scene.repository = store
 		scene.run = attempt
 		scene.leave.connect(_return, CONNECT_DEFERRED)

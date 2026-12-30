@@ -89,6 +89,7 @@ reassessment_note = "Shift handover requires fresh PTW review before authorizing
 script = ExtResource("1")
 level_id = "work_at_height"
 revision = "practice_v4"
+event_order = Array[String](["equipment", "delivery", "activity", "earthquake", "fire", "rain"])
 hazards = {
 "access": {
 "control_options": [{

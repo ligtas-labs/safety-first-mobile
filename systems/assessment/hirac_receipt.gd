@@ -18,6 +18,8 @@ static func matches(receipt: Variant, saved: Dictionary, archived := false) -> b
 	var grade: Variant = receipt.get("assessment")
 	if not grade is Dictionary or not is_same(grade.get("status"), "confirmed"):
 		return false
+	if saved.get("format") == 5:
+		return grade.get("mode") == "practice" and grade.get("version") == saved.upload.rubricVersionId and not grade.has("overall_rating")
 	if saved.get("format") == 3:
 		if saved.upload.mode == "guided":
 			return grade.get("mode") == "guided" and not grade.has("overall_rating")

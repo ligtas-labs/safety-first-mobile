@@ -8,7 +8,7 @@ const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
 
 func test_rotation_skips_retries() -> void:
 	var history := []
-	for kind in ["equipment", "delivery", "earthquake", "fire", "rain", "equipment"]:
+	for kind in ["equipment", "delivery", "rain", "equipment", "rain", "activity", "equipment", "rain", "equipment", "fire"]:
 		var run := Generator.start(Level, history)
 		assert_str(run.event_id).is_equal(kind)
 		history.push_front(run)

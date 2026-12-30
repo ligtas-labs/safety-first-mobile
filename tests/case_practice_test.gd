@@ -40,6 +40,8 @@ func tap_settings(button: Button) -> void:
 
 func test() -> void:
 	var seen := {}
+	var preview := Gen.start(Level, [], {}, 6)
+	check(preview.id.length() == 36 and preview.field_version == "wah_site_1", "field ID")
 	var configured := Gen.scene_hazard_count(Map.resource_path, Level.hazard_count)
 	for event in Level.changes.size():
 		var configured_picks := Gen.select_hazards(Level, event, 42, configured)
@@ -62,11 +64,11 @@ func test() -> void:
 	store.path = "user://case-test-%s.sqlite" % Time.get_ticks_usec()
 	check(store.open("student_a"), "open")
 	var legacy := Level.duplicate()
-	legacy.event_order.assign(["equipment", "delivery", "activity"])
+	legacy.event_order = ["equipment", "delivery", "activity"] as Array[String]
 	for variant in 3:
 		var game = Map.instantiate()
 		game.repository = store
-		game.run = Gen.start(legacy, store.history(Level.level_id))
+		game.run = Gen.start(Level if variant == 0 else legacy, store.history(Level.level_id))
 		var id = game.run.id
 		root.add_child(game)
 		game._action(0)
@@ -119,9 +121,12 @@ func test() -> void:
 		check(game.run.entered and not game.get_node("Site/Gate").visible, "entry")
 		check(game.run.variant == variant, "rotation")
 		game._open_document_folder()
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		check(game.mode == "documents" and game.document_folder.visible, "office window opens document binder")
 		game.document_folder.show_page(1)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.show_page(2)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.close_binder()
 		check(game.run.records.size() == 3, "all 3 office compliance documents reviewed")
 		game._on_photo_captured(&"equipment", Image.create(16, 16, false, Image.FORMAT_RGB8))
@@ -169,9 +174,12 @@ func test() -> void:
 		check(game._attempt.initial.read_only and game.identified_hazard_ids().is_empty(), "fresh evidence required")
 		check(game.run.events.filter(func(event): return event.has("decision")).size() == 1 and game.run.entered, "one change")
 		game._open_document_folder()
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.show_page(0)
 		game.document_folder.show_page(1)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.show_page(2)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.close_binder()
 		var affected: String = Level.changes[variant].affected
 		answer(game, affected)
@@ -203,7 +211,13 @@ func test() -> void:
 		outbox.path = store.path
 		var jobs := outbox.list_checkpoints(store.scope, Level.level_id)
 		check(jobs.size() == variant + 1 and jobs.back().queued and jobs.back().checkpoint.attempt_id == id, "one durable evidence reference per completion")
-		check(not jobs.is_empty() and jobs.back().receipt.get("code") == "hirac_version_unavailable", "unpublished case must not send synthetic choices")
+		if variant == 0:
+			check(game.get_node("Results/Score/%StageCount").text == "You identified 1 hazard", "missed targets must not inflate discoveries")
+			var upload: Dictionary = jobs.back().checkpoint.upload
+			check(upload.worksheets.initial.records.plate == "P-19" and upload.worksheets.reassessment.records.plate == "P-22", "file answers locked per stage")
+			check(upload.mode == "practice" and upload.clientAttemptId == id, "field evidence keeps the original ID")
+		else:
+			check(not jobs.is_empty() and jobs.back().receipt.get("code") == "hirac_version_unavailable", "older saves must stay local")
 		var overwrite := completed.duplicate(true)
 		overwrite.state = "initial"
 		check(not store.save(overwrite) and store.history(Level.level_id)[0].state == "complete", "cannot reopen completed work")

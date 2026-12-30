@@ -21,15 +21,14 @@ func test() -> void:
 	var history := []
 	var seen := {}
 	var count := Gen.scene_hazard_count(Map.resource_path, Level.hazard_count)
-	# Three mandatory groups leave just one rotating slot at the four-hazard override.
-	# Delivery also consumes that slot once per event cycle.
-	var rounds := 26 if count >= 6 else Level.variants.size() * 2
+	# Exercise both reserved categories and rotating variants.
+	var rounds := 48 if count >= 6 else Level.variants.size() * 2
 	for i in rounds:
 		var run := Gen.start(Level, history, {}, count)
 		check(run.selection.size() == count, "configured hazard count")
 		for group in run.selection:
 			var id = run.selection[group].id
-			if not history.is_empty() and not Level.required_hazards.has(group):
+			if not history.is_empty() and group not in ["equipment", "activity", "platform", "access", "edge_bay", "deck_gap", "bay_tag", "loose_ladder", "drop_zone", "lanyard", "height", "scaffold", "objects"]:
 				check(history[0].selection.get(group, {}).get("id") != id, "fresh attempt repeated " + id)
 			seen[id] = true
 		var inspection = Map.instantiate()

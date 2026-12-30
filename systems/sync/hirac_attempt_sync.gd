@@ -91,6 +91,7 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 			delay = 2147483647
 		elif reply.status == 409:
 			error = reply.data.get("code", "") if reply.data is Dictionary else ""
+			if saved.get("format") == 5 and error == "unsupported_hirac_version": error = "hirac_version_unavailable"
 			if error in ["hirac_version_unavailable", "retry_parent_unavailable", "guided_completion_pending"]:
 				delay = 900
 			else:
@@ -125,6 +126,7 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 			var code: String = reply.data.get("code", "submission_rejected") if reply.data is Dictionary else "submission_rejected"
 			if code not in ["hirac_version_unavailable", "retry_parent_unavailable", "guided_completion_pending", "invalid_answer_field", "attempt_payload_conflict", "authority_revoked", "unsupported_hirac_version"]:
 				code = "forbidden" if reply.status == 403 else "submission_rejected"
+			if saved.get("format") == 5 and code == "unsupported_hirac_version": code = "hirac_version_unavailable"
 			if code in ["hirac_version_unavailable", "retry_parent_unavailable", "guided_completion_pending"]:
 				if entry.status == "pending" and entry.receipt == {"code": code}:
 					continue
@@ -145,7 +147,7 @@ func _flush_pending(client: Node, store: RefCounted, scope: String, device: Stri
 
 
 func _eligible(saved: Dictionary) -> bool:
-	if saved.get("format") == 3:
+	if saved.get("format") in [3, 5]:
 		return saved.get("stage") == "complete" and saved.get("upload") is Dictionary
 	return (saved.get("stage") == "complete" and saved.get("format") == 2
 		and not saved.get("assessment", {}).is_empty() and saved.get("started_unix", 0) > 0
@@ -153,8 +155,9 @@ func _eligible(saved: Dictionary) -> bool:
 
 
 func _payload(saved: Dictionary, device: String) -> Dictionary:
-	if saved.get("format") == 3:
+	if saved.get("format") in [3, 5]:
 		var body: Dictionary = saved.upload.duplicate(true)
+		if saved.format == 5: body.deviceId = device
 		_restore_integer(body, "schemaVersion")
 		_restore_integer(body, "authorityRevision")
 		for sheet in body.get("worksheets", {}).values():

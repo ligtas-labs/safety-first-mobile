@@ -8,6 +8,7 @@ extends "res://systems/levels/hirac_bridge.gd"
 @abstract func _place_hazards_for_case() -> void
 
 signal leave(action: String, previous: Dictionary)
+signal field_completed
 
 const Progress = preload("res://systems/levels/case_progress.gd")
 const Generator = preload("res://systems/hazards/hazard_generator.gd")
@@ -585,6 +586,10 @@ func _setup_managers() -> void:
 	case_documents = active_level().documents.duplicate()
 	if not run.has("required_records"):
 		run.required_records = case_documents.map(func(doc): return doc.record_id)
+	document_folder.detail_answered.connect(func(id, answer, correct):
+		run.events.append({"stage":run.state, "detail":id, "answer":answer, "correct":correct})
+		if not correct: _save()
+	)
 	document_folder.document_viewed.connect(_on_document_viewed)
 	document_folder.closed.connect(_on_document_folder_closed)
 	tpass_minigame.completed.connect(_on_tpass_completed)
@@ -619,6 +624,7 @@ func _open_document_folder() -> void:
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
+	document_folder.configure_case(run)
 	document_folder.open_binder(case_documents, run.get("records", []), run.state == "reassessment", 0)
 
 
@@ -1107,6 +1113,10 @@ func _inspect_record(target: Node) -> void:
 	if not run.entered or target == null or not target.has_meta("record"):
 		return
 	var id: String = target.get_meta("record")
+	if run.get("field_version") == "wah_site_1":
+		_open_document_folder()
+		document_folder.show_page(run.required_records.find(id))
+		return
 	_on_document_viewed(id)
 	_apply_world()
 	if target.has_node("Paper") and target.has_node("Sign"):
@@ -1212,6 +1222,8 @@ func _decide(index: int) -> void:
 
 
 func _finish_transition() -> void:
+	if run.state == "complete" and run.get("field_version") == "wah_site_1":
+		field_completed.emit()
 	SiteControls.project($Site, object_pool, run)
 	_attempt.complete()
 	_session = _attempt.active
@@ -1238,6 +1250,8 @@ func _show_practice_score() -> void:
 		$Results/Score.get_node("%ConfirmRetry").title = "Start a new attempt?"
 		$Results/Score.get_node("%ConfirmRetry").ok_button_text = "Start new attempt"
 		$Results/Score.get_node("%Title").text = "Practice score"
+		$Results/Score.get_node("%Outcome").text = "Practice only"
+		$Results/Score.get_node("%Note").text = "Review your inspection. This is not a graded attempt."
 		$Results/Score.get_node("%ReviewInitial").hide()
 		$Results/Score.get_node("%ReviewReassessment").hide()
 

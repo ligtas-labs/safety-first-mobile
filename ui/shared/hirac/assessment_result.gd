@@ -201,7 +201,7 @@ func _show_tab(tab: String) -> void:
 		_add_hazard(groups[key])
 	var identified := 0
 	for key: String in groups:
-		if key not in ["missed", "priority"]:
+		if key not in ["missed", "priority"] and groups[key][0].get("feedback") != "Missed hazard.":
 			identified += 1
 	%StageCount.text = "You identified %d %s" % [identified, "hazard" if identified == 1 else "hazards"]
 	if groups.is_empty():
@@ -224,7 +224,7 @@ func _add_hazard(items: Array) -> void:
 		_add_evaluation(evaluations, item)
 	var title := _group(items[0])
 	row.get_node("Summary/Content/Labels/Title").text = title
-	row.get_node("Summary/Content/Labels/Count").text = "%d items checked" % count
+	row.get_node("Summary/Content/Labels/Count").text = "%d %s checked" % [count, "item" if count == 1 else "items"]
 	if not items[0].has("hazard") and items[0].get("feedback") != "Missed hazard.":
 		row.get_node("Summary/Content/Labels/Count").text = "Across identified hazards"
 	row.get_node("Summary/Content/Metrics/Score").text = (
@@ -290,7 +290,8 @@ func _find_changes(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 
 func _group(item: Dictionary) -> String:
 	if item.get("feedback") == "Missed hazard.":
-		return "Missed hazard"
+		var label: String = _hazard_labels.get(item.get("hazard", ""), "")
+		return "Missed hazard" if label.is_empty() else "Missed - " + label
 	return _hazard_labels.get(item.get("hazard", ""), "Priority comparison")
 
 

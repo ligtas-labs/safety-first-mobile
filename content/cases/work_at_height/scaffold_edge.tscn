@@ -44,3 +44,8 @@ mesh = SubResource("socket")
 [node name="RightSocket" type="MeshInstance3D" parent="."]
 position = Vector3(0.92, 0.55, 0)
 mesh = SubResource("socket")
+
+[node name="Midrail" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("rail")

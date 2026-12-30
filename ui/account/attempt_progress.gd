@@ -76,18 +76,20 @@ func present(entries: Array, syncing: bool) -> void:
 			attention += 1
 		elif not confirmed and entry.status != "superseded":
 			pending += 1
-		var height: bool = saved.get("format") in [3, 4]
+		var height: bool = saved.get("format") in [3, 4, 5]
 		var guided: bool = saved.get("format") == 3 and saved.upload.mode == "guided"
 		if height:
-			kind = "Local practice" if saved.format == 4 else ("Guided Practice" if guided else "Graded Independent")
+			kind = "Field practice" if saved.format == 5 else "Local practice" if saved.format == 4 else ("Guided Practice" if guided else "Graded Independent")
 		row.get_node("Title").text = ("Work at Height · " if height else "Hot Work · ") + kind
 		row.get_node("Completed").text = format_completion(saved.get("completed_unix", 0), offset_minutes)
 		row.get_node("Status").text = "Syncing..." if syncing and saved.get("format") != 4 and entry.status == "pending" else _save_message(entry)
-		if confirmed and not guided and saved.get("assessment", {}).get("passes") != grade.get("passes"):
+		if confirmed and saved.get("format") != 5 and not guided and saved.get("assessment", {}).get("passes") != grade.get("passes"):
 			row.get_node("Status").text = "Synced · Server corrected your result"
 		var rating: Variant = grade.get("overall_rating")
 		var result := "Completed" if guided else "Score unavailable"
-		if rating is float or rating is int:
+		if saved.get("format") == 5:
+			result = "Practice completed"
+		elif rating is float or rating is int:
 			var score := "%.2f" % rating
 			score = score.trim_suffix("0").trim_suffix("0").trim_suffix(".")
 			var outcome := "Passed" if grade.get("passes", false) else "Try again"

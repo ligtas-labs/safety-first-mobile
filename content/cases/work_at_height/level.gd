@@ -80,6 +80,19 @@ func _sync_plate(changed: bool) -> void:
 
 func _place_hazards_for_case() -> void:
 	var level_def := active_level()
+	if run.get("field_version") == "wah_site_1":
+		if not run.selection.has("platform"):
+			$Site/BayGuard5/Midrail.show()
+			$Site/BayGuard5.remove_meta("hazard_id")
+		if not run.selection.has("equipment"):
+			$Site/Plate.remove_meta("hazard_id")
+		if not run.selection.has("activity"):
+			$Site/Crew.remove_meta("hazard_id")
+			$Site/Crew.hide()
+			$Site/Crew.set_meta("removed_by_control", true)
+			$Site/Crew.process_mode = Node.PROCESS_MODE_DISABLED
+			for shape in $Site/Crew.find_children("*", "CollisionShape3D", true, false):
+				shape.disabled = true
 	# Only migrate pre-marker saves. Authored picks stay stable across retries.
 	for group in level_def.hazard_pool:
 		if not run.has("spawn_revision") and run.selection.has(group.id) and group.id in ["edge_bay", "deck_gap", "bay_tag", "loose_ladder", "drop_zone", "lanyard"]:

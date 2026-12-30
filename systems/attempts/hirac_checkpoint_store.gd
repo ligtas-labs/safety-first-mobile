@@ -125,7 +125,7 @@ func list_checkpoints(scope: String, level_id: String) -> Array:
 					row.status = "pending"
 					receipt = {}
 				var queued: bool = row.evidence_hash != null and row.evidence_hash == digest(row.checkpoint)
-				if queued and checkpoint.get("format") == 4:
+				if queued and checkpoint.get("format") in [4, 5]:
 					queued = db.query_with_bindings("SELECT payload FROM practice WHERE owner=? AND level=? AND id=? AND state='complete'", [scope, level_id, row.attempt_id]) and not db.query_result.is_empty() and db.query_result[0].payload.sha256_text() == checkpoint.source_hash
 				if row.evidence_hash != null and not queued:
 					row.status = "attention"

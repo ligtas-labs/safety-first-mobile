@@ -90,8 +90,34 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and db:
 		db.close_db()
 
-## The scene currently supplies four areas. Keep its evidence immutable and local
-## until its own rubric is published. Never substitute the development answer key.
+## Only new field assignments carry a private upload. Earlier saves stay local.
+static func _field_body(run: Dictionary) -> Dictionary:
+	var variants := {}
+	for group in run.selection:
+		variants[str(group)] = str(run.selection[group].id)
+	var decisions := {}
+	for event in run.events:
+		if event.has("decision"):
+			decisions[event.stage] = "proceed" if event.decision == "Proceed" else "defer"
+	var sheets := {}
+	for stage in ["initial", "reassessment"]:
+		var sheet: Dictionary = run[stage]
+		sheets[stage] = {"identified":sheet.identified, "order":sheet.order, "drafts":sheet.drafts}
+		# Preserve the first answer even if a learner subsequently corrects it.
+		var checks := {}
+		for event in run.events:
+			if event.get("stage") == stage and event.has("detail") and not checks.has(event.detail):
+				checks[event.detail] = event.answer
+		if checks.size() == 3:
+			sheets[stage].records = checks
+	return {
+		"clientAttemptId":run.id, "caseVersionId":run.field_version,
+		"reassessmentVersionId":"wah_change_1", "rubricVersionId":"wah_field_1",
+		"startedAt":run.started + "Z", "completedAt":run.completed + "Z",
+		"mode":"practice", "variants":variants, "eventId":run.event_id,
+		"decisions":decisions, "worksheets":sheets
+	}
+
 func _finalize_practice(run: Dictionary) -> bool:
 	if not Queue.ensure_queue(db) or not db.query("BEGIN IMMEDIATE"): return false
 	var checkpoint := {
@@ -100,9 +126,12 @@ func _finalize_practice(run: Dictionary) -> bool:
 		"assessment": run.get("practice_rubric", {}).get("score", {}),
 		"completed_unix": Time.get_unix_time_from_datetime_string(run.completed)
 	}
+	if run.get("field_version") == "wah_site_1":
+		checkpoint.format = 5
+		checkpoint.upload = _field_body(run)
 	var bytes := var_to_bytes(checkpoint)
 	var key := [scope, run.level, run.id]
-	var reason := "hirac_version_unavailable"
+	var reason := "" if checkpoint.format == 5 else "hirac_version_unavailable"
 	if (_write(run) and db.query_with_bindings(
 		"INSERT INTO hirac_checkpoints(owner_scope,level_id,attempt_id,completed,checkpoint) VALUES (?,?,?,1,?)", key + [bytes])
 		and db.query_with_bindings(

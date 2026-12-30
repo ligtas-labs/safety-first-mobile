@@ -3,7 +3,10 @@ extends GdUnitTestSuite
 
 func test_site_voices_follow_proximity_and_emergencies() -> void:
 	var game = load("res://content/cases/work_at_height/work_at_height.tscn").instantiate()
-	game.run = game.Generator.start(game.LEVEL, [])
+	# The proximity fixture needs a crew member below the scaffold.
+	var staffed = game.LEVEL.duplicate()
+	staffed.event_order = ["activity"] as Array[String]
+	game.run = game.Generator.start(staffed, [])
 	game.run.entered = true
 	game.run.intro_seen = true
 	add_child(game)
