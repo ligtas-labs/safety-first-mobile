@@ -1,0 +1,168 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://content/shared/construction/finishes/steel.tres" id="steel"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/yellow.tres" id="yellow"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/column.tres" id="column"]
+[ext_resource type="Material" path="res://content/shared/construction/finishes/slab.tres" id="slab"]
+
+[sub_resource type="BoxMesh" id="ExitMesh"]
+size = Vector3(1.62, 0.22, 1.66)
+material = ExtResource("slab")
+
+[sub_resource type="BoxShape3D" id="ExitShape"]
+size = Vector3(1.62, 0.22, 1.66)
+
+[sub_resource type="BoxMesh" id="GuardMesh"]
+size = Vector3(0.1, 1.06, 1.66)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="GuardShape"]
+size = Vector3(0.1, 1.06, 1.66)
+
+[sub_resource type="BoxMesh" id="FrontMesh"]
+size = Vector3(1.62, 1.06, 0.1)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="FrontShape"]
+size = Vector3(1.62, 1.06, 0.1)
+
+[sub_resource type="BoxMesh" id="SupportMesh"]
+size = Vector3(0.38, 2.98, 0.38)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="SupportShape"]
+size = Vector3(0.38, 2.98, 0.38)
+
+[sub_resource type="BoxMesh" id="LandingBaseMesh"]
+size = Vector3(1.54, 1.36, 3.22)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="LandingBaseShape"]
+size = Vector3(1.54, 1.36, 3.22)
+
+[sub_resource type="BoxMesh" id="BackingMesh"]
+size = Vector3(3.02, 3.12, 0.14)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="BackingShape"]
+size = Vector3(3.02, 3.12, 0.14)
+
+
+[sub_resource type="BoxMesh" id="TopGuardMesh"]
+size = Vector3(0.76, 1.08, 0.12)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="TopGuardShape"]
+size = Vector3(0.76, 1.08, 0.12)
+
+[sub_resource type="BoxShape3D" id="CenterGuardShape"]
+size = Vector3(3, 1.04, 0.12)
+
+[sub_resource type="BoxMesh" id="Handrail37Mesh"]
+size = Vector3(3, 0.07, 0.07)
+material = ExtResource("yellow")
+
+[sub_resource type="BoxMesh" id="Upright0Mesh"]
+size = Vector3(0.07, 1.04, 0.07)
+material = ExtResource("steel")
+
+[sub_resource type="BoxMesh" id="ExitWallMesh"]
+size = Vector3(0.1, 2.94, 1.62)
+material = ExtResource("column")
+
+[sub_resource type="BoxShape3D" id="ExitWallShape"]
+size = Vector3(0.1, 2.94, 1.62)
+
+[node name="YardLanding" type="StaticBody3D"]
+
+[node name="Exit" type="MeshInstance3D" parent="."]
+position = Vector3(8.36, 3.09, -3.17)
+mesh = SubResource("ExitMesh")
+
+[node name="ExitCollision" type="CollisionShape3D" parent="."]
+position = Vector3(8.36, 3.09, -3.17)
+shape = SubResource("ExitShape")
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+position = Vector3(9.12, 3.73, -3.17)
+mesh = SubResource("GuardMesh")
+
+[node name="GuardCollision" type="CollisionShape3D" parent="."]
+position = Vector3(9.12, 3.73, -3.17)
+shape = SubResource("GuardShape")
+
+[node name="Front" type="MeshInstance3D" parent="."]
+position = Vector3(8.36, 3.73, -2.4)
+mesh = SubResource("FrontMesh")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="."]
+position = Vector3(8.36, 3.73, -2.4)
+shape = SubResource("FrontShape")
+
+[node name="Support" type="MeshInstance3D" parent="."]
+position = Vector3(8.93, 1.49, -3.68)
+mesh = SubResource("SupportMesh")
+
+[node name="SupportCollision" type="CollisionShape3D" parent="."]
+position = Vector3(8.93, 1.49, -3.68)
+shape = SubResource("SupportShape")
+
+[node name="LandingBase" type="MeshInstance3D" parent="."]
+position = Vector3(3.75, 0.68, -2.35)
+mesh = SubResource("LandingBaseMesh")
+
+[node name="LandingBaseCollision" type="CollisionShape3D" parent="."]
+position = Vector3(3.75, 0.68, -2.35)
+shape = SubResource("LandingBaseShape")
+
+[node name="Backing" type="MeshInstance3D" parent="."]
+position = Vector3(6.05, 1.56, -3.94)
+mesh = SubResource("BackingMesh")
+
+[node name="BackingCollision" type="CollisionShape3D" parent="."]
+position = Vector3(6.05, 1.56, -3.94)
+shape = SubResource("BackingShape")
+
+[node name="TopGuard" type="MeshInstance3D" parent="."]
+position = Vector3(7.18, 3.74, -3.97)
+mesh = SubResource("TopGuardMesh")
+
+[node name="TopGuardCollision" type="CollisionShape3D" parent="."]
+position = Vector3(7.18, 3.74, -3.97)
+shape = SubResource("TopGuardShape")
+
+[node name="CenterGuardCollision" type="CollisionShape3D" parent="."]
+position = Vector3(6.05, 3.72, -2.35)
+shape = SubResource("CenterGuardShape")
+
+[node name="Handrail37" type="MeshInstance3D" parent="."]
+position = Vector3(6.05, 3.7, -2.35)
+mesh = SubResource("Handrail37Mesh")
+
+[node name="Handrail42" type="MeshInstance3D" parent="."]
+position = Vector3(6.05, 4.24, -2.35)
+mesh = SubResource("Handrail37Mesh")
+
+[node name="Upright0" type="MeshInstance3D" parent="."]
+position = Vector3(4.58, 3.72, -2.35)
+mesh = SubResource("Upright0Mesh")
+
+[node name="Upright1" type="MeshInstance3D" parent="."]
+position = Vector3(5.56, 3.72, -2.35)
+mesh = SubResource("Upright0Mesh")
+
+[node name="Upright2" type="MeshInstance3D" parent="."]
+position = Vector3(6.54, 3.72, -2.35)
+mesh = SubResource("Upright0Mesh")
+
+[node name="Upright3" type="MeshInstance3D" parent="."]
+position = Vector3(7.52, 3.72, -2.35)
+mesh = SubResource("Upright0Mesh")
+
+[node name="ExitWall" type="MeshInstance3D" parent="."]
+position = Vector3(7.5, 1.47, -3.17)
+mesh = SubResource("ExitWallMesh")
+
+[node name="ExitWallCollision" type="CollisionShape3D" parent="."]
+position = Vector3(7.5, 1.47, -3.17)
+shape = SubResource("ExitWallShape")

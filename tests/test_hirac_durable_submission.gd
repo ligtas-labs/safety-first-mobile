@@ -63,10 +63,10 @@ func _run() -> void:
 	for label in reopened._result.find_children("*", "Label", true, false):
 		feedback.append(label.text)
 	var text := "\n".join(feedback)
-	for expected in ["Your answer · 3", "Best answer · 4 (3/3)", "3 × 4 = 12 · High risk", "Reassessment must reach rating 2."]:
+	for expected in ["Your answer · 3", "Best answer · 4 (3/3)", "3 × 4 = 12 · High risk", "Aim for at least 2 out of 4 in reassessment."]:
 		if not _check(text.contains(expected), "debrief shows " + expected):
 			return
-	if not _check(assessment.area_percentages.reassessment == 0.0 and reopened._result.get_node("%Status").text.begins_with("Provisional"), "saved percentage and provisional summary"):
+	if not _check(assessment.area_percentages.reassessment == 0.0 and reopened._result.get_node("%Status").text.begins_with("Saved on this device"), "saved percentage and provisional summary"):
 		return
 	for item: Dictionary in assessment.items:
 		if item.stage == "reassessment" and not _check(item.earned == 0 and item.get("hazard", "").is_empty() and not str(item).contains("cable"), "missed feedback conceals the hazard"):
@@ -105,8 +105,8 @@ func _run() -> void:
 	var recovered: Array = store.list_checkpoints("student:fixture", "hot-work")
 	if not _check(recovered[0].status == "pending" and recovered[0].checkpoint.assessment == assessment, "invalid stored confirmation reopens pending with original grade"):
 		return
-	for status in ["Provisional", "Confirmed"]:
-		if status == "Confirmed":
+	for status in ["Saved on this device", "Saved to your account"]:
+		if status == "Saved to your account":
 			var confirmed: Dictionary = assessment.duplicate(true)
 			confirmed.status = "confirmed"
 			store.record_sync("student:fixture", "hot-work", attempt_id, "confirmed", {

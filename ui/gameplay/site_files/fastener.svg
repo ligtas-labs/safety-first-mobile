@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="99" height="99" viewBox="0 0 99 99">
+<defs><linearGradient id="metal" x2=".55" y2="1"><stop stop-color="#9d6124"/><stop offset=".3" stop-color="#ffe19a"/><stop offset=".6" stop-color="#ce923a"/><stop offset="1" stop-color="#834901"/></linearGradient></defs>
+<circle fill="#301502" opacity=".56" cx="51" cy="55" r="41"/>
+<circle fill="url(#metal)" stroke="#63320c" stroke-width="3" cx="49" cy="48" r="41"/>
+<circle fill="none" stroke="#ffe6a8" stroke-width="2" cx="49" cy="48" r="36"/>
+<path stroke="#381e0d" stroke-width="9" stroke-linecap="round" d="M34 33L64 63M64 33L34 63"/>
+</svg>

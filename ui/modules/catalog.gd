@@ -15,6 +15,8 @@ const DEMO = "res://content/cases/hot_work/hirac_tutorial.tscn"
 
 var guest := false
 var list_scroll := 0
+var history_scroll := 0
+var selected_entry: Control
 var host
 var store
 var history: Array
@@ -67,6 +69,9 @@ func prepare(account, owner: String) -> void:
 
 
 func close_details() -> void:
+	if is_instance_valid(selected_entry):
+		selected_entry.get_node("%Toggle").button_pressed = false
+		return
 	if $Confirm.visible:
 		$Confirm.hide()
 		return
@@ -119,6 +124,8 @@ func _details(tutorial: bool) -> void:
 
 
 func _select_module_tab(show_history: bool) -> void:
+	if is_instance_valid(selected_entry):
+		selected_entry.get_node("%Toggle").button_pressed = false
 	$Details/%OverviewTab.set_pressed_no_signal(not show_history)
 	$Details/%HistoryTab.set_pressed_no_signal(show_history)
 	$Details/%OverviewPanel.visible = not show_history
@@ -165,10 +172,10 @@ func _refresh() -> void:
 		current = history[0]
 	$Details/%HistoryTab.disabled = false
 	$Details/%Play.disabled = false
-	$Details/%Restart.visible = not current.is_empty()
+	$Details/%Restart.visible = guest and not current.is_empty()
 	$Details/%Play.text = "Start practice" if current.is_empty() else "Continue case"
 	$Details/%HistoryTab.text = "Attempt history (%d)" % history.size() if not history.is_empty() else "Attempt history"
-	$Details/%Status.text = "Local practice"
+	$Details/%Status.text = "Field practice"
 	if current:
 		$Details/%Status.text = Progress.next_task(current)
 		if current.get("flow_version", 1) > 2 or current.get("variant", -1) not in [0, 1, 2]:
@@ -204,13 +211,27 @@ func _populate_history() -> void:
 	for item in history:
 		var card := HistoryEntryScene.instantiate()
 		list.add_child(card)
+		card.selected.connect(_show_attempt.bind(card))
 		var archived := _archived_layout(item)
 		card.bind(item, numbers[item.id], numbers.get(item.get("parent", ""), 0), archived, bias, Level)
 
 
+func _show_attempt(open: bool, card: Control) -> void:
+	selected_entry = card if open else null
+	$Details/Body/ModuleTabs.visible = not open
+	for entry in $Details/%HistoryList.get_children():
+		entry.visible = not open or entry == card
+	if host != null and host.has_method("set_module_detail_title"):
+		if open:
+			history_scroll = host.scroll.scroll_vertical
+		host.set_module_detail_title(card.get_meta("attempt_title") if open else "Work at height")
+		host.scroll.set_deferred("scroll_vertical", 0 if open else history_scroll)
+
+
 func _restart() -> void:
+	if not guest: return
 	var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
-	var replacement := Generator.start(Level, history, current, count)
+	var replacement := Generator.start(Level, history, {}, count)
 	if not replacement.is_empty():
 		replacement.replaces = current.id
 	_launch(MAP, replacement)
@@ -287,6 +308,8 @@ func _finish_launch(packed: PackedScene, attempt: Dictionary, warm_up := false) 
 	host.hide()
 	host.process_mode = Node.PROCESS_MODE_DISABLED
 	if attempt:
+		if not guest and host.has_method("_sync_hot_work"):
+			scene.field_completed.connect(host._sync_hot_work, CONNECT_DEFERRED)
 		scene.repository = store
 		scene.run = attempt
 		scene.leave.connect(_return, CONNECT_DEFERRED)
@@ -295,7 +318,7 @@ func _finish_launch(packed: PackedScene, attempt: Dictionary, warm_up := false) 
 	host.get_parent().add_child(scene)
 
 
-func _return(action: String, previous: Dictionary) -> void:
+func _return(action: String, _previous: Dictionary) -> void:
 	if not scene:
 		return
 	scene.free()
@@ -312,4 +335,4 @@ func _return(action: String, previous: Dictionary) -> void:
 		_list()
 	if action in ["new", "retry"] and not $Details/%Play.disabled:
 		var count := Generator.scene_hazard_count(MAP, Level.hazard_count)
-		_launch(MAP, Generator.start(Level, history, previous if action == "retry" else {}, count))
+		_launch(MAP, Generator.start(Level, history, {}, count))

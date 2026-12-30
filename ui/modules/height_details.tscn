@@ -4,6 +4,13 @@
 [ext_resource type="PackedScene" path="res://ui/modules/progress.tscn" id="progress"]
 [ext_resource type="Theme" path="res://ui/account/account_theme.tres" id="app"]
 
+[ext_resource type="Script" path="res://ui/modules/site_gallery.gd" id="gallery"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/gallery_yard.jpg" id="yard"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/gallery_deck.jpg" id="deck"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/gallery_staircase.jpg" id="staircase"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/gallery_inside.jpg" id="inside"]
+[ext_resource type="Texture2D" path="res://content/cases/work_at_height/textures/gallery_gate.jpg" id="gate"]
+
 [sub_resource type="StyleBoxFlat" id="circle"]
 bg_color = Color(0.9,0.94,1,1)
 corner_radius_top_left = 18
@@ -87,12 +94,45 @@ theme_override_constants/separation = 14
 
 [node name="Frame" type="VBoxContainer" parent="Body/OverviewPanel/Hero"]
 size_flags_horizontal = 3
+script = ExtResource("gallery")
+photos = Array[Texture2D]([ExtResource("2"), ExtResource("yard"), ExtResource("deck"), ExtResource("staircase"), ExtResource("inside"), ExtResource("gate")])
+captions = PackedStringArray("Site overview", "Work yard", "Scaffold deck", "Stairwell", "Upper floor", "Site gates")
 
 [node name="Image" type="TextureRect" parent="Body/OverviewPanel/Hero/Frame"]
+mouse_filter = 1
 texture = ExtResource("2")
 texture_filter = 3
 expand_mode = 5
 stretch_mode = 5
+
+[node name="Controls" type="HBoxContainer" parent="Body/OverviewPanel/Hero/Frame"]
+theme_override_constants/separation = 8
+
+[node name="Previous" type="Button" parent="Body/OverviewPanel/Hero/Frame/Controls"]
+custom_minimum_size = Vector2(44, 44)
+accessibility_name = "Previous site photo"
+tooltip_text = "Previous site photo"
+theme_override_font_sizes/font_size = 24
+text = "‹"
+
+[node name="Caption" type="Label" parent="Body/OverviewPanel/Hero/Frame/Controls"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.1, 0.18, 0.27, 1)
+theme_override_font_sizes/font_size = 14
+text = "Site overview"
+text_overrun_behavior = 3
+
+[node name="Counter" type="Label" parent="Body/OverviewPanel/Hero/Frame/Controls"]
+theme_override_colors/font_color = Color(0.28, 0.36, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+text = "1 / 6"
+
+[node name="Next" type="Button" parent="Body/OverviewPanel/Hero/Frame/Controls"]
+custom_minimum_size = Vector2(44, 44)
+accessibility_name = "Next site photo"
+tooltip_text = "Next site photo"
+theme_override_font_sizes/font_size = 24
+text = "›"
 
 [node name="Practice" type="PanelContainer" parent="Body/OverviewPanel/Hero"]
 size_flags_horizontal = 3

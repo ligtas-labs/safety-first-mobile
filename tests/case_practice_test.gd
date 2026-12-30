@@ -40,6 +40,20 @@ func tap_settings(button: Button) -> void:
 
 func test() -> void:
 	var seen := {}
+	var preview := Gen.start(Level, [], {}, 6)
+	check(preview.id.length() == 36 and preview.field_version == "wah_site_1", "field ID")
+	var configured := Gen.scene_hazard_count(Map.resource_path, Level.hazard_count)
+	for event in Level.changes.size():
+		var configured_picks := Gen.select_hazards(Level, event, 42, configured)
+		check(configured_picks.size() == configured and configured_picks.has(Level.changes[event].affected), "configured change target")
+		var mandatory := Level.required_hazards.size() + int(not Level.required_hazards.has(Level.changes[event].affected))
+		if configured > mandatory:
+			check(configured_picks.has("edge_bay") or configured_picks.has("deck_gap"), "configured upper facade missing")
+		else:
+			check(configured_picks.has_all(Level.required_hazards), "mandatory groups take precedence when no facade slot is available")
+	for seed_index in 24:
+		var picks = Gen.select_hazards(Level, seed_index % 3, seed_index)
+		check(picks.has("edge_bay") or picks.has("deck_gap"), "upper facade missing")
 	for i in 1000:
 		var selection = Gen.select_hazards(Level,i%3,i)
 		check(selection.size() == 6 and selection.has_all(Level.required_hazards), "six compatible hazards")
@@ -50,11 +64,11 @@ func test() -> void:
 	store.path = "user://case-test-%s.sqlite" % Time.get_ticks_usec()
 	check(store.open("student_a"), "open")
 	var legacy := Level.duplicate()
-	legacy.event_order.assign(["equipment", "delivery", "activity"])
+	legacy.event_order = ["equipment", "delivery", "activity"] as Array[String]
 	for variant in 3:
 		var game = Map.instantiate()
 		game.repository = store
-		game.run = Gen.start(legacy, store.history(Level.level_id))
+		game.run = Gen.start(Level if variant == 0 else legacy, store.history(Level.level_id))
 		var id = game.run.id
 		root.add_child(game)
 		game._action(0)
@@ -107,9 +121,12 @@ func test() -> void:
 		check(game.run.entered and not game.get_node("Site/Gate").visible, "entry")
 		check(game.run.variant == variant, "rotation")
 		game._open_document_folder()
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		check(game.mode == "documents" and game.document_folder.visible, "office window opens document binder")
 		game.document_folder.show_page(1)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.show_page(2)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.close_binder()
 		check(game.run.records.size() == 3, "all 3 office compliance documents reviewed")
 		game._on_photo_captured(&"equipment", Image.create(16, 16, false, Image.FORMAT_RGB8))
@@ -140,6 +157,11 @@ func test() -> void:
 		game._assessment.confirmed.emit()
 		check(game.mode == "decision", "office confirmation leads to decision")
 		game._action(0)
+		if variant == 2:
+			game._hold_crew(true)
+			game._apply_world()
+			game._hold_crew(false)
+			check(game.get_node("Site/NewCrew").visible, "paused relief crew missing")
 		game.free()
 		var restored = store.history(Level.level_id)[0]
 		check(restored.state == "reassessment" and restored.id == id, "atomic transition")
@@ -152,9 +174,12 @@ func test() -> void:
 		check(game._attempt.initial.read_only and game.identified_hazard_ids().is_empty(), "fresh evidence required")
 		check(game.run.events.filter(func(event): return event.has("decision")).size() == 1 and game.run.entered, "one change")
 		game._open_document_folder()
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.show_page(0)
 		game.document_folder.show_page(1)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.show_page(2)
+		if variant == 0: game.document_folder.check_detail(game.document_folder.check_key)
 		game.document_folder.close_binder()
 		var affected: String = Level.changes[variant].affected
 		answer(game, affected)
@@ -179,7 +204,27 @@ func test() -> void:
 		game._assessment.confirmed.emit()
 		game._action(1)
 		check(game.mode == "complete", "debrief")
+		check(game.has_node("Results/Score") and game.get_node("Results/Score").is_visible_in_tree(), "automatic score")
+		check(game.run.practice_rubric.get("score", {}).get("overall_rating", 0) >= 1, "persisted score")
 		var completed: Dictionary = store.history(Level.level_id)[0]
+		var outbox := preload("res://systems/attempts/hirac_checkpoint_store.gd").new()
+		outbox.path = store.path
+		var jobs := outbox.list_checkpoints(store.scope, Level.level_id)
+		check(jobs.size() == variant + 1 and jobs.back().queued and jobs.back().checkpoint.attempt_id == id, "one durable evidence reference per completion")
+		if variant == 0:
+			check(game.get_node("Results/Score/%StageCount").text == "You identified 1 hazard", "missed targets must not inflate discoveries")
+			var upload: Dictionary = jobs.back().checkpoint.upload
+			check(upload.worksheets.initial.records.plate == "P-19" and upload.worksheets.reassessment.records.plate == "P-22", "file answers locked per stage")
+			check(upload.mode == "practice" and upload.clientAttemptId == id, "field evidence keeps the original ID")
+		else:
+			check(not jobs.is_empty() and jobs.back().receipt.get("code") == "hirac_version_unavailable", "older saves must stay local")
+		var overwrite := completed.duplicate(true)
+		overwrite.state = "initial"
+		check(not store.save(overwrite) and store.history(Level.level_id)[0].state == "complete", "cannot reopen completed work")
+		check(completed.get("practice_rubric", {}).get("version") == 3, "Case 1 rubric saved")
+		check(completed.get("practice_rubric", {}).get("criteria", []).size() == 4, "Case 1 rubric criteria")
+		check(completed.practice_rubric.get("feedback", []).size() >= 2, "both worksheet stages have feedback")
+		check(completed.practice_rubric.feedback.any(func(row): return row[1].contains("Hazard: Scaffold tag does not match register")), "check selected answer against rubric")
 		check(completed.get("debrief", "").contains("Access restricted pending review"), "saved decision feedback")
 		check(completed.get("debrief", "").contains("Missed:"), "saved missed hazards")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(captured_path))

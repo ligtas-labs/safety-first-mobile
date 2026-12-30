@@ -8,7 +8,7 @@ const Level = preload("res://content/cases/work_at_height/work_at_height.tres")
 
 func test_rotation_skips_retries() -> void:
 	var history := []
-	for kind in ["equipment", "delivery", "earthquake", "fire", "rain", "equipment"]:
+	for kind in ["equipment", "delivery", "rain", "equipment", "rain", "activity", "equipment", "rain", "equipment", "fire"]:
 		var run := Generator.start(Level, history)
 		assert_str(run.event_id).is_equal(kind)
 		history.push_front(run)
@@ -292,6 +292,31 @@ func test_spawn_points_only_allow_listed_variants() -> void:
 		assert_bool(slots.any(func(point): return point.at == pick.position and pick.id in point.ids)).is_true()
 		assert_bool(used.has(pick.position)).is_false()
 		used.append(pick.position)
+
+
+func test_file_checks_distinguish_the_register_from_the_installed_plate() -> void:
+	var binder = auto_free(load("res://ui/gameplay/document_folder_overlay.tscn").instantiate())
+	add_child(binder)
+	binder.configure_case({"field_version":"wah_site_1", "selection":{"equipment":{}}, "event_id":"equipment", "state":"reassessment"})
+	binder.open_binder(Level.documents, [], true)
+	assert_str(binder.field_files.log.value).is_equal("P-17")
+	assert_str(binder.field_files.plate.value).is_equal("P-22")
+	binder.show_evidence()
+	binder.check_detail("P-17")
+	assert_bool(binder.get_node("%Loupe").visible).is_true()
+	assert_array(binder.viewed_ids).is_empty()
+	binder.dismiss()
+	assert_bool(binder.visible).is_true()
+	binder.check_detail("P-19")
+	assert_array(binder.viewed_ids).is_empty()
+	binder.check_detail("P-17")
+	assert_array(binder.viewed_ids).contains_exactly(["log"])
+	binder.show_page(1)
+	assert_str(binder.check_key).is_equal("P-22")
+	binder.show_page(2)
+	assert_str(binder.check_key).is_equal("West Gate")
+	binder.dismiss()
+	assert_bool(binder.visible).is_false()
 
 
 func test_files_turn_independently_of_documents() -> void:

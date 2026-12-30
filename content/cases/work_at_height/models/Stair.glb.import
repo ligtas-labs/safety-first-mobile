@@ -48,8 +48,8 @@ _subresources={
 },
 "819398": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://content/shared/construction/finishes/tread.tres",
-"use_external/path": "res://content/shared/construction/finishes/tread.tres"
+"use_external/fallback_path": "res://content/cases/work_at_height/aggregate.tres",
+"use_external/path": "res://content/cases/work_at_height/aggregate.tres"
 },
 "ffb816": {
 "use_external/enabled": true,

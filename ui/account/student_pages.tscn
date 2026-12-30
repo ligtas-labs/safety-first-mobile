@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ui/account/attempt_progress.gd" id="attempt_progress"]
+
 [ext_resource type="PackedScene" path="res://ui/account/feedback.tscn" id="feedback"]
 
 [ext_resource type="PackedScene" path="res://ui/modules/catalog.tscn" id="catalog"]
@@ -76,6 +78,8 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
+script = ExtResource("attempt_progress")
+
 [node name="Title" type="Label" parent="Progress"]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
@@ -87,8 +91,24 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"AccountDescription"
-text = "Progress records are not available on mobile yet."
+text = "Only you can see these practice results. Syncing saves them to your account without sending them to your teacher."
 autowrap_mode = 3
+
+[node name="Summary" type="Label" parent="Progress"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Actions" type="VBoxContainer" parent="Progress"]
+layout_mode = 2
+
+[node name="Sync" type="Button" parent="Progress/Actions"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Sync now"
+
+[node name="Records" type="VBoxContainer" parent="Progress"]
+layout_mode = 2
+theme_override_constants/separation = 16
 
 [node name="Feedback" parent="Progress" instance=ExtResource("feedback")]
 layout_mode = 2

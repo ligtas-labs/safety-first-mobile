@@ -32,7 +32,9 @@ func test_scaffold_instances_preserve_positions_and_walkable_bays() -> void:
 			original.append(part.global_transform)
 	preload("res://content/shared/construction/static_batch.gd").group_site(site)
 	var batches := site.find_children("*", "MultiMeshInstance3D", false, false)
-	assert_int(batches.size()).is_equal(3)
+	# One board mesh and a shared mesh for the two steel standards.
+	assert_int(batches.size()).is_equal(2)
+	assert_int(original.size()).is_equal(12)
 	var count := 0
 	for batch in batches:
 		count += batch.multimesh.instance_count

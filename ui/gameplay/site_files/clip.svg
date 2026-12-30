@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="74" height="146" viewBox="0 0 74 146">
+<defs><linearGradient id="metal"><stop stop-color="#6e5f51"/><stop offset=".23" stop-color="#fff"/><stop offset=".65" stop-color="#b0a494"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+<path id="wire" fill="none" stroke="#241910" stroke-width="11" stroke-linecap="round" d="M63 39V26C63 -1 10 -2 10 26V117C10 145 53 145 53 117V50"/>
+<path fill="none" stroke="url(#metal)" stroke-width="7" stroke-linecap="round" d="M63 39V26C63 -1 10 -2 10 26V117C10 145 53 145 53 117V50"/>
+</svg>

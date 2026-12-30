@@ -8,6 +8,7 @@ extends "res://systems/levels/hirac_bridge.gd"
 @abstract func _place_hazards_for_case() -> void
 
 signal leave(action: String, previous: Dictionary)
+signal field_completed
 
 const Progress = preload("res://systems/levels/case_progress.gd")
 const Generator = preload("res://systems/hazards/hazard_generator.gd")
@@ -92,6 +93,7 @@ var previous_disable_3d: bool
 @onready var sign_overlay: ColorRect = $Practice/SignOverlay
 @onready var sign_image: TextureRect = $Practice/SignOverlay/Center/SignHolder/SignImage
 @onready var dev_debugger := $Practice/DevDebugger
+@onready var waypoint = $Practice/Waypoint
 @onready var task_guide: Node3D = $Player/TaskGuide3D
 var guide_expanded := true
 var development_mode: bool = OS.is_debug_build()
@@ -202,7 +204,7 @@ func _hold_crew(held: bool) -> void:
 			if actor.has_node("Work/Sound"):
 				actor.get_node("Work/Sound").stream_paused = held
 			actor.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
-			if actor in [$Site/YardPatrol, $Site/FloorPatrol] and not actor.visible:
+			if actor.get_meta("removed_by_control", false) or (actor in [$Site/YardPatrol, $Site/FloorPatrol] and not actor.visible):
 				continue
 			actor.process_mode = Node.PROCESS_MODE_DISABLED if held else Node.PROCESS_MODE_INHERIT
 
@@ -442,6 +444,9 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	if has_node("Results/Score"):
+		$Results/Score.close_requested.connect(func(): $Results/Score.hide())
+		$Results/Score.retry_requested.connect(func(_independent): _action(0))
 	_prepare_site()
 	var review := $CameraLayer/SubmitAssessment as Button
 	review.text = "Check report"
@@ -556,7 +561,8 @@ func _ready() -> void:
 		_dialog("change", "Resume reassessment", "Site conditions changed. Review updated Site Office files and photograph the changed condition. Files remaining: %d" % SiteRecords.remaining(run), ["Continue"])
 		return
 	if run.state == "complete":
-		_dialog("complete", "Local practice complete", "This practice attempt is already submitted.", ["Retry", "New practice", "Modules"])
+		_dialog("complete", "Local practice complete", "This practice attempt is already submitted.", ["Start new attempt", "Modules"])
+		_show_practice_score()
 		return
 	_dialog("brief", "Work at Height and Pre-Work Checks", "Collect Site Files at the Office window, check compliance, photograph hazards, and complete HIRAC.", ["Continue"])
 
@@ -580,6 +586,10 @@ func _setup_managers() -> void:
 	case_documents = active_level().documents.duplicate()
 	if not run.has("required_records"):
 		run.required_records = case_documents.map(func(doc): return doc.record_id)
+	document_folder.detail_answered.connect(func(id, answer, correct):
+		run.events.append({"stage":run.state, "detail":id, "answer":answer, "correct":correct})
+		if not correct: _save()
+	)
 	document_folder.document_viewed.connect(_on_document_viewed)
 	document_folder.closed.connect(_on_document_folder_closed)
 	tpass_minigame.completed.connect(_on_tpass_completed)
@@ -614,6 +624,7 @@ func _open_document_folder() -> void:
 	_player.set_input_enabled(false)
 	$HUD.hide()
 	_camera_layer.hide()
+	document_folder.configure_case(run)
 	document_folder.open_binder(case_documents, run.get("records", []), run.state == "reassessment", 0)
 
 
@@ -953,7 +964,7 @@ func _apply_world() -> void:
 	var changed: bool = run.state == "reassessment" and run.event_id in Changes.LEGACY
 	for item in $Site.get_children():
 		if item.has_meta("variant"):
-			var enabled: bool = changed and item.get_meta("variant") == run.variant and item.process_mode != Node.PROCESS_MODE_DISABLED
+			var enabled: bool = changed and item.get_meta("variant") == run.variant and not item.get_meta("removed_by_control", false)
 			item.visible = enabled
 			item.get_node("Collision").disabled = not enabled
 	if run.weather == "rainy" and drill.is_empty() and events_manager.active_event.is_empty():
@@ -977,14 +988,26 @@ func _refresh_tasks() -> void:
 	_update_task_guide()
 
 
+func _hide_guidance() -> void:
+	waypoint.hide()
+	task_guide.clear_target()
+
+
+func _guide_to(destination: Vector3, title: String, hint: String, action := "") -> void:
+	task_guide.set_target(destination)
+	var feet: Vector3 = _player.global_position - Vector3.UP
+	var ready_to_interact := not action.is_empty() and nearby == action
+	waypoint.track(_camera, feet, destination, title, hint, ready_to_interact)
+
+
 func _update_task_guide() -> void:
 	if task_guide == null:
 		return
-	if mode != "" or climbing or _camera_layer.camera_equipped or _capture_in_progress:
-		task_guide.clear_target()
+	if mode != "" or climbing or _camera_layer.camera_equipped or _capture_in_progress or not _camera.current:
+		_hide_guidance()
 		return
 	if not drill.is_empty():
-		task_guide.set_target(Vector3(-7.0, 0.0, 16.0))
+		_guide_to(EventsManager.ASSEMBLY_POS, "Assembly point", "Report for headcount")
 		return
 	var office_window := $Site/Office.get_node_or_null("OfficeWindow") as Node3D
 	var guide_info: Dictionary = task_manager.compute_guide_target(
@@ -994,10 +1017,23 @@ func _update_task_guide() -> void:
 		office_window,
 		[], _report_ready()
 	)
-	if guide_info.active:
-		task_guide.set_target(guide_info.target)
+	if not guide_info.active:
+		_hide_guidance()
+	elif task_manager.has_urgent_task() and task_manager.urgent_has_target:
+		if events_manager.quake_shake_remaining > 0.0:
+			_hide_guidance()
+		elif guide_info.target == EventsManager.ASSEMBLY_POS:
+			_guide_to(guide_info.target, "Assembly point", "Report for headcount")
+		elif guide_info.target == EventsManager.FIRE_POS:
+			_guide_to(guide_info.target, "Fire response", "Start the T-PASS drill", "Use extinguisher (T-PASS)")
+		else:
+			_guide_to(guide_info.target, "Fire point", "Collect the extinguisher", "Grab extinguisher")
+	elif _report_ready():
+		_guide_to(guide_info.target, "Site office", "Submit your HIRAC report", "Submit HIRAC Report")
+	elif not task_manager.is_office_briefed(run):
+		_guide_to(guide_info.target, "Site office", "Collect your site files", "Collect office documents")
 	else:
-		task_guide.clear_target()
+		_guide_to(guide_info.target, "PPE locker", "Equip your required PPE", "Equip PPE")
 
 
 func _aimed_hazard_id() -> StringName:
@@ -1037,7 +1073,7 @@ func _set_capture_chrome_visible(visible_state: bool) -> void:
 	guide_panel.visible = visible_state and not _controls.book_is_open and not _camera_layer.camera_equipped
 	_sync_event_banner_visibility(visible_state)
 	if task_guide != null and not visible_state:
-		task_guide.clear_target()
+		_hide_guidance()
 	if dev_debugger != null:
 		dev_debugger.visible = visible_state and development_mode
 
@@ -1077,6 +1113,10 @@ func _inspect_record(target: Node) -> void:
 	if not run.entered or target == null or not target.has_meta("record"):
 		return
 	var id: String = target.get_meta("record")
+	if run.get("field_version") == "wah_site_1":
+		_open_document_folder()
+		document_folder.show_page(run.required_records.find(id))
+		return
 	_on_document_viewed(id)
 	_apply_world()
 	if target.has_node("Paper") and target.has_node("Sign"):
@@ -1164,12 +1204,26 @@ func _decide(index: int) -> void:
 		next.completed = Time.get_datetime_string_from_system(true)
 		next.missed = _attempt.evidence().initial.missed
 		next.debrief = Progress.debrief(next, active_level())
+		var items := []
+		var feedback := SiteControls.review_sheet(active_level(), next.initial, _attempt.initial_data, "Initial inspection", false, items, "initial")
+		feedback.append_array(SiteControls.review_sheet(active_level(), next.reassessment, _attempt.changed_data, "Reassessment", run.event_id in Changes.LEGACY, items, "reassessment"))
+		next.practice_rubric = Progress.practice_rubric(next, feedback)
+		var score := preload("res://systems/assessment/hirac_area_scoring.gd").calculate(items)
+		if not score.is_empty():
+			score.items = items
+			score.labels = {}
+			for entry in _attempt.initial_data.hazards + _attempt.changed_data.hazards:
+				score.labels[str(entry.hazard_id)] = entry.get("tab_label", "Site condition")
+			next.practice_rubric.score = score
+			next.practice_rubric.version = 3
 		# LIG-85 handoff: local practice only. Do not enqueue for class submission.
 	if not _persist(next): return
 	_finish_transition()
 
 
 func _finish_transition() -> void:
+	if run.state == "complete" and run.get("field_version") == "wah_site_1":
+		field_completed.emit()
 	SiteControls.project($Site, object_pool, run)
 	_attempt.complete()
 	_session = _attempt.active
@@ -1184,7 +1238,22 @@ func _finish_transition() -> void:
 		for event in run.events:
 			if event.has("decision"): choices.append(event.decision)
 		var summary := " / ".join(choices) + "\n" + Progress.debrief(run, active_level())
-		_dialog("complete", "Local practice complete", summary, ["Retry", "New practice", "Modules"])
+		_dialog("complete", "Local practice complete", summary, ["Start new attempt", "Modules"])
+		_show_practice_score()
+
+
+func _show_practice_score() -> void:
+	if has_node("Results/Score") and run.get("practice_rubric", {}).has("score"):
+		var score: Dictionary = run.practice_rubric.score
+		$Results/Score.open(score, {}, score.labels)
+		$Results/Score.get_node("%Retry").text = "Start new attempt"
+		$Results/Score.get_node("%ConfirmRetry").title = "Start a new attempt?"
+		$Results/Score.get_node("%ConfirmRetry").ok_button_text = "Start new attempt"
+		$Results/Score.get_node("%Title").text = "Practice score"
+		$Results/Score.get_node("%Outcome").text = "Practice only"
+		$Results/Score.get_node("%Note").text = "Review your inspection. This is not a graded attempt."
+		$Results/Score.get_node("%ReviewInitial").hide()
+		$Results/Score.get_node("%ReviewReassessment").hide()
 
 
 func _snapshot() -> void:
@@ -1218,6 +1287,8 @@ func _at_muster() -> bool:
 
 
 func _process(delta: float) -> void:
+	if task_guide.visible and (mode != "" or not _camera.current or _camera_layer.camera_equipped):
+		_hide_guidance()
 	if mode in PAUSE_MODES:
 		return
 	if mode == "tpass":
@@ -1441,7 +1512,7 @@ func _action(index: int) -> void:
 				_equip()
 				return
 		"complete":
-			leave.emit(["retry","new","modules"][index], run)
+			leave.emit("new" if index == 0 else "modules", run)
 			return
 		"office_submit":
 			if index < 2:
@@ -1526,10 +1597,12 @@ func _notification(what: int) -> void:
 			return
 		if cinematic_manager != null and cinematic_manager.is_playing: cinematic_manager.skip()
 		elif dev_debugger.popup_open: dev_debugger.set_popup_open(false)
-		elif mode == "documents": document_folder.close_binder()
+		elif mode == "documents": document_folder.dismiss()
 		elif mode == "tpass": tpass_minigame.close_btn.pressed.emit()
 		elif climbing: _end_climb(true)
 		elif mode in ["locker","sign","outfit","ladder"]: _action(1)
+		elif mode == "complete" and has_node("Results/Score") and $Results/Score.visible:
+			$Results/Score.hide()
 		elif mode == "complete": leave.emit("modules", run)
 		elif mode in ["conditions", "settings", "progress", "exit"]: _show_pause()
 		elif mode in ["response","clear"]:
@@ -1567,7 +1640,7 @@ func _update_prompt() -> void:
 	var office_win := $Site/Office.get_node_or_null("OfficeWindow") as Node3D
 	if nearby == "" and office_win != null and (
 		(focused_record != null and focused_record.has_meta("office_window"))
-		or pos.distance_to(office_win.global_position) < 2.6
+		or (not sign and pos.distance_to(office_win.global_position) < 2.6)
 	):
 		nearby = "Open office documents" if task_manager.is_office_briefed(run) else "Collect office documents"
 		if _at_window() and _report_ready(): nearby = "Submit HIRAC Report"

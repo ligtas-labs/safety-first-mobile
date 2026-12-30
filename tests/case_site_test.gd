@@ -15,26 +15,40 @@ func check(ok: bool, label: String) -> void:
 
 func walk() -> void:
 	var game = Map.instantiate()
+	# The conditions panel and outfit review are development-only actions.
+	game.enable_debugger = true
 	game.run = game.Generator.start(game.LEVEL, [])
 	game.run.selection = game.Generator.select_hazards(game.LEVEL,1,23)
 	root.add_child(game)
-	for flight in [game.get_node("Site/Stairs"), game.get_node("Site/WestFlight")]:
-		var steps = flight.find_children("*", "MeshInstance3D", true, false)[0]
-		var ramp = flight.get_node("Collision")
-		var tread_centres := {}
-		for vertex in steps.mesh.get_faces():
-			var point: Vector3 = steps.global_transform * vertex
-			var local: Vector3 = point - flight.global_position
-			if absf(absf(local.x) - 1.19) > 0.002: continue
-			var step := roundi(local.y / 0.2)
-			if absf(local.y - step * 0.2) > 0.002: continue
-			if step < 1 or step > 16: continue
-			var centre := Vector3(0, step * 0.2, 4.25 - step * 0.5)
-			if absf(absf(local.z - centre.z) - 0.25) > 0.002: continue
-			var offset: float = ramp.to_local(flight.to_global(centre)).y - ramp.shape.size.y / 2
-			check(absf(offset) < 0.05, "ramp out of alignment at tread %d" % step)
-			tread_centres[step] = true
-		check(tread_centres.size() == 16, "missing visible treads")
+	var screens = game.get_node_or_null("Site/MeshScreens")
+	check(screens != null and screens.get_child_count() == 9, "all nine facade screens grouped")
+	check(game.has_node("Site/Facade/Storey3"), "four accessible storeys")
+	var truck = preload("res://content/shared/hazards/traffic/traffic1.tscn").instantiate()
+	check(truck.has_node("Pedestrian"), "visible pedestrian")
+	truck.free()
+	check(game.has_node("Site/Stairs/Model"), "single yard flight")
+	for floor_index in 4:
+		var stairs = game.get_node("Site/Facade/Flight%d" % floor_index)
+		check(stairs.has_node("HalfLandingCollision"), "switchback landing")
+		check(stairs.has_node("DividerCollision"), "protected center")
+	check(not game.has_node("Site/Platform"), "carrier and roof assembly removed")
+	check(game.LEVEL.hazards.platform.hazard == "Missing scaffold midrail", "scaffold worksheet")
+	var rail = game.get_node("Site/BayGuard5")
+	check(rail.get_meta("hazard_id", "") == "platform", "scaffold inspection uses saved hazard ID")
+	var spot = game.get_node("Site/HazardSpawns/LanyardSpot")
+	check(is_equal_approx(spot.position.y, 3.2) and spot.position.z > -8.0, "worker on scaffold")
+	await physics_frame
+	var space = game.get_world_3d().direct_space_state
+	for z in [-9.4, -14.0, -18.5]:
+		var path := PhysicsRayQueryParameters3D.create(Vector3(12.05, 1, z), Vector3(13.9, 1, z))
+		check(space.intersect_ray(path).is_empty(), "open crane approach at %s" % z)
+	var crane := PhysicsRayQueryParameters3D.create(Vector3(13.5, 0.4, -11.5), Vector3(15.5, 0.4, -11.5))
+	check(space.intersect_ray(crane).get("collider") == game.get_node("Site/CraneBase"), "solid crane base")
+	var shoring := PhysicsRayQueryParameters3D.create(Vector3(9.6, 1, 0.7), Vector3(12.1, 1, 0.7))
+	check(space.intersect_ray(shoring).is_empty(), "open shoring bay")
+	for x in [-0.6, 0.0, 0.6]:
+		var sight := PhysicsRayQueryParameters3D.create(Vector3(x, 4.85, -7), Vector3(x, 3.55, -5))
+		check(space.intersect_ray(sight).get("collider") == rail, "photograph scaffold edge from deck")
 	game._action(0)
 	game.pause_game()
 	check(not game.body.get_node("Actions/Action2").visible, "no locker shortcut from pause")
@@ -89,26 +103,33 @@ func walk() -> void:
 		check(game.gear.get_node(id).button_pressed, "preview " + id)
 	game._action(0)
 	game._action(0)
-	game.pause_game()
 	var before: Vector3 = game._player.position
-	game._start_drill("Earthquake")
-	check(game.mode == "response", "quake response")
-	game._action(1)
-	check(game.mode == "response", "wrong response stays in drill")
-	game._action(0)
-	game._action(0)
-	check(game.drill != "", "evacuation started")
-	game._player.rotation.y = 0
-	await travel(game, Vector2.DOWN, 2, 10.8)
-	await travel(game, Vector2.LEFT, 0, -7)
-	game._controls.move_input = Vector2.DOWN
-	for tick in 160:
-		await physics_frame
-		if game.mode == "muster": break
-	game._controls.move_input = Vector2.ZERO
-	check(game.mode == "muster", "assembly check")
-	game._action(0)
-	check(game._player.position == before and game.drill.is_empty(), "drill restores inspection")
+	# Both routes on the office board end in the same muster area.
+	for gate in ["West", "Main"]:
+		game.pause_game()
+		game._start_drill("Earthquake")
+		check(game.mode == "response", "quake response")
+		game._action(1)
+		check(game.mode == "response", "wrong response stays in drill")
+		game._action(0)
+		game._action(0)
+		check(game.drill != "", "evacuation started")
+		game._player.rotation.y = 0
+		await travel(game, Vector2.DOWN, 2, 10.8)
+		if gate == "West":
+			await travel(game, Vector2.LEFT, 0, -7)
+			game._controls.move_input = Vector2.DOWN
+		else:
+			await travel(game, Vector2.RIGHT, 0, 0)
+			await travel(game, Vector2.DOWN, 2, 15.65)
+			game._controls.move_input = Vector2.LEFT
+		for tick in 160:
+			await physics_frame
+			if game.mode == "muster": break
+		game._controls.move_input = Vector2.ZERO
+		check(game.mode == "muster", gate + " gate reaches assembly")
+		game._action(0)
+		check(game._player.position == before and game.drill.is_empty(), "drill restores inspection")
 	game.pause_game()
 	game._start_drill("Fire")
 	game._action(1)
@@ -122,15 +143,9 @@ func walk() -> void:
 	await travel(game, Vector2.RIGHT, 0, 0)
 	await travel(game, Vector2.UP, 2, 9.0)
 	check(game._player.position.z < 10, "Walk through clear gate")
-	await travel(game, Vector2.RIGHT, 0, 8)
-	await travel(game, Vector2.UP, 2, 5)
-	await physics_frame
-	game._controls.move_input = Vector2.UP
-	for frame in 220:
-		await physics_frame
-	game._controls.move_input = Vector2.ZERO
-	print("Landing ", game._player.position)
-	check(game._player.position.y > 4 and game._player.position.z < -4, "cannot ascend")
+	await travel(game, Vector2.RIGHT, 0, 8.35)
+	await travel(game, Vector2.UP, 2, -4.5)
+	check(game._player.position.y > 4, "yard ascent")
 	await travel(game, Vector2.UP, 2, -6.5)
 	# Follow the scaffold to its ground access ladder and return.
 	await travel(game, Vector2.LEFT, 0, -10.0)
@@ -145,26 +160,27 @@ func walk() -> void:
 	game._interact()
 	for tick in 160: await physics_frame
 	check(game._player.position.y > 4, "scaffold landing")
-	await travel(game, Vector2.UP, 2, -16.65)
-	check(game._player.position.y > 7.3, "cannot reach upper floor")
-	await travel(game, Vector2.RIGHT, 0, 1.0)
-	print("Upper floor ", game._player.position)
-	await travel(game, Vector2.LEFT, 0, -10.0)
+	await travel(game, Vector2.LEFT, 0, -10.82)
+	await travel(game, Vector2.UP, 2, -16)
+	await travel(game, Vector2.RIGHT, 0, -9.18)
+	await travel(game, Vector2.DOWN, 2, -11.2)
+	check(game._player.position.y > 7.3, "upper floor")
+	await travel(game, Vector2.UP, 2, -16)
+	await travel(game, Vector2.LEFT, 0, -10.82)
 	await travel(game, Vector2.DOWN, 2, -6.5)
-	await travel(game, Vector2.RIGHT, 0, 4)
-	await travel(game, Vector2.RIGHT, 0, 8.0)
+	await travel(game, Vector2.RIGHT, 0, 8.35)
 	await travel(game, Vector2.DOWN, 2, 5.0)
 	check(game._player.position.y < 1.2, "cannot return to yard")
 	var targets := {
 		"Plate": Vector3(2.2,4.2,-5.8),
-		"Platform": Vector3(0,4.2,-5),
+		"BayGuard5": Vector3(0,4.2,-7),
 		"Crew": Vector3(0,1,1), "Perimeter": Vector3(-2,1,3)
 	}
 	for name in targets:
 		var target = game.get_node("Site/" + name)
 		game._player.position = targets[name]
 		await physics_frame
-		game._camera.look_at(target.global_position + Vector3.UP * (1.0 if name == "Platform" else 0.6))
+		game._camera.look_at(target.global_position + Vector3.UP * 0.6)
 		await physics_frame
 		if target.has_meta("hazard_id"):
 			check(game._aimed_hazard_id() == target.get_meta("hazard_id"), "camera " + name)

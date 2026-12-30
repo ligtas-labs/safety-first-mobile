@@ -10,10 +10,10 @@ scene = ExtResource("scene")
 fields = {
 "control_options": [{
 "id": "choice_0",
-"label": "Review handling and exposure controls",
+"label": "Stop the noisy equipment and restrict access",
 "reasons": [{
 "id": "choice_0",
-"label": "Exposure remains unresolved"
+"label": "The crew is exposed to harmful noise"
 }, {
 "id": "choice_1",
 "label": "The task is urgent"
@@ -26,7 +26,7 @@ fields = {
 "label": "Proceed without changes",
 "reasons": [{
 "id": "choice_0",
-"label": "Exposure remains unresolved"
+"label": "The crew is exposed to harmful noise"
 }, {
 "id": "choice_1",
 "label": "The task is urgent"
@@ -39,7 +39,7 @@ fields = {
 "label": "Defer for qualified review",
 "reasons": [{
 "id": "choice_0",
-"label": "Exposure remains unresolved"
+"label": "The crew is exposed to harmful noise"
 }, {
 "id": "choice_1",
 "label": "The task is urgent"
@@ -80,10 +80,10 @@ fields = {
 "id": "choice_2",
 "label": "Noisy equipment"
 }],
-"possible_harm": "Strain or exposure injury",
+"possible_harm": "Hearing loss",
 "possible_harm_options": [{
 "id": "choice_0",
-"label": "Strain or exposure injury"
+"label": "Hearing loss"
 }, {
 "id": "choice_1",
 "label": "Eye irritation"

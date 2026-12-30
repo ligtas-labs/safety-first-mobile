@@ -74,6 +74,7 @@ func open_recovery() -> bool:
 func begin_login() -> bool:
 	if config.is_empty(): return false
 	var params := flow.begin()
+	var original_session := session.duplicate(true)
 	params.merge({"client_id": config.client_id, "redirect_uri": (config.web_origin + "/mobile/callback"), "response_type": "code",
 		"scope": "openid profile email offline_access", "resource": config.api_origin})
 	if OS.shell_open(config.auth_url + "/oauth2/authorize?" + HTTPClient.new().query_string_from_dict(params)) != OK:
@@ -114,7 +115,13 @@ func send(url: String, headers: PackedStringArray, method: HTTPClient.Method, bo
 	var json := JSON.new()
 	var response_body: String = reply[3].get_string_from_utf8()
 	var data: Variant = json.data if json.parse(response_body) == OK else null
-	return {"status": reply[1], "data": data}
+	var retry_after := 0
+	for header: String in reply[2]:
+		if header.to_lower().begins_with("retry-after:"):
+			var value := header.split(":", true, 1)[1].strip_edges()
+			if value.is_valid_int():
+				retry_after = maxi(0, value.to_int())
+	return {"status": reply[1], "data": data, "retry_after": retry_after}
 
 func persist() -> bool:
 	var saved := session.duplicate()
@@ -123,9 +130,12 @@ func persist() -> bool:
 	return native_store != null and native_store.save(activity, JSON.stringify(saved))
 
 func tokens(params: Dictionary, new_login: bool) -> int:
+	var original_session := session.duplicate(true)
 	params.merge({"client_id":config.client_id, "resource":config.api_origin})
 	var reply := await send(config.auth_url + "/oauth2/token", ["Content-Type: application/x-www-form-urlencoded"],
 		HTTPClient.METHOD_POST, HTTPClient.new().query_string_from_dict(params))
+	if not new_login and session != original_session:
+		return Result.SIGN_IN
 	if reply.status != 200 or not reply.data is Dictionary or not reply.data.has("access_token"):
 		if not new_login and reply.status in [0, 500, 502, 503, 504] and has_verified_student():
 			return Result.OFFLINE

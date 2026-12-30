@@ -28,9 +28,7 @@ func _optimize_backdrop() -> void:
 	# shadow passes. Keep the building, scaffold, cabinet and crew silhouettes.
 	for branch in [
 		$Neighborhood, response.get_node("Roadside"), $Site/Locker/Display, $Site/Ground,
-		$Site/Steel, $Site/MeshScreen0, $Site/MeshScreen1, $Site/MeshScreenWest,
-		$Site/MeshScreenWest2, $Site/MeshScreenEast, $Site/MeshScreenBack,
-		$Site/MeshScreenBlockwork, $Site/City0, $Site/City1, $Site/City2, $Site/City3,
+		$Site/Steel, $Site/MeshScreens, $Site/City0, $Site/City1, $Site/City2, $Site/City3,
 	]:
 		if branch is MeshInstance3D:
 			branch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -82,16 +80,31 @@ func _sync_plate(changed: bool) -> void:
 
 func _place_hazards_for_case() -> void:
 	var level_def := active_level()
+	if run.get("field_version") == "wah_site_1":
+		if not run.selection.has("platform"):
+			$Site/BayGuard5/Midrail.show()
+			$Site/BayGuard5.remove_meta("hazard_id")
+		if not run.selection.has("equipment"):
+			$Site/Plate.remove_meta("hazard_id")
+		if not run.selection.has("activity"):
+			$Site/Crew.remove_meta("hazard_id")
+			$Site/Crew.hide()
+			$Site/Crew.set_meta("removed_by_control", true)
+			$Site/Crew.process_mode = Node.PROCESS_MODE_DISABLED
+			for shape in $Site/Crew.find_children("*", "CollisionShape3D", true, false):
+				shape.disabled = true
 	# Only migrate pre-marker saves. Authored picks stay stable across retries.
 	for group in level_def.hazard_pool:
 		if not run.has("spawn_revision") and run.selection.has(group.id) and group.id in ["edge_bay", "deck_gap", "bay_tag", "loose_ladder", "drop_zone", "lanyard"]:
 			run.selection[group.id].position = group.position
-	var saved: Vector3 = run.get("position", Vector3.ZERO)
-	if saved.z >= -8.2 and saved.z <= -3.9 and absf(saved.x) <= 12.5 and saved.y > 3.9:
-		var on_bay := saved.y < 4.6 and saved.z <= -5.3 and absf(saved.x) < 10.8
-		var on_stairs := saved.y < 4.6 and absf(saved.x - 8.0) < 1.2
-		if not on_bay and not on_stairs:
-			run.position = $Site/Ladder/Bottom.global_position
+	# Old saves and corrective retries may still point at the retired carrier.
+	if run.selection.has("lanyard"):
+		run.selection.lanyard.position = $Site/HazardSpawns/LanyardSpot.position
+	if run.has("position"):
+		run.position = _resume_position(run.position)
+	run.switchback_layout = true
+	run.scaffold_layout = true
+	run.straight_yard_layout = true
 	for id in run.selection:
 		var pick: Dictionary = run.selection[id]
 		if not level_def.variants.has(pick.id): continue
@@ -104,3 +117,40 @@ func _place_hazards_for_case() -> void:
 			observer.apply_uniform(str(run.id).hash())
 			if id == "lanyard":
 				observer.model.get_node("Harness").show()
+
+func _resume_position(saved: Vector3) -> Vector3:
+	# The retired yard switchback crossed the new straight flight and its side rails.
+	if run.has("switchback_layout") and not run.has("straight_yard_layout"):
+		var old_stairs := AABB(Vector3(2.7, 0, -4.05), Vector3(6.9, 5.4, 4.2))
+		if old_stairs.has_point(saved):
+			return Vector3(8, 4.22, -4.65) if saved.y > 2.6 else Vector3(8, 1.02, 4.65)
+	if not run.has("scaffold_layout"):
+		var carrier := AABB(Vector3(-2.6, 4.1, -10.1), Vector3(5.2, 2.0, 1.45))
+		if carrier.has_point(saved):
+			return $Site/Ladder/Bottom.global_position
+	if not run.has("switchback_layout"):
+		var above_old_decks := saved.z > -8.1 and saved.z < -4.1 and saved.y > 4.8
+		var beyond_walkway := saved.z > -5.3 and saved.z < -4.1 and saved.y > 3.2 and saved.x < 2.7
+		if saved.x > -6.0 and (above_old_decks or beyond_walkway):
+			return $Site/Ladder/Bottom.global_position
+		saved = _restore_stair_position(saved)
+	return _clear_entrance_pier(saved)
+
+
+# Straight flights and the old projecting balconies no longer have matching
+# floor surfaces. Resume on the nearest storey without moving new stair saves.
+static func _restore_stair_position(saved: Vector3) -> Vector3:
+	var floor_index := clampi(roundi((saved.y - 1.0) / 3.2), 0, 4)
+	var west_bay := saved.x >= -12.0 and saved.x < -7.75 and saved.z >= -17.8 and saved.z <= -8.0
+	var balcony := saved.x >= -12.0 and saved.x < -6.0 and saved.z > -8.0 and saved.z < -5.3 and saved.y > 4.6
+	if west_bay or balcony:
+		return Vector3(-10.82, floor_index * 3.2 + 1.02, -11.1)
+	return saved
+
+# The entrance pier occupies part of the old landing. Include capsule clearance.
+static func _clear_entrance_pier(saved: Vector3) -> Vector3:
+	var blocked := AABB(Vector3(-8.7, 0, -10.35), Vector3(1.05, 12.8, 2.7))
+	if not blocked.has_point(saved):
+		return saved
+	var floor_index := clampi(roundi((saved.y - 1.0) / 3.2), 0, 3)
+	return Vector3(-9.18, floor_index * 3.2 + 1.02, -11.1)
