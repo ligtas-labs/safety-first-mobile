@@ -11,3 +11,11 @@ secrets.cfg
 /addons/godot-sqlite/
 /reports/
 __pycache__/
+
+# Android signing material and local artifacts
+*.keystore
+*.jks
+*.p12
+*.dpapi
+*.apk
+*.aab

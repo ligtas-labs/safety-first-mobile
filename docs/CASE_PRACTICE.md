@@ -22,7 +22,7 @@ The yard shader blends two Poly Haven CC0 diffuse textures at 1K resolution. The
 
 ## Student entry and site route
 
-Use the Android Auth Debug preset and the existing main scene. Open Modules in the student account and choose Work at height. Practice history is scoped to that account. The older standalone fixture uses a separate Android sandbox and has no matching student identity.
+Use the Android Dev preset and the existing main scene. Open Modules in the student account and choose Work at height. Practice history is scoped to that account. The older standalone fixture uses a separate Android sandbox and has no matching student identity.
 
 Collect the files at the Site Office window outside the gate. Use the blue locker to equip the hard hat, boots, vest and any extra items marked for this attempt. After entering, take the right stairs up to the inspection deck. Cross to the opposite end and turn toward the building to reach the second flight. Turn right on the landing to explore floor 2. The second floor is optional. At the first landing turn left to the ladder and tap Climb ladder. Descend at the same end of the scaffold. The suspended platform remains inspection-only. Review the log, unit plate and permit in Site Files. Submit the completed HIRAC at the Site Office window, reassess the changed conditions and return there for final submission.
 

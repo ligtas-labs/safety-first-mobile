@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Optional branch, tag, or commit SHA to build (blank = selected branch)
+        description: Other refs require smoke_test. Leave blank for distribution on development or main.
         required: false
         type: string
         default: ''
@@ -46,6 +46,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    # Restrict the signing environments to their respective protected branches.
+    environment: ${{ (github.event_name == 'pull_request' || inputs.smoke_test) && 'android-packaging' || (github.ref == 'refs/heads/main' && 'android-release' || 'android-dev') }}
     outputs:
       artifact_name: ${{ steps.meta.outputs.artifact_name }}
       build_mode: ${{ steps.meta.outputs.build_mode }}
@@ -66,21 +68,17 @@ jobs:
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
+          SMOKE: ${{ inputs.smoke_test || false }}
           INPUT_REF: ${{ inputs.ref }}
           INPUT_BUILD_MODE: ${{ inputs.build_mode }}
           PR_HEAD_REF: ${{ github.head_ref }}
           PR_BASE_REF: ${{ github.base_ref }}
-          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          is_fork_pr='false'
           if [[ "$EVENT_NAME" == 'pull_request' ]]; then
             branch="$PR_HEAD_REF"
             default_branch="$PR_BASE_REF"
-            if [[ "$PR_HEAD_REPO" != "$GITHUB_REPOSITORY" ]]; then
-              is_fork_pr='true'
-            fi
           elif [[ "$EVENT_NAME" == 'push' ]]; then
             branch="$GITHUB_REF_NAME"
             default_branch="$GITHUB_REF_NAME"
@@ -97,8 +95,16 @@ jobs:
             build_mode='dev'
           fi
 
-          jq -n --arg branch "$branch" --arg sha "$sha" --arg mode "$build_mode" \
-            '{branch: $branch, sha: $sha, mode: $mode}' > "$RUNNER_TEMP/build-metadata.json"
+          if [[ "$EVENT_NAME" == workflow_dispatch && "$SMOKE" != true ]]; then
+            if [[ ( "$build_mode" == release && "$GITHUB_REF" != refs/heads/main ) || ( "$build_mode" == dev && "$GITHUB_REF" != refs/heads/development ) ]]; then
+              echo '::error::Use development for dev builds and main for release builds. Other combinations require smoke_test.'
+              exit 1
+            fi
+            if [[ "$sha" != "$GITHUB_SHA" ]]; then
+              echo '::error::For distribution select development or main at its workflow commit. Use smoke_test for other refs.'
+              exit 1
+            fi
+          fi
 
           artifact_name="android-${build_mode}-apk"
           base_version=$(sed -nE 's|^config/version="([^"]+)"$|\1|p' project.godot | head -n 1)
@@ -110,13 +116,17 @@ jobs:
             version_name="${base_version}-dev.${version_code}+${sha:0:7}"
           fi
           {
+            if [[ "$build_mode" == release ]]; then
+              echo 'key_prefix=ANDROID_RELEASE_KEYSTORE_'
+            else
+              echo 'key_prefix=ANDROID_KEYSTORE_'
+            fi
             echo "build_mode=$build_mode"
             echo "artifact_name=$artifact_name"
             echo "branch=$branch"
             echo "sha=$sha"
             echo "version_name=$version_name"
             echo "version_code=$version_code"
-            echo "is_fork_pr=$is_fork_pr"
           } >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v5
@@ -140,7 +150,6 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BUILD_MODE: ${{ steps.meta.outputs.build_mode }}
-          IS_FORK_PR: ${{ steps.meta.outputs.is_fork_pr }}
           INPUT_SMOKE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.smoke_test || false }}
           DEV_AUTH_URL: ${{ vars.SAFETY_FIRST_AUTH_URL }}
           DEV_CLIENT_ID: ${{ vars.SAFETY_FIRST_CLIENT_ID }}
@@ -151,7 +160,7 @@ jobs:
           PROD_API_ORIGIN: ${{ vars.SAFETY_FIRST_PROD_API_ORIGIN }}
           PROD_WEB_ORIGIN: ${{ vars.SAFETY_FIRST_PROD_WEB_ORIGIN }}
         run: |
-          $useSmoke = ($env:INPUT_SMOKE_TEST -eq 'true') -or ($env:IS_FORK_PR -eq 'true')
+          $useSmoke = ($env:INPUT_SMOKE_TEST -eq 'true') -or ($env:EVENT_NAME -eq 'pull_request')
           $resolved = @{}
           $missing = @()
 
@@ -172,12 +181,7 @@ jobs:
             }
 
             if ($missing.Count -gt 0) {
-              if ($env:EVENT_NAME -eq 'pull_request') {
-                Write-Output "::warning::Missing repository variable(s): $($missing -join ', '). Falling back to smoke_test endpoints for this PR build."
-                $useSmoke = $true
-              } else {
-                throw "Set repository variable(s) $($missing -join ', ') or choose smoke_test for a packaging-only build."
-              }
+              throw "Set repository variable(s) $($missing -join ', ') or choose smoke_test for a packaging-only build."
             }
           }
 
@@ -191,7 +195,12 @@ jobs:
             'is_smoke_test=false' >> $env:GITHUB_OUTPUT
           }
 
-          ./addons/android_auth/native/build.ps1 -JavaHome $env:JAVA_HOME -AndroidJar "$env:ANDROID_HOME/platforms/android-36/android.jar"
+          ./addons/android_auth/native/build.ps1 -BuildMode $env:BUILD_MODE -JavaHome $env:JAVA_HOME -AndroidJar "$env:ANDROID_HOME/platforms/android-36/android.jar"
+
+      - name: Prepare export
+        run: |
+          python3 scripts/install_godot_addons.py
+          godot --headless --path . --import
 
       - name: Configure Godot and export signed APK
         shell: bash
@@ -199,65 +208,41 @@ jobs:
           BUILD_MODE: ${{ steps.meta.outputs.build_mode }}
           VERSION_NAME: ${{ steps.meta.outputs.version_name }}
           VERSION_CODE: ${{ steps.meta.outputs.version_code }}
-          IS_FORK_PR: ${{ steps.meta.outputs.is_fork_pr }}
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_ALIAS_SECRET: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
-          KEYSTORE_PASS_SECRET: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_KEYSTORE_ALIAS_SECRET: ${{ secrets.ANDROID_RELEASE_KEYSTORE_ALIAS }}
-          RELEASE_KEYSTORE_PASS_SECRET: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+          SMOKE: ${{ steps.auth.outputs.is_smoke_test }}
+          KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && steps.auth.outputs.is_smoke_test == 'false' && secrets[format('{0}BASE64', steps.meta.outputs.key_prefix)] || '' }}
+          KEYSTORE_ALIAS: ${{ github.event_name != 'pull_request' && steps.auth.outputs.is_smoke_test == 'false' && secrets[format('{0}ALIAS', steps.meta.outputs.key_prefix)] || '' }}
+          KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && steps.auth.outputs.is_smoke_test == 'false' && secrets[format('{0}PASSWORD', steps.meta.outputs.key_prefix)] || '' }}
         run: |
           set -euo pipefail
-          python3 scripts/install_godot_addons.py
-          mkdir -p "$HOME/.config/godot"
-
-          chosen_b64=''
-          chosen_alias=''
-          chosen_pass=''
-          if [[ "$IS_FORK_PR" != 'true' ]]; then
-            if [[ "$BUILD_MODE" == 'release' && -n "$RELEASE_KEYSTORE_B64" ]]; then
-              chosen_b64="$RELEASE_KEYSTORE_B64"
-              chosen_alias="$RELEASE_KEYSTORE_ALIAS_SECRET"
-              chosen_pass="$RELEASE_KEYSTORE_PASS_SECRET"
-            elif [[ -n "$KEYSTORE_B64" ]]; then
-              chosen_b64="$KEYSTORE_B64"
-              chosen_alias="$KEYSTORE_ALIAS_SECRET"
-              chosen_pass="$KEYSTORE_PASS_SECRET"
-            fi
+          umask 077
+          KEYSTORE_PATH="$RUNNER_TEMP/signing.keystore"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          if [[ "$SMOKE" == true ]]; then
+            KEYSTORE_ALIAS=androiddebugkey
+            KEYSTORE_PASSWORD=android
+            keytool -genkeypair -keystore "$KEYSTORE_PATH" -storetype JKS \
+              -alias "$KEYSTORE_ALIAS" -storepass android -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          else
+            : "${KEYSTORE_BASE64:?Missing signing keystore for selected mode}"
+            : "${KEYSTORE_ALIAS:?Missing signing alias}"
+            : "${KEYSTORE_PASSWORD:?Missing signing password}"
+            printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 --decode > "$KEYSTORE_PATH"
+            keytool -list -keystore "$KEYSTORE_PATH" -alias "$KEYSTORE_ALIAS" \
+              -storepass:env KEYSTORE_PASSWORD >/dev/null 2>&1 || { echo '::error::Invalid signing credentials'; exit 1; }
           fi
-
-          if [[ -n "$chosen_b64" ]]; then
-            if [[ -z "$chosen_alias" || -z "$chosen_pass" ]]; then
-              echo '::error::Keystore base64 secret is set, but alias or password secret is missing.'
-              exit 1
-            fi
-            umask 077
-            KEYSTORE_PATH="$RUNNER_TEMP/signing.keystore"
-            printf '%s' "$chosen_b64" | tr -d ' \r\n' | base64 --decode > "$KEYSTORE_PATH"
-            KEYSTORE_ALIAS="$chosen_alias"
-            KEYSTORE_PASSWORD="$chosen_pass"
-            cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          unset KEYSTORE_BASE64
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
-          else
-            echo '::warning::No signing keystore secret configured; using a temporary signing key. Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_ALIAS, and ANDROID_KEYSTORE_PASSWORD for verified App Links and in-place updates.'
-            echo '> **Note:** Signed with a temporary keystore. Configure `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, and `ANDROID_KEYSTORE_PASSWORD` secrets for verified Android App Links and in-place updates.' >> "$GITHUB_STEP_SUMMARY"
-            KEYSTORE_PATH="$RUNNER_TEMP/debug.keystore"
-            KEYSTORE_ALIAS="androiddebugkey"
-            KEYSTORE_PASSWORD="android"
-            keytool -genkeypair -keystore "$KEYSTORE_PATH" -storetype JKS \
-              -alias "$KEYSTORE_ALIAS" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
-              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-            cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
 
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
+          if [[ "$SMOKE" == true ]]; then
+            cat >> "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
           export/android/debug_keystore = "$KEYSTORE_PATH"
           export/android/debug_keystore_user = "$KEYSTORE_ALIAS"
           export/android/debug_keystore_pass = "$KEYSTORE_PASSWORD"
@@ -275,17 +260,37 @@ jobs:
           sed -i 's|^architectures/armeabi-v7a=true|architectures/armeabi-v7a=false|' export_presets.cfg
           sed -i "s|^version/code=.*|version/code=${VERSION_CODE}|" export_presets.cfg
           sed -i "s|^version/name=.*|version/name=\"${VERSION_NAME}\"|" export_presets.cfg
-          godot --headless --path . --import
 
+          preset='Android Dev'
           export_flag='--export-debug'
           if [[ "$BUILD_MODE" == 'release' ]]; then
+            preset='Android Release'
             export_flag='--export-release'
           fi
 
           godot --headless --path . --install-android-build-template \
-            "$export_flag" "Android Auth Debug" "$RUNNER_TEMP/Safety-First.apk"
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --print-certs "$RUNNER_TEMP/Safety-First.apk"
+            "$export_flag" "$preset" "$RUNNER_TEMP/Safety-First.apk"
 
+      - name: Verify APK and record distribution eligibility
+        shell: bash
+        env:
+          BRANCH: ${{ steps.meta.outputs.branch }}
+          SHA: ${{ steps.meta.outputs.sha }}
+          BUILD_MODE: ${{ steps.meta.outputs.build_mode }}
+          SMOKE: ${{ steps.auth.outputs.is_smoke_test }}
+          DEV_CERT: ${{ vars.ANDROID_CERT_SHA256 }}
+          RELEASE_CERT: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          signer="$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          bash scripts/check_android_identity.sh "$RUNNER_TEMP/Safety-First.apk" "$BUILD_MODE" "$(dirname "$signer")/aapt"
+          if [[ "$SMOKE" == true ]]; then
+            "$signer" verify "$RUNNER_TEMP/Safety-First.apk"
+          else
+            bash scripts/verify_apk.sh "$signer" "$RUNNER_TEMP/Safety-First.apk" "$BUILD_MODE"
+          fi
+          jq -n --arg branch "$BRANCH" --arg sha "$SHA" --arg mode "$BUILD_MODE" --arg smoke "$SMOKE" \
+            '{branch: $branch, sha: $sha, mode: $mode, distribution_signed: ($smoke == "false")}' > "$RUNNER_TEMP/build-metadata.json"
           unzip -Z1 "$RUNNER_TEMP/Safety-First.apk" | grep -E '^lib/arm64-v8a/libgdsqlite.*\.so$'
 
       - uses: actions/upload-artifact@v6
@@ -324,12 +329,16 @@ jobs:
             else
               echo "- **Auth endpoints:** Configured repository endpoints"
             fi
-            echo "- **Drive publisher inputs:** \`build_run_id: $GITHUB_RUN_ID\`, \`artifact_name: $ARTIFACT_NAME\`"
+            if [[ "$IS_SMOKE_TEST" == true ]]; then
+              echo "- Packaging only. Temporary signer, ineligible for Drive."
+            else
+              echo "- **Drive publisher inputs:** \`build_run_id: $GITHUB_RUN_ID\`, \`artifact_name: $ARTIFACT_NAME\`"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: build
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload_to_drive)
+    if: needs.build.outputs.is_smoke_test == 'false' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload_to_drive))
     uses: ./.github/workflows/publish-build.yml
     with:
       artifact_name: ${{ needs.build.outputs.artifact_name }}

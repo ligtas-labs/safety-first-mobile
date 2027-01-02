@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: Repository workflow run ID that produced the APK (works for PR, push, or manual builds)
+        description: Successful distribution build run ID (push or manual)
         required: true
         type: string
       artifact_name:
@@ -61,6 +61,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: mobile-builds
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/verify_apk.sh
+            scripts/check_android_identity.sh
+          sparse-checkout-cone-mode: false
+
       - name: Download APK artifact from current run
         if: inputs.build_run_id == ''
         uses: actions/download-artifact@v7
@@ -80,10 +88,10 @@ jobs:
       - name: Prepare build and release notes
         shell: bash
         env:
+          DEV_CERT: ${{ vars.ANDROID_CERT_SHA256 }}
+          RELEASE_CERT: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
           GH_TOKEN: ${{ github.token }}
           BUILD_RUN_ID: ${{ inputs.build_run_id }}
-          ARTIFACT_NAME: ${{ inputs.artifact_name }}
-          INPUT_BRANCH: ${{ inputs.branch }}
           INPUT_SHA: ${{ inputs.sha }}
           INPUT_BUILD_MODE: ${{ inputs.build_mode }}
           INPUT_VERSION_NAME: ${{ inputs.version_name }}
@@ -94,13 +102,16 @@ jobs:
           if [[ -n "$BUILD_RUN_ID" ]]; then
             [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]
             run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID")
-            jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .head_repository.full_name == $repo' <<< "$run" > /dev/null
-            branch=$(jq -r '.head_branch' <<< "$run")
+            jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .conclusion == "success" and .head_repository.full_name == $repo and
+              .path == ".github/workflows/build-android.yml" and
+              (.event == "push" or .event == "workflow_dispatch") and
+              (.head_branch == "development" or .head_branch == "main")
+            ' <<< "$run" > /dev/null
             sha=$(jq -r '.head_sha' <<< "$run")
             build_date=$(jq -r '.created_at[0:10]' <<< "$run")
           else
             BUILD_RUN_ID="$GITHUB_RUN_ID"
-            branch="$INPUT_BRANCH"
             sha="$INPUT_SHA"
             build_date=$(date -u +%Y-%m-%d)
           fi
@@ -110,25 +121,19 @@ jobs:
             exit 1
           fi
           metadata="$(dirname -- "${apks[0]}")/build-metadata.json"
-          if [[ -f "$metadata" ]]; then
-            jq -se '
-              length == 1 and (.[0] |
-                (.branch | type == "string" and length > 0 and . != "." and . != ".." and (test("[[:cntrl:]]") | not)) and
-                (.sha | test("^[0-9a-f]{40}$") and length == 40) and
-                (.mode == "dev" or .mode == "release"))
-            ' "$metadata" > /dev/null
-            branch=$(jq -r '.branch' "$metadata")
-            sha=$(jq -r '.sha' "$metadata")
-            build_mode=$(jq -r '.mode' "$metadata")
-          elif [[ -n "$INPUT_BUILD_MODE" ]]; then
-            build_mode="$INPUT_BUILD_MODE"
-          elif [[ "$ARTIFACT_NAME ${apks[0]}" == *release* ]]; then
-            build_mode='release'
-          elif [[ "$ARTIFACT_NAME ${apks[0]}" == *dev* || "$ARTIFACT_NAME ${apks[0]}" == *debug* ]]; then
-            build_mode='dev'
-          else
-            build_mode='unspecified'
-          fi
+          jq -se --arg sha "$sha" '
+            length == 1 and (.[0] |
+              .distribution_signed == true and .sha == $sha and
+              (.branch | type == "string" and length > 0 and . != "." and . != ".." and (test("[[:cntrl:]]") | not)) and
+              (.sha | test("^[0-9a-f]{40}$") and length == 40) and
+              (.mode == "dev" or .mode == "release"))
+          ' "$metadata" > /dev/null
+          branch=$(jq -r '.branch' "$metadata")
+          build_mode=$(jq -r '.mode' "$metadata")
+          [[ -z "$INPUT_BUILD_MODE" || "$INPUT_BUILD_MODE" == "$build_mode" ]]
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          bash scripts/check_android_identity.sh "${apks[0]}" "$build_mode" "$(dirname "$signer")/aapt"
+          bash scripts/verify_apk.sh "$signer" "${apks[0]}" "$build_mode"
           safe_branch=$(printf '%s' "$branch" | tr -c 'a-zA-Z0-9._-' '-')
           mkdir -p upload
           cp -- "${apks[0]}" upload/Safety-First.apk
