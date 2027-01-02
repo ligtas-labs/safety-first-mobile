@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SiteDocument" load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://3kt3fwwjmlv0" path="res://systems/levels/site_document.gd" id="1_doc"]
+[ext_resource type="Texture2D" path="res://content/cases/hot_work/textures/kentex_machine_log.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_doc")
+record_id = "machine_log"
+doc_code = "DOC-01"
+title = "Machine & Electrical Inspection Log"
+category = "MAINTENANCE LOG"
+summary = "Panel 01 was due for inspection on 11 May 2026. No sign-off was on file on 18 May."
+compliance_notes = PackedStringArray("The cable beside the panel has split insulation.", "Keep it out of service until qualified staff repair and test it.")
+attachment_texture = ExtResource("2_sheet")

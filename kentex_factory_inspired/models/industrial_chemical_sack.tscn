@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://cyp872epsne4w"]
+
+[ext_resource type="Material" uid="uid://cteysgokugx1x" path="res://kentex_factory_inspired/materials/chemical_sack_paper.tres" id="1_bkbn0"]
+[ext_resource type="Material" uid="uid://b0sp25q346fft" path="res://kentex_factory_inspired/materials/chemical_sack_seam.tres" id="2_waihl"]
+[ext_resource type="Material" uid="uid://b1s53nljwto34" path="res://kentex_factory_inspired/materials/safety_yellow.tres" id="3_4omtj"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_i63m5"]
+radius = 0.3
+height = 0.6
+radial_segments = 16
+rings = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_jpnoc"]
+size = Vector3(0.06, 0.04, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wak7i"]
+size = Vector3(0.06, 0.04, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t1bju"]
+size = Vector3(0.45, 0.008, 0.025)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6qovc"]
+size = Vector3(0.24, 0.008, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_upkoj"]
+size = Vector3(0.6, 0.2, 0.4)
+
+[node name="IndustrialChemicalSack" type="Node3D" unique_id=941517004]
+
+[node name="SackBody" type="MeshInstance3D" parent="." unique_id=2132422471]
+transform = Transform3D(1, 0, 0, 0, 0.33, 0, 0, 0, 0.67, 0, 0.1, 0)
+material_override = ExtResource("1_bkbn0")
+mesh = SubResource("SphereMesh_i63m5")
+
+[node name="SealedEnd" type="MeshInstance3D" parent="." unique_id=1002670687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.1, 0)
+material_override = ExtResource("2_waihl")
+mesh = SubResource("BoxMesh_jpnoc")
+
+[node name="SealedEnd2" type="MeshInstance3D" parent="." unique_id=680997199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.1, 0)
+material_override = ExtResource("2_waihl")
+mesh = SubResource("BoxMesh_wak7i")
+
+[node name="PackagingSeam" type="MeshInstance3D" parent="." unique_id=656942824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, -0.05)
+material_override = ExtResource("2_waihl")
+mesh = SubResource("BoxMesh_t1bju")
+
+[node name="ChemicalLabelBoard" type="MeshInstance3D" parent="." unique_id=1841545935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.02)
+material_override = ExtResource("3_4omtj")
+mesh = SubResource("BoxMesh_6qovc")
+
+[node name="ChemicalLabel" type="Label3D" parent="." unique_id=361348662]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.21, 0.02)
+pixel_size = 0.0008
+modulate = Color(0.16078432, 0.17254902, 0.1882353, 1)
+text = "INDUSTRIAL
+CHEMICAL"
+outline_size = 0
+
+[node name="SackCollision" type="StaticBody3D" parent="." unique_id=2035775217]
+
+[node name="MainBodyCollision" type="CollisionShape3D" parent="SackCollision" unique_id=2001977927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("BoxShape3D_upkoj")

@@ -1,0 +1,306 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3 uid="uid://bsnv4fk27j8vc"]
+
+[ext_resource type="Script" uid="uid://bw3o8diftqrgv" path="res://systems/events/site_condition_config.gd" id="1_g8c2w"]
+[ext_resource type="Script" uid="uid://cvrae7s1fofaf" path="res://systems/levels/equippable_item.gd" id="6_cckbs"]
+[ext_resource type="Resource" path="res://content/cases/hot_work/documents/hot_work_permit.tres" id="hot_work_permit"]
+[ext_resource type="Script" uid="uid://b6jxel7d7ne0u" path="res://systems/levels/level_definition.gd" id="level"]
+[ext_resource type="Resource" path="res://content/cases/hot_work/documents/machine_log.tres" id="machine_log"]
+[ext_resource type="Resource" path="res://content/cases/hot_work/documents/msds.tres" id="msds"]
+[ext_resource type="Script" uid="uid://3kt3fwwjmlv0" path="res://systems/levels/site_document.gd" id="record"]
+
+[resource]
+script = ExtResource("level")
+level_id = "hot_work_kentex"
+revision = "tutorial_v1"
+hazards = {
+"electrical": {
+"control_options": [{
+"id": "choice_0",
+"label": "Post a warning sign only",
+"reasons": [{
+"id": "choice_0",
+"label": "The panel has a warning label"
+}, {
+"id": "choice_1",
+"label": "The machine still runs"
+}, {
+"id": "choice_2",
+"label": "Damaged insulation can expose live parts"
+}]
+}, {
+"id": "choice_1",
+"label": "Have qualified staff isolate the supply",
+"reasons": [{
+"id": "choice_0",
+"label": "The panel has a warning label"
+}, {
+"id": "choice_1",
+"label": "The machine still runs"
+}, {
+"id": "choice_2",
+"label": "Damaged insulation can expose live parts"
+}]
+}, {
+"id": "choice_2",
+"label": "Wait for the next inspection",
+"reasons": [{
+"id": "choice_0",
+"label": "The panel has a warning label"
+}, {
+"id": "choice_1",
+"label": "The machine still runs"
+}, {
+"id": "choice_2",
+"label": "Damaged insulation can expose live parts"
+}]
+}],
+"existing_control": "Cable damage logged (DOC-01)",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Cable repaired and tested"
+}, {
+"id": "choice_1",
+"label": "Power isolation confirmed"
+}, {
+"id": "choice_2",
+"label": "Cable damage logged (DOC-01)"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Machine operators"
+}, {
+"id": "choice_1",
+"label": "Maintenance staff"
+}, {
+"id": "choice_2",
+"label": "Workers passing the panel"
+}],
+"hazard": "Split cable insulation beside Panel 01",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Split cable insulation beside Panel 01"
+}, {
+"id": "choice_1",
+"label": "Missing panel door"
+}, {
+"id": "choice_2",
+"label": "Water inside the panel"
+}],
+"photos": [],
+"possible_harm": "Electric shock or burns",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "A wrist strain"
+}, {
+"id": "choice_1",
+"label": "Electric shock or burns"
+}, {
+"id": "choice_2",
+"label": "Hearing loss"
+}],
+"tab_label": "Electrical",
+"work_activity": "Using Panel 01 after its inspection due date"
+},
+"hot_work": {
+"control_options": [{
+"id": "choice_0",
+"label": "Suspend welding pending permit review",
+"reasons": [{
+"id": "choice_0",
+"label": "Sparks can ignite nearby stock (DOC-02)"
+}, {
+"id": "choice_1",
+"label": "The permit clearance checks are incomplete"
+}, {
+"id": "choice_2",
+"label": "The shift ends soon"
+}]
+}, {
+"id": "choice_1",
+"label": "Rely on the extinguisher alone",
+"reasons": [{
+"id": "choice_0",
+"label": "Sparks can ignite nearby stock (DOC-02)"
+}, {
+"id": "choice_1",
+"label": "The permit clearance checks are incomplete"
+}, {
+"id": "choice_2",
+"label": "The shift ends soon"
+}]
+}, {
+"id": "choice_2",
+"label": "Move flammable stock to approved storage",
+"reasons": [{
+"id": "choice_0",
+"label": "Sparks can ignite nearby stock (DOC-02)"
+}, {
+"id": "choice_1",
+"label": "The permit clearance checks are incomplete"
+}, {
+"id": "choice_2",
+"label": "The shift ends soon"
+}]
+}],
+"existing_control": "Hot-work permit on hold (DOC-03)",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Hot-work permit on hold (DOC-03)"
+}, {
+"id": "choice_1",
+"label": "Fire watch confirmed"
+}, {
+"id": "choice_2",
+"label": "Stock moved to safe storage"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Welders"
+}, {
+"id": "choice_1",
+"label": "Nearby production workers"
+}, {
+"id": "choice_2",
+"label": "Visitors in the area"
+}],
+"hazard": "Welding near combustible stock",
+"hazard_options": [{
+"id": "choice_0",
+"label": "Damaged welding leads"
+}, {
+"id": "choice_1",
+"label": "Welding near combustible stock"
+}, {
+"id": "choice_2",
+"label": "Missing machine guards"
+}],
+"photos": [],
+"possible_harm": "Burns or smoke inhalation",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "A cut from sharp metal"
+}, {
+"id": "choice_1",
+"label": "A fall from a scaffold"
+}, {
+"id": "choice_2",
+"label": "Burns or smoke inhalation"
+}],
+"tab_label": "Hot work",
+"work_activity": "Welding in the maintenance area"
+},
+"housekeeping": {
+"control_options": [{
+"id": "choice_0",
+"label": "Mark the scraps and leave them in place",
+"reasons": [{
+"id": "choice_0",
+"label": "The scraps are easy to see"
+}, {
+"id": "choice_1",
+"label": "Loose scraps can catch a foot"
+}, {
+"id": "choice_2",
+"label": "The scraps weigh very little"
+}]
+}, {
+"id": "choice_1",
+"label": "Wait until the shift ends",
+"reasons": [{
+"id": "choice_0",
+"label": "The scraps are easy to see"
+}, {
+"id": "choice_1",
+"label": "Loose scraps can catch a foot"
+}, {
+"id": "choice_2",
+"label": "The scraps weigh very little"
+}]
+}, {
+"id": "choice_2",
+"label": "Collect offcuts in a bin and clear the path",
+"reasons": [{
+"id": "choice_0",
+"label": "The scraps are easy to see"
+}, {
+"id": "choice_1",
+"label": "Loose scraps can catch a foot"
+}, {
+"id": "choice_2",
+"label": "The scraps weigh very little"
+}]
+}],
+"existing_control": "No barrier around the offcuts",
+"existing_control_options": [{
+"id": "choice_0",
+"label": "Scraps collected in a bin"
+}, {
+"id": "choice_1",
+"label": "No barrier around the offcuts"
+}, {
+"id": "choice_2",
+"label": "A marked detour around the scraps"
+}],
+"exposed_group_options": [{
+"id": "choice_0",
+"label": "Production workers"
+}, {
+"id": "choice_1",
+"label": "Maintenance staff"
+}, {
+"id": "choice_2",
+"label": "Visitors using the route"
+}],
+"hazard": "Rubber offcuts in the work path",
+"hazard_options": [{
+"id": "choice_0",
+"label": "A liquid spill"
+}, {
+"id": "choice_1",
+"label": "A blocked staircase"
+}, {
+"id": "choice_2",
+"label": "Rubber offcuts in the work path"
+}],
+"photos": [],
+"possible_harm": "A trip and fall",
+"possible_harm_options": [{
+"id": "choice_0",
+"label": "A trip and fall"
+}, {
+"id": "choice_1",
+"label": "Electric shock"
+}, {
+"id": "choice_2",
+"label": "A chemical burn"
+}],
+"tab_label": "Housekeeping",
+"work_activity": "Walking through the maintenance area"
+}
+}
+changes = Array[Dictionary]([{
+"affected": "hot_work",
+"replacement": {}
+}])
+hazard_count = 3
+required_hazards = Array[String](["hot_work", "electrical", "housekeeping"])
+required_ppe = Array[String](["Helmet", "Boots", "Vest"])
+documents = Array[ExtResource("record")]([ExtResource("machine_log"), ExtResource("msds"), ExtResource("hot_work_permit")])
+patrol_count = 0
+enabled_conditions = Array[String](["afternoon"])
+event_order = Array[String](["fire"])
+outcomes = {
+"electrical": {
+"choice_1/choice_2": "isolate"
+},
+"event_fire": {
+"choice_0/choice_0": "restrict"
+},
+"hot_work": {
+"choice_0/choice_1": "restrict",
+"choice_2/choice_0": "separate"
+},
+"housekeeping": {
+"choice_2/choice_1": "clear"
+}
+}

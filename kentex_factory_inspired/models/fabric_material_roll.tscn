@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://kc1mmlnos3t4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2g3px"]
+albedo_color = Color(0.4862745, 0.5372549, 0.5803922, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_nfgop"]
+top_radius = 0.18
+bottom_radius = 0.18
+height = 0.85
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uq555"]
+albedo_color = Color(0.72156864, 0.60784316, 0.4392157, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_l5yup"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.87
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_32gi2"]
+size = Vector3(0.87, 0.36, 0.36)
+
+[node name="FabricRoll" type="Node3D" unique_id=377107265]
+
+[node name="FabricBody" type="MeshInstance3D" parent="." unique_id=1620012474]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.18, 0)
+material_override = SubResource("StandardMaterial3D_2g3px")
+mesh = SubResource("CylinderMesh_nfgop")
+
+[node name="FabricCore" type="MeshInstance3D" parent="." unique_id=1299795356]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.18, 0)
+material_override = SubResource("StandardMaterial3D_uq555")
+mesh = SubResource("CylinderMesh_l5yup")
+
+[node name="StorageCollision" type="StaticBody3D" parent="." unique_id=997526959]
+
+[node name="MainBodyCollision" type="CollisionShape3D" parent="StorageCollision" unique_id=142668082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("BoxShape3D_32gi2")

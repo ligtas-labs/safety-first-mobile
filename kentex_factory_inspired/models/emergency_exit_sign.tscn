@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cbganrukudo3w"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k78g5"]
+albedo_color = Color(0.08627451, 0.5137255, 0.2627451, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_upvn8"]
+size = Vector3(0.65, 0.19, 0.04)
+
+[node name="EmergencyExitSign" type="Node3D" unique_id=897247088]
+
+[node name="SignHousing" type="MeshInstance3D" parent="." unique_id=1481092127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+material_override = SubResource("StandardMaterial3D_k78g5")
+mesh = SubResource("BoxMesh_upvn8")
+
+[node name="ExitText" type="Label3D" parent="." unique_id=61125800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.045)
+pixel_size = 0.0035
+text = "EXIT"
+outline_size = 0
